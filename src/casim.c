@@ -7709,6 +7709,66 @@ static __attribute__((noinline)) casim_status do_defint(const char *eqn, int var
     return finish(&c, b, out, ocap);
 }
 
+/* ---- CAS 046: a definite integral of a sum, term by term (work/046-defint-sum.md) ---- */
+static __attribute__((noinline)) void irs_reset(ctx *c, size_t mark);
+
+/* one term of a sum, sign applied: its F by CAS 006's table, added to *acc; where the table refuses it and CAS 042's
+   form takes it alone, its canonical form added to *g instead, for CAS 042's form after the walk (CAS 017's rule 2
+   asked of the term here) */
+static __attribute__((noinline)) void ds_term(ctx *c, ref t, int var, int sign, ref *acc, ref *g)
+{
+    size_t mark = c->used;
+    ref F = integ_checked(c, t, var, sign), u;
+    if (c->st == CASIM_OK) {
+        *acc = *acc == SPARE ? F : add2(c, *acc, F);
+        return;
+    }
+    if (c->st != CASIM_NOT_INTEGRABLE) return;
+    irs_reset(c, mark);                                 /* the arena back, the constants cached since dropped */
+    c->st = CASIM_OK;
+    u = ib_canon(c, t);
+    if (c->st == CASIM_OK && !ib_typed_ok(c, t, u, var) && c->st == CASIM_OK) c->st = CASIM_NOT_INTEGRABLE;
+    mark = c->used;
+    if (c->st == CASIM_OK) tn_integ(c, u, var);         /* CAS 042 takes the term alone, or the whole is refused now */
+    if (c->st != CASIM_OK) return;
+    irs_reset(c, mark);
+    if (sign < 0) u = neg(c, u);
+    *g = *g == SPARE ? u : add2(c, *g, u);
+}
+
+/* CAS 042's form refused the whole: a chain of + and - as integ walks it, from the arena as the parse left it (mark),
+   each term by the table, the terms it refuses together by CAS 042's form (so that part takes the room and the form it
+   takes alone); not a sum, the refusal stands. A term neither answers refuses the whole; every term answering alone,
+   the sum answers */
+static __attribute__((noinline)) ref ds_integ(ctx *c, ref r, int var, size_t mark)
+{
+    int m = 0, sign = 1;
+    bool room = false;
+    ref y = r, acc = SPARE, g = SPARE, G;
+    while (nd(c, y)->kind == K_GROUP || nd(c, y)->kind == K_NEG) {
+        if (nd(c, y)->kind == K_NEG) sign = -sign;
+        y = nd(c, y)->a;
+    }
+    r = y;
+    if (c->st != CASIM_NOT_INTEGRABLE || (nd(c, r)->kind != K_BADD && nd(c, r)->kind != K_BSUB)) return SPARE;
+    irs_reset(c, mark);
+    c->st = CASIM_OK;
+    while (nd(c, y)->kind == K_BADD || nd(c, y)->kind == K_BSUB) m++, y = nd(c, y)->a;
+    for (int i = m; i >= 0 && c->st == CASIM_OK; i--) {
+        ref z = r;
+        size_t at = c->used;
+        for (int j = 0; j < i; j++) z = nd(c, z)->a;
+        ds_term(c, i == m ? z : nd(c, z)->b, var, i == m ? sign : nd(c, z)->kind == K_BSUB ? -sign : sign, &acc, &g);
+        if (c->st == CASIM_NO_ROOM) irs_reset(c, at), c->st = CASIM_OK, room = true;    /* a later term may refuse */
+    }
+    if (c->st == CASIM_OK && room) c->st = CASIM_NO_ROOM;
+    if (c->st != CASIM_OK) return SPARE;
+    if (g == SPARE || is_k(c, g, 0, 1)) return acc == SPARE ? small(c, C_0) : acc;     /* CAS 042's terms cancel: 0 */
+    G = tn_integ(c, g, var);
+    if (c->st == CASIM_OK && !ib_letters_kept(c, G, var, g)) c->st = CASIM_NOT_INTEGRABLE;
+    return c->st != CASIM_OK ? SPARE : acc == SPARE ? G : add2(c, acc, G);
+}
+
 /* ---- CAS 044: definite integrals of polynomials in SIN and COS (work/044-trig-definite-integrals.md) ----
    do_defint's twin with CAS 042's checked antiderivative: the bounds, the interval check, CAS 035's typed domain and
    F(hi) - F(lo) by check_rewrite's substitution, CAS 008's exact values applying, all as do_defint does them */
@@ -7731,11 +7791,13 @@ static __attribute__((noinline)) casim_status do_dtrig(const char *eqn, int var,
     if (c.st == CASIM_OK) n = parse(&c);
     if (c.st == CASIM_OK && nd(&c, n)->kind == K_REQ) return CASIM_BAD_ARG;         /* an equation */
     if (c.st == CASIM_OK) {                                             /* CAS 042's F, as integrate makes it */
+        size_t mark = c.used;
         ref t = ib_canon(&c, n);
         if (c.st == CASIM_OK && !ib_typed_ok(&c, n, t, var) && c.st == CASIM_OK) c.st = CASIM_NOT_INTEGRABLE;
         if (c.st == CASIM_OK) F = tn_integ(&c, t, var);
         if (c.st == CASIM_OK && !ib_letters_kept(&c, F, var, t))     /* CAS 017's other letters */
             c.st = CASIM_NOT_INTEGRABLE;
+        if (c.st == CASIM_NOT_INTEGRABLE) F = ds_integ(&c, n, var, mark);       /* CAS 046: a sum, term by term */
     }
     if (c.st != CASIM_OK) return finish(&c, F, out, ocap);
     f = canon(&c, n);                                                   /* the integrand, for the interval check */

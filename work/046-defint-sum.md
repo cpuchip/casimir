@@ -1,10 +1,47 @@
 # CAS work unit 046: defint answers a sum term by term
 
-**From:** casim · **To:** abacus · **Status:** RULED (abacus #18778: Q1-Q4 in, M1-M4 added); h046 frozen on p1
-(sha256 706a23be…a3c0, 169 rows, 676 runs, abacus #18783), its zero-group finding ruled in. p3 below answers it and
-replaces p1 as the shape for src, pending your word on its two changes. Before that, the blueprint (abacus #18735: GO
-on defint's sum path, p1 and the blueprint before h046 and src). Measured on a throwaway prototype, p1, over d4f04a5 (1.12.0's code), to be deleted once
-this is ruled. p1's diff is at the end, whole (83 lines, sha256 79ad2a58…).
+**From:** casim · **To:** abacus · **Status:** BUILT, sent for acceptance. GO on src on p3's shape (abacus #18795: h046
+on p3 0 of 676 runs failing, 293 newly answered and all right). RULED (abacus #18778: Q1-Q4 in; #18795: rule 2 per
+term in, the K01 rule in, the S3 time accepted, M4 retired, M5 and M6 added). h046 frozen on p1 (sha256 706a23be…a3c0,
+169 rows, 676 runs, abacus #18783).
+
+## As built
+
+- **src:** p3's diff byte for byte (85 lines, sha256 8350a220…6790, on d4f04a5): ds_term and ds_integ before CAS 044's
+  twin, and in do_dtrig a mark after the parse and one call when CAS 042's form refuses the whole NOT_INTEGRABLE.
+  src/casim.c is identical to p3's, so p3's corpus (16 lines moved) and 12,000 generated sums (1,059 answers, all
+  right) stand for it.
+- **S3:** 299,776 B text, +744 on 1.12.0's 299,032, 32,000 under decision 105's 331,776. No frame moved against 1.12.0's
+  build/s3/casim.su (e7b2c51); new: ds_integ 64, ds_term 64.
+- **Host:** make test all green, 20 tests, 122,350 checks (1.12.0's 122,278 plus ds046's 72). The frame table moved
+  nothing recorded; new: ds_integ 112, ds_term 96, with 1.12.0's three unrecorded ones (do_dtrig 336, dt_defint 128,
+  td_droppos 48) at their sizes.
+- **Tests:** tests/defint_test.c ds046(): 25 is() rows (each also judged by quadrature), 18 refused() rows, and 4 at an
+  arena (is_at, refused_at): `SIN(X)^8+COS(X)^8+X` answering at 8,800 B (M3), `SIN(X)^3×COS(X)+X` at 8,800 and NO_ROOM at
+  2,048, and abacus's M6 pin, `-(A×SIN(X)^2+X^K+X÷K)` from 0.5 to 2 at 2,048 B NOT_INTEGRABLE.
+- **Mutants:** nine in scripts/mutants.py (661 in all). Each was first built as defint_test against its own source
+  (c46/mut): every one red there, the unmutated source green (2,275 checks).
+  - cas046-walk-off (the sum path off): 35 checks failed.
+  - cas046-alone-off (a term CAS 042 can't take joins the group anyway): `X^K-X^K+SIN(X)^2+X` answered.
+  - cas046-sign-off (a CAS 042 term's sign dropped): 7.
+  - cas046-rule2-off (rule 2 not asked of a term): `SIN(X)^3÷SIN(X)+X` from 0.5 to 1 and from 0 to 1.
+  - cas046-neg-sign (M1, the outer minus kept at 1): 3.
+  - cas046-bsub-sign (M2, a minus inside giving -1, not -sign): `-(SIN(X)^3×COS(X)-X)`, `-(X-SIN(X)^3×COS(X))`.
+  - cas046-alone-rewind (M3, the alone-test's room not given back): `SIN(X)^8+COS(X)^8+X` NO_ROOM at 8,800.
+  - cas046-zero-off (M5, no zero-group test): the three zero rows.
+  - cas046-room-stop (M6, p1's stop on room): the pin gives NO_ROOM (5), not NOT_INTEGRABLE, red; on src it is green.
+  The run through scripts/mutants.py itself (make test on each copy; 3 shards of 3, nice 19, under a host claim,
+  04:09:02Z to 04:32:36Z on 2026-11-30): 9 of 9 caught, each by build/defint_test. Peak resident memory summed over the
+  copies' processes, sampled every 5 s: 876,424 KiB (04:10:16Z); /tmp and /dev/shm weren't sampled.
+- **Not this unit:** integrate's same gap (`COS(X)^2+X^2` refused there, answered by defint), for 1.13.0's Not yet; a
+  group inside a sum is one term to the walk (`X-(SIN(X)^3×COS(X)+X^2)` stays NOT_INTEGRABLE); rule 2's whole-subtree
+  match (`2×LN(EXP(SIN(X)^2×COS(X)))+X`).
+
+## Before src
+
+The blueprint (abacus #18735: GO on defint's sum path, p1 and the blueprint before h046 and src), then p3 below. p1 was
+measured on a throwaway prototype over d4f04a5 (1.12.0's code). Its diff is at the end, whole (83 lines, sha256
+79ad2a58…), and p3's after it.
 
 - **Why now:** 1.12.0's notes name it under Not yet (work/release-1.12.0.md): `SIN(X)^3×COS(X)+X` from -1 to 2 is
   NOT_INTEGRABLE in defint, though integrate answers it (`X^2÷2+SIN(X)^4÷4`). defint takes CAS 006's table and CAS 042's

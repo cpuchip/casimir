@@ -423,6 +423,76 @@ static void td045(void)
     refused("LN(-2)×SIN(X)", "0", "1", CASIM_RAD, CASIM_UNDEFINED);
 }
 
+/* CAS 046 (work/046-defint-sum.md): a sum term by term, the table's terms by the table and the rest together by CAS
+   042's form, each first taken alone; any term refused, the whole refused with its code; every term taken, the
+   whole integrand's own checks decide; at an arena, the room's rows (abacus #18778, #18795) */
+static void is_at(const char *f, const char *lo, const char *hi, int angle, size_t cap, const char *want)
+{
+    char out[OUT];
+    casim_status st = defint(f, lo, hi, angle, CASIM_MODEL_35, out, cap);
+    CHECK(st == CASIM_OK && strcmp(out, want) == 0, "defint %s on [%s, %s] (%s) at %zu B: %d \"%s\", want \"%s\"", f, lo,
+          hi, MODE[angle], cap, (int)st, out, want);
+}
+
+static void refused_at(const char *f, const char *lo, const char *hi, int angle, size_t cap, casim_status want)
+{
+    char out[OUT];
+    casim_status st = defint(f, lo, hi, angle, CASIM_MODEL_35, out, cap);
+    CHECK(st == want && out[0] == '\0', "defint %s on [%s, %s] (%s) at %zu B: %d \"%s\", want status %d", f, lo, hi,
+          MODE[angle], cap, (int)st, out, (int)want);
+}
+
+static void ds046(void)
+{
+    is("SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, "-COS(1)^2÷2+COS(1)^4÷4+3÷4");      /* 1.12.0's Not yet */
+    is("SIN(X)^3×COS(X)+X", "-1", "2", CASIM_RAD, "COS(-1)^2÷2-COS(-1)^4÷4-COS(2)^2÷2+COS(2)^4÷4+3÷2");
+    is("SIN(X)^3×COS(X)+X", "0", "90", CASIM_DEG, "45÷π+4050");
+    is("SIN(X)^3×COS(X)+X", "0", "100", CASIM_GRAD, "50÷π+5000");
+    is("X+SIN(X)^3×COS(X)", "0", "1", CASIM_RAD, "-COS(1)^2÷2+COS(1)^4÷4+3÷4");
+    is("SIN(X)^3×COS(X)-X^2", "0", "1", CASIM_RAD, "-COS(1)^2÷2+COS(1)^4÷4-1÷12");
+    is("X-SIN(X)^3×COS(X)", "0", "1", CASIM_RAD, "COS(1)^2÷2-COS(1)^4÷4+1÷4");
+    is("-(SIN(X)^3×COS(X)+X)", "0", "1", CASIM_RAD, "COS(1)^2÷2-COS(1)^4÷4-3÷4");    /* an outer minus (M1) */
+    is("-(SIN(X)^3×COS(X)-X)", "0", "1", CASIM_RAD, "COS(1)^2÷2-COS(1)^4÷4+1÷4");    /* and a minus inside (M2) */
+    is("-(X-SIN(X)^3×COS(X))", "0", "1", CASIM_RAD, "-COS(1)^2÷2+COS(1)^4÷4-1÷4");
+    is("-(-(SIN(X)^3×COS(X)+X))", "0", "1", CASIM_RAD, "-COS(1)^2÷2+COS(1)^4÷4+3÷4");
+    is("COS(X)^2+X^2", "0", "1", CASIM_RAD, "SIN(2)÷4+5÷6");                         /* integrate refuses it */
+    is("SIN(X)^3×COS(X)+X+COS(X)^4", "0", "1", CASIM_RAD, "SIN(2)÷4+SIN(4)÷32-COS(2)÷8+COS(4)÷32+31÷32"); /* together */
+    is("SIN(X)^3×COS(X)+X+SIN(2×X)^2", "0", "1", CASIM_RAD, "-SIN(4)÷8-COS(2)÷8+COS(4)÷32+35÷32");
+    is("SIN(X)^3×COS(X)+EXP(X)", "0", "1", CASIM_RAD, "EXP(1)-COS(1)^2÷2+COS(1)^4÷4-3÷4");
+    is("SIN(X)^3×COS(X)+1÷X", "1", "2", CASIM_RAD, "LN(2)+COS(1)^2÷2-COS(1)^4÷4-COS(2)^2÷2+COS(2)^4÷4");
+    is("SIN(X)^3×COS(X)+K×X", "0", "1", CASIM_RAD, "K÷2-COS(1)^2÷2+COS(1)^4÷4+1÷4");
+    is("A×SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, "A÷4-A×COS(1)^2÷2+A×COS(1)^4÷4+1÷2");
+    is("LN(EXP(SIN(X)))+X^2", "0", "1", CASIM_RAD, "-COS(1)+4÷3");
+    is("SIN(X)^3×COS(X)+X-SIN(X)^3×COS(X)", "0", "1", CASIM_RAD, "1÷2");             /* a zero group (M5) */
+    is("-COS(X)-X^2-COS(X)^4+COS(X)^4", "0", "3", CASIM_GRAD, "-200×SIN(3)÷π-9");
+    is("COS(X)^2-COS(X)^2", "2", "-1", CASIM_RAD, "0");
+    is("LN(EXP(SIN(X)^2))-SIN(X)^2+COS(X)^2", "0", "1", CASIM_RAD, "SIN(2)÷4+1÷2");   /* no table term; rule 2 per term */
+    is("SQRT(K)^2×X+SQRT(K)×SIN(X)^2", "0", "1", CASIM_RAD, "K÷2+SQRT(K)÷2-SQRT(K)×SIN(2)÷4");   /* the answer shows K */
+    is("SIN(X)^2+COS(X)^3", "0", "1", CASIM_RAD, "3×SIN(1)÷4-SIN(2)÷4+SIN(3)÷12+1÷2");   /* CAS 042's whole, as at 1.12.0 */
+    refused("SIN(X)^3×COS(X)+1÷X", "0", "1", CASIM_RAD, CASIM_IMPROPER);             /* each term taken: the whole's checks */
+    refused("1÷X+SIN(X)^3×COS(X)", "-1", "1", CASIM_RAD, CASIM_IMPROPER);
+    refused("SIN(X)^3×COS(X)+TAN(X)", "0", "2", CASIM_RAD, CASIM_IMPROPER);
+    refused("SIN(X)^3×COS(X)+SQRT(-1)×X", "0", "1", CASIM_RAD, CASIM_UNDEFINED);
+    refused("SIN(X)^3×COS(X)+X", "0", "K", CASIM_RAD, CASIM_BAD_ARG);
+    refused("SQRT(K)^2×SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, CASIM_BAD_ARG);      /* K01: a term BAD_ARG alone */
+    refused("SIN(X)^3×COS(X)+SQRT(K)^2×X", "0", "1", CASIM_RAD, CASIM_BAD_ARG);      /* the table's term */
+    refused("K×X+X÷K-X÷K-COS(X)^4", "-1", "2", CASIM_RAD, CASIM_BAD_ARG);            /* K01: conditions that cancel */
+    refused("SIN(X)^3×COS(X)+LN(X)", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);      /* a term neither path takes */
+    refused("LN(X)+SIN(X)^3×COS(X)", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
+    refused("SIN(X)^3×COS(X)+SIN(K×X)", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
+    refused("X×SIN(X)^2+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
+    refused("X^K-X^K+SIN(X)^2+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);        /* X^K alone refused, though it cancels */
+    refused("SIN(X)^3÷SIN(X)+X", "0.5", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);        /* rule 2 on the term */
+    refused("2×LN(EXP(SIN(X)^2×COS(X)))+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);   /* the rule 2 unit's */
+    refused("X-(SIN(X)^3×COS(X)+X^2)", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);    /* a group is one term */
+    refused("SIN(X)^3×COS(X)+X+SIN(X+1)^2", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);   /* two angles in the group */
+    refused("SIN(X)^3×COS(X)+X=1", "0", "1", CASIM_RAD, CASIM_BAD_ARG);
+    is_at("SIN(X)^8+COS(X)^8+X", "0", "1", CASIM_RAD, 8800, "7×SIN(4)÷64+SIN(8)÷512+67÷64");   /* the alone-test's room back (M3) */
+    is_at("SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, 8800, "-COS(1)^2÷2+COS(1)^4÷4+3÷4");
+    refused_at("SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, 2048, CASIM_NO_ROOM);        /* as SIN(X)^3×COS(X) alone */
+    refused_at("-(A×SIN(X)^2+X^K+X÷K)", "0.5", "2", CASIM_RAD, 2048, CASIM_NOT_INTEGRABLE);   /* a later refusal wins (M6) */
+}
+
 int main(void)
 {
     ce_init();
@@ -434,5 +504,6 @@ int main(void)
     visible();
     trig044();
     td045();
+    ds046();
     return check_done();
 }

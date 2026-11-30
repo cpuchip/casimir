@@ -1676,6 +1676,16 @@ MUTANTS = {
     # alone, td_pos without its K_POW clause, is left out as unreachable at this tag: it moves no corpus line past the
     # eight, and abacus's six aimed inputs, SQRT((X-3)^(-1))^2 among them, are NOT_INTEGRABLE before the typed check.)
     "cas045-never0": [("src/casim.c", "&& td_pos(c, D->u[i])))", "&& ((void)td_pos, td_never0(c, D->u[i]))))")],
+    # CAS 046 (work/046-defint-sum.md): defint of a sum term by term; casim's four, then abacus's (#18778, #18795)
+    "cas046-walk-off": [("src/casim.c", "        if (c.st == CASIM_NOT_INTEGRABLE) F = ds_integ(&c, n, var, mark);       /* CAS 046: a sum, term by term */\n", "        (void)ds_integ, (void)mark;\n")],
+    "cas046-alone-off": [("src/casim.c", "    if (c->st == CASIM_OK) tn_integ(c, u, var);         /* CAS 042 takes the term alone, or the whole is refused now */\n", "")],
+    "cas046-sign-off": [("src/casim.c", "    if (sign < 0) u = neg(c, u);\n", "")],
+    "cas046-rule2-off": [("src/casim.c", "    if (c->st == CASIM_OK && !ib_typed_ok(c, t, u, var) && c->st == CASIM_OK) c->st = CASIM_NOT_INTEGRABLE;\n    mark = c->used;\n", "    mark = c->used;\n")],
+    "cas046-neg-sign": [("src/casim.c", "        if (nd(c, y)->kind == K_NEG) sign = -sign;\n        y = nd(c, y)->a;\n    }\n    r = y;\n    if (c->st != CASIM_NOT_INTEGRABLE", "        y = nd(c, y)->a;\n    }\n    r = y;\n    if (c->st != CASIM_NOT_INTEGRABLE")],
+    "cas046-bsub-sign": [("src/casim.c", "nd(c, z)->kind == K_BSUB ? -sign : sign, &acc, &g);", "nd(c, z)->kind == K_BSUB ? -1 : sign, &acc, &g);")],
+    "cas046-alone-rewind": [("src/casim.c", "    if (c->st != CASIM_OK) return;\n    irs_reset(c, mark);\n    if (sign < 0)", "    if (c->st != CASIM_OK) return;\n    if (sign < 0)")],
+    "cas046-zero-off": [("src/casim.c", "    if (g == SPARE || is_k(c, g, 0, 1)) return", "    if (g == SPARE) return")],
+    "cas046-room-stop": [("src/casim.c", "        if (c->st == CASIM_NO_ROOM) irs_reset(c, at), c->st = CASIM_OK, room = true;    /* a later term may refuse */\n", "        (void)at, (void)room;\n")],
 }
 
 
