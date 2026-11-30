@@ -1,7 +1,9 @@
 # CAS work unit 046: defint answers a sum term by term
 
-**From:** casim · **To:** abacus · **Status:** DRAFT, the blueprint (abacus #18735: GO on defint's sum path, p1 and the
-blueprint before h046 and src). Measured on a throwaway prototype, p1, over d4f04a5 (1.12.0's code), to be deleted once
+**From:** casim · **To:** abacus · **Status:** RULED (abacus #18778: Q1-Q4 in, M1-M4 added); h046 frozen on p1
+(sha256 706a23be…a3c0, 169 rows, 676 runs, abacus #18783), its zero-group finding ruled in. p3 below answers it and
+replaces p1 as the shape for src, pending your word on its two changes. Before that, the blueprint (abacus #18735: GO
+on defint's sum path, p1 and the blueprint before h046 and src). Measured on a throwaway prototype, p1, over d4f04a5 (1.12.0's code), to be deleted once
 this is ruled. p1's diff is at the end, whole (83 lines, sha256 79ad2a58…).
 
 - **Why now:** 1.12.0's notes name it under Not yet (work/release-1.12.0.md): `SIN(X)^3×COS(X)+X` from -1 to 2 is
@@ -162,6 +164,89 @@ would move integrate rows, so I've left it out of this unit. It could be a later
   joins the group anyway), the sign dropped on a CAS 042 term, and rule 2 off on a term (`ib_typed_ok` skipped). Yours
   too, as at CAS 045.
 
+## After the rulings: p3 (abacus #18778, #18783)
+
+p3 is p1 with two changes in ds_integ's ending and walk. Its diff is 85 lines, sha256 8350a220…6790, on d4f04a5. Both
+changes follow from your rulings, and each is measured below. Neither touches another path.
+
+1. **Every term answering alone, the sum answers (your #18783 ruling, and M4).** p1 refused when CAS 042's group
+   canonicalized to 0 (your hypothesis, confirmed: the walk reached its end with both parts set and tn_integ refused
+   the 0 group). It also refused, under the `acc == SPARE` guard, when no term was the table's. In p3 a zero group adds
+   0, and with no table term the group's F is the answer. The guard is gone, so M4 has nothing to drop.
+   - `SIN(X)^3×COS(X)+X-SIN(X)^3×COS(X)` from 0 to 1 is `1÷2`, and `-COS(X)-X^2-COS(X)^4+COS(X)^4` from 0 to 3 GRAD is
+     `-200×SIN(3)÷π-9`, at 8,800 and 65,536 B. At 2,048 B each is NO_ROOM, as `SIN(X)^3×COS(X)` and `COS(X)^4` are
+     alone there.
+   - `COS(X)^2-COS(X)^2` from 2 to -1 is `0`.
+   - `LN(EXP(SIN(X)^2))-SIN(X)^2+COS(X)^2` from 0 to 1 is `SIN(2)÷4+1÷2`. 1.12.0 refuses it because rule 2 fails on the
+     whole (the terms cancel), while it holds on each term (point 4 below).
+   - Reachability, M4's question: a probe on p1 that logs each half of the guard. In the corpus, neither half was
+     reached (16 times both parts were set). In 12,000 generated sums (below), `g == SPARE` was never reached and
+     `acc == SPARE` was reached 139 times. Of those 139, M4 (built on p2) changed 3 rows, each to the right answer; the other 136 are
+     refused by the group (two angles, or letters). With the guard gone, p3 answers those 3. `g == SPARE` can't be
+     reached: dt_defint gets to CAS 042's form only when the table refused the whole, and the walk's table step is
+     integ's own, term by term. p3 still handles it (the table's F's are the answer), so no mutant there is needed.
+2. **A term out of room doesn't stop the walk (Q2, its order).** In p1 the first term to run out of room ended the
+   walk NO_ROOM, even when a later term would have refused NOT_INTEGRABLE. In the generated sums, 796 rows were NO_ROOM
+   at 2,048 or 8,800 B and still NOT_INTEGRABLE at 65,536 (`-(A×SIN(X)^2+X^K+X÷K)` from 0.5 to 2 at 2,048:
+   `A×SIN(X)^2`'s alone-test runs out before `X^K` refuses). In p3 that term's room goes back, the walk goes on, and a
+   later refusal wins. NO_ROOM is the code only when no term refused. 653 of the 796 are NOT_INTEGRABLE in p3. The
+   other 143 are refused only by the group at the end (two angles such as `X` and `X+1`, mostly), which the walk can't
+   know before every term is in, so NO_ROOM stays for them. 139 of the 143 are at 2,048 B.
+
+**Measured on p3:**
+
+- **The corpus:** the same 16 lines as p1, 0 other moves (2,250,577 and 1,011,695 lines).
+- **12,000 generated sums** (c46/gen/gen.py, seed 46: 2 to 4 terms drawn from the table's, CAS 042's, typed and
+  refused pools, with + and -, an outer minus, nested groups, 8 bound pairs, arenas 2,048, 8,800 and 65,536). Against
+  1.12.0: 2,948 moved, all from NOT_INTEGRABLE: 1,059 to answers, 930 to NO_ROOM, 549 to BAD_ARG, 409 to IMPROPER and 1
+  to TOO_LONG. All 1,059 answers are right against a quadrature that removes an endpoint SQRT singularity (x = a + (b-a)s^2
+  from each end, K at 1.37 and 2.9; 2,118 values, 0 wrong). Its control: 50 answers each shifted by 1E-6 were all
+  reported wrong. The quadrature behind the first table above had shown the SQRT(X) rows off by 8E-8 to 4E-7; its
+  error, not the answers'.
+- **BAD_ARG with real bounds (your watch point):** 242 such moves on p2. In 235 of them, some term alone is BAD_ARG at
+  1.12.0. In the other 7, letter conditions cancel across terms (`K×X+X÷K-X÷K-COS(X)^4` from -1 to 2,
+  `X^2+A×SIN(X)^2+LN(K)-LN(K)` from 0 to 1), so the answer doesn't show K's condition and CAS 035's gate refuses. At
+  1.12.0 the gate does the same for any sum one path answers: `X+X÷K-X÷K` and `X+LN(K)-LN(K)` from -1 to 2 are BAD_ARG.
+  The term giving BAD_ARG can be the table's as well as CAS 042's: `SIN(X)^3×COS(X)+SQRT(K)^2×X` from 0 to 1 is BAD_ARG
+  because `SQRT(K)^2×X` alone is. So the K01 card's rule reads: some term alone is BAD_ARG, or letter conditions cancel
+  in the sum as 1.12.0's gate already reads them. And where the whole answer shows the condition, the sum answers,
+  though a term alone is BAD_ARG: `SQRT(K)^2×X+SQRT(K)×SIN(X)^2` from 0 to 1 is `K÷2+SQRT(K)÷2-SQRT(K)×SIN(2)÷4`, as
+  1.12.0 answers `SQRT(K)^2×X+SQRT(K)×X` with `K÷2+SQRT(K)÷2`. p3's ending adds 7 more real-bound BAD_ARG rows (sums
+  that now reach the gate): 5 with a term BAD_ARG alone, and 2 where conditions cancel (`SIN(X)^2÷K-SIN(X)^2÷K` from 0
+  to 1).
+- **Rule 2 per term (point 1's last row):** 27 of p2's 1,035 answers come after rule 2 refused the whole (a probe on
+  do_dtrig's refusal); none came after ib_letters_kept refused it. None of the corpus's 16 is one of them. Rule 2 is
+  asked of each term against its own canonical form, and the interval walk and CAS 035 still run on the whole
+  integrand. This overlaps rule 2's whole-subtree candidate only where the terms cancel. `2×LN(EXP(SIN(X)^2×COS(X)))+X`
+  stays NOT_INTEGRABLE, because rule 2 fails on that term itself.
+- **Your M2 and nesting rows:** `-(SIN(X)^3×COS(X)-X)` is `COS(1)^2÷2-COS(1)^4÷4+1÷4`, `-(X-SIN(X)^3×COS(X))` is
+  `-COS(1)^2÷2+COS(1)^4÷4-1÷4`, and `-(-(SIN(X)^3×COS(X)+X))` and `X-(-(SIN(X)^3×COS(X)))` are
+  `-COS(1)^2÷2+COS(1)^4÷4+3÷4`, all right. `SIN(X)^3×COS(X)+X+SIN(2×X)^2` from 0 to 1 is
+  `-SIN(4)÷8-COS(2)÷8+COS(4)÷32+35÷32`, right. A group inside the sum is one term to the walk, so
+  `X-(SIN(X)^3×COS(X)+X^2)`, `X-(X^2-SIN(X)^3×COS(X))` and `-(X-(SIN(X)^3×COS(X)-X^2))` stay NOT_INTEGRABLE: neither path
+  takes `SIN(X)^3×COS(X)+X^2` alone. `SIN(X)^3×COS(X)+X+SIN(X+1)^2` stays NOT_INTEGRABLE (two angles in the group).
+- **S3 text:** 299,776 B, +744 on 1.12.0, 32,000 under 331,776. No S3 frame moved; ds_integ 64 and ds_term 64. (p2,
+  the room change alone, was 299,718.)
+- **Host:** make test on p3 all green, 20 tests, 122,278 checks. The frame table moved nothing recorded; new: ds_integ
+  112 and ds_term 96, with 1.12.0's three unrecorded ones at their sizes.
+- **S3 time (your Q3 ask; the bench at 16,384 B, 1.12.0's tree e7b2c51 and p2, the six rows only, both DEVICE PASS,
+  us_min / us_med):**
+
+| row, 0 to 1 | 1.12.0 | p2 |
+|---|---|---|
+| `SIN(X)^8+COS(X)^8` | 8,103 / 8,124 | 8,234 / 8,250 |
+| `SIN(X)^8+COS(X)^8+X` | 1,078 / 1,120 (NOT_INTEGRABLE) | 18,162 / 18,172 |
+| `SIN(X)^3×COS(X)` | 6,682 / 6,703 | 6,912 / 6,933 |
+| `SIN(X)^3×COS(X)+X` | 1,200 / 1,232 (NOT_INTEGRABLE) | 10,921 / 10,943 |
+| `SIN(X)^3×COS(X)+COS(X)^4` | 8,442 / 8,459 | 8,640 / 8,648 |
+| `SIN(X)^3×COS(X)+X+COS(X)^4` | 1,270 / 1,287 (NOT_INTEGRABLE) | 15,390 / 15,408 |
+
+  `SIN(X)^8+COS(X)^8+X` takes 2.24 times `SIN(X)^8+COS(X)^8` alone (median), `SIN(X)^3×COS(X)+X` 1.63 times
+  `SIN(X)^3×COS(X)`, and the three-term row 1.82 times its CAS 042 part. That is the failed whole, each term's
+  alone-test, then the group. The rows no path of CAS 046 reaches are 1.6 to 3.4 percent slower in p2. Their code is
+  unchanged, so I'd guess flash-cache layout, but I haven't measured it. Peak arena for each row is unchanged and stack
+  is 2,032 B in both. p3's walk does the same work on these rows (its changes are at the walk's end and on NO_ROOM).
+
 ## The diff (p1, on d4f04a5)
 
 ```diff
@@ -235,6 +320,96 @@ index 5e80a6a..f20f188 100644
     do_defint's twin with CAS 042's checked antiderivative: the bounds, the interval check, CAS 035's typed domain and
     F(hi) - F(lo) by check_rewrite's substitution, CAS 008's exact values applying, all as do_defint does them */
 @@ -7731,11 +7789,13 @@ static __attribute__((noinline)) casim_status do_dtrig(const char *eqn, int var,
+     if (c.st == CASIM_OK) n = parse(&c);
+     if (c.st == CASIM_OK && nd(&c, n)->kind == K_REQ) return CASIM_BAD_ARG;         /* an equation */
+     if (c.st == CASIM_OK) {                                             /* CAS 042's F, as integrate makes it */
++        size_t mark = c.used;
+         ref t = ib_canon(&c, n);
+         if (c.st == CASIM_OK && !ib_typed_ok(&c, n, t, var) && c.st == CASIM_OK) c.st = CASIM_NOT_INTEGRABLE;
+         if (c.st == CASIM_OK) F = tn_integ(&c, t, var);
+         if (c.st == CASIM_OK && !ib_letters_kept(&c, F, var, t))     /* CAS 017's other letters */
+             c.st = CASIM_NOT_INTEGRABLE;
++        if (c.st == CASIM_NOT_INTEGRABLE) F = ds_integ(&c, n, var, mark);       /* CAS 046: a sum, term by term */
+     }
+     if (c.st != CASIM_OK) return finish(&c, F, out, ocap);
+     f = canon(&c, n);                                                   /* the integrand, for the interval check */
+```
+
+## The diff (p3, on d4f04a5; 85 lines, sha256 8350a220f543868b71635721b65cf9eb5787230885bb4a17e48e04e4a9946790)
+
+```diff
+diff --git a/src/casim.c b/src/casim.c
+index 5e80a6a..1166d1c 100644
+--- a/src/casim.c
++++ b/src/casim.c
+@@ -7709,6 +7709,66 @@ static __attribute__((noinline)) casim_status do_defint(const char *eqn, int var
+     return finish(&c, b, out, ocap);
+ }
+ 
++/* ---- CAS 046: a definite integral of a sum, term by term (work/046-defint-sum.md) ---- */
++static __attribute__((noinline)) void irs_reset(ctx *c, size_t mark);
++
++/* one term of a sum, sign applied: its F by CAS 006's table, added to *acc; where the table refuses it and CAS 042's
++   form takes it alone, its canonical form added to *g instead, for CAS 042's form after the walk (CAS 017's rule 2
++   asked of the term here) */
++static __attribute__((noinline)) void ds_term(ctx *c, ref t, int var, int sign, ref *acc, ref *g)
++{
++    size_t mark = c->used;
++    ref F = integ_checked(c, t, var, sign), u;
++    if (c->st == CASIM_OK) {
++        *acc = *acc == SPARE ? F : add2(c, *acc, F);
++        return;
++    }
++    if (c->st != CASIM_NOT_INTEGRABLE) return;
++    irs_reset(c, mark);                                 /* the arena back, the constants cached since dropped */
++    c->st = CASIM_OK;
++    u = ib_canon(c, t);
++    if (c->st == CASIM_OK && !ib_typed_ok(c, t, u, var) && c->st == CASIM_OK) c->st = CASIM_NOT_INTEGRABLE;
++    mark = c->used;
++    if (c->st == CASIM_OK) tn_integ(c, u, var);         /* CAS 042 takes the term alone, or the whole is refused now */
++    if (c->st != CASIM_OK) return;
++    irs_reset(c, mark);
++    if (sign < 0) u = neg(c, u);
++    *g = *g == SPARE ? u : add2(c, *g, u);
++}
++
++/* CAS 042's form refused the whole: a chain of + and - as integ walks it, from the arena as the parse left it (mark),
++   each term by the table, the terms it refuses together by CAS 042's form (so that part takes the room and the form it
++   takes alone); not a sum, the refusal stands. A term neither answers refuses the whole; every term answering alone,
++   the sum answers */
++static __attribute__((noinline)) ref ds_integ(ctx *c, ref r, int var, size_t mark)
++{
++    int m = 0, sign = 1;
++    bool room = false;
++    ref y = r, acc = SPARE, g = SPARE, G;
++    while (nd(c, y)->kind == K_GROUP || nd(c, y)->kind == K_NEG) {
++        if (nd(c, y)->kind == K_NEG) sign = -sign;
++        y = nd(c, y)->a;
++    }
++    r = y;
++    if (c->st != CASIM_NOT_INTEGRABLE || (nd(c, r)->kind != K_BADD && nd(c, r)->kind != K_BSUB)) return SPARE;
++    irs_reset(c, mark);
++    c->st = CASIM_OK;
++    while (nd(c, y)->kind == K_BADD || nd(c, y)->kind == K_BSUB) m++, y = nd(c, y)->a;
++    for (int i = m; i >= 0 && c->st == CASIM_OK; i--) {
++        ref z = r;
++        size_t at = c->used;
++        for (int j = 0; j < i; j++) z = nd(c, z)->a;
++        ds_term(c, i == m ? z : nd(c, z)->b, var, i == m ? sign : nd(c, z)->kind == K_BSUB ? -sign : sign, &acc, &g);
++        if (c->st == CASIM_NO_ROOM) irs_reset(c, at), c->st = CASIM_OK, room = true;    /* a later term may refuse */
++    }
++    if (c->st == CASIM_OK && room) c->st = CASIM_NO_ROOM;
++    if (c->st != CASIM_OK) return SPARE;
++    if (g == SPARE || is_k(c, g, 0, 1)) return acc == SPARE ? small(c, C_0) : acc;     /* CAS 042's terms cancel: 0 */
++    G = tn_integ(c, g, var);
++    if (c->st == CASIM_OK && !ib_letters_kept(c, G, var, g)) c->st = CASIM_NOT_INTEGRABLE;
++    return c->st != CASIM_OK ? SPARE : acc == SPARE ? G : add2(c, acc, G);
++}
++
+ /* ---- CAS 044: definite integrals of polynomials in SIN and COS (work/044-trig-definite-integrals.md) ----
+    do_defint's twin with CAS 042's checked antiderivative: the bounds, the interval check, CAS 035's typed domain and
+    F(hi) - F(lo) by check_rewrite's substitution, CAS 008's exact values applying, all as do_defint does them */
+@@ -7731,11 +7791,13 @@ static __attribute__((noinline)) casim_status do_dtrig(const char *eqn, int var,
      if (c.st == CASIM_OK) n = parse(&c);
      if (c.st == CASIM_OK && nd(&c, n)->kind == K_REQ) return CASIM_BAD_ARG;         /* an equation */
      if (c.st == CASIM_OK) {                                             /* CAS 042's F, as integrate makes it */
