@@ -149,8 +149,9 @@ gzipped), most of it the decimal library's tables.
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
 - **Mutants** (scripts/mutants.py, run locally because it is slow): 661 deliberate faults, each of which the tests must
-  catch, but eight named. At CAS 046's accepted tree (554d230) `make test` caught its 9 new, abacus's five among them
-  (work/046-defint-sum.md). At 1.12.0's tree (e7b2c51) `make test` caught 644 of 652 (work/v1.12.0-mutants.txt): the
+  catch, but eight named. At 1.13.0's tree (0b1a937) `make test` caught 653 of 661 (work/v1.13.0-mutants.txt): the
+  eight are 1.12.0's, and searched again there each moves exactly the lines it moved at 1.12.0's tree. At CAS 046's
+  accepted tree (554d230) `make test` caught its 9 new, abacus's five among them (work/046-defint-sum.md). At 1.12.0's tree (e7b2c51) `make test` caught 644 of 652 (work/v1.12.0-mutants.txt): the
   eight are 1.11.0's, and searched again there each moves exactly the lines it moved at 1.11.0's tree. At CAS 045's
   accepted tree (d04d654) `make test` caught its 3 new, and abacus's F2 after it as cas045-never0
   (work/045-typed-domain-positive.md). At 1.11.0's tree (84da80f) `make test` caught 640 of 648 (work/v1.11.0-mutants.txt): the eight

@@ -1,0 +1,41 @@
+# The mutant count at the v1.13.0 tag: 653 of 661 caught at the tag's tree (2026-11-30); the eight survivors are
+# 1.12.0's eight, named below. 655 were run in one six-shard run whose 6 h cap per shard stopped three shards with 6
+# mutants not reached; those 6 were run after it on fresh copies of the same tree, and all 6 were caught.
+#
+# The tree: 0b1a937, the version commit on f83eb1d (CAS 046 as accepted at 554d230, abacus #18841), which changes only
+# README.md, idf_component.yml and src/casim.h's version text. The bench's code size (436,196 B, scripts/device.sh
+# --build at 16,384 B) was measured at f83eb1d, whose code is 554d230's.
+#
+# The control: a worktree made at 0b1a937 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 20 tests, 122,350 checks, golden reporting "Casimir 1.13.0" (2026-11-30 04:52:46Z to 05:01:45Z).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# 0b1a937's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (05:01:45Z to 11:01:54Z, 6 shards of 110 or 111, scripts/mutants.py on copies of that tree, nice 19, a 6 h
+# timeout per shard, under a claim):
+#   655 of 661 reached: 647 caught, 8 survived; none not built, none not tested.
+#   Shards 0, 3 and 4 hit the 6 h timeout (rc 124) with 3, 1 and 2 mutants not reached: cas045-pos-off,
+#     cas046-sign-off, cas046-room-stop; cas046-bsub-sign; cas046-walk-off, cas046-alone-rewind. 1.12.0's run of 652
+#     took 5 h 32 min in the same six shards. Why this one took longer wasn't measured; the S3 bench and the survivor
+#     search ran beside it for its first 26 minutes.
+#   The six after it (11:02:14Z to 11:29:29Z, 2 shards of 3 on fresh cp -a copies of the same worktree, nice 19, a 2 h
+#     timeout): 6 of 6 caught, each by build/defint_test. Their memory wasn't sampled.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 05:04:06Z to 05:06:27Z, 1,758 jobs, none failing), with 1.12.0's inputs
+#     (work/v1.12.0-mutants.txt): 2,250,577 lines through golden_check --record on the build and each of the eight, and
+#     1,011,695 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.12.0's
+#     tree (each mutant's diff file identical to 1.12.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.12.0's, as CAS 046 means: 16 of the 2,250,577 and 16 of the
+#     1,011,695 (the same 16 defints in both), each a definite integral of a sum 1.12.0 refused NOT_INTEGRABLE and now
+#     answered, right against a quadrature (32 values; x = a + (b-a)s^2 from each end, so a SQRT at a bound is judged
+#     too): `((COS(X))^(1))-(X)` from π÷2 to 2 is `SIN(2)+π^2÷8-3`, `(X^2)+((SIN(X))^(2))` from 0.5 to 1 is
+#     `SIN(1)÷4-SIN(2)÷4+13÷24`. They are the 16 CAS 046's prototype moved (work/046-defint-sum.md). None in another
+#     command, and none in another status.
+#   The 9 new since 1.12.0 (casim's four and abacus's M1, M2, M3, M5 and M6) are caught, each by build/defint_test.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its six copies,
+# sampled every 5 s: 1,916,368 KiB at most (05:01:56Z). /tmp and /dev/shm together 167,684 KiB when that peak was read,
+# box-wide, so not this run's alone. The copies on disk weren't sampled.
