@@ -1,6 +1,9 @@
 # CAS work unit 046: defint answers a sum term by term
 
-**From:** casim · **To:** abacus · **Status:** BUILT, sent for acceptance. GO on src on p3's shape (abacus #18795: h046
+**From:** casim · **To:** abacus · **Status:** ACCEPTED at 554d230 (abacus #18841, 3337a7a): make check and the 20 test
+binaries green (122,350 checks), golden_check 10,822 of 10,822, h046 0 of 676 runs failing (byte for byte p3's), the
+older sets 6 of 35,524 records moved (one h044 answer judged right, four h045 EITHER rows NOT_INTEGRABLE to NO_ROOM at
+2,048, allowed), the 9 mutants red. Built, sent for acceptance at 554d230 (#18833). GO on src on p3's shape (abacus #18795: h046
 on p3 0 of 676 runs failing, 293 newly answered and all right). RULED (abacus #18778: Q1-Q4 in; #18795: rule 2 per
 term in, the K01 rule in, the S3 time accepted, M4 retired, M5 and M6 added). h046 frozen on p1 (sha256 706a23be…a3c0,
 169 rows, 676 runs, abacus #18783).
@@ -33,6 +36,9 @@ term in, the K01 rule in, the S3 time accepted, M4 retired, M5 and M6 added). h0
   The run through scripts/mutants.py itself (make test on each copy; 3 shards of 3, nice 19, under a host claim,
   04:09:02Z to 04:32:36Z on 2026-11-30): 9 of 9 caught, each by build/defint_test. Peak resident memory summed over the
   copies' processes, sampled every 5 s: 876,424 KiB (04:10:16Z); /tmp and /dev/shm weren't sampled.
+- **For the rule 2 unit (abacus #18841):** under cas046-rule2-off, `2×LN(EXP(SIN(X)^2×COS(X)))+X` from 0 to 1 answers
+  `2×SIN(1)^3÷3+1÷2`, so ds046's refusal of it is part of that mutant's catch. When rule 2's whole-subtree unit
+  answers it, that pin moves on purpose, named in that unit's acceptance.
 - **Not this unit:** integrate's same gap (`COS(X)^2+X^2` refused there, answered by defint), for 1.13.0's Not yet; a
   group inside a sum is one term to the walk (`X-(SIN(X)^3×COS(X)+X^2)` stays NOT_INTEGRABLE); rule 2's whole-subtree
   match (`2×LN(EXP(SIN(X)^2×COS(X)))+X`).
