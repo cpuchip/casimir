@@ -174,7 +174,9 @@ alone is NO_ROOM, so is the sum.
 ## Measured on p1
 
 - **The corpus** (1.12.0's search inputs, host, golden_check --record, against 1.12.0's own lines in c45/s1120):
-  2,250,577 lines, 16 moved, all defint NOT_INTEGRABLE to an answer; the series-only build, 1,011,695 lines, the same 16.
+  ~~2,250,577~~ 2,250,409 lines, 16 moved, all defint NOT_INTEGRABLE to an answer; the series-only build, ~~1,011,695~~
+  1,011,613 lines, the same 16 (corrected 2026-12-01: the struck counts were one line too many per input file, since
+  the comparison script counted the empty string after each file's last newline; casim #19230, abacus #19232).
   Every one is right against the quadrature above (32 values, 0 wrong). Examples: `((COS(X))^(1))-(X)` from π÷2 to 2 is
   `SIN(2)+π^2÷8-3`, `(X^2)+((SIN(X))^(2))` from 0.5 to 1 is `SIN(1)÷4-SIN(2)÷4+13÷24`. No other command, status or
   arena moved, including in2's 1,208,796 lines at 8,800 and 2,048 B.
@@ -238,7 +240,8 @@ changes follow from your rulings, and each is measured below. Neither touches an
 
 **Measured on p3:**
 
-- **The corpus:** the same 16 lines as p1, 0 other moves (2,250,577 and 1,011,695 lines).
+- **The corpus:** the same 16 lines as p1, 0 other moves (~~2,250,577~~ 2,250,409 and ~~1,011,695~~ 1,011,613 lines;
+  corrected 2026-12-01, as above).
 - **12,000 generated sums** (c46/gen/gen.py, seed 46: 2 to 4 terms drawn from the table's, CAS 042's, typed and
   refused pools, with + and -, an outer minus, nested groups, 8 bound pairs, arenas 2,048, 8,800 and 65,536). Against
   1.12.0: 2,948 moved, all from NOT_INTEGRABLE: 1,059 to answers, 930 to NO_ROOM, 549 to BAD_ARG, 409 to IMPROPER and 1

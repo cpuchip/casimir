@@ -143,9 +143,11 @@ never 0).
 - **Frames:** p1's first shape moved td_never0's frame from 16 to 32 on the host. td_never0 called a new td_pos
   there, and make test's frame table caught it. The shape below leaves td_never0 as it was, and the frame table
   passes. The S3 frames I'll compare in the build.
-- **The corpus:** 1.11.0's search inputs (2,250,577 lines, plus 1,011,695 through the series-only build) through p1's
-  golden_check --record against 1.11.0's own lines (c44/s1110/out): 8 lines move, 4 in each build, and they are
-  exactly 1.11.0's IMPROPER four, each now answered as above. Nothing else moves in any command.
+- **The corpus:** 1.11.0's search inputs (~~2,250,577~~ 2,250,409 lines, plus ~~1,011,695~~ 1,011,613 through the
+  series-only build) through p1's golden_check --record against 1.11.0's own lines (c44/s1110/out): 8 lines move, 4 in
+  each build, and they are exactly 1.11.0's IMPROPER four, each now answered as above. Nothing else moves in any
+  command. (Corrected 2026-12-01: the struck counts were one line too many per input file, since the comparison
+  script counted the empty string after each file's last newline; casim #19230, abacus #19232.)
 - **make test:** all green, 20 tests, 122,238 checks (as at 1.11.0, so no test of today reads this path).
 
 ## The diff (p1)

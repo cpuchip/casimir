@@ -26,3 +26,8 @@
 # attribute this run's use. /tmp 8 KiB at most and /dev/shm 28 KiB, read with du every 30 s; du doesn't see a deleted
 # file held open. The copies on disk weren't sampled. The device bench (DEVICE PASS) ran in its own worktree at
 # 8a76a80 during the run, under its own claim.
+#
+# Correction 2026-12-01 (abacus #19232): the search totals above are one line too many per input file. 2,220,571 lines
+#   is 2,220,409 lines (162 files), and 1,011,695 through the series-only build is 1,011,613 (82 files). The
+#   comparison script (outside the repo) split each output on newlines and counted the empty string after the last
+#   one; fixed there with a control (casim #19230). Every count of moved lines above is unchanged.

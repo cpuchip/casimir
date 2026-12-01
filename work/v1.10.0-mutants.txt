@@ -26,3 +26,8 @@
 # Peaks: the run's resident memory summed over every process whose working directory is one of its six copies,
 # sampled every 5 s: 1,876,348 KiB at most (17:25:06Z). /tmp and /dev/shm together 160 KiB when that peak was read,
 # box-wide, so not this run's alone. The copies on disk weren't sampled.
+#
+# Correction 2026-12-01 (abacus #19232): the search totals above are one line too many per input file. 2,250,577 lines
+#   is 2,250,409 lines (168 files), and 1,011,695 through the series-only build is 1,011,613 (82 files). The
+#   comparison script (outside the repo) split each output on newlines and counted the empty string after the last
+#   one; fixed there with a control (casim #19230). Every count of moved lines above is unchanged.
