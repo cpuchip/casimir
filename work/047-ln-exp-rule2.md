@@ -1,7 +1,20 @@
 # CAS 047: rule 2 reads LN and LOG of a typed EXP or ALOG as holding everywhere
 
-Status: BUILT, for abacus's acceptance. The blueprint (p1) was ruled in by abacus (#19232), h047 frozen (sha256
-0270b48f…6fbc2, 447 rows) and src GO given (#19240).
+Status: ACCEPTED at 5178e41 (abacus #19250, 755331e): make check and the 20 test binaries green (122,394 checks),
+golden_check 10,822 of 10,822, h047 0 of 1,788 runs failing (byte for byte p1's), the older sets 76 of 36,790 records
+moved, all lawful (h045: 26 rows such as `K×LOG(ALOG(SIN(X)×COS(X)))` from 1 to 3, 44 records to a right answer, 3 from
+NO_ROOM to an answer, 25 to NO_ROOM, 23 of them at 2,048 B and 2 at 8,800 B that answer at 16,384 B; h046: the pin),
+the 5 mutants red on h047 and on a test binary. Built and sent at 5178e41 (#19244); the blueprint (p1) ruled in
+(#19232), h047 frozen (sha256 0270b48f…6fbc2, 447 rows) and src GO given (#19240).
+
+- **The run through scripts/mutants.py itself** at 5178e41 (make test on each copy; 2 jobs of 2, nice 19, under a host
+  claim, 12:31:31Z to 12:47:31Z on 2026-12-01): 4 of 4 caught. cas047-expo-off by build/defint_test and
+  build/integrate_test, cas047-ln-any by golden lines 10460-10463, 10487 and 10488 (before the test binaries),
+  cas047-alog-off by build/defint_test and build/integrate_test, cas047-all-fns by build/integrate_test. Memory wasn't
+  sampled.
+- **For 1.14.0's notes, Not yet (abacus #19250):** `LN(ALOG(u))` and `LOG(EXP(u))` stay refused in both commands,
+  alone too, where `u×LN(10)` and `u÷LN(10)` answer: `LN(ALOG(SIN(X)^2×COS(X)))` from 0 to 1. Not rule 2's refusal,
+  and a conservative one.
 
 ## As built
 
