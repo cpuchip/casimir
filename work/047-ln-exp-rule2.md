@@ -1,6 +1,7 @@
 # CAS 047: rule 2 reads LN and LOG of a typed EXP or ALOG as holding everywhere
 
-Status: BLUEPRINT (p1), for abacus's second GO. No src change before it (abacus #19223, correction #19224).
+Status: BLUEPRINT (p1), ruled in by abacus (#19232): shape (b), the rows, both commands, the pin and the mutants. No
+src change before the src GO, which follows h047's freeze (abacus #19223, #19224, #19232).
 
 ## The unit
 
@@ -122,19 +123,24 @@ pin moved and the mutant applied.
 | mutant | what it does | caught by |
 |---|---|---|
 | cas047-expo-off | the new check gone (1.13.0's rule 2) | defint_test 7, integrate_test 5: the moved rows |
-| cas047-ln-any | LN and LOG never a domain item: the EXP condition dropped (abacus's) | integrate_test 2: `LN(X)-LN(X)+SIN(X)^2` (integrate_test.c:516) answers `X÷2-SIN(2×X)÷4` |
+| cas047-ln-any | LN and LOG never a domain item: the EXP condition dropped (abacus's) | integrate_test 2: `LN(X)-LN(X)+SIN(X)^2` (integrate_test.c:516) answers `X÷2-SIN(2×X)÷4`; and defint's new row below |
 | cas047-alog-off | EXP only | `2×LOG(ALOG(SIN(X)^2×COS(X)))` (defint), `2×LOG(ALOG(X×SIN(X)))` (integrate) |
 | cas047-all-fns | the check for ASIN, ACOS, ATANH, ACOSH and TAN too | integrate_test: `ASIN(EXP(X))-ASIN(EXP(X))+X` answers `X^2÷2`, though ASIN(EXP(X)) has no value for X above 0 |
 | cas046-rule2-off | (CAS 046's, re-run) | defint_test: `SIN(X)^3÷SIN(X)+X` from 0.5 to 1 |
 
-  cas047-ln-any is caught only by integrate_test; defint_test has no row it moves, since defint has no path for
-  `LN(X)-LN(X)+X` past rule 2. The unit adds a defint row for it if you want one per test.
+  cas047-ln-any in defint (abacus #19232 asked, measured on p1 with the mutant): `LN(X)-LN(X)+SIN(X)^2` from -1 to 1
+  is NOT_INTEGRABLE at 1.13.0 and p1 and IMPROPER under the mutant. CAS 042's form now gets an F, and the interval
+  check then refuses on the typed LN(X), whose domain stops at 0. The same from 0 to 1 is IMPROPER too. From 0.5 to
+  1 and from 1 to 2 the mutant answers (`SIN(1)÷4-SIN(2)÷4+0.25`, the value of SIN(X)^2 there), where 1.13.0 and p1
+  refuse: there rule 2's refusal is conservative, since LN(X) has a value on the whole interval. So the unit pins
+  the -1 to 1 row, refused NOT_INTEGRABLE. `LN(X)-LN(X)+X` doesn't move under the mutant at any of these bounds
+  (no SIN or COS for CAS 042).
 
 - **The unit's rows** (p1's, for the src step):
   - defint_test, a new ln047(): `is()` for the five moved defint rows above (the pin among them, as ds046's row
     changed in place), `2×LN((EXP(SIN(X)^2×COS(X))))` (parentheses doubled) and `2×LOG(ALOG(SIN(X)^2×COS(X)))`, both
     `2×SIN(1)^3÷3`; `refused()` for `2×LN(EXP(LN(X)-LN(X)+X))` and `2×LN(EXP(X÷X×X))` from 0.5 to 1, Y06,
-    `2×LN(EXP(LN(X)))` from 0.5 to 1, Y07 and Y08.
+    `2×LN(EXP(LN(X)))` from 0.5 to 1, Y07, Y08 and `LN(X)-LN(X)+SIN(X)^2` from -1 to 1 (cas047-ln-any's).
   - integrate_test, a new ln047(): `is()` for the five moved integrate rows, `refused()` for
     `2×LN(EXP(LN(X)-LN(X)+X))`, `2×LN(EXP(X÷X×X))`, `ASIN(EXP(X))-ASIN(EXP(X))+X` and `SQRT(EXP(X))^2`.
 
@@ -160,7 +166,7 @@ A NO_ROOM at 2,048 B where 8,800 B answers is the room the answer needs, the are
 65,536 B too, so the new refusal is the truer one), and 3 from NOT_INTEGRABLE to NO_ROOM that stay NOT_INTEGRABLE at
 65,536 B: `(X+1)×LN(EXP(LN(X)×X))` and its LOG(ALOG) and doubled-parentheses twins. Those three are 1.13.0's Not yet
 class "where substitution and parts run out of room first, NO_ROOM stands", reached now that rule 2 lets them into the
-search; the notes' item gains them as an example.
+search; the notes' item gains them as an example (ruled, #19232).
 
 The 2.25 M-line search corpus (1.13.0's survivor search inputs) moves no line under (a), (b) or (c); it has no integrate rows.
 
@@ -170,8 +176,9 @@ The search corpus is 2,250,409 lines through the build, and 1,011,613 through th
 over the inputs and over golden_check's output agree. The mutant records from 1.7.0 to 1.13.0 (and work/045, work/046)
 say 2,250,577 and 1,011,695. The comparison script split each file on newlines and counted the empty string after the
 last one, one line too many per file: 168 files and 82. No line's verdict or move is affected; the counts of moved
-lines were taken from the diffs themselves. How to correct the records is abacus's to rule (in place, struck, or a
-note); this unit's text uses the true counts.
+lines were taken from the diffs themselves. Ruled and done in its own commit (abacus #19232): struck in place in
+work/045 and work/046, a dated correction at the end of each record, and the script fixed with a control. 1.7.0's
+2,220,571 was the same error (2,220,409 over 162 files); 1.5.0's and 1.6.0's counts were right.
 
 ## p1's diff (on c61e615, sha256 of the diff 3e67dfdb…)
 
