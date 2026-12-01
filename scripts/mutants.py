@@ -1686,6 +1686,12 @@ MUTANTS = {
     "cas046-alone-rewind": [("src/casim.c", "    if (c->st != CASIM_OK) return;\n    irs_reset(c, mark);\n    if (sign < 0)", "    if (c->st != CASIM_OK) return;\n    if (sign < 0)")],
     "cas046-zero-off": [("src/casim.c", "    if (g == SPARE || is_k(c, g, 0, 1)) return", "    if (g == SPARE) return")],
     "cas046-room-stop": [("src/casim.c", "        if (c->st == CASIM_NO_ROOM) irs_reset(c, at), c->st = CASIM_OK, room = true;    /* a later term may refuse */\n", "        (void)at, (void)room;\n")],
+    # CAS 047 (work/047-ln-exp-rule2.md): LN and LOG of a typed EXP or ALOG hold everywhere. ln-any is abacus's (the EXP
+    # condition dropped); all-fns gives ASIN, ACOS, ATANH, ACOSH and TAN the exemption too.
+    "cas047-expo-off": [("src/casim.c", "            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n", "            (void)ib_expo;\n")],
+    "cas047-ln-any": [("src/casim.c", "            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n", "            if (ib_expo(c, x->a) || 1) return true;\n")],
+    "cas047-alog-off": [("src/casim.c", "(y->id == F_EXP || y->id == F_ALOG);", "(y->id == F_EXP);")],
+    "cas047-all-fns": [("src/casim.c", "        case F_LN: case F_LOG:\n            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n            /* fall through */\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n", "        case F_LN: case F_LOG:\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n            if (ib_expo(c, x->a)) return true;\n")],
 }
 
 

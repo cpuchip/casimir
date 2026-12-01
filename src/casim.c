@@ -12703,6 +12703,14 @@ static bool ib_holds(ctx *c, ref t, ref s, bool pow)
     return h;
 }
 
+/* CAS 047: an argument typed EXP(v) or ALOG(v) is above 0 wherever it has a value, and v's own items are
+   ib_typed_ok's to check (it walks into the argument) */
+static bool ib_expo(ctx *c, ref a)
+{
+    const node *y = nd(c, a);
+    return y->kind == K_RFN && (y->id == F_EXP || y->id == F_ALOG);
+}
+
 /* rule 2: a typed function that limits var's domain (LN, LOG, ASIN, ACOS, ATANH, ACOSH; TAN's poles), or SQRT or a power
    that isn't a whole number, must still be in t: canon drops LN(X)-LN(X), 0×LN(X), EXP(LN(X)), TAN(X)^0 and
    X^(-A)×X^A, and the answer would have a value where the integrand has none */
@@ -12713,7 +12721,10 @@ static bool ib_domain_kept(ctx *c, ref r, ref t, int var)
     if (x->kind == K_RFN && raw_has_var(c, x->a, var) && contains(c, ib_canon(c, x->a), var)) {
         x = nd(c, r);
         switch (x->id) {
-        case F_LN: case F_LOG: case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:
+        case F_LN: case F_LOG:
+            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */
+            /* fall through */
+        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:
             return ib_holds(c, t, ib_canon(c, r), false);
         case F_SQRT: return ib_holds(c, t, ib_canon(c, x->a), true) || ib_holds(c, t, ib_canon(c, r), false);
         default: return true;

@@ -483,7 +483,7 @@ static void ds046(void)
     refused("X×SIN(X)^2+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
     refused("X^K-X^K+SIN(X)^2+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);        /* X^K alone refused, though it cancels */
     refused("SIN(X)^3÷SIN(X)+X", "0.5", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);        /* rule 2 on the term */
-    refused("2×LN(EXP(SIN(X)^2×COS(X)))+X", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);   /* the rule 2 unit's */
+    is("2×LN(EXP(SIN(X)^2×COS(X)))+X", "0", "1", CASIM_RAD, "2×SIN(1)^3÷3+1÷2");       /* CAS 047 moved it */
     refused("X-(SIN(X)^3×COS(X)+X^2)", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);    /* a group is one term */
     refused("SIN(X)^3×COS(X)+X+SIN(X+1)^2", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);   /* two angles in the group */
     refused("SIN(X)^3×COS(X)+X=1", "0", "1", CASIM_RAD, CASIM_BAD_ARG);
@@ -491,6 +491,24 @@ static void ds046(void)
     is_at("SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, 8800, "-COS(1)^2÷2+COS(1)^4÷4+3÷4");
     refused_at("SIN(X)^3×COS(X)+X", "0", "1", CASIM_RAD, 2048, CASIM_NO_ROOM);        /* as SIN(X)^3×COS(X) alone */
     refused_at("-(A×SIN(X)^2+X^K+X÷K)", "0.5", "2", CASIM_RAD, 2048, CASIM_NOT_INTEGRABLE);   /* a later refusal wins (M6) */
+}
+
+/* CAS 047: LN and LOG of a typed EXP or ALOG hold everywhere; u's own items are still rule 2's */
+static void ln047(void)
+{
+    is("2×LN(EXP(SIN(X)^2×COS(X)))", "0", "1", CASIM_RAD, "2×SIN(1)^3÷3");
+    is("-LN(EXP(SIN(X+1)×COS(X+1)^2))", "0", "1", CASIM_RAD, "-COS(1)^3÷3+COS(2)^3÷3");
+    is("COS(X)×LN(EXP(SIN(X)^2×COS(X)))", "0", "1", CASIM_RAD, "-SIN(4)÷32+1÷8");
+    is("2×LN(EXP(SIN(X)+COS(X)))", "0", "1", CASIM_RAD, "2×SIN(1)-2×COS(1)+2");
+    is("2×LN((EXP(SIN(X)^2×COS(X))))", "0", "1", CASIM_RAD, "2×SIN(1)^3÷3");          /* parentheses doubled (no K_GROUP) */
+    is("2×LOG(ALOG(SIN(X)^2×COS(X)))", "0", "1", CASIM_RAD, "2×SIN(1)^3÷3");          /* ALOG */
+    refused("2×LN(EXP(LN(X)-LN(X)+X))", "0.5", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);   /* u's LN, which t lost */
+    refused("2×LN(EXP(X÷X×X))", "0.5", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);            /* u's divisor */
+    refused("LN(EXP(X))", "-1", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);                   /* no SIN or COS: not rule 2 */
+    refused("2×LN(EXP(LN(X)))", "0.5", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
+    refused("SQRT(EXP(X))^2", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);                /* SQRT: not this unit */
+    refused("COS(LN(SQRT(EXP(X))^2))", "0", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);
+    refused("LN(X)-LN(X)+SIN(X)^2", "-1", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);       /* cas047-ln-any's */
 }
 
 int main(void)
@@ -505,5 +523,6 @@ int main(void)
     trig044();
     td045();
     ds046();
+    ln047();
     return check_done();
 }

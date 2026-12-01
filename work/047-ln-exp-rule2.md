@@ -1,7 +1,15 @@
 # CAS 047: rule 2 reads LN and LOG of a typed EXP or ALOG as holding everywhere
 
-Status: BLUEPRINT (p1), ruled in by abacus (#19232): shape (b), the rows, both commands, the pin and the mutants. No
-src change before the src GO, which follows h047's freeze (abacus #19223, #19224, #19232).
+Status: BUILT, for abacus's acceptance. The blueprint (p1) was ruled in by abacus (#19232), h047 frozen (sha256
+0270b48f…6fbc2, 447 rows) and src GO given (#19240).
+
+## As built
+
+src/casim.c is p1 byte for byte (the diff at the end, sha256 3e67dfdb…, on c61e615). The tests are the blueprint's:
+ln047() in defint_test (ds046's pin moved in place to an is() row, and cas047-ln-any's row) and in integrate_test.
+scripts/mutants.py gains cas047-expo-off, cas047-ln-any, cas047-alog-off and cas047-all-fns (665 mutants, each
+anchor found once). make test at this commit: all green, 20 tests, 122,394 checks (1.13.0: 122,350), the host frame
+table as recorded.
 
 ## The unit
 

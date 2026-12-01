@@ -558,6 +558,20 @@ static void trig(void)
     }
 }
 
+/* CAS 047: rule 2 reads LN and LOG of a typed EXP or ALOG as holding everywhere */
+static void ln047(void)
+{
+    is("2×LN(EXP(SIN(X)^2×COS(X)))", CASIM_RAD, "2×SIN(X)^3÷3");
+    is("-LN(EXP(SIN(X+1)×COS(X+1)^2))", CASIM_RAD, "COS(X+1)^3÷3");
+    is("COS(X)×LN(EXP(SIN(X)^2×COS(X)))", CASIM_RAD, "X÷8-SIN(4×X)÷32");
+    is("2×LN(EXP(SIN(X)+COS(X)))", CASIM_RAD, "2×SIN(X)-2×COS(X)");
+    is("2×LOG(ALOG(X×SIN(X)))", CASIM_RAD, "2×SIN(X)-2×X×COS(X)");
+    refused("2×LN(EXP(LN(X)-LN(X)+X))", CASIM_NOT_INTEGRABLE);
+    refused("2×LN(EXP(X÷X×X))", CASIM_NOT_INTEGRABLE);
+    refused("ASIN(EXP(X))-ASIN(EXP(X))+X", CASIM_NOT_INTEGRABLE);    /* ASIN of EXP limits X (X≤0) */
+    refused("SQRT(EXP(X))^2", CASIM_NOT_INTEGRABLE);                 /* SQRT: not this unit */
+}
+
 int main(void)
 {
     ce_init();
@@ -570,5 +584,6 @@ int main(void)
     visible013();
     rational();
     trig();
+    ln047();
     return check_done();
 }
