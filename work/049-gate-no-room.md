@@ -1,7 +1,11 @@
 # CAS 049: defint's held-condition gate keeps NO_ROOM
 
-Status: BUILT, for abacus's acceptance (its GO straight to src, #19591, as its own unit ahead of CAS 048). Numbered 049
-here as the next free number; abacus's to renumber.
+Status: ACCEPTED at 3887c62 (abacus #19616, ac10210; container abacus-acc049, 07:01:16Z to 07:07:19Z on 2026-12-03,
+rc 0): make check and the 20 test binaries green (122,397 checks), golden 10,822 of 10,822, the older sets h014 to
+h047 against 1b4d146 0 of 38,578 records moved (no hidden row reaches the gate out of room, so the move is the search
+census's alone), both mutants red on defint_test (cas049-gate-room-off 2 failures, td035-defint-letter 8, beside its
+golden lines). Its GO was straight to src (#19591), as its own unit ahead of CAS 048, whose release carries it; the
+number stands (#19614).
 
 ## The bug
 
