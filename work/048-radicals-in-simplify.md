@@ -1,0 +1,282 @@
+# CAS 048: radicals in simplify
+
+Status: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557). src/ is untouched; the code below is the
+prototype's, in a scratch copy of 1.14.0's tree. The form a student sees is Michael's to choose (§4); abacus freezes a
+hidden set before src.
+
+## Why now
+
+Michael's order on T99 (A63, 2026-11-24, "As recommended") puts radicals in simplify after phase 1, which is done
+(CAS 041). At 1.14.0, `simplify "SQRT(8)"` is `SQRT(8)` and `1÷SQRT(2)` is `1÷SQRT(2)` (docs/canonical-form.md, CAS 008:
+"SQRT(8) stays SQRT(8) (no square factors pulled out), and 12^(1÷3) stays"). 1.14.0's notes carry one case under Not
+yet: `SIN(X)^3` from 0 to π÷6 is `-SQRT(3)÷2+3^(3÷2)÷24+2÷3`, "which is 2÷3-3×SQRT(3)÷8". Phases 3 and 5 print surds,
+so this sets their form too.
+
+## 1. The rule
+
+One place: canon's `power()`, for a number b = p/q > 0 to a number e = m/n that isn't whole (n ≥ 2, m/n in lowest
+terms), after CAS 008 rule 1 (a perfect power) has had its turn. Letters keep their rules: `SQRT(A^2)` stays, and
+nothing here reads a letter.
+
+- **Take out n-th powers:** write the integer X = a^n × X', X' with no n-th power of any d from 2 to 999 (trial
+  division), then X' itself tried as a perfect n-th power (CAS 008's `int_root`). n = 2 takes squares out of SQRT,
+  n = 3 cubes out of ^(1÷3), and n up to 12 the same way (`32^(1÷4)` is `2×2^(1÷4)`).
+- **The exponent's whole part comes out:** e = w + r/n with 0 ≤ r < n in the rationalized form (w = ⌊m/n⌋), and r with
+  m's sign in the plain one (w toward 0, so nothing crosses the bar). `2^(3÷2)` is `2×SQRT(2)`, `14^(8÷3)` is
+  `196×14^(2÷3)`, and `12^(2÷3)` stays (no cube in 12).
+- **The two forms differ only in the denominator** (§4): rationalized writes p/q as (p×q^(n-1))/q^n, so `1÷SQRT(2)` is
+  `SQRT(2)÷2` and `(1÷4)^(1÷3)` is `2^(1÷3)÷2`; plain takes the n-th powers out of p and q apart (`SQRT(12÷25)` is
+  `2×SQRT(3)÷5` in both, `SQRT(8÷3)` is `2×SQRT(6)÷3` or `2×SQRT(2)÷SQRT(3)`).
+- **Past the bounds, as typed:** n above 12 (`64^(1÷13)` stays), any product past 2^63 (the check is every
+  multiplication's overflow flag), and a factor p^n with p ≥ 1000 that the last perfect-power test doesn't see.
+  `SQRT(4×1009^2×3)` is `2×SQRT(3054243)`: the 2 comes out, 1009^2 stays in. Each is exact, only less reduced.
+- **A typed decimal:** the rule runs on it too, and the coefficient keeps the decimal's mark (CAS 019), so `SQRT(0.5)` is
+  `0.5×SQRT(2)` (rationalized) and `8^1.5` is `16×SQRT(2)`. The prototype first skipped marked numbers; pairs_test then
+  found 35 of 11,466 inputs whose simplified text wasn't idempotent (`2^(-0.5)` printed `1÷SQRT(2)`, which simplifies again to
+  `SQRT(2)÷2`). Taking marked numbers in gives 0 of 11,466.
+- **Worst-case time on the S3:** the trial division is at most 998 steps of n multiplications and one 64-bit remainder.
+  Measured on the chip (scripts/device.sh at 16,384 B, 240 MHz, median of 15, the whole simplify call with its parse
+  and print): `SQRT(999999999999999989)` (a prime, every step taken) 1,303 µs, `999999999999999989^(1÷3)` 1,951 µs,
+  `^(1÷12)` 1,163 µs, `1÷SQRT(999999999999999989)` (rationalized) 3,012 µs, five such primes in one sum 5,482 µs,
+  `SQRT(999999937÷999999929)` 2,029 µs. A radicand past the bounds costs no more than these.
+
+## 2. No value moves, and none is gained
+
+**The judge** (scratch, judge/judge.py and judge/gained.py, Python's own reading of the printed text, no casim code):
+
+- every moved line whose old and new answers both have text: each answer piece (solve's roots, a sum's value) is
+  evaluated at 3 draws of every letter inside the old answer's rows, in the line's angle mode and the calculator's
+  real domain (a negative base to a power that isn't whole, SQRT, LN or LOG of a negative have no value); equal within
+  1E-9 relative, a mismatch retried at 8 fresh draws (2 or more also differing is a FAIL). Every old row must be in the
+  new answer, operator and both sides equal in value. Where the old answer has no value at any draw, the new one must
+  have none either (GAINED otherwise).
+- every refusal that now answers: a taylor's polynomial against Σ D_k(a) t^k ÷ k!, each D_k from 1.14.0's own derive
+  (most room) applied k times to the typed text, at 3 t and 3 letter draws; a sum against direct summation (1,500
+  terms for ∞, inside the answer's rows); the rest against 1.14.0's answer with the most room.
+- the domain set: 14 radicands the rule must leave alone (`SQRT(-8)`, `(-8)^(1÷3)`, `(-1÷8)^(1÷3)`, `(-32)^(1÷5)`,
+  `0^(1÷2)`, `0^(-1÷2)` and others) through simplify, derive, expand, integrate, defint, limit, taylor and sum at 65,536
+  and at 8,800 B with the 192 B cap: 224 lines.
+
+**The controls, each RED:** 300 planted wrong values (one SQRT(2) made SQRT(3) in a moved answer): 292 FAIL. The 8 that
+pass sit beside EXP(90) (about 1.2E39), which a double can't see past; that is the judge's blind spot, stated. A
+mutant that gives an odd root of a negative a value (`(-8)^(1÷3)` to `-2`): the domain set moves 58 of 224 lines, 44
+judged GAINED (the other 14 are status moves), and of the search, the one line it moves past the form it was built
+on, a limit at X = -1 that 1.14.0 calls UNDECIDED, judged GAINED.
+
+**The results** (the golden corpus's and the search's moved lines together):
+
+| | rationalized | plain |
+|---|---|---|
+| lines moved | 30,197 | 12,629 |
+| with text before and after, equal in value | 29,365 | 12,269 |
+| of those, a row more in the new answer, stronger (below) | 11 | 0 |
+| of those, an old row replaced by a stronger one (below) | 8 | 0 |
+| no value at any draw, before and after (`ASIN((-1)^π)` and the like) | 28 | 6 |
+| refusals that now answer, judged against 1.14.0's own work | 506 of 506 | 220 of 220 |
+| other status moves, no text on one side (refusal to refusal, an answer lost) | 279 | 134 |
+| domain set lines moved | 0 of 224 | 0 of 224 |
+| FAIL, GAINED | 0 | 0 |
+
+An earlier run of the same judge, before the mark change, had one more: a mismatch at a pole's edge (7.4E6, equal to
+9 digits) on `((ASIN(Z))÷((1÷3)^(0.5)))^K×(K+1)` from 2 to ∞, equal at 8 fresh draws and against direct summation.
+
+(The 8 "row dropped" lines replace `Z≠0` by `SIN(Z)≠0` or `TAN(Z)≠0`, which imply it: the new answer's two cancelled
+terms took their own undefined points with them, checked by hand.)
+
+## 3. What it costs, counted
+
+**Lines moved,** against 1.14.0's recorded answers (tests/golden/corpus.txt, 10,822 lines; the 1.5.0 search's inputs as
+1.14.0's record ran them, 2,250,409 lines):
+
+| | rationalized | plain |
+|---|---|---|
+| golden corpus | 121 (collect 8, defint 7, derive 10, expand 15, integrate 19, limit 8, simplify 17, subst 18, sum 3, taylor 16) | 65 (collect 5, defint 3, derive 4, expand 6, integrate 9, limit 3, simplify 11, subst 13, taylor 11) |
+| the search | 30,076 (defint 11,863, limit 9,604, solve 772, sum 2,129, taylor 5,708) | 12,564 (defint 6,478, limit 2,667, solve 276, sum 776, taylor 2,367) |
+| docs examples (scripts/doc-examples.py) | 10 | 3 |
+| exact_test, integrate_test pins | 3, 1 | 3, 0 |
+
+**Status moves** (corpus and search together; arena B, cap 65,536 unless named):
+
+| | rationalized | plain |
+|---|---|---|
+| TOO_LONG to an answer, 8,800 / 65,536 | 201 / 231 | 95 / 113 |
+| TOO_LONG to DECIMAL_FORM, 8,800 / 65,536 | 5 / 5 | 1 / 2 |
+| NO_CLOSED_FORM to an answer (`SQRT(2)^K×SQRT(1÷2)^K`) | 1 at 192 cap, 25 / 25 / 6 at 8,800 / 65,536 / 2,048 | 0 |
+| DECIMAL_FORM to an answer | 15 / 18 / 4 at 8,800 / 65,536 / 2,048 | 13 / 15 / 4 |
+| an answer to TOO_LONG, 8,800 / 65,536 | 2 / 2 | 3 / 4 |
+| DECIMAL_FORM to TOO_LONG, 8,800 / 65,536 | 1 / 1 | 2 / 2 |
+| DECIMAL_FORM to NO_ROOM, 8,800 / 2,048 | 1 / 18 | 1 / 6 |
+| TOO_LONG to NO_ROOM, 8,800 | 12 | 4 |
+| an answer to NO_ROOM, 2,048 | 53 | 7 |
+| an answer to BAD_ARG, 2,048 (see below) | 63 | 44 |
+| NOT_INTEGRABLE to NO_ROOM, 2,048 | 120 | 60 |
+| NO_ROOM to an answer, 2,048 | 7 | 9 |
+| NO_CLOSED_FORM to NO_ROOM, 2,048 | 6 | 0 |
+| an answer to DECIMAL_FORM, 2,048 | 11 | 3 |
+| NO_ROOM to TOO_LONG, 8,800 | 0 | 1 |
+
+The answers lost at the calculator's 8,800 B: 4 (rationalized) and 6 (plain); the refusals there that now answer: 232
+(201 + 5 + 26) and 96 (95 + 1).
+One is a docs example, work/019-examples.txt:73, `taylor "(1+X)^(1÷3)" X "1÷2" 6 GRAD` at 8,800 B and the 192 B cap,
+DECIMAL_FORM at 1.14.0 and TOO_LONG in both forms.
+
+**A bug 1.14.0 already has, found here:** `td_defint_gate` (CAS 035, 05eee7d) sets BAD_ARG or UNDECIDED when a held
+condition's check fails, and a check that ran out of arena fails too, so NO_ROOM is overwritten. 1.14.0 with the one
+condition added (`&& c->st == CASIM_OK`) moves 1,420 of the search's defint lines, every one BAD_ARG to NO_ROOM at
+2,048 B, and none of the golden corpus. The 63 and 44 above are this. It is a wrong refusal, not a wrong value. In
+this unit or its own: abacus's call.
+
+**The S3 bench** (rationalized form, `PORT=… CASIM_BENCH_ARENA=16384 scripts/device.sh`, 2026-12-03, started
+06:12Z, its log written 06:32:17Z): DEVICE PASS, every case the host's answer. Against 1.14.0's run at the same arena, of 1,386 cases in both:
+time over the cases above 2 ms, median ratio 0.986 (0.634 to 1.273; the most, `typed SQRT( nest 40 at 2`, 8,847 to
+11,259 µs); arena moved in 4 (`SQRT(8)` 88 to 176 B, `t SQRT(X) at SQRT(2)` 1,128 to 1,232, `j three quadratics`
+8,136 to 8,280, `18: 126` 0 to 1,920, a sum that was NO_CLOSED_FORM and now answers 3); stack moved in 25: 24 by 16 to 80 B (the
+limit cases L0013 to L0051, `l SQRT(X^2+5×X)-X`, `typed LN(K+SIN(X)÷X) at 0` and the `p 81` to `p 110` limits), which is
+`lm_sum`'s frame below, and `18: 126` 2,608 to 2,464; the worst stack budget unchanged (11,360
+masked, STU chain X^ 44 d).
+
+**S3** (scripts/size-s3.sh, 1.14.0 299,817 B): rationalized 301,575 (+1,758), plain 302,497 (+2,680), the prototype's
+inlining unshaped. Frames: `pow_radical` 176 B (new) and **`lm_sum` 80 to 96 B**, which the build must undo (an
+accepted function's frame may not move); host frames to be taken at the build.
+
+**Firmware and lessons:** soroban's census and tutor's walks come after. Files in stu32-firmware (origin/main fbdb7ce)
+whose texts hold a form that moves (`÷SQRT(`, or a square under SQRT): tests/048-soroban.txt, tests/086-corpus.txt,
+tests/repin-v180-soroban.txt. A text search only; the census is the count.
+
+## 4. The two forms, for Michael (measured both ways, not decided)
+
+| typed | 1.14.0 | rationalized | plain |
+|---|---|---|---|
+| `simplify "SQRT(8)"` | `SQRT(8)` | `2×SQRT(2)` | `2×SQRT(2)` |
+| `simplify "SQRT(12÷25)"` | `SQRT(12÷25)` | `2×SQRT(3)÷5` | `2×SQRT(3)÷5` |
+| `simplify "1÷SQRT(2)"` | `1÷SQRT(2)` | `SQRT(2)÷2` | `1÷SQRT(2)` |
+| `simplify "3÷SQRT(3)"` | `3÷SQRT(3)` | `SQRT(3)` | `3÷SQRT(3)` |
+| `simplify "SQRT(8÷3)"` | `SQRT(8÷3)` | `2×SQRT(6)÷3` | `2×SQRT(2)÷SQRT(3)` |
+| `simplify "SQRT(1÷2)"` | `SQRT(1÷2)` | `SQRT(2)÷2` | `SQRT(1÷2)` |
+| `simplify "SQRT(0.5)"` | `SQRT(0.5)` | `0.5×SQRT(2)` | `SQRT(0.5)` |
+| `simplify "54^(1÷3)"` | `54^(1÷3)` | `3×2^(1÷3)` | `3×2^(1÷3)` |
+| `simplify "(1÷4)^(1÷3)"` | `(1÷4)^(1÷3)` | `2^(1÷3)÷2` | `(1÷4)^(1÷3)` |
+| `simplify "32^(1÷4)"` | `32^(1÷4)` | `2×2^(1÷4)` | `2×2^(1÷4)` |
+| `simplify "12^(2÷3)"` | `12^(2÷3)` | `12^(2÷3)` | `12^(2÷3)` |
+| `simplify "2^(3÷2)"` | `2^(3÷2)` | `2×SQRT(2)` | `2×SQRT(2)` |
+| `simplify "8^1.5"` | `8^1.5` | `16×SQRT(2)` | `16×SQRT(2)` |
+| `simplify "SQRT(999999937÷999999929)"` | `SQRT(999999937÷999999929)` | `SQRT(999999866000004473)÷999999929` | `SQRT(999999937÷999999929)` |
+| `integrate "1÷(X^2+X+1)" X` | `2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)` | `2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3` | `2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)` |
+| `defint "SIN(X)^3" X 0 "π÷6"` | `-SQRT(3)÷2+3^(3÷2)÷24+2÷3` | `-3×SQRT(3)÷8+2÷3` | `-3×SQRT(3)÷8+2÷3` |
+| `defint "COS(X)^3" X 30 60 (DEG)` | `-165÷2÷π+90×SQRT(3)÷π-15×3^(3÷2)÷2÷π` | `-165÷2÷π+135×SQRT(3)÷2÷π` | `-165÷2÷π+135×SQRT(3)÷2÷π` |
+| `solve "X^2=8" X` | `SOLVED: X=-2×SQRT(2); X=2×SQRT(2)` | `SOLVED: X=-2×SQRT(2); X=2×SQRT(2)` | `SOLVED: X=-2×SQRT(2); X=2×SQRT(2)` |
+| `solve "2×X^2+B×X+3=0" X` | `SOLVED: X=-B÷4-SQRT(B^2-24)÷4; X=-B÷4+SQRT(B^2-24)÷4; ABS(B)≥SQRT(24)` | `SOLVED: X=-B÷4-SQRT(B^2-24)÷4; X=-B÷4+SQRT(B^2-24)÷4; ABS(B)≥2×SQRT(6)` | `SOLVED: X=-B÷4-SQRT(B^2-24)÷4; X=-B÷4+SQRT(B^2-24)÷4; ABS(B)≥2×SQRT(6)` |
+| `solve "X^3=1÷2" X` | `SOLVED, 2 CPLX: X=1÷2^(1÷3)` | `SOLVED, 2 CPLX: X=2^(2÷3)÷2` | `SOLVED, 2 CPLX: X=1÷2^(1÷3)` |
+| `solve "(-2)×X^6=(-5)" X` | `SOLVED, 4 CPLX: X=-5^(1÷6)÷2^(1÷6); X=5^(1÷6)÷2^(1÷6)` | `SOLVED, 4 CPLX: X=-2^(5÷6)×5^(1÷6)÷2; X=2^(5÷6)×5^(1÷6)÷2` | `SOLVED, 4 CPLX: X=-5^(1÷6)÷2^(1÷6); X=5^(1÷6)÷2^(1÷6)` |
+| `limit "3÷SQRT(4-X)" X 1 ""` | `3÷SQRT(3)` | `SQRT(3)` | `3÷SQRT(3)` |
+| `taylor "SQRT(1+X)" X 1 3` | `SQRT(2)+(X-1)÷2÷SQRT(2)-(X-1)^2÷8÷2^(3÷2)+(X-1)^3÷16÷2^(5÷2)` | `SQRT(2)+(X-1)×SQRT(2)÷4-(X-1)^2×SQRT(2)÷32+(X-1)^3×SQRT(2)÷128` | `SQRT(2)+(X-1)÷2÷SQRT(2)-(X-1)^2÷16÷SQRT(2)+(X-1)^3÷64÷SQRT(2)` |
+| `sum "((1÷2)×X^(-2))^(K+1)" K 0 ∞` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(2)÷2` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)` |
+
+Open within the rationalized form, each measured above or shown: a large denominator (`SQRT(999999937÷999999929)` is
+`SQRT(999999866000004473)÷999999929`; a bound such as rationalizing only when q^(n-1) stays below some size would keep
+the typed form), cube roots in a denominator (`2^(1÷3)÷2`), and a typed decimal's coefficient (`0.5×SQRT(2)`).
+Neither form combines roots of different numbers (`2^(5÷6)×5^(1÷6)÷2` or `5^(1÷6)÷2^(1÷6)`, where `80^(1÷6)÷2` is one
+root): a further rule, not measured.
+
+## 5. Mutants and the hidden set
+
+Proposed: `cas048-off` (the rule returns 0), `cas048-trial-3` (trial division to 3), `cas048-no-whole` (no whole part
+out), `cas048-skip-marked` (the prototype's first version, which pairs_test catches), `cas048-int-root-off`,
+`cas048-n-max-2`, and in the rationalized form `cas048-no-rationalize`; the domain control above (`cas048-neg-odd`)
+as abacus's to keep or drop. Tests: a cas048() in simplify_test and exact_test with the table's rows, the bound's
+edges (`SQRT(1002955081)` is `997×SQRT(1009)`, `SQRT(12216972)`, `64^(1÷13)`), the overflow edge, and the domain set's
+rows as refusals or as typed. abacus freezes the hidden set before src.
+
+## The p1 diff
+
+On 1.14.0's src/casim.c (1b4d146), the rationalized form; the plain form is the `#ifdef RADPLAIN` branch.
+
+```diff
+--- a/src/casim.c
++++ b/src/casim.c
+@@ -1306,6 +1306,73 @@
+     return 0;
+ }
+ 
++/* p1 (radicals, throwaway): X = a^n × X' with X' free of n-th powers of 2..RAD_TRIAL-1 (then X' itself tried as a
++   perfect n-th power); false on overflow */
++#define RAD_TRIAL 1000
++static bool rad_take(int64_t *X, int64_t n, int64_t *a)
++{
++    int64_t t;
++    *a = 1;
++    for (int64_t d = 2; d < RAD_TRIAL; d++) {
++        int64_t dn = 1;
++        bool over = false;
++        for (int64_t i = 0; i < n && !over; i++) over = __builtin_mul_overflow(dn, d, &dn);
++        if (over || dn > *X) break;
++        while (*X % dn == 0) {
++            *X /= dn;
++            if (__builtin_mul_overflow(*a, d, a)) return false;
++        }
++    }
++    if (*X > 1 && int_root(*X, (long)n, &t)) {
++        *X = 1;
++        if (__builtin_mul_overflow(*a, t, a)) return false;
++    }
++    return true;
++}
++
++/* (p/q)^(m/n), n >= 2, p, q > 0: k × P^(r/n) [× Q^(-r/n) plain], 0 <= r < n; 0 when nothing moves or on overflow */
++static __attribute__((noinline)) ref pow_radical(ctx *c, ref b, ref e)
++{
++    const rat *v = val(c, b), *x = val(c, e);
++    int64_t n = x->q, m = x->p, w, r, P = v->p, Q = v->q, ap, aq = 1;
++    rat k, s, t, en;
++    ref out;
++    bool mk_ = marked(c, b) || marked(c, e);                 /* a typed decimal's mark goes on the coefficient */
++    if (n < 2 || n > 12 || v->p <= 0) return 0;
++#ifndef RADPLAIN
++    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor: 0 <= r < n, the root's power in the numerator */
++    r = m - w * n;
++    (void)aq;
++    /* rationalized: p/q = (p × q^(n-1)) / q^n, so (p/q)^(m/n) = (p × q^(n-1))^(m/n) ÷ q^m */
++    for (int64_t i = 1; i < n; i++) if (__builtin_mul_overflow(P, v->q, &P)) return 0;
++    if (!rad_take(&P, n, &ap)) return 0;
++    if (Q == 1 && ap == 1 && w == 0) return 0;
++    /* k = ap^m × P^w ÷ q^m */
++    if (!rat_make(&s, ap, v->q) || !rat_pow(&k, &s, (long)m) || !rat_make(&t, P, 1) || !rat_pow(&t, &t, (long)w) ||
++        !rat_mul(&k, &k, &t)) return 0;
++    Q = 1;
++#else
++    w = m / n;                                          /* toward 0: r has m's sign, so nothing crosses the bar */
++    r = m - w * n;
++    if (!rad_take(&P, n, &ap) || !rad_take(&Q, n, &aq)) return 0;
++    if (ap == 1 && aq == 1 && w == 0) return 0;
++    /* k = (ap/aq)^m × (P/Q)^w */
++    if (!rat_make(&s, ap, aq) || !rat_pow(&k, &s, (long)m) || !rat_make(&t, P, Q) || !rat_pow(&t, &t, (long)w) ||
++        !rat_mul(&k, &k, &t)) return 0;
++#endif
++    out = numm(c, &k, mk_);
++    if (r == 0) return out;
++    if (P > 1) {
++        if (!rat_make(&t, P, 1) || !rat_make(&en, r, n)) return 0;
++        out = mul2(c, out, mk(c, K_POW, num(c, &t), num(c, &en)));
++    }
++    if (Q > 1) {
++        if (!rat_make(&t, Q, 1) || !rat_make(&en, -r, n)) return 0;
++        out = mul2(c, out, mk(c, K_POW, num(c, &t), num(c, &en)));
++    }
++    return out;
++}
++
+ static ref power(ctx *c, ref b, ref e)
+ {
+     long k_ = 0;
+@@ -1331,6 +1398,10 @@
+             rat root;
+             if (int_root(v->p, x->q, &rp) && int_root(v->q, x->q, &rq) && rat_make(&root, rp, rq) && rat_pow(&p, &root, x->p))
+                 return pow_num(c, &p, b, e);
++            {
++                ref rr = pow_radical(c, b, e);
++                if (rr) return rr;
++            }
+         }
+     }
+     if (w && nd(c, b)->kind == K_POW) return power(c, nd(c, b)->a, mul2(c, nd(c, b)->b, e));
+```
