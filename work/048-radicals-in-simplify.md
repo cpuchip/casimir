@@ -1,8 +1,19 @@
 # CAS 048: radicals in simplify
 
-Status: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557). src/ is untouched; the code below is the
-prototype's, in a scratch copy of 1.14.0's tree. The form a student sees is Michael's to choose (§4); abacus freezes a
-hidden set before src.
+Status: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557), read by abacus at 801682c (#19591). src/
+is untouched; the code below is the prototype's, in a scratch copy of 1.14.0's tree. The form a student sees is
+Michael's to choose (§4, asked on T99 as A128); abacus freezes h048 after his answer and before src.
+
+**abacus's rulings (#19591), and where each stands:**
+
+1. The td_defint_gate bug is its own unit ahead of this one: CAS 049 (work/049-gate-no-room.md, 3887c62). The p2
+   numbers are measured on top of it, so §3's BAD_ARG rows (63 and 44) drop out.
+2. The form goes to Michael: filed on T99 as A128, with abacus to pass it up with its recommendation.
+3. A bound inside the rationalized form for large denominators: measured, §4b.
+4. The 19 stronger-row lines listed by line: §2b. Measured, none loses a value where 1.14.0's answer has one (14 add a
+   row at points where 1.14.0's answer and the summand have none, 4 restate a row in an equivalent form, 1 prints an
+   equivalent row twice); the doubled row goes to the notes' Not yet.
+5. lm_sum's frame undone at the build; the mutants as proposed, `cas048-neg-odd` kept.
 
 ## Why now
 
@@ -82,6 +93,30 @@ An earlier run of the same judge, before the mark change, had one more: a mismat
 
 (The 8 "row dropped" lines replace `Z≠0` by `SIN(Z)≠0` or `TAN(Z)≠0`, which imply it: the new answer's two cancelled
 terms took their own undefined points with them, checked by hand.)
+
+## 2b. The 19 stronger-row lines (rationalized form)
+
+Each from the search, a sum or a limit whose answer changed form and whose rows changed with it. For the 14 with a new
+row f(Z)≠0, the check puts f(Z) = 0 exactly into 1.14.0's answer and into the summand at K = 2: neither has a value
+there, so the new row excludes only points that had none (in doubles SIN(π) is 1.2E-16, which is why an evaluation at
+Z = π alone seems to have one).
+
+| # | line | arena | 1.14.0's row gone | new row |
+|---|---|---|---|---|
+| 1, 8 | sum `(K-1)×(SQRT(5)÷3×Y×ACOS(Z))^(K-1)÷ACOS(Z)`, K 1 to ∞ | 8,800, 65,536 | none | `ACOS(Z)≠0` |
+| 2, 9 | the same with ACOSH | 8,800, 65,536 | none | `ACOSH(Z)≠0` |
+| 3, 10 | the same with COS | 8,800, 65,536 | none | `COS(Z)≠0` |
+| 4, 11 | the same with LN | 8,800, 65,536 | none | `LN(Z)≠0` |
+| 5, 12 | the same with LOG | 8,800, 65,536 | none | `LOG(Z)≠0` |
+| 6, 13 | the same with SIN | 8,800, 65,536 | `Z≠0` | `SIN(Z)≠0` |
+| 7, 14 | the same with TAN | 8,800, 65,536 | `Z≠0` | `TAN(Z)≠0` |
+| 15 | limit `((X+K)×(ACOS(K)))÷((SQRT(1÷3))-(K×X))` at -1 | 65,536 | none | `3×K+SQRT(3)≠0` beside `K+SQRT(3)÷3≠0`: the same row twice |
+| 16 | limit `(K×X)÷(((X+K)×(K))+((0.5)^(1÷3)))` at 2- | 65,536 | `0.5^(1÷3)+K×(K+2)≠0` | `4^(1÷3)+2×K×(K+2)≠0`, the same row times 2 |
+| 17 | sum `(((1÷3)^(1÷2))×((Z)+(1÷2)))^(2×K)`, K -1 to ∞ | 65,536 | `SQRT(1÷3)+2×Z×SQRT(1÷3)≠0` | `SQRT(3)+2×Z×SQRT(3)≠0`, times 3 (and its ABS row, the same) |
+| 18 | sum `(((π)-(Z))÷((2)^(1÷2)))^(2×K)`, K -1 to ∞ | 65,536 | `Z÷SQRT(2)-π÷SQRT(2)≠0` | `Z×SQRT(2)-π×SQRT(2)≠0`, times 2 (and its ABS row, the same) |
+| 19 | sum `1÷((((Y)-(1))÷((1÷2)^(0.5)))^K)`, K 1 to ∞ | 65,536 | `1÷SQRT(1÷2)-Y÷SQRT(1÷2)≠0` | `Y≠1`, the same set |
+
+For the notes' Not yet: line 15 prints one condition twice, in two forms.
 
 ## 3. What it costs, counted
 
@@ -171,6 +206,23 @@ tests/repin-v180-soroban.txt. A text search only; the census is the count.
 | `limit "3÷SQRT(4-X)" X 1 ""` | `3÷SQRT(3)` | `SQRT(3)` | `3÷SQRT(3)` |
 | `taylor "SQRT(1+X)" X 1 3` | `SQRT(2)+(X-1)÷2÷SQRT(2)-(X-1)^2÷8÷2^(3÷2)+(X-1)^3÷16÷2^(5÷2)` | `SQRT(2)+(X-1)×SQRT(2)÷4-(X-1)^2×SQRT(2)÷32+(X-1)^3×SQRT(2)÷128` | `SQRT(2)+(X-1)÷2÷SQRT(2)-(X-1)^2÷16÷SQRT(2)+(X-1)^3÷64÷SQRT(2)` |
 | `sum "((1÷2)×X^(-2))^(K+1)" K 0 ∞` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(2)÷2` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)` |
+
+## 4b. A bound on rationalizing (abacus #19591, point 3)
+
+In the rationalized form, keep the typed form when q^(n-1) passes a bound. Measured at three bounds against the
+unbounded form, on the golden corpus and the search together (30,197 lines moved unbounded):
+
+| q^(n-1) at most | lines moved against 1.14.0 (golden) | lines that differ from the unbounded form | of them 1.14.0's line byte for byte | status changes |
+|---|---|---|---|---|
+| none | 30,197 (121) | 0 | | |
+| 10^9 | 30,195 (121) | 2 | 2 | 0 |
+| 10^6 | 30,189 (121) | 8 | 8 | 0 |
+| 10^3 | 29,610 (119) | 587 | 587 | 0 |
+
+`SQRT(999999937÷999999929)` stays as typed at 10^3 and 10^6 and rationalizes at 10^9. At 10^3 a typed decimal under a
+root keeps its form: `(((1E3)-(0.5))÷(1E3))^(0.5)` from defint gives `2×SQRT(0.9995)`, where unbounded it gives
+`0.02×SQRT(9995)`. The bound reads q only: a negative exponent on a whole number still rationalizes, so `1÷SQRT(1001)` is
+`SQRT(1001)÷1001` at every bound. A bound on the result's denominator would also cover that, and is not measured.
 
 Open within the rationalized form, each measured above or shown: a large denominator (`SQRT(999999937÷999999929)` is
 `SQRT(999999866000004473)÷999999929`; a bound such as rationalizing only when q^(n-1) stays below some size would keep
