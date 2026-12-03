@@ -511,6 +511,20 @@ static void ln047(void)
     refused("LN(X)-LN(X)+SIN(X)^2", "-1", "1", CASIM_RAD, CASIM_NOT_INTEGRABLE);       /* cas047-ln-any's */
 }
 
+/* CAS 049: a held condition's check that runs out of arena is NO_ROOM, not BAD_ARG (1.14.0 printed BAD_ARG, which the
+   calculator reads as BOUND NOT REAL) */
+static void gate049(void)
+{
+    refused_at("(3×X^2+2×X+1)÷K", "π÷2", "-π÷2", CASIM_RAD, 2048, CASIM_NO_ROOM);
+    refused_at("((1E3)-((X)-(π)))÷K", "-2", "-π÷2", CASIM_RAD, 2048, CASIM_NO_ROOM);
+    {
+        char out[OUT];                                                                   /* with room, it answers */
+        casim_status st = defint("(3×X^2+2×X+1)÷K", "π÷2", "-π÷2", CASIM_RAD, CASIM_MODEL_35, out, 4096);
+        CHECK(st == CASIM_OK && strcmp(out, "-(π-π^2÷2+π^3÷4)÷2÷K-(π+π^2÷2+π^3÷4)÷2÷K") == 0, "gate049 at 4096 B: %d \"%s\"",
+              (int)st, out);
+    }
+}
+
 int main(void)
 {
     ce_init();
@@ -524,5 +538,6 @@ int main(void)
     td045();
     ds046();
     ln047();
+    gate049();
     return check_done();
 }

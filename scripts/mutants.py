@@ -1398,8 +1398,8 @@ MUTANTS = {
     "td035-gate-drops": [("src/casim.c", "    if (k != '!' && k != 'n') return td_holds(c, r, u, k);", "    if (k != '!' && k != 'n') return true || td_holds(c, r, u, k);")],
     "td035-probe-none": [("src/casim.c", "    ib_at(c, ib_replace(c, r, u, var), var, small(c, k == 'n' ? C_1 : C_0));",
                           "    c->st = CASIM_UNDEFINED, (void)var;")],
-    "td035-defint-letter": [("src/casim.c", "        if (!td_gated(c, r, P->su[i], P->sk[i], var)) c->st",
-                             "        if (0 && !td_gated(c, r, P->su[i], P->sk[i], var)) c->st")],
+    "td035-defint-letter": [("src/casim.c", "        if (!td_gated(c, r, P->su[i], P->sk[i], var) && c->st == CASIM_OK)\n            c->st",
+                             "        if (0 && !td_gated(c, r, P->su[i], P->sk[i], var) && c->st == CASIM_OK)\n            c->st")],
     "td035-side-flip": [("src/casim.c", "            if (!td_ok(k, s)) bad |= 1 << j;", "            if (!td_ok(k, -s)) bad |= 1 << j;")],
     "td035-edge-domain": [("src/casim.c", "#define TD_EDGE_STRICT 1", "#define TD_EDGE_STRICT 0")],
     "td035-const-ignored": [("src/casim.c", "    s = lm_sgn(c, td_g(c, u, k));", "    return 0;")],
@@ -1692,6 +1692,7 @@ MUTANTS = {
     "cas047-ln-any": [("src/casim.c", "            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n", "            if (ib_expo(c, x->a) || 1) return true;\n")],
     "cas047-alog-off": [("src/casim.c", "(y->id == F_EXP || y->id == F_ALOG);", "(y->id == F_EXP);")],
     "cas047-all-fns": [("src/casim.c", "        case F_LN: case F_LOG:\n            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n            /* fall through */\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n", "        case F_LN: case F_LOG:\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n            if (ib_expo(c, x->a)) return true;\n")],
+    "cas049-gate-room-off": [("src/casim.c", "        if (!td_gated(c, r, P->su[i], P->sk[i], var) && c->st == CASIM_OK)\n", "        if (!td_gated(c, r, P->su[i], P->sk[i], var))\n")],
 }
 
 

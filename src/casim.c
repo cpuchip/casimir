@@ -7638,12 +7638,13 @@ static __attribute__((noinline)) int td_defint(ctx *c, int var, const bound *A, 
 }
 
 /* defint's answer r: a held condition its answer doesn't show is BAD_ARG for a letter's (abacus #11402 (2)), UNDECIDED
-   for a constant's */
+   for a constant's; a check that ran out of room keeps its NO_ROOM (CAS 049) */
 static __attribute__((noinline)) void td_defint_gate(ctx *c, ref r, ref held, int var)
 {
     const tdc *P = (const tdc *)(const void *)nd(c, held);
     for (int i = 0; i < P->n && c->st == CASIM_OK; i++)
-        if (!td_gated(c, r, P->su[i], P->sk[i], var)) c->st = any_letter(c, P->su[i]) ? CASIM_BAD_ARG : CASIM_UNDECIDED;
+        if (!td_gated(c, r, P->su[i], P->sk[i], var) && c->st == CASIM_OK)
+            c->st = any_letter(c, P->su[i]) ? CASIM_BAD_ARG : CASIM_UNDECIDED;
 }
 
 /* a bound: parsed as subst parses its replacement (its SYNTAX offset counted after eqn and what came before it, as
