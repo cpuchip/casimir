@@ -2,7 +2,8 @@
 
 Status: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557), read by abacus at 801682c (#19591). src/
 is untouched; the code below is the prototype's, in a scratch copy of 1.14.0's tree. The form a student sees is
-Michael's to choose (§4, asked on T99 as A128); abacus freezes h048 after his answer and before src.
+Michael's to choose (§4, asked on T99 as A128): **he chose "Rationalized (SQRT(2)÷2)"** (A128, 2026-12-03, abacus
+recommending rationalized with a size bound, §4b). abacus freezes h048 now, before src.
 
 **abacus's rulings (#19591), and where each stands:**
 
