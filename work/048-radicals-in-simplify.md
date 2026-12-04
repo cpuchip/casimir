@@ -1,7 +1,8 @@
 # CAS 048: radicals in simplify
 
-Status: BUILT at ef3198d, NOT ACCEPTED (abacus #19787: h043 P0213, a negative exponent's rationalizing escapes the
-bound). src held; §7 is the addendum (the bound in both directions), for abacus to judge and freeze h048b against.
+Status: BUILT again on §7's design (B3, ruled in with its src GO at abacus #19802; h048b frozen, sha256 ff78aaf1…db52e,
+304 rows), for acceptance: §8. The first build, ef3198d, was not accepted (abacus #19787: h043 P0213, a negative
+exponent's rationalizing escaped the bound); §7 is the addendum that fixed it.
 abacus's src GO (#19770, 2026-12-04): the rationalized form (Michael's A128) with the bound **q^(n-1) at most 10^6**,
 h048 frozen (sha256 2e5a32a2…ed92, 391 rows). The build is §6.
 
@@ -446,6 +447,49 @@ index 277a0a4..e5900df 100644
  
  /* (k×s)^n = k^n × s^n, s primitive (b a sum, n whole); 0 when it doesn't apply. Out of power's recursive frame. */
 ```
+
+## 8. The build of §7 (abacus #19802: B3 ruled in, src GO, h048b frozen ff78aaf1…db52e, 304 rows)
+
+- **src/casim.c:** §7's design in pow_radical, with p's and q's trial division done once and shared by the bound's
+  test and the apart form; rad_take and rad_small out of line (noinline: inlined at five call sites they cost 2,210 B
+  on the S3). The answers are the §7 prototype's byte for byte (abacus's calibration tree, ef3198d + 0dcf99db): the
+  golden corpus, all 168 files of the search, and the 20,000 powers of the sweep.
+- **Against ef3198d:** the golden corpus 0 lines (the re-record of 6c8a639 stands); the search 18 (work/048-moves.txt,
+  the last section). The domain set: 0 of 224 moved. h048's `SQRT(0.0000003)` is `0.0001×SQRT(30)` (q' = 10 after
+  the squares; ef3198d printed `SQRT(3E-7)`), lawful by abacus's count (#19802).
+- **Tests:** tests/simplify_test.c's cas048() gains the both-directions rows by is() (text, value, idempotence):
+  `81^(-1÷11)`, `6^(-1÷9)` and `1÷SQRT(1000003)` as typed, `50086131^(-1÷2)` and `(50086131÷2)^(-1÷2)` (the row that
+  separates the "p typed only" mutant: rationalized jointly `SQRT(102)÷50541`, apart `SQRT(2)×SQRT(51)÷50541`), the
+  apart forms `4000012^(-1÷2)`, `(2÷3)^(-1÷11)`, `(2÷1001)^(-1÷3)`, ef3198d's idempotence class `1000003^(-10÷3)` and
+  `(1001÷2)^(-11÷2)`, `SQRT(0.0000003)`, `(9÷256)^(1÷4)`, and `(1÷2)^(10÷11)` past the root-power check.
+  work/048-examples.txt Part 4: P0213's class (`X^11=±16÷81`, `X^11=-32÷243`, `X^7=-16÷81`, `X^7=-3÷1000`, each
+  SOLVED as at 3887c62) and the simplify rows, through doc-examples.py on the CLI, the series-off and the value-check
+  builds. **scripts/radical-idem.py** in make check: the sweep of §7 (the same seeded 20,000), each answer simplified
+  again; its control (one answer swapped for `SQRT(8)`) must fail first. 0.5 s; ef3198d's build fails it on 262.
+- **Mutants:** 14, all caught on this tree (2026-12-04 11:43:24Z to 11:56:45Z, three shards under the host claim). By the
+  golden corpus: §6's seven. By work/048-examples.txt: `cas048-bound-off`; `cas048-bound-strict` (by the edge on q' and
+  p' themselves, `(3÷100)^(1÷4)` and `100^(-1÷4)`, 100^3 being 10^6: the old edge `SQRT(3÷1000000)` rationalizes under
+  either test now, since q' = 1 there); and abacus's five for §7: `cas048-root-power-off` (P^r's check off),
+  `cas048-pprime-off`, `cas048-apart-typed` (past the bound a negative exponent as typed), `cas048-q-typed-only`, and
+  `cas048-p-typed-only`, caught by `(50086131÷2)^(-1÷2)` (abacus's run found none). `cas048-fits-off` is dropped as
+  equivalent with the `fits(P)` it mutated: r is at least 1, so the root-power check tests P first. 680 mutants, each
+  anchor found once.
+- **Checks:** in the tree as committed, make check green (4:51, 289,036 KiB) with radical-idem's 0 of 20,000; make
+  test 20 tests, 122,610 checks (6:37, 287,240 KiB). Host frames: the 524 accepted as recorded; pow_radical 176 to
+  336 B (this unit's own), rad_take and rad_small 8 B each, new. S3: text 302,786 B (+2,965 on 3887c62's 299,821,
+  +1,475 on ef3198d's 301,311), 28,990 left under decision 105's line; no frame moved; pow_radical 304 B, rad_take 64,
+  rad_small 48. Host peak sampled over the mutants 717,044 KiB RSS.
+  **The S3 bench** (`PORT=… CASIM_BENCH_ARENA=16384 scripts/device.sh`, 2026-12-04 10:52:33Z to 11:13:23Z, under the
+  device claim, on this tree before the redundant `fits(P)` was dropped: the same answers, 83 B more text): DEVICE PASS, 1,521 cases, every one the host's answer. Against 1.14.0's run at the same
+  arena, over the 1,493 cases both logs list: time over the cases above 2 ms, median ratio 0.999 (0.514 to 1.206; the
+  most, `18: 128 sum`, 5,037 to 6,074 µs); arena moved in the p1's 4 (`E0031` 88 to 176 B, `t SQRT(X) at SQRT(2)` 1,128
+  to 1,232, `j three quadratics` 8,136 to 8,280, `18: 126 sum` 0 to 1,920, the sum that now answers); stack moved in 1
+  (`18: 126 sum` 2,608 to 2,464): the p1's 24 moves by 16 to 80 B were lm_sum's frame, which §6 kept at 80 B. The worst
+  stack budget unchanged (11,360 masked, STU chain X^ 44 d, + 384 = 11,744 of 12,288).
+- **Not yet, for the notes:** §6's list without "the bound reads q only" (§7 closed it), and from abacus #19802: a
+  radicand whose power holds an n-th power isn't combined (`4^(4÷5)` stays, where `2×8^(1÷5)` is reduced; h043 P0152's
+  `-4^(4÷5)×9^(1÷5)÷4`), and a product of numbers past 2^62 prints as separate factors
+  (`SQRT(65)×(1÷189296941620158125)×(1÷65)` for `10985^(-9÷2)`).
 
 ## The p1 diff
 

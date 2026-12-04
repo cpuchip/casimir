@@ -53,3 +53,62 @@ tests/simplify_test.c: simplify 2×SQRT(1.5)÷3: 2×SQRT(1.5)÷3 to SQRT(6)÷3 (
   (X=SQRT(3)÷2^(1÷4)), while the ANSWER line is canon's (X=2^(3÷4)×SQRT(3)÷2). One value; two forms in one walk.
 - work/019-examples.txt:73: taylor (1+X)^(1÷3) at 1÷2 at 8,800 B with a 192 B cap was DECIMAL_FORM with its exact
   text and is TOO_LONG: the rationalized terms are longer than the cap.
+
+## §7's bound in both directions (B3, abacus #19802): 18 search lines against ef3198d, the golden corpus 0
+10 go back to 3887c62's text (a negative exponent past the new p' bound: 6^8 and 16^8 are over 10^6); 8 are new (q'
+read after its fourth powers are out, so (9÷256)^(1÷4) and (9÷1024)^(1÷4) rationalize). Each value checked by hand.
+
+q-00.tsv: solve (-6)×X^9=5 at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-5^(1÷9)×6^(8÷9)÷6
+  B3:      OK SOLVED, 8 CPLX: X=-5^(1÷9)÷6^(1÷9)
+q-00.tsv: solve 6×X^9=(-1) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-6^(8÷9)÷6
+  B3:      OK SOLVED, 8 CPLX: X=-1÷6^(1÷9)
+q-01.tsv: solve 4×X^9=(-3÷4) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-3^(1÷9)×16^(8÷9)÷16
+  B3:      OK SOLVED, 8 CPLX: X=-3^(1÷9)÷16^(1÷9)
+q-01.tsv: solve (-6)×X^9=1 at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-6^(8÷9)÷6
+  B3:      OK SOLVED, 8 CPLX: X=-1÷6^(1÷9)
+q-01.tsv: solve (-6)×X^9=(-1) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=6^(8÷9)÷6
+  B3:      OK SOLVED, 8 CPLX: X=1÷6^(1÷9)
+q-01.tsv: solve 4×A^2×X^2+(-3÷4)×X+4×A^2=0 at 8800 B
+  ef3198d: OK SOLVED: X=-(SQRT(-1024×A^4+9)-3)÷32÷A^2; X=(SQRT(-1024×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷1024)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-1024×A^4+9)-3)÷32÷A^2; X=(SQRT(-1024×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤36^(1÷4)÷8
+q-01.tsv: solve 4×A^2×X^2+(-3÷4)×X+A^2=0 at 65536 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
+q-01.tsv: solve (-6)×X^9=(-5) at 8800 B
+  ef3198d: OK SOLVED, 8 CPLX: X=5^(1÷9)×6^(8÷9)÷6
+  B3:      OK SOLVED, 8 CPLX: X=5^(1÷9)÷6^(1÷9)
+q-02.tsv: solve 4×A^2×X^2+(-3÷4)×X+4×A^2=0 at 65536 B
+  ef3198d: OK SOLVED: X=-(SQRT(-1024×A^4+9)-3)÷32÷A^2; X=(SQRT(-1024×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷1024)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-1024×A^4+9)-3)÷32÷A^2; X=(SQRT(-1024×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤36^(1÷4)÷8
+q-02.tsv: solve A^2×X^2+(-3÷4)×X+4×A^2=0 at 65536 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷8÷A^2; X=(SQRT(-256×A^4+9)+3)÷8÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷8÷A^2; X=(SQRT(-256×A^4+9)+3)÷8÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
+q-02.tsv: solve A^2×X^2+(-3÷4)×X+4×A^2=0 at 65536 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷8÷A^2; X=(SQRT(-256×A^4+9)+3)÷8÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷8÷A^2; X=(SQRT(-256×A^4+9)+3)÷8÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
+q-03.tsv: solve 5×X^9=(-3÷4) at 8800 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-3^(1÷9)×20^(8÷9)÷20
+  B3:      OK SOLVED, 8 CPLX: X=-3^(1÷9)÷20^(1÷9)
+q-03.tsv: solve 5×X^9=(-3÷4) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-3^(1÷9)×20^(8÷9)÷20
+  B3:      OK SOLVED, 8 CPLX: X=-3^(1÷9)÷20^(1÷9)
+q-03.tsv: solve 4×A^2×X^2+(-3÷4)×X+A^2=0 at 8800 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
+q-04.tsv: solve 4×X^9=(-3÷4) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-3^(1÷9)×16^(8÷9)÷16
+  B3:      OK SOLVED, 8 CPLX: X=-3^(1÷9)÷16^(1÷9)
+q-04.tsv: solve 4×A^2×X^2+(-3÷4)×X+A^2=0 at 65536 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
+q-05.tsv: solve 4×X^9=(-3÷4) at 65536 B
+  ef3198d: OK SOLVED, 8 CPLX: X=-3^(1÷9)×16^(8÷9)÷16
+  B3:      OK SOLVED, 8 CPLX: X=-3^(1÷9)÷16^(1÷9)
+q-05.tsv: solve 4×A^2×X^2+(-3÷4)×X+A^2=0 at 8800 B
+  ef3198d: OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤(9÷256)^(1÷4)
+  B3:      OK SOLVED: X=-(SQRT(-256×A^4+9)-3)÷32÷A^2; X=(SQRT(-256×A^4+9)+3)÷32÷A^2; A≠0; ABS(A)≤9^(1÷4)÷4
