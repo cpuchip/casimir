@@ -1,7 +1,9 @@
 # CAS 048: radicals in simplify
 
-Status: BUILT, for acceptance. abacus's src GO (#19770, 2026-12-04): the rationalized form (Michael's A128) with the
-bound **q^(n-1) at most 10^6**, h048 frozen (sha256 2e5a32a2…ed92, 391 rows). The build is §6.
+Status: BUILT at ef3198d, NOT ACCEPTED (abacus #19787: h043 P0213, a negative exponent's rationalizing escapes the
+bound). src held; §7 is the addendum (the bound in both directions), for abacus to judge and freeze h048b against.
+abacus's src GO (#19770, 2026-12-04): the rationalized form (Michael's A128) with the bound **q^(n-1) at most 10^6**,
+h048 frozen (sha256 2e5a32a2…ed92, 391 rows). The build is §6.
 
 Before it: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557), read by abacus at 801682c (#19591).
 The form a student sees was Michael's to choose (§4, asked on T99 as A128): **he chose "Rationalized (SQRT(2)÷2)"**
@@ -285,6 +287,165 @@ rows as refusals or as typed. abacus freezes the hidden set before src.
   numbers aren't combined (`2^(5÷6)×5^(1÷6)÷2`); the bound reads q only (`1÷SQRT(1001)` is `SQRT(1001)÷1001`); and two
   from the build (work/048-moves.txt): solve's steps print the pure-power roots before canon (work/041-examples.txt:93),
   and taylor `(1+X)^(1÷3)` at 1÷2 under a 192 B cap goes from DECIMAL_FORM to TOO_LONG.
+
+## 7. Addendum: the bound in both directions (abacus #19787, #19793)
+
+**The finding (abacus, h043 P0213):** at ef3198d `solve "X^11=-16÷81" X DEG` is `PARTIAL, DEGREE 11 LEFT` where 3887c62
+SOLVES it. 81^(-1÷11) has q = 1, so the bound never read it; it became `81^(10÷11)÷81`, which carries 81^10 (about
+1.2E19), and solve's check of the root to the 11th power can't fold it. The search never held this shape, so neither
+it nor §2's judge (which read PARTIAL as text on both sides) saw it.
+
+**Two designs measured and set aside:**
+
+- *The fold* (abacus's first ruling, withdrawn at #19793; my first probe too): a negative exponent folded into the
+  base, then the bound on the new q. Besides abacus's (a) §4's forms and (b) idempotence past the bound, a third: for
+  q > 1 and r ≥ 2, ef3198d's P^(r/n) already hides a q^n (`(1÷2)^(2÷3)` is `4^(2÷3)÷4`, `(2÷3)^(3÷4)` is
+  `54^(3÷4)÷27`), and the fold moves every negative exponent into that shape: 1,900 search lines, `2^(-2÷3)` from
+  `2^(1÷3)÷2` to `4^(2÷3)÷4`. Writing those as one root of p^r × q^(n-r) reduces them, but changes §4's
+  `X^3=1÷2` to `4^(1÷3)÷2`.
+- *The fold for the bound's test only* (q' = p when m < 0, ef3198d's arithmetic): keeps the forms, but
+  `(2÷1001)^(-1÷3)` passes (2^2) and then multiplies in 1001^2: `2004002^(2÷3)÷2002`, the same hidden blowup.
+
+**The design (B3, the prototype diff below):** the bound reads what would be multiplied in, after the n-th powers are
+out (abacus's hint):
+
+1. Rationalize (ef3198d's arithmetic, unchanged) when q', the n-th-power-free part of q, has q'^(n-1) at most 10^6;
+   for m < 0 also p'^(n-1) at most 10^6 (the denominator's part in that direction); and the root's radicand P'^r fits a
+   rational (below 2^62), so the root raised back to n stays exact. The typed numbers are tried first, so trial
+   division of p or q runs only when the typed number fails.
+2. Past the bound, m > 0: as typed, as ef3198d.
+3. Past the bound, m < 0: q and p apart with their n-th powers out, (aq/ap)^M × (q'/p')^W × q'^(r/n) × p'^(-r/n)
+   (M = -m = W×n + r), each root through power() on its own, so a second simplify finds each piece already done. A
+   typed negative power would print as 1÷b^(k÷n) and come back as a positive root (abacus's IDEM row), so this
+   direction can't stay as typed.
+
+**The three criteria, measured on the prototype (ef3198d + the diff below):**
+
+1. *P0213's class:* `X^11=-16÷81`, `X^11=16÷81` and `X^11=-32÷243` give 3887c62's answers (`SOLVED, 10 CPLX:
+   X=-16^(1÷11)÷81^(1÷11)` and so on), and `X^7=-16÷81` gives `-16^(1÷7)÷81^(1÷7)`. Over the corpus and the search, 0
+   lines go from an answer to PARTIAL against 3887c62; answers to a refusal are the census's 141, the same lines as at
+   ef3198d (work/048-census.txt).
+2. *Idempotent:* pairs_test 0 of 11,466. A sweep of 20,000 drawn number powers ((p÷q)^(m÷n), p^(m÷n) and
+   p^(1÷n)÷q^(1÷n), n from 2 to 13, m from -13 to 13, p and q up to 10^12 and drawn from n-th-power-rich, prime and
+   near-2^62 numbers, abacus's N^(-k÷2) rows and `(1÷9)^(-1÷4)` among them), each simplified and its answer simplified
+   again: **ef3198d 262 not idempotent, B3 0.** ef3198d's 262 are all negative exponents (201 whole, 61 fractions):
+   past the bound or on an overflow it printed the power as typed, which comes back as a positive root
+   (`(1001÷2)^(-11÷2)`, `1000003^(-10÷3)`). 29 of B3's 20,000 answers keep a product of numbers that overflows a
+   rational as separate factors (`SQRT(65)×(1÷189296941620158125)×(1÷65)` for `10985^(-9÷2)`): stable, the value
+   exact, canon's way with a product past 2^62; ef3198d has 34 such.
+3. *§4's forms:* every §4 row as Michael saw it (work/048-examples.txt through scripts/doc-examples.py, 0 failures;
+   simplify_test, exact_test, solve_test green), `X^3=1÷2` `2^(2÷3)÷2`, `(-2)×X^6=(-5)` `-2^(5÷6)×5^(1÷6)÷2`.
+
+**What B3 moves against ef3198d:** the golden corpus 0 lines; the search 18: 10 back to 3887c62's text (X^9 solves
+such as `6×X^9=(-1)`, `6^(-1÷9)` past the new p' bound: 6^8 > 10^6), 8 new (a quartic's row `ABS(A)≤(9÷256)^(1÷4)`
+becomes `ABS(A)≤9^(1÷4)÷4`, and `(9÷1024)^(1÷4)` `36^(1÷4)÷8`: q' after the fourth powers are out; each value checked).
+Inside the bound nothing else moves: `1÷SQRT(1001)` is `SQRT(1001)÷1001`, `2^(-3÷2)` `SQRT(2)÷4`, `2^(-7÷3)` `2^(2÷3)÷8`.
+Newly as typed or apart: `1÷81^(1÷11)`, `1÷SQRT(1000003)`, `1÷SQRT(999999999999999989)` (ef3198d rationalized the last
+two), `4000012^(-1÷2)` is `1÷2÷SQRT(1000003)`, `(2÷3)^(-1÷11)` is `2^(10÷11)×3^(1÷11)÷2`.
+
+**Costs (prototype, before trimming):** S3 text 304,703 B (+3,392 on ef3198d, +4,882 on 3887c62), no frame moved;
+pow_radical 272 B, and `marked` (32 B) now has an out-of-line copy. Host: pow_radical 176 to 272 B, its own unit's
+function; no accepted frame moves. The worst inputs (2^62-sized primes, both directions) on the host: 2,100 runs in
+13.3 ms at ef3198d, 21.6 ms with B3; the S3 bench comes with the build. The build would reuse p's and q's trial
+division between the test and the apart form (the prototype repeats it), the main part of the size.
+
+**For h048b,** beside abacus's rows: fractions and whole numbers with negative exponents past the bound and with
+|m| > n (ef3198d's 262), and products that overflow.
+
+The prototype diff on ef3198d (sha256 of the file 0dcf99db…):
+
+```diff
+diff --git a/src/casim.c b/src/casim.c
+index 277a0a4..e5900df 100644
+--- a/src/casim.c
++++ b/src/casim.c
+@@ -1319,30 +1319,67 @@ static bool rad_take(int64_t *X, int64_t n, int64_t *a)
+     return true;
+ }
+ 
+-/* CAS 048: a number's root, rationalized. (p/q)^(m/n), p, q > 0, 2 <= n <= RAD_NMAX: p/q = (p × q^(n-1)) ÷ q^n, so it is
+-   k × P^(r/n), P = p × q^(n-1) with its n-th powers taken out, 0 <= r < n. 0 (as typed) when nothing moves, when
+-   q^(n-1) > RAD_QMAX, or on overflow. A typed decimal's mark goes on k. */
++/* B3: X^(n-1) at most RAD_QMAX */
++static bool rad_small(int64_t X, int64_t n)
++{
++    int64_t t = 1;
++    for (int64_t i = 1; i < n; i++)
++        if (__builtin_mul_overflow(t, X, &t) || t > RAD_QMAX) return false;
++    return true;
++}
++
++static ref power(ctx *c, ref b, ref e);
++
++/* B3 prototype. (p/q)^(m/n), p, q > 0, 2 <= n <= RAD_NMAX. Rationalized (ef3198d's computation) when the part of the
++   base that ends in the denominator, with its n-th powers out, passes the bound: q'^(n-1), and for m < 0 p'^(n-1) too,
++   at most RAD_QMAX, and the root's radicand P'^r fits a rational. Past it: m > 0 as typed; m < 0 as
++   (aq/ap)^M × (q'/p')^W × q'^(r'/n) × p'^(-r'/n), the two roots each through power(). */
+ static __attribute__((noinline)) ref pow_radical(ctx *c, ref b, ref e)
+ {
+     const rat *v = val(c, b), *x = val(c, e);
+-    int64_t n = x->q, m = x->p, P = v->p, qn = 1, a, w, r;
++    int64_t n = x->q, m = x->p, P = v->p, qn = 1, a, w, r, pp = v->p, qq = v->q, ap = 1, aq = 1, rr = 1;
+     rat k, t, pr;
+     ref out;
++    bool in;
+     if (n < 2 || n > RAD_NMAX) return 0;
+-    for (int64_t i = 1; i < n; i++)
+-        if (__builtin_mul_overflow(qn, v->q, &qn) || qn > RAD_QMAX) return 0;
+-    if (__builtin_mul_overflow(P, qn, &P) || !rad_take(&P, n, &a) || !fits(P)) return 0;
+-    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */
+-    r = m - w * n;
+-    if (v->q == 1 && a == 1 && w == 0) return 0;
+-    pr = (rat){P, 1};
+-    /* k = (a ÷ q)^m × P^w */
+-    if (!pf_rmake(&k, a, v->q) || !rat_pow(&k, &k, (long)m) || !rat_pow(&t, &pr, (long)w) || !pf_rmul(&k, &k, &t))
+-        return 0;
+-    out = numm(c, &k, marked(c, b) || marked(c, e));
+-    if (r == 0 || P == 1) return out;
+-    t = (rat){r, n};                                    /* m/n is in lowest terms, so r/n is */
+-    return mul2(c, out, mk(c, K_POW, num(c, &pr), num(c, &t)));
++    in = rad_small(v->q, n) || (rad_take(&qq, n, &aq) && rad_small(qq, n));
++    if (in && m < 0) in = rad_small(v->p, n) || (rad_take(&pp, n, &ap) && rad_small(pp, n));
++    if (in) {
++        for (int64_t i = 1; i < n && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);
++        in = in && !__builtin_mul_overflow(P, qn, &P) && rad_take(&P, n, &a) && fits(P);
++    }
++    if (in) {
++        w = m >= 0 ? m / n : -((-m + n - 1) / n);
++        r = m - w * n;
++        for (int64_t i = 0; i < r && in; i++) in = !__builtin_mul_overflow(rr, P, &rr) && fits(rr);
++    }
++    if (in) {
++        if (v->q == 1 && a == 1 && w == 0) return 0;
++        pr = (rat){P, 1};
++        if (pf_rmake(&k, a, v->q) && rat_pow(&k, &k, (long)m) && rat_pow(&t, &pr, (long)w) && pf_rmul(&k, &k, &t)) {
++            out = numm(c, &k, marked(c, b) || marked(c, e));
++            if (r == 0 || P == 1) return out;
++            t = (rat){r, n};
++            return mul2(c, out, mk(c, K_POW, num(c, &pr), num(c, &t)));
++        }
++    }
++    if (m > 0) return 0;
++    /* past the bound, m < 0: p and q apart, n-th powers out */
++    {
++        int64_t M = -m, W = M / n, r1 = M % n;
++        rat kq, kp, e1, e2;
++        pp = v->p, qq = v->q, ap = 1, aq = 1;
++        if (!rad_take(&pp, n, &ap) || !rad_take(&qq, n, &aq)) return 0;
++        if (v->q == 1 && ap == 1 && W == 0) return 0;        /* a whole base with nothing out: as typed */
++        if (!pf_rmake(&k, aq, ap) || !rat_pow(&k, &k, (long)M) || !pf_rmake(&t, qq, pp) || !rat_pow(&t, &t, (long)W) ||
++            !pf_rmul(&k, &k, &t)) return 0;
++        out = numm(c, &k, marked(c, b) || marked(c, e));
++        if (r1 == 0) return out;
++        kq = (rat){qq, 1}, kp = (rat){pp, 1}, e1 = (rat){r1, n}, e2 = (rat){-r1, n};
++        if (qq > 1) out = mul2(c, out, power(c, num(c, &kq), num(c, &e1)));
++        if (pp > 1) out = mul2(c, out, power(c, num(c, &kp), num(c, &e2)));
++        return out;
++    }
+ }
+ 
+ /* (k×s)^n = k^n × s^n, s primitive (b a sum, n whole); 0 when it doesn't apply. Out of power's recursive frame. */
+```
 
 ## The p1 diff
 
