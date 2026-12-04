@@ -1,0 +1,166 @@
+CAS 048's census for abacus #19787: over the golden corpus and the search (2,250,409 lines, scripts as in §2), every
+line whose answer at 3887c62 (OK, not PARTIAL; or DECIMAL_FORM) is PARTIAL or a refusal at ef3198d. Recorded
+2026-12-04 with golden_check --record on each tree. Answer to PARTIAL: 0 lines (the search has no pure-power solve of
+the P0213 shape). Answer to a refusal: 141 lines, below by class; each line's inputs (golden_check's ten fields), its
+status at 3887c62, and its status at ef3198d.
+
+Of the 141: 134 at 2,048 B (every one of whose inputs answers at 8,800 B and at 65,536 B on the build), and 7 at
+8,800 B or 65,536 B (4 inputs, each a longer rationalized text: TOO_LONG, or NO_ROOM at 8,800 B).
+
+## sum at 8,800 or 65,536 B: DECIMAL_FORM to NO_ROOM (1 lines)
+sum	35	10	1	35	8800	65536	(K-1)×(SQRT(2)×X×(Y+1))^K÷X	1	10	DECIMAL_FORM -> NO_ROOM
+
+## sum at 8,800 or 65,536 B: DECIMAL_FORM to TOO_LONG (1 lines)
+sum	35	10	1	35	65536	65536	(K-1)×(SQRT(2)×X×(Y+1))^K÷X	1	10	DECIMAL_FORM -> TOO_LONG
+
+## sum at 8,800 or 65,536 B: OK to TOO_LONG (4 lines)
+sum	35	10	1	35	8800	65536	(-K)×(SQRT(2)×X×Y)^(-K)÷(X×Y)	1	10	OK -> TOO_LONG
+sum	35	10	1	35	8800	65536	(K-1)×(SQRT(2)×Y)^(K-1)÷Y	-2	N	OK -> TOO_LONG
+sum	35	10	1	35	65536	65536	(-K)×(SQRT(2)×X×Y)^(-K)÷(X×Y)	1	10	OK -> TOO_LONG
+sum	35	10	1	35	65536	65536	(K-1)×(SQRT(2)×Y)^(K-1)÷Y	-2	N	OK -> TOO_LONG
+
+## taylor at 8,800 or 65,536 B: DECIMAL_FORM to TOO_LONG (1 lines)
+taylor	35	23	2	35	8800	65536	(1+X)^(1÷3)	1÷2	6	DECIMAL_FORM -> TOO_LONG
+
+## defint at 2,048 B: OK to NO_ROOM (74 lines)
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X+1))	π÷2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X-1))	-2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X-1))	-1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X-1))	-0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X-1))	0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+((X-1))	π÷2	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-2	-1	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-2	-0.5	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-1	-0.5	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	-0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X))÷K	3	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	-2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	-1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	-0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7)))))÷K	3	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-2	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-1	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-0.5	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	-0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	0.5	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	1	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	2	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	3	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	3	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(3)÷(((-Y))-(ABS((1E3)^(1.5))))	3	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	-2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	-1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	-1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	-0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	0.5	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	3	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	3	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	((SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5)))))÷K	π÷2	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	-2	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	-1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	-1	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	-0.5	π	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	0.5	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	1	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	1	-π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	2	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	3	π÷2	OK -> NO_ROOM
+defint	35	23	1	35	2048	65536	(SINH((2)+(0.5)))×(((SQ((1÷Y)))×(COSH(π)))-((3)^((1.5)×(1.5))))	π÷2	-π÷2	OK -> NO_ROOM
+defint	35	23	0	35	2048	65536	((X-1))÷(SIN((1E3)×(3)))	0	90	OK -> NO_ROOM
+defint	35	23	0	35	2048	65536	((X-1))÷(SIN((1E3)×(3)))	-90	90	OK -> NO_ROOM
+defint	35	23	0	35	2048	65536	((X-1))÷(SIN((1E3)×(3)))	0	180	OK -> NO_ROOM
+defint	35	23	0	35	2048	65536	((X-1))÷(SIN((1E3)×(3)))	1	-1	OK -> NO_ROOM
+defint	35	23	0	35	2048	65536	((X-1))÷(SIN((1E3)×(3)))	2	0	OK -> NO_ROOM
+
+## sum at 2,048 B: OK to NO_ROOM (8 lines)
+sum	35	10	1	35	2048	65536	((1÷2)×X^(-2))^((K-1)+1)	0	N	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	(SQRT(2)×X^(-1))^K	0	5	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	(SQRT(2)×X^(-1))^(2×K)	-2	N	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	(SQRT(2)×X^(-1))^(K^2)	-3	3	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	2^((K-1)÷2)	0	∞	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	2^((K-1)÷2)	1	∞	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	2^((K-1)÷2)	2	∞	OK -> NO_ROOM
+sum	35	10	1	35	2048	65536	2^((K-1)÷2)	0	N	OK -> NO_ROOM
+
+## taylor at 2,048 B: DECIMAL_FORM to NO_ROOM (18 lines)
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X+1)))	1	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X+1)))	2	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X-1)))	-1	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X-1)))	2	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(4+X))÷(COS(X))	1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(4+X))÷(COS(X))	2	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3+SQRT(1+X)-1)×K	1	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3+SQRT(1+X)-1)×K	2	3	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	COS(X)+SQRT(1+X)-1	1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	COS(X)+SQRT(1+X)-1	2	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(COS(X)+SQRT(1+X)-1)×K	1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(COS(X)+SQRT(1+X)-1)×K	2	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(EXP(2×X)+SQRT(1+X))×K	1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(EXP(2×X)+SQRT(1+X))×K	2	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(1+X)+EXP(2×X))×K	1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(1+X)+EXP(2×X))×K	2	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(4+(X-1))+SIN((X-1))	-1	1	DECIMAL_FORM -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(4+(X-1))+SIN((X-1))	2	1	DECIMAL_FORM -> NO_ROOM
+
+## taylor at 2,048 B: OK to NO_ROOM (34 lines)
+taylor	35	23	1	35	2048	65536	((1+X)^(1÷3))×K	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((1+X)^(1÷3))×K	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(-X)))	-1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(-X)))	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(2×X)))	1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(2×X)))	-1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(2×X)))	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))×K	1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))×K	-1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))×K	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))÷K	1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))÷K	-1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((3)÷(SQRT(4+X)))÷K	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X^2)))	1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X^2)))	-1	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(3)÷(SQRT(4+(X^2)))	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(EXP(X))÷(SQRT(4+X))	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(EXP(X))÷(SQRT(4+X))	-1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(EXP(X))÷(SQRT(4+X))	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(1+(X-1)))×(LN(1+(X-1)))	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(4+(X^2)))×((X^2))	2	3	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	((SQRT(4+X))×(X))×K	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(4+(X^2)))÷((X^2)^2)	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	COS(X)+SQRT(1+X)	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	COS((-X))+SQRT(1+(-X))-1	-1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	EXP((X+1))+SQRT(1+(X+1))	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	LN((2×X))-SQRT((2×X))	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(1+(X+1))+EXP((X+1))	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(4+(X+1))+SIN((X+1))	1	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(4+(X+1))+SIN((X+1))	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT(4+(X-1))+SIN((X-1))	0	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(X)-2×X+1)×K	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	(SQRT(X)-2×X+1)÷K	2	1	OK -> NO_ROOM
+taylor	35	23	1	35	2048	65536	SQRT((2×X)^2+(2×X))-(2×X)	2	1	OK -> NO_ROOM
+
