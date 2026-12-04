@@ -1,7 +1,8 @@
 # CAS 048's examples (work/048-radicals-in-simplify.md; abacus #19770, h048 frozen 2e5a32a2): a number's root in canon's
 # rationalized form (Michael's A128). n-th powers come out of the radicand, the exponent's whole part comes out, and a
-# denominator q goes under the root as p×q^(n-1) over q^n while q^(n-1) is at most 10^6; past that, a root of more than 12,
-# or an overflow, the root stays as typed. Each row is run by scripts/doc-examples.py, at the CLI's 8,800 B, and again
+# denominator q goes under the root as p×q^(n-1) over q^n while q'^(n-1) is at most 10^6 (q' is q with its n-th powers
+# out; for a negative exponent p'^(n-1) too, Part 4); past that, a root of more than 12, or an overflow, the root stays
+# as typed. Each row is run by scripts/doc-examples.py, at the CLI's 8,800 B, and again
 # with the series route compiled out (CAS 021) and through the value check's build.
 
 # - Part 1: the rule (work/048-radicals-in-simplify.md §4)
@@ -62,3 +63,27 @@
 | `casim simplify '(-8)^(-1÷3)' RAD` | `1÷(-8)^(1÷3)` |
 | `casim simplify '(-4)^(1÷2)' RAD` | `SQRT(-4)` |
 | `casim simplify '0^(-1÷2)' RAD` | `UNDEFINED` |
+
+# - Part 4: the bound in both directions (§7, abacus #19787 and #19802): h043 P0213's solves keep 3887c62's answers;
+#   a negative exponent's bound reads p' (its n-th powers out), q' is read after its n-th powers too, and past the
+#   bound a negative exponent goes apart, p and q each with its n-th powers out
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^11=-16÷81' X DEG` | `SOLVED, 10 CPLX: X=-16^(1÷11)÷81^(1÷11)` |
+| `casim solve 'X^11=16÷81' X DEG` | `SOLVED, 10 CPLX: X=16^(1÷11)÷81^(1÷11)` |
+| `casim solve 'X^11=-32÷243' X DEG` | `SOLVED, 10 CPLX: X=-32^(1÷11)÷243^(1÷11)` |
+| `casim solve 'X^7=-16÷81' X DEG` | `SOLVED, 6 CPLX: X=-16^(1÷7)÷81^(1÷7)` |
+| `casim solve 'X^7=-3÷1000' X DEG` | `SOLVED, 6 CPLX: X=-3^(1÷7)÷1000^(1÷7)` |
+| `casim simplify '81^(-1÷11)' RAD` | `1÷81^(1÷11)` |
+| `casim simplify '1÷SQRT(1000003)' RAD` | `1÷SQRT(1000003)` |
+| `casim simplify '50086131^(-1÷2)' RAD` | `SQRT(51)÷50541` |
+| `casim simplify '(50086131÷2)^(-1÷2)' RAD` | `SQRT(102)÷50541` |
+| `casim simplify '4000012^(-1÷2)' RAD` | `1÷2÷SQRT(1000003)` |
+| `casim simplify '(2÷3)^(-1÷11)' RAD` | `2^(10÷11)×3^(1÷11)÷2` |
+| `casim simplify '(1001÷2)^(-11÷2)' RAD` | `32×SQRT(2)×SQRT(1001)÷1006015020015006001` |
+| `casim simplify '(9÷256)^(1÷4)' RAD` | `9^(1÷4)÷4` |
+| `casim simplify '(3÷100)^(1÷4)' RAD` | `300^(1÷4)÷10` |
+| `casim simplify '(3÷101)^(1÷4)' RAD` | `(3÷101)^(1÷4)` |
+| `casim simplify '100^(-1÷4)' RAD` | `100^(3÷4)÷100` |
+| `casim simplify '101^(-1÷4)' RAD` | `1÷101^(1÷4)` |

@@ -60,6 +60,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/complex-golden.py
 	scripts/typed-values.py
 	scripts/doc-examples.py
+	scripts/radical-idem.py
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors

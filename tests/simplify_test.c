@@ -389,8 +389,8 @@ static void visible_pairs(void)
 }
 
 /* CAS 048 (work/048-radicals-in-simplify.md): a number's root in the rationalized form, each by is(): the text, the
-   value on the core, and idempotence. The bound is q^(n-1) at most 10^6, both sides; past casim's rationals (2^62) and
-   the overflow flag, as typed; a negative or zero base keeps its rules. */
+   value on the core, and idempotence. The bound is q'^(n-1) at most 10^6, both sides; past casim's rationals (2^62)
+   and the overflow flag, as typed; a negative or zero base keeps its rules. */
 static void cas048(void)
 {
     static const char *const R[][2] = {
@@ -408,6 +408,18 @@ static void cas048(void)
         {"SQRT(-8)", "SQRT(-8)"}, {"SQRT(-1÷2)", "SQRT(-1÷2)"}, {"(-54)^(1÷3)", "(-54)^(1÷3)"},
         {"(-8)^(2÷3)", "(-8)^(2÷3)"}, {"(-8)^(-1÷3)", "1÷(-8)^(1÷3)"}, {"(-4)^(1÷2)", "SQRT(-4)"},
         {"(-27)^(1÷3)×X", "X×(-27)^(1÷3)"},
+        /* the bound in both directions (§7): p' for a negative exponent, q' after the n-th powers, P^r fits; past it a
+           negative exponent goes apart, so a second simplify has nothing to do (abacus #19787, #19802) */
+        {"81^(-1÷11)", "1÷81^(1÷11)"}, {"6^(-1÷9)", "1÷6^(1÷9)"}, {"1÷SQRT(1000003)", "1÷SQRT(1000003)"},
+        {"50086131^(-1÷2)", "SQRT(51)÷50541"}, {"(50086131÷2)^(-1÷2)", "SQRT(102)÷50541"},
+        {"4000012^(-1÷2)", "1÷2÷SQRT(1000003)"}, {"2^(-3÷2)", "SQRT(2)÷4"}, {"(1÷9)^(-1÷4)", "9^(3÷4)÷3"},
+        {"(2÷3)^(-1÷11)", "2^(10÷11)×3^(1÷11)÷2"}, {"(2÷1001)^(-1÷3)", "2^(2÷3)×1001^(1÷3)÷2"},
+        {"1000003^(-10÷3)", "1÷1000009000027000027÷1000003^(1÷3)"},
+        {"(1001÷2)^(-11÷2)", "32×SQRT(2)×SQRT(1001)÷1006015020015006001"},
+        {"SQRT(0.0000003)", "0.0001×SQRT(30)"}, {"(9÷256)^(1÷4)", "9^(1÷4)÷4"}, {"(1÷2)^(10÷11)", "(1÷2)^(10÷11)"},
+        /* the bound's edge on q' and p' themselves (n-th-power free): 100^3 is 10^6, 101^3 past it */
+        {"(3÷100)^(1÷4)", "300^(1÷4)÷10"}, {"(3÷101)^(1÷4)", "(3÷101)^(1÷4)"}, {"100^(-1÷4)", "100^(3÷4)÷100"},
+        {"101^(-1÷4)", "1÷101^(1÷4)"},
     };
     char out[OUT];
     for (size_t i = 0; i < sizeof R / sizeof R[0]; i++) is(R[i][0], R[i][1]);

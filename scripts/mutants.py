@@ -1698,11 +1698,15 @@ MUTANTS = {
     "cas048-no-whole": [("src/casim.c", '    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */\n', '    w = 0;\n')],
     "cas048-skip-marked": [("src/casim.c", '    if (n < 2 || n > RAD_NMAX) return 0;\n', '    if (n < 2 || n > RAD_NMAX || marked(c, b) || marked(c, e)) return 0;\n')],
     "cas048-n-max-2": [("src/casim.c", '#define RAD_NMAX 12\n', '#define RAD_NMAX 2\n')],
-    "cas048-no-rationalize": [("src/casim.c", '        if (__builtin_mul_overflow(qn, v->q, &qn) || qn > RAD_QMAX) return 0;\n', '        if (qn > RAD_QMAX) return 0;\n')],
+    "cas048-no-rationalize": [("src/casim.c", '    for (int64_t i = 1; i < n && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n', '    for (int64_t i = 1; i < 1 && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n')],
     "cas048-neg-odd": [("src/casim.c", '        if (!w && is_num(c, e) && v->p > 0) {\n', '        if (!w && is_num(c, e)) {\n')],
     "cas048-bound-off": [("src/casim.c", '#define RAD_QMAX 1000000\n', '#define RAD_QMAX 1000000000000000000\n')],
-    "cas048-bound-strict": [("src/casim.c", '|| qn > RAD_QMAX) return 0;\n', '|| qn >= RAD_QMAX) return 0;\n')],
-    "cas048-fits-off": [("src/casim.c", '|| !rad_take(&P, n, &a) || !fits(P)) return 0;\n', '|| !rad_take(&P, n, &a)) return 0;\n')],
+    "cas048-bound-strict": [("src/casim.c", '        if (__builtin_mul_overflow(t, X, &t) || t > RAD_QMAX) return false;\n', '        if (__builtin_mul_overflow(t, X, &t) || t >= RAD_QMAX) return false;\n')],
+    "cas048-root-power-off": [("src/casim.c", '    for (int64_t i = 0; i < r && in; i++) in = !__builtin_mul_overflow(pr_, P, &pr_) && fits(pr_);   /* r >= 1: P fits */\n', '    (void)pr_;\n')],
+    "cas048-pprime-off": [("src/casim.c", '    if (in && m < 0 && !rad_small(v->p, n)) {\n', '    if (0 && in && m < 0 && !rad_small(v->p, n)) {\n')],
+    "cas048-apart-typed": [("src/casim.c", '    if (m > 0) return 0;\n', '    if (m > 0 || 1) return 0;\n')],
+    "cas048-q-typed-only": [("src/casim.c", '    in = rad_small(qq, n);\n', '    in = rad_small(v->q, n);\n')],
+    "cas048-p-typed-only": [("src/casim.c", '        in = rad_small(pp, n);\n', '        in = false;\n')],
 }
 
 

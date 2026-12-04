@@ -1297,13 +1297,12 @@ static ref power(ctx *c, ref b, ref e);
 static bool pf_rmake(rat *r, int64_t p, int64_t q);
 static bool pf_rmul(rat *r, const rat *x, const rat *y);
 
-/* CAS 048: X
- = a^n × X', X' free of the n-th powers of 2 to RAD_TRIAL - 1; false on overflow. No int_root on X': with p
-   and q coprime, a perfect X' makes p × q^(n-1) perfect, so p and q are too and rule 1 has answered (abacus #19770). */
+/* CAS 048: X = a^n × X', X' free of the n-th powers of 2 to RAD_TRIAL - 1; false on overflow. No int_root on X': with
+   p and q coprime, a perfect X' makes p × q^(n-1) perfect, so p and q are too and rule 1 has answered (abacus #19770). */
 #define RAD_TRIAL 1000
 #define RAD_NMAX 12
 #define RAD_QMAX 1000000
-static bool rad_take(int64_t *X, int64_t n, int64_t *a)
+static __attribute__((noinline)) bool rad_take(int64_t *X, int64_t n, int64_t *a)
 {
     *a = 1;
     for (int64_t d = 2; d < RAD_TRIAL; d++) {
@@ -1319,30 +1318,71 @@ static bool rad_take(int64_t *X, int64_t n, int64_t *a)
     return true;
 }
 
-/* CAS 048: a number's root, rationalized. (p/q)^(m/n), p, q > 0, 2 <= n <= RAD_NMAX: p/q = (p × q^(n-1)) ÷ q^n, so it is
-   k × P^(r/n), P = p × q^(n-1) with its n-th powers taken out, 0 <= r < n. 0 (as typed) when nothing moves, when
-   q^(n-1) > RAD_QMAX, or on overflow. A typed decimal's mark goes on k. */
+/* CAS 048: X^(n-1) at most RAD_QMAX, the bound on what rationalizing multiplies in */
+static __attribute__((noinline)) bool rad_small(int64_t X, int64_t n)
+{
+    int64_t t = 1;
+    for (int64_t i = 1; i < n; i++)
+        if (__builtin_mul_overflow(t, X, &t) || t > RAD_QMAX) return false;
+    return true;
+}
+
+/* CAS 048: a number's root, rationalized. (p/q)^(m/n), p, q > 0, 2 <= n <= RAD_NMAX. Inside the bound it is
+   k × P^(r/n), P = p × q^(n-1) with its n-th powers out, 0 <= r < n (p/q = (p × q^(n-1)) ÷ q^n). The bound (abacus
+   #19802, the blueprint's §7) reads the part of the base that ends in the denominator after its n-th powers are out:
+   q'^(n-1), and for m < 0 p'^(n-1) too, at most RAD_QMAX; and P^r must fit a rational, so the root raised back to n is
+   exact. Past it, m > 0 stays as typed (0), and m < 0 is (aq/ap)^M × (q'/p')^W × q'^(r/n) × p'^(-r/n), M = -m = W×n + r:
+   a typed negative power prints as 1÷b^(k÷n) and would come back as a positive root. A typed decimal's mark goes on
+   the coefficient. p's and q's n-th powers are taken out once, for the bound and the apart form both. */
 static __attribute__((noinline)) ref pow_radical(ctx *c, ref b, ref e)
 {
     const rat *v = val(c, b), *x = val(c, e);
-    int64_t n = x->q, m = x->p, P = v->p, qn = 1, a, w, r;
+    int64_t n = x->q, m = x->p, P = v->p, pp = v->p, qq = v->q, ap = 1, aq = 1, qn = 1, pr_ = 1, a, w, r;
+    bool tp = false, tq = false, in;                    /* tp, tq: pp and qq are p' and q' */
     rat k, t, pr;
     ref out;
     if (n < 2 || n > RAD_NMAX) return 0;
-    for (int64_t i = 1; i < n; i++)
-        if (__builtin_mul_overflow(qn, v->q, &qn) || qn > RAD_QMAX) return 0;
-    if (__builtin_mul_overflow(P, qn, &P) || !rad_take(&P, n, &a) || !fits(P)) return 0;
+    if (!rad_small(v->q, n)) {
+        if (!rad_take(&qq, n, &aq)) return 0;
+        tq = true;
+    }
+    in = rad_small(qq, n);
+    if (in && m < 0 && !rad_small(v->p, n)) {
+        if (!rad_take(&pp, n, &ap)) return 0;
+        tp = true;
+        in = rad_small(pp, n);
+    }
+    for (int64_t i = 1; i < n && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);
+    in = in && !__builtin_mul_overflow(P, qn, &P) && rad_take(&P, n, &a);
     w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */
     r = m - w * n;
-    if (v->q == 1 && a == 1 && w == 0) return 0;
-    pr = (rat){P, 1};
-    /* k = (a ÷ q)^m × P^w */
-    if (!pf_rmake(&k, a, v->q) || !rat_pow(&k, &k, (long)m) || !rat_pow(&t, &pr, (long)w) || !pf_rmul(&k, &k, &t))
-        return 0;
-    out = numm(c, &k, marked(c, b) || marked(c, e));
-    if (r == 0 || P == 1) return out;
-    t = (rat){r, n};                                    /* m/n is in lowest terms, so r/n is */
-    return mul2(c, out, mk(c, K_POW, num(c, &pr), num(c, &t)));
+    for (int64_t i = 0; i < r && in; i++) in = !__builtin_mul_overflow(pr_, P, &pr_) && fits(pr_);   /* r >= 1: P fits */
+    if (in) {
+        if (v->q == 1 && a == 1 && w == 0) return 0;
+        pr = (rat){P, 1};
+        /* k = (a ÷ q)^m × P^w */
+        if (pf_rmake(&k, a, v->q) && rat_pow(&k, &k, (long)m) && rat_pow(&t, &pr, (long)w) && pf_rmul(&k, &k, &t)) {
+            out = numm(c, &k, marked(c, b) || marked(c, e));
+            if (r == 0 || P == 1) return out;
+            t = (rat){r, n};                            /* m/n is in lowest terms, so r/n is */
+            return mul2(c, out, mk(c, K_POW, num(c, &pr), num(c, &t)));
+        }
+    }
+    if (m > 0) return 0;
+    {
+        int64_t M = -m, W = M / n, r1 = M % n;
+        rat kq, kp, e1, e2;
+        if ((!tp && !rad_take(&pp, n, &ap)) || (!tq && !rad_take(&qq, n, &aq))) return 0;
+        if (v->q == 1 && ap == 1 && W == 0) return 0;  /* a whole base with nothing out: as typed */
+        if (!pf_rmake(&k, aq, ap) || !rat_pow(&k, &k, (long)M) || !pf_rmake(&t, qq, pp) || !rat_pow(&t, &t, (long)W) ||
+            !pf_rmul(&k, &k, &t)) return 0;
+        out = numm(c, &k, marked(c, b) || marked(c, e));
+        if (r1 == 0) return out;
+        kq = (rat){qq, 1}, kp = (rat){pp, 1}, e1 = (rat){r1, n}, e2 = (rat){-r1, n};
+        if (qq > 1) out = mul2(c, out, power(c, num(c, &kq), num(c, &e1)));
+        if (pp > 1) out = mul2(c, out, power(c, num(c, &kp), num(c, &e2)));
+        return out;
+    }
 }
 
 /* (k×s)^n = k^n × s^n, s primitive (b a sum, n whole); 0 when it doesn't apply. Out of power's recursive frame. */

@@ -299,7 +299,7 @@ poly_of	32
 poly_tree	112
 pow_hits	208
 pow_num	16
-pow_radical	176
+pow_radical	336
 power	144
 power_sum	144
 pp_fix	160
@@ -353,6 +353,8 @@ pw	160
 pw_chain	144
 pw_pole_	48
 pw_refused	48
+rad_small	8
+rad_take	8
 rat_abn	96
 rat_add	16
 rat_cmp.isra	24

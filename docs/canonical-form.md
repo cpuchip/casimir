@@ -497,8 +497,12 @@ constructors evaluate the exact constants a student expects, so every operation 
     2×2^(1÷4)), and the exponent's whole part comes out (2^(3÷2) = 2×SQRT(2), 14^(8÷3) = 196×14^(2÷3)); 12^(1÷3) and
     12^(2÷3) stay, with no cube in 12;
   - a denominator q goes under the root as p×q^(n-1) over q^n (1÷SQRT(2) = SQRT(2)÷2, SQRT(8÷3) = 2×SQRT(6)÷3,
-    (1÷4)^(1÷3) = 2^(1÷3)÷2, 2^(-7÷3) = 2^(2÷3)÷8), while q^(n-1) is at most 10^6 (SQRT(3÷1000000) = SQRT(3)÷1000;
-    SQRT(3÷1000001) and (3÷1001)^(1÷3) stay as typed). The bound reads q only: 1÷SQRT(1001) is SQRT(1001)÷1001;
+    (1÷4)^(1÷3) = 2^(1÷3)÷2, 2^(-7÷3) = 2^(2÷3)÷8), while q'^(n-1) is at most 10^6, q' being q with its n-th powers
+    out (SQRT(3÷1000000) = SQRT(3)÷1000, (3÷100)^(1÷4) = 300^(1÷4)÷10; SQRT(3÷1000001) and (3÷101)^(1÷4) stay as
+    typed). For a negative exponent p'^(n-1) must be too, since p ends in the denominator (1÷SQRT(1001) =
+    SQRT(1001)÷1001, 50086131^(-1÷2) = SQRT(51)÷50541; 81^(-1÷11) stays 1÷81^(1÷11)), and the root's radicand, raised
+    back to n, must fit a rational. Past the bound a negative exponent takes p and q apart with their n-th powers out
+    (4000012^(-1÷2) = 1÷2÷SQRT(1000003)), so that simplifying again changes nothing (CAS 048's §7, abacus #19802);
   - a typed decimal keeps its mark on the coefficient (SQRT(0.5) = 0.5×SQRT(2), 8^1.5 = 16×SQRT(2));
   - as typed: a root of more than 12 (64^(1÷13)), a product past casim's rationals (2^62), and a factor d^n with
     d ≥ 1000 (SQRT(12216972) = 2×SQRT(3054243), the 1009^2 left in). Each is exact, only less reduced;
