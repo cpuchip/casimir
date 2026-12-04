@@ -151,7 +151,9 @@ gzipped), most of it the decimal library's tables.
 - **Mutants** (scripts/mutants.py, run locally because it is slow): 680 deliberate faults, each of which the tests must
   catch, but eight named. At CAS 048's accepted tree (2cd9069) `make test` caught its 14 new, the five for its bound in
   both directions among them (work/048-radicals-in-simplify.md). At CAS 049's accepted tree (3887c62) `make test`
-  caught its 1 new, and td035-defint-letter, re-anchored (work/049-gate-no-room.md). At CAS 047's accepted tree (5178e41) `make test` caught its 4 new, abacus's among them
+  caught its 1 new, and td035-defint-letter, re-anchored (work/049-gate-no-room.md). At 1.15.0's tree (822fc8d)
+  `make test` caught 672 of 680 (work/v1.15.0-mutants.txt): the eight are 1.14.0's, and searched again there each
+  moves exactly the lines it moved at 1.14.0's tree. At CAS 047's accepted tree (5178e41) `make test` caught its 4 new, abacus's among them
   (work/047-ln-exp-rule2.md). At 1.14.0's tree (1b4d146) `make test` caught 657 of 665 (work/v1.14.0-mutants.txt):
   the eight are 1.13.0's, and searched again there each moves exactly the lines it moved at 1.13.0's tree. At 1.13.0's tree (0b1a937) `make test` caught 653 of 661 (work/v1.13.0-mutants.txt): the
   eight are 1.12.0's, and searched again there each moves exactly the lines it moved at 1.12.0's tree. At CAS 046's

@@ -1,0 +1,37 @@
+# The mutant count at the v1.15.0 tag: 672 of 680 caught at the tag's tree (2026-12-04); the eight survivors are
+# 1.14.0's eight, named below.
+#
+# The tree: 822fc8d, the version commit on d62c295 (CAS 048 as accepted at 2cd9069, abacus #19825, with its status
+# commit; CAS 049 as accepted at 3887c62, #19616), which changes only README.md, idf_component.yml and src/casim.h's
+# version text. The bench's code size (438,947 B, scripts/device.sh --build at 16,384 B) was measured at 2cd9069, whose
+# code is 822fc8d's.
+#
+# The control: a worktree made at 822fc8d with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 20 tests, 122,610 checks, golden reporting "Casimir 1.15.0" (2026-12-04 12:21:16Z to 12:28:48Z).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# 822fc8d's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (12:28:54Z to 17:04:09Z, 8 shards of 85, scripts/mutants.py on copies of that tree, nice 19, a 6 h timeout
+# per shard, under a claim):
+#   680 of 680 reached: 672 caught, 8 survived; none not built, none not tested. The shards ended between 16:41:38Z and
+#     17:04:09Z.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 12:30:55Z to 12:32:53Z, 1,758 jobs, none failing), with 1.14.0's inputs
+#     (work/v1.14.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.14.0's
+#     tree (each mutant's diff file identical to 1.14.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.14.0's as the two units say: 31,486 of the 2,250,409, of which
+#     1,420 are CAS 049's (defint BAD_ARG to NO_ROOM, all at 2,048 B; 1.14.0 to 3887c62) and 30,066 CAS 048's (3887c62 to
+#     this tree; byte for byte the lines CAS 048's build recorded, 0 differing); and 9,586 of the 1,011,613, CAS 048's.
+#   The 15 new since 1.14.0 are caught: cas049-gate-room-off by build/defint_test; CAS 048's 14, seven by golden lines
+#     (cas048-off 830 and 831; -trial-3 1909 and 2326; -no-whole and -n-max-2 918 and 919; -skip-marked 1909 and 1917;
+#     -no-rationalize 1917 and 2092; -neg-odd 1834 and 2007) and seven by work/048-examples.txt rows (-bound-off :44,
+#     -root-power-off :54, -pprime-off :76, -p-typed-only :81, -apart-typed :82, -q-typed-only :85, -bound-strict :86),
+#     where the doc check runs before the tests. td035-defint-letter, re-anchored by CAS 049, is caught as at 1.14.0.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its eight copies,
+# sampled every 5 s: 2,644,340 KiB at most (12:31:13Z). /tmp and /dev/shm together 14,936 KiB when that peak was read,
+# box-wide, so not this run's alone. The copies on disk weren't sampled.
