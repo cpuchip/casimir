@@ -1,0 +1,55 @@
+CAS 048's build (work/048-radicals-in-simplify.md, the rationalized form): every visible text it moves, for abacus to
+route (soroban's census, tutor's walks, primer). Each is one value before and after (the golden judge, §2); the moved
+golden lines are in tests/golden/moved/cas-048.txt (121 in the corpus, 121 under →DEC).
+
+## The docs' and examples' rows: 10, each with the CLI's text before (3887c62) and after
+
+docs/language.md:303: casim integrate "1÷(X^2+X+1)" X RAD
+  before: 2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after:  2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+work/013-steps-examples.txt:20: casim steps integrate '1÷(X^2+X+1)' X RAD
+  before: COMPLETE THE SQUARE: X^2+X+1=(X+1÷2)^2+3÷4 / ARCTANGENT: ∫(1÷(X^2+X+1))dX = ∫(1÷(U^2+3÷4))dU, U=X+1÷2 / CHECK: d/dX(2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)) = 1÷(X^2+X+1) / ARCTANGENT: ∫(1÷(X^2+X+1))dX = 2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after:  COMPLETE THE SQUARE: X^2+X+1=(X+1÷2)^2+3÷4 / ARCTANGENT: ∫(1÷(X^2+X+1))dX = ∫(1÷(U^2+3÷4))dU, U=X+1÷2 / CHECK: d/dX(2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3) = 1÷(X^2+X+1) / ARCTANGENT: ∫(1÷(X^2+X+1))dX = 2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+work/017-examples.txt:103: casim --arena 65536 integrate "SIN(X)+1÷(3×X^2+2×X+8)" X RAD
+  before: -COS(X)+ATAN(3×(X+1÷3)÷SQRT(23))÷SQRT(23)
+  after:  -COS(X)+ATAN(3×(X+1÷3)×SQRT(23)÷23)×SQRT(23)÷23
+work/018-examples.txt:127: casim sum "SQRT(2)^K×SQRT(1÷2)^K" K 1 100 RAD
+  before: NO_CLOSED_FORM
+  after:  100
+work/019-examples.txt:73: casim --arena 8800 --cap 192 taylor "(1+X)^(1÷3)" X "1÷2" 6 GRAD
+  before: DECIMAL_FORM / 1.5^(1÷3)+(X-0.5)÷3÷1.5^(2÷3)-(X-0.5)^2÷9÷1.5^(5÷3)+5×(X-0.5)^3÷81÷1.5^(8÷3)-10×(X-0.5)^4÷243÷1.5^(11÷3)+22×(X-0.5)^5÷729÷1.5^(14÷3)-154×(X-0.5)^6÷6561÷1.5^(17÷3)
+  after:  TOO_LONG
+work/025-examples.txt:45: casim sum '((1÷2)×X^(-2))^(K+1)' K 0 ∞ RAD
+  before: 1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)
+  after:  1÷2÷(X^2-1÷2); ABS(X)>SQRT(2)÷2
+work/041-examples.txt:93: casim steps solve 'X^4=9÷2' X RAD
+  before: BOTH SIDES: X^4-9÷2=0 / INTEGER COEFFICIENTS: (X^4-9÷2)×2=0 / INTEGER COEFFICIENTS: 2×X^4-9=0 /   LEFT: 2×X^4-9=0: DEGREE 4 LEFT / PURE POWER: X^4=9÷2: X=-SQRT(3)÷2^(1÷4); X=SQRT(3)÷2^(1÷4) / ANSWER: SOLVED, 2 CPLX: X=-SQRT(3)÷2^(1÷4); X=SQRT(3)÷2^(1÷4)
+  after:  BOTH SIDES: X^4-9÷2=0 / INTEGER COEFFICIENTS: (X^4-9÷2)×2=0 / INTEGER COEFFICIENTS: 2×X^4-9=0 /   LEFT: 2×X^4-9=0: DEGREE 4 LEFT / PURE POWER: X^4=9÷2: X=-SQRT(3)÷2^(1÷4); X=SQRT(3)÷2^(1÷4) / ANSWER: SOLVED, 2 CPLX: X=-2^(3÷4)×SQRT(3)÷2; X=2^(3÷4)×SQRT(3)÷2
+work/043-examples.txt:17: casim --complex solve 'X^3=1÷2' X RAD
+  before: SOLVED: X=1÷2^(1÷3); X=1÷2^(1÷3)×(-1-SQRT(3)×0i1)÷2; X=1÷2^(1÷3)×(-1+SQRT(3)×0i1)÷2
+  after:  SOLVED: X=2^(2÷3)÷2; X=2^(2÷3)÷2×(-1-SQRT(3)×0i1)÷2; X=2^(2÷3)÷2×(-1+SQRT(3)×0i1)÷2
+work/044-examples.txt:27: casim defint 'COS(X)^3' X 30 60 DEG
+  before: -165÷2÷π+90×SQRT(3)÷π-15×3^(3÷2)÷2÷π
+  after:  -165÷2÷π+135×SQRT(3)÷2÷π
+work/044-examples.txt:43: casim defint 'SIN(X)^3' X 0 'π÷6' RAD
+  before: -SQRT(3)÷2+3^(3÷2)÷24+2÷3
+  after:  -3×SQRT(3)÷8+2÷3
+
+## The visible example files the tests read: 2
+work/008-examples.txt E0031: simplify SQRT(8)
+  before: SQRT(8)
+  after:  2×SQRT(2)
+work/013-examples.txt J0007: integrate 1÷(X^2+X+1) X (the hand-written sum through simplify, as the file's rule says)
+  before: 2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after:  2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+
+## Test pins: 3
+tests/exact_test.c: simplify EXP(0.5×LN(8)) and simplify SQRT(8): SQRT(8) to 2×SQRT(2)
+tests/simplify_test.c: simplify 2×SQRT(1.5)÷3: 2×SQRT(1.5)÷3 to SQRT(6)÷3 (the row's purpose, a power of a number
+  among numbers, kept by a new row, 2×SQRT(15)÷3, which CAS 048 leaves as it is)
+
+## Two to read
+- work/041-examples.txt:93: the steps' PURE POWER line prints the roots as the pure-power rule builds them
+  (X=SQRT(3)÷2^(1÷4)), while the ANSWER line is canon's (X=2^(3÷4)×SQRT(3)÷2). One value; two forms in one walk.
+- work/019-examples.txt:73: taylor (1+X)^(1÷3) at 1÷2 at 8,800 B with a 192 B cap was DECIMAL_FORM with its exact
+  text and is TOO_LONG: the rationalized terms are longer than the cap.

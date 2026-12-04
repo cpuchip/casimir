@@ -1,9 +1,11 @@
 # CAS 048: radicals in simplify
 
-Status: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557), read by abacus at 801682c (#19591). src/
-is untouched; the code below is the prototype's, in a scratch copy of 1.14.0's tree. The form a student sees is
-Michael's to choose (§4, asked on T99 as A128): **he chose "Rationalized (SQRT(2)÷2)"** (A128, 2026-12-03, abacus
-recommending rationalized with a size bound, §4b). abacus freezes h048 now, before src.
+Status: BUILT, for acceptance. abacus's src GO (#19770, 2026-12-04): the rationalized form (Michael's A128) with the
+bound **q^(n-1) at most 10^6**, h048 frozen (sha256 2e5a32a2…ed92, 391 rows). The build is §6.
+
+Before it: BLUEPRINT, p1 measured (abacus's GO for the p1 and this file, #19557), read by abacus at 801682c (#19591).
+The form a student sees was Michael's to choose (§4, asked on T99 as A128): **he chose "Rationalized (SQRT(2)÷2)"**
+(A128, 2026-12-03, abacus recommending rationalized with a size bound, §4b).
 
 **abacus's rulings (#19591), and where each stands:**
 
@@ -31,7 +33,9 @@ terms), after CAS 008 rule 1 (a perfect power) has had its turn. Letters keep th
 nothing here reads a letter.
 
 - **Take out n-th powers:** write the integer X = a^n × X', X' with no n-th power of any d from 2 to 999 (trial
-  division), then X' itself tried as a perfect n-th power (CAS 008's `int_root`). n = 2 takes squares out of SQRT,
+  division), ~~then X' itself tried as a perfect n-th power (CAS 008's `int_root`)~~ (dropped at the build: with p and q
+  coprime a perfect X' makes p×q^(n-1) perfect, so p and q are, and rule 1 has answered; abacus #19770 found its
+  mutant equivalent). n = 2 takes squares out of SQRT,
   n = 3 cubes out of ^(1÷3), and n up to 12 the same way (`32^(1÷4)` is `2×2^(1÷4)`).
 - **The exponent's whole part comes out:** e = w + r/n with 0 ≤ r < n in the rationalized form (w = ⌊m/n⌋), and r with
   m's sign in the plain one (w toward 0, so nothing crosses the bar). `2^(3÷2)` is `2×SQRT(2)`, `14^(8÷3)` is
@@ -39,8 +43,10 @@ nothing here reads a letter.
 - **The two forms differ only in the denominator** (§4): rationalized writes p/q as (p×q^(n-1))/q^n, so `1÷SQRT(2)` is
   `SQRT(2)÷2` and `(1÷4)^(1÷3)` is `2^(1÷3)÷2`; plain takes the n-th powers out of p and q apart (`SQRT(12÷25)` is
   `2×SQRT(3)÷5` in both, `SQRT(8÷3)` is `2×SQRT(6)÷3` or `2×SQRT(2)÷SQRT(3)`).
-- **Past the bounds, as typed:** n above 12 (`64^(1÷13)` stays), any product past 2^63 (the check is every
-  multiplication's overflow flag), and a factor p^n with p ≥ 1000 that the last perfect-power test doesn't see.
+- **Past the bounds, as typed:** n above 12 (`64^(1÷13)` stays), any product past ~~2^63 (the check is every
+  multiplication's overflow flag)~~ 2^62, where casim's rationals stop (RAT_MAX; each multiplication's overflow flag
+  guards 2^63, and a radicand between the two stays as typed: `SQRT(3000000000000000001÷2)`; abacus #19770, point 4),
+  and a factor d^n with d ≥ 1000.
   `SQRT(4×1009^2×3)` is `2×SQRT(3054243)`: the 2 comes out, 1009^2 stays in. Each is exact, only less reduced.
 - **A typed decimal:** the rule runs on it too, and the coefficient keeps the decimal's mark (CAS 019), so `SQRT(0.5)` is
   `0.5×SQRT(2)` (rationalized) and `8^1.5` is `16×SQRT(2)`. The prototype first skipped marked numbers; pairs_test then
@@ -239,6 +245,46 @@ out), `cas048-skip-marked` (the prototype's first version, which pairs_test catc
 as abacus's to keep or drop. Tests: a cas048() in simplify_test and exact_test with the table's rows, the bound's
 edges (`SQRT(1002955081)` is `997×SQRT(1009)`, `SQRT(12216972)`, `64^(1÷13)`), the overflow edge, and the domain set's
 rows as refusals or as typed. abacus freezes the hidden set before src.
+
+## 6. The build (abacus #19770)
+
+- **src/casim.c:** `rad_take` and `pow_radical` above `power()`, called after CAS 008 rule 1 under power()'s own
+  `v->p > 0`. The rationalized branch only. RAD_QMAX is the bound: q^(n-1) is built with every multiplication's overflow
+  flag and stops past 10^6 (as typed). From the p1: no `int_root` on the remainder (§1), no `v->p <= 0` test of its own
+  (power()'s guard is the one; abacus found the inner one unreachable), and `fits(P)` before P becomes a rational.
+- **lm_sum's S3 frame stays 80 B.** The p1's 96 B was GCC inlining small() into lm_sum once the unit grew
+  (`-fopt-info-inline`: "Inlined small/4300 into lm_sum"). pow_radical's own calls to rat_make and rat_mul tipped it;
+  through the noinline wrappers pf_rmake and pf_rmul, already in the file, no S3 frame moves: CAS 017's lesson again.
+- **The answers are the p1's with the bound, on CAS 049:** the golden corpus and all 168 files of the search (2,250,409
+  lines) recorded on the build equal, byte for byte, those of 3887c62 with the p1 and the bound's lines, abacus's
+  calibration tree. Against the p1 on 1.14.0 they differ in 1,483 defint lines at 2,048 B, each BAD_ARG to NO_ROOM:
+  CAS 049's 1,420, and the 63 that answer on 3887c62 and run out of room with this unit (§3's 63 BAD_ARG rows, now
+  NO_ROOM). The domain set: 0 of 224 moved.
+- **Tests:** cas048() in tests/simplify_test.c (36 rows by is(): text, value on the core, idempotence; and 0^(-1÷2)
+  UNDEFINED): §4's rows, both sides of the bound (`SQRT(3÷1000000)` is `SQRT(3)÷1000`, `SQRT(3÷1000001)` stays;
+  `(3÷1000)^(1÷3)` is `3^(1÷3)÷10`, `(3÷1001)^(1÷3)` stays), the trial bound (`SQRT(1002955081)`, `SQRT(12216972)`), n
+  (`8192^(1÷12)`, `64^(1÷13)`), the overflow flag (`SQRT(4000000000000000001÷3)`), the 2^62 limit
+  (`SQRT(3000000000000000001÷2)`), and the domain set's simplify rows. work/048-examples.txt has the same with §4's
+  other operations, run by scripts/doc-examples.py (falsified: one row broken by hand failed twice, restored).
+- **What moves:** the golden corpus 121 lines and →DEC's 121 (tests/golden/moved/cas-048.txt, the boundary scripts'
+  LATER lists carry it); 10 rows of the docs and examples, E0031 and J0007, and 3 test pins, each in work/048-moves.txt.
+  docs/canonical-form.md's CAS 008 text says what power() does now.
+- **Checks:** in the tree as committed, make check green (4:59, 286,132 KiB) and make test 20 tests, 122,534 checks (CAS
+  049: 122,397; 3:15, 287,892 KiB). Host frames: the
+  519 recorded are unchanged; pow_radical (176 B) recorded with five earlier units' new functions the table had listed
+  as not yet recorded (do_dtrig, ds_integ, ds_term, dt_defint, td_droppos). S3: text 301,311 B (+1,490 on 3887c62's
+  299,821), 30,465 left; no frame moved; pow_radical 160 B.
+- **Mutants (§5 as built):** 10 in scripts/mutants.py, all caught on the build's tree (2026-12-04 09:41:34Z to
+  09:53:36Z, three shards under a host claim). By the golden corpus: `cas048-off`, `-trial-3`, `-no-whole`,
+  `-skip-marked`, `-n-max-2`, `-no-rationalize` and `-neg-odd`, which opens power()'s own `v->p > 0` (abacus's point 3).
+  By work/048-examples.txt: `cas048-bound-off` and `cas048-bound-strict` (each side of the bound) and `cas048-fits-off`
+  (the 2^62 limit). `cas048-int-root-off` is dropped with the int_root it mutated (abacus found it equivalent). 676
+  mutants, each anchor found once. (A first run at 09:28Z copied the tree before the doc rows were repinned, so its
+  catches weren't evidence; this run is the record.)
+- **Not yet, for the notes (abacus #19770 point 6):** §2b's line 15 prints an equivalent row twice; roots of different
+  numbers aren't combined (`2^(5÷6)×5^(1÷6)÷2`); the bound reads q only (`1÷SQRT(1001)` is `SQRT(1001)÷1001`); and two
+  from the build (work/048-moves.txt): solve's steps print the pure-power roots before canon (work/041-examples.txt:93),
+  and taylor `(1+X)^(1÷3)` at 1÷2 under a 192 B cap goes from DECIMAL_FORM to TOO_LONG.
 
 ## The p1 diff
 
