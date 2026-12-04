@@ -1,0 +1,735 @@
+# The golden lines CAS 048 (radicals in simplify, the rationalized form: work/048-radicals-in-simplify.md) moved. Each
+# line's inputs, then its status and answer before (3887c62, 1.14.0's tree with CAS 049) and after. Putting every before
+# back gives 3887c62's files byte for byte (their sha256 below). Every move comes from a number's root written as a
+# number times one root with its denominator cleared (SQRT(8) to 2×SQRT(2), 1÷SQRT(2) to SQRT(2)÷2). The corpus: 121
+# lines, 114 OK to OK, 3 sums of SQRT(2)^K×SQRT(1÷2)^K NO_CLOSED_FORM to OK, 3 taylor rows TOO_LONG to OK, and taylor
+# (1+X)^(1÷3) at 8,800 B DECIMAL_FORM to TOO_LONG. →DEC's 121 below: the same, with that taylor row OK to TOO_LONG.
+# 3887c62 corpus.txt sha256 7525ee76029049915d83095c1d244a5664babbe7d01636be573a2d5b6712cefb
+# 3887c62 decimal.txt sha256 d33395c0df1d72da6171942d7aa982c1af54ac106ea7276bb1008cec6fe6e19b
+simplify	35	23	1	35	65536	65536	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+simplify	35	23	1	35	8800	192	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+defint	35	23	1	35	65536	65536	(2×X+1)^(5÷3)	0	13÷2
+  before	OK	3×14^(8÷3)÷16-3÷16
+  after	OK	147×14^(2÷3)÷4-3÷16
+defint	35	23	1	35	8800	192	(2×X+1)^(5÷3)	0	13÷2
+  before	OK	3×14^(8÷3)÷16-3÷16
+  after	OK	147×14^(2÷3)÷4-3÷16
+simplify	35	23	1	35	8800	65536	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+subst	33	23	1	33	8800	65536	(-4)-(((X)×(3))+(SIN(1.5)))	(SQRT(X))×((1E3)^(0.5))	\N
+  before	OK	-SIN(1.5)-3×SQRT(X)×SQRT(1000)-4
+  after	OK	-SIN(1.5)-30×SQRT(X)×SQRT(10)-4
+expand	33	23	2	33	65536	65536	((TAN(7))×((X)÷(0.5)))÷((((7)×(1E3))-(Y))+((1.5)^((0.5)÷(3))))	\N	\N
+  before	OK	-2×X×TAN(7)÷(Y-1.5^(1÷6)-7000)
+  after	OK	-2×X×TAN(7)÷(Y-0.5×96^(1÷6)-7000)
+subst	35	23	2	35	8800	65536	((2)^(1.5))×(1.5)	SQ((1E3)×(X))	\N
+  before	OK	1.5×2^1.5
+  after	OK	3×SQRT(2)
+expand	35	23	0	35	8800	65536	(((SINH(3))÷(7))+(((0.5)×(1.5))+(-4)))÷(SQRT(2))	\N	\N
+  before	OK	-3.25÷SQRT(2)+SINH(3)÷7÷SQRT(2)
+  after	OK	-1.625×SQRT(2)+SINH(3)×SQRT(2)÷14
+collect	35	24	2	35	65536	65536	((-4)-(((0.5)^(1.5))-(INV(-4))))^(((3)×(1E3))×(((X)+(-4))^(3)))	\N	\N
+  before	OK	(-0.5^1.5-17÷4)^(3000×(X-4)^3)
+  after	OK	(-0.25×SQRT(2)-4.25)^(3000×(X-4)^3)
+integrate	33	24	2	33	8800	65536	(ATAN(0.5))+(ASIN(LN((0.5)^(1.5))))	\N	\N
+  before	OK	Y×ASIN(LN(0.5^1.5))+Y×ATAN(0.5)
+  after	OK	Y×ASIN(LN(0.25×SQRT(2)))+Y×ATAN(0.5)
+subst	35	23	1	35	65536	65536	LOG((1.5)^((2)-(0.5)))	((1E3)×(X))^((π)×(0.5))	\N
+  before	OK	LOG(1.5^1.5)
+  after	OK	LOG(0.75×SQRT(6))
+subst	33	23	1	33	8800	65536	(ATAN((7)^(2)))÷(((1.5)-(Y))÷((1E3)^(0.5)))	((X)-(0.5))÷((-4)+(X))	\N
+  before	OK	-ATAN(49)×SQRT(1000)÷(Y-1.5)
+  after	OK	-10×ATAN(49)×SQRT(10)÷(Y-1.5)
+defint	35	23	1	35	8800	65536	(((1E3)-(0.5))÷(1E3))^(0.5)	-1	1
+  before	OK	2×SQRT(0.9995)
+  after	OK	0.02×SQRT(9995)
+collect	1	23	1	1	8800	65536	SQRT(1.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+subst	33	23	2	33	8800	65536	(SGN((1E3)^(0.5)))×((X)×(1.5))	X	\N
+  before	OK	1.5×X×SGN(SQRT(1000))
+  after	OK	1.5×X×SGN(10×SQRT(10))
+defint	33	23	0	33	8800	65536	SQRT((3)÷((1E3)+(2)))	1	3
+  before	OK	2×SQRT(1÷334)
+  after	OK	SQRT(334)÷167
+expand	35	23	2	35	8800	65536	SQRT(0.5)	\N	\N
+  before	OK	SQRT(0.5)
+  after	OK	0.5×SQRT(2)
+subst	1	23	2	1	8800	65536	(1E3)-(((3)^(1.5))-(LOG(0.5)))	((3)-(Y))÷((-4)+(3))	\N
+  before	OK	-LOG(2)-3^1.5+1000
+  after	OK	-LOG(2)-3×SQRT(3)+1000
+derive	33	23	2	33	65536	65536	((((0.5)-(Y))-((0.5)-(X)))^(SQRT(1E3)))÷(((X)÷((π)×(0.5)))^((TANH(-4))-(-4)))	\N	\N
+  before	OK	-2×(2×X÷π)^(-TANH(-4)-5)×(X-Y)^SQRT(1000)×(TANH(-4)+4)÷π+(2×X÷π)^(-TANH(-4)-4)×(X-Y)^(SQRT(1000)-1)×SQRT(1000)
+  after	OK	-2×(2×X÷π)^(-TANH(-4)-5)×(X-Y)^(10×SQRT(10))×(TANH(-4)+4)÷π+10×(2×X÷π)^(-TANH(-4)-4)×(X-Y)^(10×SQRT(10)-1)×SQRT(10)
+subst	35	23	1	35	65536	65536	(SQRT(0.5))÷(-4)	(COS(X))+(-4)	\N
+  before	OK	-SQRT(0.5)÷4
+  after	OK	-0.125×SQRT(2)
+subst	1	23	1	1	65536	65536	((ASIN(7))÷((3)^(1.5)))^(3)	0.5	\N
+  before	OK	ASIN(7)^3÷3^4.5
+  after	OK	ASIN(7)^3×SQRT(3)÷243
+integrate	35	23	2	35	8800	65536	((SQRT(1E3))×(((X)-(7))÷((X)×(2))))+((ABS((3)+(1.5)))+(X))	\N	\N
+  before	OK	4.5×X+X^2÷2+(X-7×LN(ABS(X)))×SQRT(1000)÷2
+  after	OK	4.5×X+X^2÷2+5×(X-7×LN(ABS(X)))×SQRT(10)
+simplify	33	23	2	33	8800	65536	((INV((X)÷(π)))-(((0.5)^(0.5))+(7)))-((Y)^(TANH(2)))	\N	\N
+  before	OK	-Y^TANH(2)-SQRT(0.5)+π÷X-7
+  after	OK	-Y^TANH(2)-0.5×SQRT(2)+π÷X-7
+expand	35	23	1	35	65536	65536	(SQRT(0.5))÷(2)	\N	\N
+  before	OK	SQRT(0.5)÷2
+  after	OK	0.25×SQRT(2)
+subst	1	23	1	1	8800	65536	((1E3)^(0.5))+((ABS(X))×((Y)^(0.5)))	((Y)^(Y))×(3)	\N
+  before	OK	SQRT(1000)+SQRT(Y)×ABS(3×Y^Y)
+  after	OK	10×SQRT(10)+SQRT(Y)×ABS(3×Y^Y)
+collect	35	23	2	35	8800	65536	ATAN((0.5)^((7)÷(1.5)))	\N	\N
+  before	OK	ATAN(0.5^(14÷3))
+  after	OK	ATAN(0.015625×4^(2÷3))
+simplify	33	23	2	33	65536	65536	((SQRT((2)-(0.5)))+(((2)-(Y))^((2)-(X))))-((((π)-(1E3))×(ACOS(-4)))×((SIN(1.5))^((1E3)-(3))))	\N	\N
+  before	OK	(-Y+2)^(-X+2)+SQRT(1.5)-SIN(1.5)^997×ACOS(-4)×(π-1000)
+  after	OK	(-Y+2)^(-X+2)+0.5×SQRT(6)-SIN(1.5)^997×ACOS(-4)×(π-1000)
+derive	35	23	1	35	8800	65536	ACOS((((7)^(1.5))-((Y)^(-4)))×(((X)×(X))+(π)))	\N	\N
+  before	OK	2×X×(1÷Y^4-7^1.5)÷SQRT(-(π+X^2)^2×(1÷Y^4-7^1.5)^2+1)
+  after	OK	2×X×(1÷Y^4-7×SQRT(7))÷SQRT(-(π+X^2)^2×(1÷Y^4-7×SQRT(7))^2+1)
+subst	35	23	1	35	8800	65536	(((1E3)-(0.5))^((1.5)÷(7)))^(SQRT((X)×(Y)))	((1.5)^(1.5))÷((3)-(X))	\N
+  before	OK	(999.5^(3÷14))^SQRT(-Y×1.5^1.5÷(X-3))
+  after	OK	(999.5^(3÷14))^SQRT(-0.75×Y×SQRT(6)÷(X-3))
+subst	35	23	1	35	8800	65536	((2)÷(SQRT(7)))×(((0.5)×(3))+((7)^(3)))	0.5	\N
+  before	OK	689÷SQRT(7)
+  after	OK	689×SQRT(7)÷7
+expand	33	23	0	33	8800	65536	((((X)-(-4))×((π)+(2)))^(1.5))-(((SQRT(0.5))^((7)-(1.5)))÷(X))	\N	\N
+  before	OK	(2×X+4×π+X×π+8)^1.5-SQRT(0.5)^5.5÷X
+  after	OK	(2×X+4×π+X×π+8)^1.5-(0.5×SQRT(2))^5.5÷X
+collect	33	24	1	33	8800	65536	(((ALOG(3))+(TAN(1.5)))-((2)^((2)-(0.5))))÷(7)	\N	\N
+  before	OK	(ALOG(3)÷7+TAN(1.5)÷7-2^1.5÷7)
+  after	OK	(ALOG(3)÷7+TAN(1.5)÷7-2×SQRT(2)÷7)
+integrate	33	23	1	33	65536	65536	ALOG(((X)×((1.5)^(0.5)))+(EXP((X)-(X))))	\N	\N
+  before	OK	ALOG(X×SQRT(1.5)+1)÷LN(10)÷SQRT(1.5)
+  after	OK	ALOG(0.5×X×SQRT(6)+1)×SQRT(6)÷3÷LN(10)
+integrate	1	23	1	1	8800	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X)	\N	\N
+  before	OK	X^2÷2+X×SQRT(5÷3)
+  after	OK	X^2÷2+X×SQRT(15)÷3
+integrate	1	23	0	1	8800	65536	SIN(ACOS(((2)^(2))+((1E3)^(1.5))))	\N	\N
+  before	OK	X×SIN(ACOS(1000^1.5+4))
+  after	OK	X×SIN(ACOS(10000×SQRT(10)+4))
+integrate	35	24	0	35	65536	65536	(((1E3)×((π)×(2)))×(((7)-(X))^((1E3)^(1.5))))÷((((7)×(0.5))÷(TAN(0.5)))^(0.5))	\N	\N
+  before	OK	2000×Y×π×(-X+7)^(1000^1.5)÷SQRT(3.5÷TAN(0.5))
+  after	OK	2000×Y×π×(-X+7)^(10000×SQRT(10))÷SQRT(3.5÷TAN(0.5))
+defint	33	23	1	33	8800	65536	SQRT(((π)÷(3))÷(SQRT(1.5)))	0.5	π
+  before	OK	-0.5×SQRT(π÷3÷SQRT(1.5))+π×SQRT(π÷3÷SQRT(1.5))
+  after	OK	-0.5×SQRT(π×SQRT(6)÷9)+π×SQRT(π×SQRT(6)÷9)
+integrate	35	24	0	35	8800	65536	(COSH(π))÷(COSH(LN((7)^(1.5))))	\N	\N
+  before	OK	Y×COSH(π)÷COSH(LN(7^1.5))
+  after	OK	Y×COSH(π)÷COSH(LN(7×SQRT(7)))
+derive	35	24	1	35	8800	65536	SINH((EXP(COS(1.5)))^(((Y)^(2))÷(SQRT(0.5))))	\N	\N
+  before	OK	2×Y×EXP(COS(1.5))^(Y^2÷SQRT(0.5))×COS(1.5)×COSH(EXP(COS(1.5))^(Y^2÷SQRT(0.5)))÷SQRT(0.5)
+  after	OK	2×Y×EXP(COS(1.5))^(Y^2×SQRT(2))×COS(1.5)×COSH(EXP(COS(1.5))^(Y^2×SQRT(2)))×SQRT(2)
+expand	1	23	1	1	8800	65536	((INV((3)^(1.5)))^(SGN((1.5)^(3))))×((((7)×(1E3))^((1E3)+(1E3)))+((7)÷((Y)+(0.5))))	\N	\N
+  before	OK	7×(1÷3^1.5)^SGN(3.375)÷(Y+0.5)+(1÷3^1.5)^SGN(3.375)×7000^2000
+  after	OK	7×(SQRT(3)÷9)^SGN(3.375)÷(Y+0.5)+(SQRT(3)÷9)^SGN(3.375)×7000^2000
+integrate	1	23	1	1	65536	65536	(((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7))))	\N	\N
+  before	OK	X×(2^(π-4)-1000)^SGN(7÷SQRT(7))
+  after	OK	X×(2^(π-4)-1000)^SGN(SQRT(7))
+simplify	33	23	2	33	8800	65536	(COSH(((7)^(1.5))+((7)×(1.5))))^((((X)^(-4))÷((7)+(7)))-((1.5)-((-4)÷(1E3))))	\N	\N
+  before	OK	COSH(7^1.5+10.5)^(1÷14÷X^4-1.504)
+  after	OK	COSH(7×SQRT(7)+10.5)^(1÷14÷X^4-1.504)
+subst	35	23	1	35	8800	65536	SQRT(1E3)	(ALOG(7))-(Y)	\N
+  before	OK	SQRT(1000)
+  after	OK	10×SQRT(10)
+subst	35	23	2	35	8800	65536	((ASIN(0.5))×((1.5)×(1E3)))^((1.5)÷((1E3)÷(1E3)))	π	\N
+  before	OK	50000^1.5
+  after	OK	5000000×SQRT(5)
+expand	35	23	1	35	8800	65536	(1E3)^(1.5)	\N	\N
+  before	OK	1000^1.5
+  after	OK	10000×SQRT(10)
+subst	35	23	1	35	8800	65536	(7)+(((3)-(1.5))×(SQRT(1.5)))	X	\N
+  before	OK	1.5×SQRT(1.5)+7
+  after	OK	0.75×SQRT(6)+7
+simplify	35	23	0	35	8800	65536	(((X)^(SGN(π)))×(LOG(SQRT(π))))×((LOG((1.5)^(1.5)))-(2))	\N	\N
+  before	OK	X^SGN(π)×LOG(SQRT(π))×(LOG(1.5^1.5)-2)
+  after	OK	X^SGN(π)×LOG(SQRT(π))×(LOG(0.75×SQRT(6))-2)
+collect	1	23	1	1	8800	65536	(((SGN(2))×((π)×(π)))-(((3)^(1.5))+(TANH(π))))^(7)	\N	\N
+  before	OK	-(TANH(π)+3^1.5-π^2×SGN(2))^7
+  after	OK	-(TANH(π)+3×SQRT(3)-π^2×SGN(2))^7
+derive	1	24	2	1	8800	65536	((((3)×(3))×((3)^(1.5)))^(((Y)+(1.5))-(π)))÷(INV(3))	\N	\N
+  before	OK	3×LN(9×3^1.5)×(9×3^1.5)^(Y-π+1.5)
+  after	OK	3×LN(27×SQRT(3))×(27×SQRT(3))^(Y-π+1.5)
+derive	35	23	1	35	8800	65536	(((X)-((Y)^(3)))-(TAN((3)-(1E3))))×((((1.5)^(0.5))-(X))^(((π)-(-4))-((π)÷(7))))	\N	\N
+  before	OK	(-X+SQRT(1.5))^(6×π÷7+4)-6×(X-TAN(-997)-Y^3)×(π+14÷3)×(-X+SQRT(1.5))^(6×π÷7+3)÷7
+  after	OK	(-X+0.5×SQRT(6))^(6×π÷7+4)-6×(X-TAN(-997)-Y^3)×(π+14÷3)×(-X+0.5×SQRT(6))^(6×π÷7+3)÷7
+collect	35	24	0	35	8800	65536	((2)^(1.5))÷(ABS((π)^((X)+(1E3))))	\N	\N
+  before	OK	2^1.5÷ABS(π^(X+1000))
+  after	OK	2×SQRT(2)÷ABS(π^(X+1000))
+subst	35	23	2	35	8800	65536	((-4)-((7)×(0.5)))÷(((1E3)×(2))-((1E3)^(0.5)))	2	\N
+  before	OK	7.5÷(SQRT(1000)-2000)
+  after	OK	0.75÷(SQRT(10)-200)
+simplify	35	23	2	35	8800	65536	((((Y)^(X))×((2)×(Y)))÷((0.5)^(3)))×((((1E3)-(2))÷((Y)^(3)))^(((1E3)^(0.5))-(2)))	\N	\N
+  before	OK	16×Y^(X+1)×(998÷Y^3)^(SQRT(1000)-2)
+  after	OK	16×Y^(X+1)×(998÷Y^3)^(10×SQRT(10)-2)
+simplify	33	23	1	33	8800	65536	SQRT(1.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+simplify	33	23	1	33	65536	65536	((ACOS(0.5))-(((1.5)^(0.5))×((Y)-(1.5))))^((X)÷(2))	\N	\N
+  before	OK	(π÷3-(Y-1.5)×SQRT(1.5))^(X÷2)
+  after	OK	(π÷3-0.5×(Y-1.5)×SQRT(6))^(X÷2)
+expand	35	23	0	35	65536	65536	((((7)^(1.5))^((2)-(3)))×(((π)×(1.5))+(3)))-(((X)÷(X))+(INV(1.5)))	\N	\N
+  before	OK	3÷7^1.5+3×π÷2÷7^1.5-5÷3
+  after	OK	3×SQRT(7)÷49+3×π×SQRT(7)÷98-5÷3
+simplify	35	23	1	35	8800	65536	(1.5)^(0.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+simplify	1	23	1	1	8800	65536	((1E3)^(((Y)÷(Y))-(Y)))÷((Y)×(((1E3)^(1.5))-((-4)^(3))))	\N	\N
+  before	OK	1000^(-Y+1)÷Y÷(1000^1.5+64)
+  after	OK	0.0001×1000^(-Y+1)÷Y÷(SQRT(10)+0.0064)
+derive	35	23	1	35	8800	65536	(((SQRT(0.5))+(π))÷(((0.5)-(X))÷(1.5)))÷(1.5)	\N	\N
+  before	OK	(π+SQRT(0.5))÷(X-0.5)^2
+  after	OK	(π+0.5×SQRT(2))÷(X-0.5)^2
+subst	1	23	0	1	65536	65536	((LN(1E3))×((π)^(1.5)))×(((X)-(0.5))÷(7))	(SQRT(0.5))+((π)÷(0.5))	\N
+  before	OK	2×π^1.5×LN(1000)×(π+0.5×SQRT(0.5)-0.25)÷7
+  after	OK	2×π^1.5×LN(1000)×(π+0.25×SQRT(2)-0.25)÷7
+defint	35	23	0	35	8800	65536	(X)÷(SIN((1E3)×(3)))	1	-2
+  before	OK	3÷SQRT(3)
+  after	OK	SQRT(3)
+expand	1	23	2	1	8800	65536	(LN(((π)^(0.5))×((1.5)+(1.5))))×((((X)÷(X))+((0.5)÷(7)))+((0.5)^(SQRT(0.5))))	\N	\N
+  before	OK	15×LN(3×SQRT(π))÷14+LN(3×SQRT(π))×0.5^SQRT(0.5)
+  after	OK	15×LN(3×SQRT(π))÷14+LN(3×SQRT(π))×0.5^(0.5×SQRT(2))
+subst	35	23	2	35	8800	65536	((1.5)×((X)+(2)))×(3)	((1E3)÷(2))^(1.5)	\N
+  before	OK	4.5×500^1.5+9
+  after	OK	22500×SQRT(5)+9
+derive	35	23	0	35	65536	65536	(((1E3)-(1.5))+(((π)×(1E3))÷(SQRT(7))))^(((X)^((1.5)^(7)))×(0.5))	\N	\N
+  before	OK	8.54296875×X^16.0859375×LN(1000×π÷SQRT(7)+998.5)×(1000×π÷SQRT(7)+998.5)^(0.5×X^17.0859375)
+  after	OK	8.54296875×X^16.0859375×LN(1000×π×SQRT(7)÷7+998.5)×(1000×π×SQRT(7)÷7+998.5)^(0.5×X^17.0859375)
+expand	1	23	1	1	8800	65536	((3)^((1.5)+(-4)))-(((1E3)^(3))^(((π)+(3))-((3)×(1E3))))	\N	\N
+  before	OK	1÷3^2.5-1000000000^(π-2997)
+  after	OK	SQRT(3)÷27-1000000000^(π-2997)
+expand	33	23	1	33	8800	65536	((((1.5)÷(X))+((0.5)^(0.5)))^(((Y)^(Y))-(LN(Y))))^((-4)^(((0.5)^(0.5))+((3)÷(2))))	\N	\N
+  before	OK	((1.5÷X+SQRT(0.5))^(-LN(Y)+Y^Y))^((-4)^(SQRT(0.5)+3÷2))
+  after	OK	((1.5÷X+0.5×SQRT(2))^(-LN(Y)+Y^Y))^((-4)^(0.5×SQRT(2)+3÷2))
+expand	1	23	2	1	8800	65536	(SQRT(INV((1E3)+(3))))^(INV((X)+((X)^(1.5))))	\N	\N
+  before	OK	SQRT(1÷1003)^(1÷(X+X^1.5))
+  after	OK	(SQRT(1003)÷1003)^(1÷(X+X^1.5))
+integrate	1	24	2	1	8800	65536	((((X)^(7))×((1E3)^(0.5)))^(((0.5)÷(π))×(ACOS(X))))+(X)	\N	\N
+  before	OK	X×Y+Y×(X^7×SQRT(1000))^(0.5×ACOS(X)÷π)
+  after	OK	X×Y+Y×(10×X^7×SQRT(10))^(0.5×ACOS(X)÷π)
+defint	35	23	0	35	8800	65536	((SQRT(1.5))÷((-4)^(-4)))+(-4)	0.5	1
+  before	OK	128×SQRT(1.5)-2
+  after	OK	64×SQRT(6)-2
+subst	35	23	0	35	8800	65536	((SIN(X))×((1E3)×(1.5)))+(7)	((3)÷(2))^(0.5)	\N
+  before	OK	1500×SIN(SQRT(3÷2))+7
+  after	OK	1500×SIN(0.5×SQRT(6))+7
+derive	1	23	1	1	8800	65536	((((X)+(Y))×((X)^(3)))×(EXP((0.5)^(0.5))))÷(2)	\N	\N
+  before	OK	3×X^2×EXP(SQRT(0.5))×(X+Y)÷2+X^3×EXP(SQRT(0.5))÷2
+  after	OK	3×X^2×EXP(0.5×SQRT(2))×(X+Y)÷2+X^3×EXP(0.5×SQRT(2))÷2
+simplify	35	23	0	35	65536	65536	((((1E3)^(1.5))÷((π)÷(X)))+((TANH(3))^((0.5)+(7))))×(((LOG(X))÷(X))+(0.5))	\N	\N
+  before	OK	(TANH(3)^7.5+X×1000^1.5÷π)×(LOG(X)÷X+0.5)
+  after	OK	(TANH(3)^7.5+10000×X×SQRT(10)÷π)×(LOG(X)÷X+0.5)
+integrate	35	23	0	35	8800	65536	(3)÷((Y)-(ABS((1E3)^(1.5))))	\N	\N
+  before	OK	3×X÷(Y-1000^1.5)
+  after	OK	3×X÷(Y-10000×SQRT(10))
+integrate	33	23	0	33	65536	65536	(SIN(π))÷((SQRT(7))^(((1.5)÷(1.5))^(ASIN(0.5))))	\N	\N
+  before	OK	X×SIN(π)÷SQRT(7)
+  after	OK	X×SIN(π)×SQRT(7)÷7
+integrate	35	24	2	35	8800	65536	(1.5)×((((Y)^(1E3))×((2)×(-4)))÷(((0.5)^(1.5))÷((X)×(π))))	\N	\N
+  before	OK	-12×X×Y^1001×π÷1001÷0.5^1.5
+  after	OK	-24×X×Y^1001×π×SQRT(2)÷1001
+collect	35	23	0	35	8800	65536	((ABS((7)÷(-4)))+(2))÷(SQRT(ABS((0.5)÷(1.5))))	\N	\N
+  before	OK	15÷4÷SQRT(1÷3)
+  after	OK	15×SQRT(3)÷4
+simplify	1	23	1	1	65536	65536	(SINH(((7)+(3))-(SQRT(1E3))))×(X)	\N	\N
+  before	OK	X×SINH(-SQRT(1000)+10)
+  after	OK	X×SINH(-10×SQRT(10)+10)
+integrate	33	23	1	33	8800	65536	(SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5))))	\N	\N
+  before	OK	-X×SINH(2.5)×(3^2.25-Y^2×COSH(π))
+  after	OK	-9×X×SINH(2.5)×(3^(1÷4)-Y^2×COSH(π)÷9)
+derive	35	23	1	35	8800	65536	(X)÷(((SQRT(0.5))-((7)-(1E3)))+(-4))	\N	\N
+  before	OK	1÷(SQRT(0.5)+989)
+  after	OK	2÷(SQRT(2)+1978)
+expand	33	23	0	33	65536	65536	(SQ((7)-(X)))+((-4)+((1.5)^((1E3)^(1.5))))	\N	\N
+  before	OK	-14×X+X^2+1.5^(1000^1.5)+45
+  after	OK	-14×X+X^2+1.5^(10000×SQRT(10))+45
+simplify	1	23	1	1	8800	65536	(-4)÷((1.5)×(SQRT((3)×(7))))	\N	\N
+  before	OK	-8÷3÷SQRT(21)
+  after	OK	-8×SQRT(21)÷63
+derive	33	24	0	33	65536	65536	EXP((((X)+(-4))^((2)^(1.5)))^((3)×(Y)))	\N	\N
+  before	OK	3×LN((X-4)^(2^1.5))×EXP(((X-4)^(2^1.5))^(3×Y))×((X-4)^(2^1.5))^(3×Y)
+  after	OK	3×LN((X-4)^(2×SQRT(2)))×EXP(((X-4)^(2×SQRT(2)))^(3×Y))×((X-4)^(2×SQRT(2)))^(3×Y)
+expand	1	23	0	1	65536	65536	(SINH(π))-((((-4)+(Y))÷((0.5)×(1E3)))+(((1E3)^(0.5))×(LN(1.5))))	\N	\N
+  before	OK	-0.002×Y+SINH(π)-LN(1.5)×SQRT(1000)+0.008
+  after	OK	-0.002×Y+SINH(π)-10×LN(1.5)×SQRT(10)+0.008
+expand	35	23	0	35	8800	65536	(((ABS(π))÷((2)×(1E3)))-(((0.5)-(Y))+((0.5)^(0.5))))-(X)	\N	\N
+  before	OK	-X+Y+π÷2000-SQRT(0.5)-0.5
+  after	OK	-X+Y+π÷2000-0.5×SQRT(2)-0.5
+simplify	35	23	2	35	8800	65536	(SQRT(((-4)^(2))×((X)^(Y))))+((((0.5)^(1.5))×(TAN(X)))×(((1.5)-(X))-((0.5)÷(X))))	\N	\N
+  before	OK	SQRT(16×X^Y)-TAN(X)×(X+0.5÷X-1.5)×0.5^1.5
+  after	OK	SQRT(16×X^Y)-0.25×TAN(X)×(X+0.5÷X-1.5)×SQRT(2)
+integrate	33	23	2	33	65536	65536	((π)×((7)+((1.5)^(0.5))))-(((-4)-(SQ(3)))-(((1.5)+(π))-(X)))	\N	\N
+  before	OK	14.5×X-0.5×X^2+X×π+X×π×(SQRT(1.5)+7)
+  after	OK	14.5×X-0.5×X^2+X×π+X×π×(SQRT(6)+14)÷2
+collect	35	24	0	35	65536	65536	(3)+((((1E3)×(X))÷((X)^(7)))÷(EXP(SQRT(0.5))))	\N	\N
+  before	OK	(1000÷X^6÷EXP(SQRT(0.5))+3)
+  after	OK	(1000÷X^6÷EXP(0.5×SQRT(2))+3)
+simplify	33	23	0	33	8800	65536	(EXP((COSH(-4))+((3)^(1.5))))÷(SQ(0.5))	\N	\N
+  before	OK	4×EXP(COSH(-4)+3^1.5)
+  after	OK	4×EXP(COSH(-4)+3×SQRT(3))
+integrate	35	23	1	35	65536	65536	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+integrate	35	23	1	35	8800	192	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+integrate	35	23	0	35	65536	65536	(X^5+1)÷((X^2+1)×(X^2+X+1)×(2×X^2-X+3))	\N	\N
+  before	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180+π×ATAN(2×(X+1÷2)÷SQRT(3))÷468÷SQRT(3)-29×π×ATAN(4×(X-1÷4)÷SQRT(23))÷936÷SQRT(23)
+  after	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180-29×π×ATAN(4×(X-1÷4)×SQRT(23)÷23)×SQRT(23)÷21528+π×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷1404
+integrate	35	23	0	35	8800	192	(X^5+1)÷((X^2+1)×(X^2+X+1)×(2×X^2-X+3))	\N	\N
+  before	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180+π×ATAN(2×(X+1÷2)÷SQRT(3))÷468÷SQRT(3)-29×π×ATAN(4×(X-1÷4)÷SQRT(23))÷936÷SQRT(23)
+  after	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180-29×π×ATAN(4×(X-1÷4)×SQRT(23)÷23)×SQRT(23)÷21528+π×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷1404
+integrate	35	23	1	35	8800	65536	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
+taylor	35	23	1	35	8800	65536	SQRT(1+X)+X×EXP(X)	1	1
+  before	OK	EXP(1)+SQRT(2)+2×(X-1)×(EXP(1)+1÷4÷SQRT(2))
+  after	OK	EXP(1)+SQRT(2)+2×(X-1)×(EXP(1)+SQRT(2)÷8)
+taylor	35	23	1	35	65536	65536	(SQRT(1+X))÷(2+X^2)	1	5
+  before	TOO_LONG	
+  after	OK	SQRT(2)÷3-5×(X-1)×SQRT(2)÷36-25×(X-1)^2×SQRT(2)÷864+707×(X-1)^3×SQRT(2)÷10368-18229×(X-1)^4×SQRT(2)÷497664+11789×(X-1)^5×SQRT(2)÷5971968
+taylor	33	23	1	33	8800	65536	ATAN(X)	SQRT(2)	4
+  before	OK	ATAN(SQRT(2))+(X-SQRT(2))÷3-(X-SQRT(2))^2×SQRT(2)÷9+5×(X-SQRT(2))^3÷81+(X-SQRT(2))^4×(SQRT(2)-2×2^(3÷2)÷3)÷27
+  after	OK	ATAN(SQRT(2))+(X-SQRT(2))÷3-(X-SQRT(2))^2×SQRT(2)÷9+5×(X-SQRT(2))^3÷81-(X-SQRT(2))^4×SQRT(2)÷81
+taylor	35	23	1	35	8800	65536	X^3-2×X+1	SQRT(2)	4
+  before	OK	-2×SQRT(2)+2^(3÷2)+1+4×(X-SQRT(2))+3×(X-SQRT(2))^2×SQRT(2)+(X-SQRT(2))^3
+  after	OK	1+4×(X-SQRT(2))+3×(X-SQRT(2))^2×SQRT(2)+(X-SQRT(2))^3
+taylor	35	23	2	35	8800	65536	(1+X)^(1÷3)	1÷2	6
+  before	DECIMAL_FORM	1.5^(1÷3)+(X-0.5)÷3÷1.5^(2÷3)-(X-0.5)^2÷9÷1.5^(5÷3)+5×(X-0.5)^3÷81÷1.5^(8÷3)-10×(X-0.5)^4÷243÷1.5^(11÷3)+22×(X-0.5)^5÷729÷1.5^(14÷3)-154×(X-0.5)^6÷6561÷1.5^(17÷3)
+  after	TOO_LONG	
+taylor	35	23	0	35	65536	65536	(1+X)^(1÷3)	1÷2	0
+  before	OK	(3÷2)^(1÷3)
+  after	OK	12^(1÷3)÷2
+taylor	35	23	1	35	8800	65536	SQRT(1+X)	1÷2	0
+  before	OK	SQRT(3÷2)
+  after	OK	SQRT(6)÷2
+taylor	1	23	2	1	8800	65536	SQRT(1+X)	1÷2	2
+  before	OK	SQRT(3÷2)+(X-1÷2)÷2÷SQRT(3÷2)-(X-1÷2)^2÷8÷(3÷2)^(3÷2)
+  after	OK	SQRT(6)÷2+(X-1÷2)×SQRT(6)÷6-(X-1÷2)^2×SQRT(6)÷36
+taylor	35	23	0	35	65536	65536	((1+X)^(1÷3))×(ATAN(X))	1÷2	1
+  before	OK	ATAN(1÷2)×(3÷2)^(1÷3)+(X-1÷2)×(ATAN(1÷2)÷(3÷2)^(2÷3)+432×(3÷2)^(1÷3)÷π)÷3
+  after	OK	ATAN(1÷2)×12^(1÷3)÷2+(X-1÷2)×(ATAN(1÷2)×12^(1÷3)+648×12^(1÷3)÷π)÷9
+taylor	33	23	1	33	65536	65536	(1÷(2+X))×((1+X)^(1÷3))	1	4
+  before	TOO_LONG	
+  after	OK	2^(1÷3)÷3-(X-1)×2^(1÷3)÷18+(X-1)^2×2^(1÷3)÷108-(X-1)^3×2^(1÷3)÷1944-(X-1)^4×2^(1÷3)÷1458
+taylor	1	23	1	1	8800	65536	(SIN(X))×(COS(X)^2)	π÷6	3
+  before	OK	3÷8-(X-π÷6)×(SQRT(3)-3^(3÷2)÷2)÷4-19×(X-π÷6)^2÷16+5×(X-π÷6)^3×(SQRT(3)-7×3^(3÷2)÷20)÷12
+  after	OK	3÷8+(X-π÷6)×SQRT(3)÷8-19×(X-π÷6)^2÷16-(X-π÷6)^3×SQRT(3)÷48
+taylor	33	23	2	33	8800	65536	X^3-2×X+1+SQRT(1+X)	1÷2	2
+  before	OK	SQRT(3÷2)+1÷8+(X-1÷2)×(1÷SQRT(3÷2)-5÷2)÷2-(X-1÷2)^2×(1÷(3÷2)^(3÷2)-12)÷8
+  after	OK	SQRT(6)÷2+1÷8+(X-1÷2)×(SQRT(6)-15÷2)÷6-(X-1÷2)^2×(SQRT(6)-54)÷36
+taylor	35	23	1	35	8800	65536	(1+X)^(1÷3)	1÷2	4
+  before	OK	(3÷2)^(1÷3)+(X-1÷2)÷3÷(3÷2)^(2÷3)-(X-1÷2)^2÷9÷(3÷2)^(5÷3)+5×(X-1÷2)^3÷81÷(3÷2)^(8÷3)-10×(X-1÷2)^4÷243÷(3÷2)^(11÷3)
+  after	OK	12^(1÷3)÷2+(X-1÷2)×12^(1÷3)÷9-2×(X-1÷2)^2×12^(1÷3)÷81+20×(X-1÷2)^3×12^(1÷3)÷2187-80×(X-1÷2)^4×12^(1÷3)÷19683
+taylor	35	23	0	35	65536	65536	(1+X)^(1÷3)	1	2
+  before	OK	2^(1÷3)+(X-1)÷3÷2^(2÷3)-(X-1)^2÷9÷2^(5÷3)
+  after	OK	2^(1÷3)+(X-1)×2^(1÷3)÷6-(X-1)^2×2^(1÷3)÷36
+taylor	35	23	0	35	65536	65536	ATAN(X)	SQRT(2)	6
+  before	TOO_LONG	
+  after	OK	ATAN(SQRT(2))+60×(X-SQRT(2))÷π-20×(X-SQRT(2))^2×SQRT(2)÷π+100×(X-SQRT(2))^3÷9÷π-20×(X-SQRT(2))^4×SQRT(2)÷9÷π+4×(X-SQRT(2))^5÷27÷π+100×(X-SQRT(2))^6×SQRT(2)÷243÷π
+taylor	35	23	1	35	65536	65536	X^3-2×X+1+SQRT(1+X)	1	5
+  before	OK	SQRT(2)+(X-1)×(1÷SQRT(2)+2)÷2-(X-1)^2×(1÷2^(3÷2)-24)÷8+(X-1)^3×(1÷2^(5÷2)+16)÷16-5×(X-1)^4÷128÷2^(7÷2)+7×(X-1)^5÷256÷2^(9÷2)
+  after	OK	SQRT(2)+(X-1)×(SQRT(2)+4)÷4-(X-1)^2×(SQRT(2)-96)÷32+(X-1)^3×(SQRT(2)+128)÷128-5×(X-1)^4×SQRT(2)÷2048+7×(X-1)^5×SQRT(2)÷8192
+limit	35	23	1	35	8800	65536	SQRT(4+X)+SIN(X)	1÷2	
+  before	OK	SIN(1÷2)+SQRT(9÷2)
+  after	OK	SIN(1÷2)+3×SQRT(2)÷2
+limit	35	23	2	35	8800	65536	(SQRT(4+X))×(ATAN(X))	1÷2	-
+  before	OK	ATAN(1÷2)×SQRT(9÷2)
+  after	OK	3×ATAN(1÷2)×SQRT(2)÷2
+limit	33	23	2	33	8800	65536	(ATAN(X)+1)÷(SQRT(4+X))	-2	
+  before	OK	(ATAN(-2)+1)÷SQRT(2)
+  after	OK	(ATAN(-2)+1)×SQRT(2)÷2
+limit	1	23	2	1	8800	65536	COS(X)+SQRT(1+X)-1	1÷2	
+  before	OK	COS(1÷2)+SQRT(3÷2)-1
+  after	OK	COS(1÷2)+SQRT(6)÷2-1
+limit	35	23	1	35	8800	65536	(SQRT(4+X))÷(ATAN(X)+1)	1÷2	+
+  before	OK	SQRT(9÷2)÷(ATAN(1÷2)+1)
+  after	OK	3×SQRT(2)÷2÷(ATAN(1÷2)+1)
+limit	35	23	0	35	65536	65536	(ATAN(X)+1)÷(SQRT(4+X))	-2	
+  before	OK	(ATAN(-2)+1)÷SQRT(2)
+  after	OK	(ATAN(-2)+1)×SQRT(2)÷2
+limit	33	23	1	33	65536	65536	(3)÷(SQRT(4+X))	1	
+  before	OK	3÷SQRT(5)
+  after	OK	3×SQRT(5)÷5
+limit	1	23	0	1	8800	65536	COS(X)+SQRT(1+X)-1	1÷2	+
+  before	OK	COS(1÷2)+SQRT(3÷2)-1
+  after	OK	COS(1÷2)+SQRT(6)÷2-1
+sum	35	10	1	35	65536	65536	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
+sum	35	10	1	35	8800	192	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
+sum	35	10	1	35	8800	65536	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
+# Under →DEC (tests/golden/decimal.txt): 121 lines
+simplify	35	23	1	35	65536	65536	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+simplify	35	23	1	35	8800	192	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+defint	35	23	1	35	65536	65536	(2×X+1)^(5÷3)	0	13÷2
+  before	OK	0.1875×14^(8÷3)-0.1875
+  after	OK	36.75×14^(2÷3)-0.1875
+defint	35	23	1	35	8800	192	(2×X+1)^(5÷3)	0	13÷2
+  before	OK	0.1875×14^(8÷3)-0.1875
+  after	OK	36.75×14^(2÷3)-0.1875
+simplify	35	23	1	35	8800	65536	SQRT(8)	\N	\N
+  before	OK	SQRT(8)
+  after	OK	2×SQRT(2)
+subst	33	23	1	33	8800	65536	(-4)-(((X)×(3))+(SIN(1.5)))	(SQRT(X))×((1E3)^(0.5))	\N
+  before	OK	-SIN(1.5)-3×SQRT(X)×SQRT(1000)-4
+  after	OK	-SIN(1.5)-30×SQRT(X)×SQRT(10)-4
+expand	33	23	2	33	65536	65536	((TAN(7))×((X)÷(0.5)))÷((((7)×(1E3))-(Y))+((1.5)^((0.5)÷(3))))	\N	\N
+  before	OK	-2×X×TAN(7)÷(Y-1.5^(1÷6)-7000)
+  after	OK	-2×X×TAN(7)÷(Y-0.5×96^(1÷6)-7000)
+subst	35	23	2	35	8800	65536	((2)^(1.5))×(1.5)	SQ((1E3)×(X))	\N
+  before	OK	1.5×2^1.5
+  after	OK	3×SQRT(2)
+expand	35	23	0	35	8800	65536	(((SINH(3))÷(7))+(((0.5)×(1.5))+(-4)))÷(SQRT(2))	\N	\N
+  before	OK	-3.25÷SQRT(2)+SINH(3)÷7÷SQRT(2)
+  after	OK	-1.625×SQRT(2)+SINH(3)×SQRT(2)÷14
+collect	35	24	2	35	65536	65536	((-4)-(((0.5)^(1.5))-(INV(-4))))^(((3)×(1E3))×(((X)+(-4))^(3)))	\N	\N
+  before	OK	(-0.5^1.5-4.25)^(3000×(X-4)^3)
+  after	OK	(-0.25×SQRT(2)-4.25)^(3000×(X-4)^3)
+integrate	33	24	2	33	8800	65536	(ATAN(0.5))+(ASIN(LN((0.5)^(1.5))))	\N	\N
+  before	OK	Y×ASIN(LN(0.5^1.5))+Y×ATAN(0.5)
+  after	OK	Y×ASIN(LN(0.25×SQRT(2)))+Y×ATAN(0.5)
+subst	35	23	1	35	65536	65536	LOG((1.5)^((2)-(0.5)))	((1E3)×(X))^((π)×(0.5))	\N
+  before	OK	LOG(1.5^1.5)
+  after	OK	LOG(0.75×SQRT(6))
+subst	33	23	1	33	8800	65536	(ATAN((7)^(2)))÷(((1.5)-(Y))÷((1E3)^(0.5)))	((X)-(0.5))÷((-4)+(X))	\N
+  before	OK	-ATAN(49)×SQRT(1000)÷(Y-1.5)
+  after	OK	-10×ATAN(49)×SQRT(10)÷(Y-1.5)
+defint	35	23	1	35	8800	65536	(((1E3)-(0.5))÷(1E3))^(0.5)	-1	1
+  before	OK	2×SQRT(0.9995)
+  after	OK	0.02×SQRT(9995)
+collect	1	23	1	1	8800	65536	SQRT(1.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+subst	33	23	2	33	8800	65536	(SGN((1E3)^(0.5)))×((X)×(1.5))	X	\N
+  before	OK	1.5×X×SGN(SQRT(1000))
+  after	OK	1.5×X×SGN(10×SQRT(10))
+defint	33	23	0	33	8800	65536	SQRT((3)÷((1E3)+(2)))	1	3
+  before	OK	2×SQRT(1÷334)
+  after	OK	SQRT(334)÷167
+expand	35	23	2	35	8800	65536	SQRT(0.5)	\N	\N
+  before	OK	SQRT(0.5)
+  after	OK	0.5×SQRT(2)
+subst	1	23	2	1	8800	65536	(1E3)-(((3)^(1.5))-(LOG(0.5)))	((3)-(Y))÷((-4)+(3))	\N
+  before	OK	-LOG(2)-3^1.5+1000
+  after	OK	-LOG(2)-3×SQRT(3)+1000
+derive	33	23	2	33	65536	65536	((((0.5)-(Y))-((0.5)-(X)))^(SQRT(1E3)))÷(((X)÷((π)×(0.5)))^((TANH(-4))-(-4)))	\N	\N
+  before	OK	-2×(2×X÷π)^(-TANH(-4)-5)×(X-Y)^SQRT(1000)×(TANH(-4)+4)÷π+(2×X÷π)^(-TANH(-4)-4)×(X-Y)^(SQRT(1000)-1)×SQRT(1000)
+  after	OK	-2×(2×X÷π)^(-TANH(-4)-5)×(X-Y)^(10×SQRT(10))×(TANH(-4)+4)÷π+10×(2×X÷π)^(-TANH(-4)-4)×(X-Y)^(10×SQRT(10)-1)×SQRT(10)
+subst	35	23	1	35	65536	65536	(SQRT(0.5))÷(-4)	(COS(X))+(-4)	\N
+  before	OK	-0.25×SQRT(0.5)
+  after	OK	-0.125×SQRT(2)
+subst	1	23	1	1	65536	65536	((ASIN(7))÷((3)^(1.5)))^(3)	0.5	\N
+  before	OK	ASIN(7)^3÷3^4.5
+  after	OK	ASIN(7)^3×SQRT(3)÷243
+integrate	35	23	2	35	8800	65536	((SQRT(1E3))×(((X)-(7))÷((X)×(2))))+((ABS((3)+(1.5)))+(X))	\N	\N
+  before	OK	4.5×X+0.5×X^2+0.5×(X-7×LN(ABS(X)))×SQRT(1000)
+  after	OK	4.5×X+0.5×X^2+5×(X-7×LN(ABS(X)))×SQRT(10)
+simplify	33	23	2	33	8800	65536	((INV((X)÷(π)))-(((0.5)^(0.5))+(7)))-((Y)^(TANH(2)))	\N	\N
+  before	OK	-Y^TANH(2)-SQRT(0.5)+π÷X-7
+  after	OK	-Y^TANH(2)-0.5×SQRT(2)+π÷X-7
+expand	35	23	1	35	65536	65536	(SQRT(0.5))÷(2)	\N	\N
+  before	OK	0.5×SQRT(0.5)
+  after	OK	0.25×SQRT(2)
+subst	1	23	1	1	8800	65536	((1E3)^(0.5))+((ABS(X))×((Y)^(0.5)))	((Y)^(Y))×(3)	\N
+  before	OK	SQRT(1000)+SQRT(Y)×ABS(3×Y^Y)
+  after	OK	10×SQRT(10)+SQRT(Y)×ABS(3×Y^Y)
+collect	35	23	2	35	8800	65536	ATAN((0.5)^((7)÷(1.5)))	\N	\N
+  before	OK	ATAN(0.5^(14÷3))
+  after	OK	ATAN(0.015625×4^(2÷3))
+simplify	33	23	2	33	65536	65536	((SQRT((2)-(0.5)))+(((2)-(Y))^((2)-(X))))-((((π)-(1E3))×(ACOS(-4)))×((SIN(1.5))^((1E3)-(3))))	\N	\N
+  before	OK	(-Y+2)^(-X+2)+SQRT(1.5)-SIN(1.5)^997×ACOS(-4)×(π-1000)
+  after	OK	(-Y+2)^(-X+2)+0.5×SQRT(6)-SIN(1.5)^997×ACOS(-4)×(π-1000)
+derive	35	23	1	35	8800	65536	ACOS((((7)^(1.5))-((Y)^(-4)))×(((X)×(X))+(π)))	\N	\N
+  before	OK	2×X×(1÷Y^4-7^1.5)÷SQRT(-(π+X^2)^2×(1÷Y^4-7^1.5)^2+1)
+  after	OK	2×X×(1÷Y^4-7×SQRT(7))÷SQRT(-(π+X^2)^2×(1÷Y^4-7×SQRT(7))^2+1)
+subst	35	23	1	35	8800	65536	(((1E3)-(0.5))^((1.5)÷(7)))^(SQRT((X)×(Y)))	((1.5)^(1.5))÷((3)-(X))	\N
+  before	OK	(999.5^(3÷14))^SQRT(-Y×1.5^1.5÷(X-3))
+  after	OK	(999.5^(3÷14))^SQRT(-0.75×Y×SQRT(6)÷(X-3))
+subst	35	23	1	35	8800	65536	((2)÷(SQRT(7)))×(((0.5)×(3))+((7)^(3)))	0.5	\N
+  before	OK	689÷SQRT(7)
+  after	OK	689×SQRT(7)÷7
+expand	33	23	0	33	8800	65536	((((X)-(-4))×((π)+(2)))^(1.5))-(((SQRT(0.5))^((7)-(1.5)))÷(X))	\N	\N
+  before	OK	(2×X+4×π+X×π+8)^1.5-SQRT(0.5)^5.5÷X
+  after	OK	(2×X+4×π+X×π+8)^1.5-(0.5×SQRT(2))^5.5÷X
+collect	33	24	1	33	8800	65536	(((ALOG(3))+(TAN(1.5)))-((2)^((2)-(0.5))))÷(7)	\N	\N
+  before	OK	(ALOG(3)÷7+TAN(1.5)÷7-2^1.5÷7)
+  after	OK	(ALOG(3)÷7+TAN(1.5)÷7-2×SQRT(2)÷7)
+integrate	33	23	1	33	65536	65536	ALOG(((X)×((1.5)^(0.5)))+(EXP((X)-(X))))	\N	\N
+  before	OK	ALOG(X×SQRT(1.5)+1)÷LN(10)÷SQRT(1.5)
+  after	OK	ALOG(0.5×X×SQRT(6)+1)×SQRT(6)÷3÷LN(10)
+integrate	1	23	1	1	8800	65536	((((-4)÷(3))+((2)×(1.5)))^(0.5))+(X)	\N	\N
+  before	OK	0.5×X^2+X×SQRT(5÷3)
+  after	OK	0.5×X^2+X×SQRT(15)÷3
+integrate	1	23	0	1	8800	65536	SIN(ACOS(((2)^(2))+((1E3)^(1.5))))	\N	\N
+  before	OK	X×SIN(ACOS(1000^1.5+4))
+  after	OK	X×SIN(ACOS(10000×SQRT(10)+4))
+integrate	35	24	0	35	65536	65536	(((1E3)×((π)×(2)))×(((7)-(X))^((1E3)^(1.5))))÷((((7)×(0.5))÷(TAN(0.5)))^(0.5))	\N	\N
+  before	OK	2000×Y×π×(-X+7)^(1000^1.5)÷SQRT(3.5÷TAN(0.5))
+  after	OK	2000×Y×π×(-X+7)^(10000×SQRT(10))÷SQRT(3.5÷TAN(0.5))
+defint	33	23	1	33	8800	65536	SQRT(((π)÷(3))÷(SQRT(1.5)))	0.5	π
+  before	OK	-0.5×SQRT(π÷3÷SQRT(1.5))+π×SQRT(π÷3÷SQRT(1.5))
+  after	OK	-0.5×SQRT(π×SQRT(6)÷9)+π×SQRT(π×SQRT(6)÷9)
+integrate	35	24	0	35	8800	65536	(COSH(π))÷(COSH(LN((7)^(1.5))))	\N	\N
+  before	OK	Y×COSH(π)÷COSH(LN(7^1.5))
+  after	OK	Y×COSH(π)÷COSH(LN(7×SQRT(7)))
+derive	35	24	1	35	8800	65536	SINH((EXP(COS(1.5)))^(((Y)^(2))÷(SQRT(0.5))))	\N	\N
+  before	OK	2×Y×EXP(COS(1.5))^(Y^2÷SQRT(0.5))×COS(1.5)×COSH(EXP(COS(1.5))^(Y^2÷SQRT(0.5)))÷SQRT(0.5)
+  after	OK	2×Y×EXP(COS(1.5))^(Y^2×SQRT(2))×COS(1.5)×COSH(EXP(COS(1.5))^(Y^2×SQRT(2)))×SQRT(2)
+expand	1	23	1	1	8800	65536	((INV((3)^(1.5)))^(SGN((1.5)^(3))))×((((7)×(1E3))^((1E3)+(1E3)))+((7)÷((Y)+(0.5))))	\N	\N
+  before	OK	7×(1÷3^1.5)^SGN(3.375)÷(Y+0.5)+(1÷3^1.5)^SGN(3.375)×7000^2000
+  after	OK	7×(SQRT(3)÷9)^SGN(3.375)÷(Y+0.5)+(SQRT(3)÷9)^SGN(3.375)×7000^2000
+integrate	1	23	1	1	65536	65536	(((2)^((π)+(-4)))-(1E3))^(SGN((7)÷(SQRT(7))))	\N	\N
+  before	OK	X×(2^(π-4)-1000)^SGN(7÷SQRT(7))
+  after	OK	X×(2^(π-4)-1000)^SGN(SQRT(7))
+simplify	33	23	2	33	8800	65536	(COSH(((7)^(1.5))+((7)×(1.5))))^((((X)^(-4))÷((7)+(7)))-((1.5)-((-4)÷(1E3))))	\N	\N
+  before	OK	COSH(7^1.5+10.5)^(1÷14÷X^4-1.504)
+  after	OK	COSH(7×SQRT(7)+10.5)^(1÷14÷X^4-1.504)
+subst	35	23	1	35	8800	65536	SQRT(1E3)	(ALOG(7))-(Y)	\N
+  before	OK	SQRT(1000)
+  after	OK	10×SQRT(10)
+subst	35	23	2	35	8800	65536	((ASIN(0.5))×((1.5)×(1E3)))^((1.5)÷((1E3)÷(1E3)))	π	\N
+  before	OK	50000^1.5
+  after	OK	5000000×SQRT(5)
+expand	35	23	1	35	8800	65536	(1E3)^(1.5)	\N	\N
+  before	OK	1000^1.5
+  after	OK	10000×SQRT(10)
+subst	35	23	1	35	8800	65536	(7)+(((3)-(1.5))×(SQRT(1.5)))	X	\N
+  before	OK	1.5×SQRT(1.5)+7
+  after	OK	0.75×SQRT(6)+7
+simplify	35	23	0	35	8800	65536	(((X)^(SGN(π)))×(LOG(SQRT(π))))×((LOG((1.5)^(1.5)))-(2))	\N	\N
+  before	OK	X^SGN(π)×LOG(SQRT(π))×(LOG(1.5^1.5)-2)
+  after	OK	X^SGN(π)×LOG(SQRT(π))×(LOG(0.75×SQRT(6))-2)
+collect	1	23	1	1	8800	65536	(((SGN(2))×((π)×(π)))-(((3)^(1.5))+(TANH(π))))^(7)	\N	\N
+  before	OK	-(TANH(π)+3^1.5-π^2×SGN(2))^7
+  after	OK	-(TANH(π)+3×SQRT(3)-π^2×SGN(2))^7
+derive	1	24	2	1	8800	65536	((((3)×(3))×((3)^(1.5)))^(((Y)+(1.5))-(π)))÷(INV(3))	\N	\N
+  before	OK	3×LN(9×3^1.5)×(9×3^1.5)^(Y-π+1.5)
+  after	OK	3×LN(27×SQRT(3))×(27×SQRT(3))^(Y-π+1.5)
+derive	35	23	1	35	8800	65536	(((X)-((Y)^(3)))-(TAN((3)-(1E3))))×((((1.5)^(0.5))-(X))^(((π)-(-4))-((π)÷(7))))	\N	\N
+  before	OK	(-X+SQRT(1.5))^(6×π÷7+4)-6×(X-TAN(-997)-Y^3)×(π+14÷3)×(-X+SQRT(1.5))^(6×π÷7+3)÷7
+  after	OK	(-X+0.5×SQRT(6))^(6×π÷7+4)-6×(X-TAN(-997)-Y^3)×(π+14÷3)×(-X+0.5×SQRT(6))^(6×π÷7+3)÷7
+collect	35	24	0	35	8800	65536	((2)^(1.5))÷(ABS((π)^((X)+(1E3))))	\N	\N
+  before	OK	2^1.5÷ABS(π^(X+1000))
+  after	OK	2×SQRT(2)÷ABS(π^(X+1000))
+subst	35	23	2	35	8800	65536	((-4)-((7)×(0.5)))÷(((1E3)×(2))-((1E3)^(0.5)))	2	\N
+  before	OK	7.5÷(SQRT(1000)-2000)
+  after	OK	0.75÷(SQRT(10)-200)
+simplify	35	23	2	35	8800	65536	((((Y)^(X))×((2)×(Y)))÷((0.5)^(3)))×((((1E3)-(2))÷((Y)^(3)))^(((1E3)^(0.5))-(2)))	\N	\N
+  before	OK	16×Y^(X+1)×(998÷Y^3)^(SQRT(1000)-2)
+  after	OK	16×Y^(X+1)×(998÷Y^3)^(10×SQRT(10)-2)
+simplify	33	23	1	33	8800	65536	SQRT(1.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+simplify	33	23	1	33	65536	65536	((ACOS(0.5))-(((1.5)^(0.5))×((Y)-(1.5))))^((X)÷(2))	\N	\N
+  before	OK	(π÷3-(Y-1.5)×SQRT(1.5))^(0.5×X)
+  after	OK	(π÷3-0.5×(Y-1.5)×SQRT(6))^(0.5×X)
+expand	35	23	0	35	65536	65536	((((7)^(1.5))^((2)-(3)))×(((π)×(1.5))+(3)))-(((X)÷(X))+(INV(1.5)))	\N	\N
+  before	OK	3÷7^1.5+3×π÷2÷7^1.5-5÷3
+  after	OK	3×SQRT(7)÷49+3×π×SQRT(7)÷98-5÷3
+simplify	35	23	1	35	8800	65536	(1.5)^(0.5)	\N	\N
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+simplify	1	23	1	1	8800	65536	((1E3)^(((Y)÷(Y))-(Y)))÷((Y)×(((1E3)^(1.5))-((-4)^(3))))	\N	\N
+  before	OK	1000^(-Y+1)÷Y÷(1000^1.5+64)
+  after	OK	0.0001×1000^(-Y+1)÷Y÷(SQRT(10)+0.0064)
+derive	35	23	1	35	8800	65536	(((SQRT(0.5))+(π))÷(((0.5)-(X))÷(1.5)))÷(1.5)	\N	\N
+  before	OK	(π+SQRT(0.5))÷(X-0.5)^2
+  after	OK	(π+0.5×SQRT(2))÷(X-0.5)^2
+subst	1	23	0	1	65536	65536	((LN(1E3))×((π)^(1.5)))×(((X)-(0.5))÷(7))	(SQRT(0.5))+((π)÷(0.5))	\N
+  before	OK	2×π^1.5×LN(1000)×(π+0.5×SQRT(0.5)-0.25)÷7
+  after	OK	2×π^1.5×LN(1000)×(π+0.25×SQRT(2)-0.25)÷7
+defint	35	23	0	35	8800	65536	(X)÷(SIN((1E3)×(3)))	1	-2
+  before	OK	3÷SQRT(3)
+  after	OK	SQRT(3)
+expand	1	23	2	1	8800	65536	(LN(((π)^(0.5))×((1.5)+(1.5))))×((((X)÷(X))+((0.5)÷(7)))+((0.5)^(SQRT(0.5))))	\N	\N
+  before	OK	15×LN(3×SQRT(π))÷14+LN(3×SQRT(π))×0.5^SQRT(0.5)
+  after	OK	15×LN(3×SQRT(π))÷14+LN(3×SQRT(π))×0.5^(0.5×SQRT(2))
+subst	35	23	2	35	8800	65536	((1.5)×((X)+(2)))×(3)	((1E3)÷(2))^(1.5)	\N
+  before	OK	4.5×500^1.5+9
+  after	OK	22500×SQRT(5)+9
+derive	35	23	0	35	65536	65536	(((1E3)-(1.5))+(((π)×(1E3))÷(SQRT(7))))^(((X)^((1.5)^(7)))×(0.5))	\N	\N
+  before	OK	8.54296875×X^16.0859375×LN(1000×π÷SQRT(7)+998.5)×(1000×π÷SQRT(7)+998.5)^(0.5×X^17.0859375)
+  after	OK	8.54296875×X^16.0859375×LN(1000×π×SQRT(7)÷7+998.5)×(1000×π×SQRT(7)÷7+998.5)^(0.5×X^17.0859375)
+expand	1	23	1	1	8800	65536	((3)^((1.5)+(-4)))-(((1E3)^(3))^(((π)+(3))-((3)×(1E3))))	\N	\N
+  before	OK	1÷3^2.5-1000000000^(π-2997)
+  after	OK	SQRT(3)÷27-1000000000^(π-2997)
+expand	33	23	1	33	8800	65536	((((1.5)÷(X))+((0.5)^(0.5)))^(((Y)^(Y))-(LN(Y))))^((-4)^(((0.5)^(0.5))+((3)÷(2))))	\N	\N
+  before	OK	((1.5÷X+SQRT(0.5))^(-LN(Y)+Y^Y))^((-4)^(SQRT(0.5)+1.5))
+  after	OK	((1.5÷X+0.5×SQRT(2))^(-LN(Y)+Y^Y))^((-4)^(0.5×SQRT(2)+1.5))
+expand	1	23	2	1	8800	65536	(SQRT(INV((1E3)+(3))))^(INV((X)+((X)^(1.5))))	\N	\N
+  before	OK	SQRT(1÷1003)^(1÷(X+X^1.5))
+  after	OK	(SQRT(1003)÷1003)^(1÷(X+X^1.5))
+integrate	1	24	2	1	8800	65536	((((X)^(7))×((1E3)^(0.5)))^(((0.5)÷(π))×(ACOS(X))))+(X)	\N	\N
+  before	OK	X×Y+Y×(X^7×SQRT(1000))^(0.5×ACOS(X)÷π)
+  after	OK	X×Y+Y×(10×X^7×SQRT(10))^(0.5×ACOS(X)÷π)
+defint	35	23	0	35	8800	65536	((SQRT(1.5))÷((-4)^(-4)))+(-4)	0.5	1
+  before	OK	128×SQRT(1.5)-2
+  after	OK	64×SQRT(6)-2
+subst	35	23	0	35	8800	65536	((SIN(X))×((1E3)×(1.5)))+(7)	((3)÷(2))^(0.5)	\N
+  before	OK	1500×SIN(SQRT(1.5))+7
+  after	OK	1500×SIN(0.5×SQRT(6))+7
+derive	1	23	1	1	8800	65536	((((X)+(Y))×((X)^(3)))×(EXP((0.5)^(0.5))))÷(2)	\N	\N
+  before	OK	1.5×X^2×EXP(SQRT(0.5))×(X+Y)+0.5×X^3×EXP(SQRT(0.5))
+  after	OK	1.5×X^2×EXP(0.5×SQRT(2))×(X+Y)+0.5×X^3×EXP(0.5×SQRT(2))
+simplify	35	23	0	35	65536	65536	((((1E3)^(1.5))÷((π)÷(X)))+((TANH(3))^((0.5)+(7))))×(((LOG(X))÷(X))+(0.5))	\N	\N
+  before	OK	(TANH(3)^7.5+X×1000^1.5÷π)×(LOG(X)÷X+0.5)
+  after	OK	(TANH(3)^7.5+10000×X×SQRT(10)÷π)×(LOG(X)÷X+0.5)
+integrate	35	23	0	35	8800	65536	(3)÷((Y)-(ABS((1E3)^(1.5))))	\N	\N
+  before	OK	3×X÷(Y-1000^1.5)
+  after	OK	3×X÷(Y-10000×SQRT(10))
+integrate	33	23	0	33	65536	65536	(SIN(π))÷((SQRT(7))^(((1.5)÷(1.5))^(ASIN(0.5))))	\N	\N
+  before	OK	X×SIN(π)÷SQRT(7)
+  after	OK	X×SIN(π)×SQRT(7)÷7
+integrate	35	24	2	35	8800	65536	(1.5)×((((Y)^(1E3))×((2)×(-4)))÷(((0.5)^(1.5))÷((X)×(π))))	\N	\N
+  before	OK	-12×X×Y^1001×π÷1001÷0.5^1.5
+  after	OK	-24×X×Y^1001×π×SQRT(2)÷1001
+collect	35	23	0	35	8800	65536	((ABS((7)÷(-4)))+(2))÷(SQRT(ABS((0.5)÷(1.5))))	\N	\N
+  before	OK	3.75÷SQRT(1÷3)
+  after	OK	3.75×SQRT(3)
+simplify	1	23	1	1	65536	65536	(SINH(((7)+(3))-(SQRT(1E3))))×(X)	\N	\N
+  before	OK	X×SINH(-SQRT(1000)+10)
+  after	OK	X×SINH(-10×SQRT(10)+10)
+integrate	33	23	1	33	8800	65536	(SINH((2)+(0.5)))×(((SQ(Y))×(COSH(π)))-((3)^((1.5)×(1.5))))	\N	\N
+  before	OK	-X×SINH(2.5)×(3^2.25-Y^2×COSH(π))
+  after	OK	-9×X×SINH(2.5)×(3^0.25-Y^2×COSH(π)÷9)
+derive	35	23	1	35	8800	65536	(X)÷(((SQRT(0.5))-((7)-(1E3)))+(-4))	\N	\N
+  before	OK	1÷(SQRT(0.5)+989)
+  after	OK	2÷(SQRT(2)+1978)
+expand	33	23	0	33	65536	65536	(SQ((7)-(X)))+((-4)+((1.5)^((1E3)^(1.5))))	\N	\N
+  before	OK	-14×X+X^2+1.5^(1000^1.5)+45
+  after	OK	-14×X+X^2+1.5^(10000×SQRT(10))+45
+simplify	1	23	1	1	8800	65536	(-4)÷((1.5)×(SQRT((3)×(7))))	\N	\N
+  before	OK	-8÷3÷SQRT(21)
+  after	OK	-8×SQRT(21)÷63
+derive	33	24	0	33	65536	65536	EXP((((X)+(-4))^((2)^(1.5)))^((3)×(Y)))	\N	\N
+  before	OK	3×LN((X-4)^(2^1.5))×EXP(((X-4)^(2^1.5))^(3×Y))×((X-4)^(2^1.5))^(3×Y)
+  after	OK	3×LN((X-4)^(2×SQRT(2)))×EXP(((X-4)^(2×SQRT(2)))^(3×Y))×((X-4)^(2×SQRT(2)))^(3×Y)
+expand	1	23	0	1	65536	65536	(SINH(π))-((((-4)+(Y))÷((0.5)×(1E3)))+(((1E3)^(0.5))×(LN(1.5))))	\N	\N
+  before	OK	-0.002×Y+SINH(π)-LN(1.5)×SQRT(1000)+0.008
+  after	OK	-0.002×Y+SINH(π)-10×LN(1.5)×SQRT(10)+0.008
+expand	35	23	0	35	8800	65536	(((ABS(π))÷((2)×(1E3)))-(((0.5)-(Y))+((0.5)^(0.5))))-(X)	\N	\N
+  before	OK	-X+Y+π÷2000-SQRT(0.5)-0.5
+  after	OK	-X+Y+π÷2000-0.5×SQRT(2)-0.5
+simplify	35	23	2	35	8800	65536	(SQRT(((-4)^(2))×((X)^(Y))))+((((0.5)^(1.5))×(TAN(X)))×(((1.5)-(X))-((0.5)÷(X))))	\N	\N
+  before	OK	SQRT(16×X^Y)-TAN(X)×(X+0.5÷X-1.5)×0.5^1.5
+  after	OK	SQRT(16×X^Y)-0.25×TAN(X)×(X+0.5÷X-1.5)×SQRT(2)
+integrate	33	23	2	33	65536	65536	((π)×((7)+((1.5)^(0.5))))-(((-4)-(SQ(3)))-(((1.5)+(π))-(X)))	\N	\N
+  before	OK	14.5×X-0.5×X^2+X×π+X×π×(SQRT(1.5)+7)
+  after	OK	14.5×X-0.5×X^2+X×π+X×π×(SQRT(6)+14)÷2
+collect	35	24	0	35	65536	65536	(3)+((((1E3)×(X))÷((X)^(7)))÷(EXP(SQRT(0.5))))	\N	\N
+  before	OK	(1000÷X^6÷EXP(SQRT(0.5))+3)
+  after	OK	(1000÷X^6÷EXP(0.5×SQRT(2))+3)
+simplify	33	23	0	33	8800	65536	(EXP((COSH(-4))+((3)^(1.5))))÷(SQ(0.5))	\N	\N
+  before	OK	4×EXP(COSH(-4)+3^1.5)
+  after	OK	4×EXP(COSH(-4)+3×SQRT(3))
+integrate	35	23	1	35	65536	65536	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+0.5)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+0.5)×SQRT(3)÷3)×SQRT(3)÷3
+integrate	35	23	1	35	8800	192	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+0.5)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+0.5)×SQRT(3)÷3)×SQRT(3)÷3
+integrate	35	23	0	35	65536	65536	(X^5+1)÷((X^2+1)×(X^2+X+1)×(2×X^2-X+3))	\N	\N
+  before	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180+π×ATAN(2×(X+0.5)÷SQRT(3))÷468÷SQRT(3)-29×π×ATAN(4×(X-0.25)÷SQRT(23))÷936÷SQRT(23)
+  after	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180-29×π×ATAN(4×(X-0.25)×SQRT(23)÷23)×SQRT(23)÷21528+π×ATAN(2×(X+0.5)×SQRT(3)÷3)×SQRT(3)÷1404
+integrate	35	23	0	35	8800	192	(X^5+1)÷((X^2+1)×(X^2+X+1)×(2×X^2-X+3))	\N	\N
+  before	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180+π×ATAN(2×(X+0.5)÷SQRT(3))÷468÷SQRT(3)-29×π×ATAN(4×(X-0.25)÷SQRT(23))÷936÷SQRT(23)
+  after	OK	3×LN(X+X^2+1)÷26+7×LN(-X+2×X^2+3)÷52+π×ATAN(X)÷180-29×π×ATAN(4×(X-0.25)×SQRT(23)÷23)×SQRT(23)÷21528+π×ATAN(2×(X+0.5)×SQRT(3)÷3)×SQRT(3)÷1404
+integrate	35	23	1	35	8800	65536	1÷(X^2+X+1)	\N	\N
+  before	OK	2×ATAN(2×(X+0.5)÷SQRT(3))÷SQRT(3)
+  after	OK	2×ATAN(2×(X+0.5)×SQRT(3)÷3)×SQRT(3)÷3
+taylor	35	23	1	35	8800	65536	SQRT(1+X)+X×EXP(X)	1	1
+  before	OK	EXP(1)+SQRT(2)+2×(X-1)×(EXP(1)+0.25÷SQRT(2))
+  after	OK	EXP(1)+SQRT(2)+2×(X-1)×(EXP(1)+0.125×SQRT(2))
+taylor	35	23	1	35	65536	65536	(SQRT(1+X))÷(2+X^2)	1	5
+  before	TOO_LONG	
+  after	OK	SQRT(2)÷3-5×(X-1)×SQRT(2)÷36-25×(X-1)^2×SQRT(2)÷864+707×(X-1)^3×SQRT(2)÷10368-18229×(X-1)^4×SQRT(2)÷497664+11789×(X-1)^5×SQRT(2)÷5971968
+taylor	33	23	1	33	8800	65536	ATAN(X)	SQRT(2)	4
+  before	OK	ATAN(SQRT(2))+(X-SQRT(2))÷3-(X-SQRT(2))^2×SQRT(2)÷9+5×(X-SQRT(2))^3÷81+(X-SQRT(2))^4×(SQRT(2)-2×2^1.5÷3)÷27
+  after	OK	ATAN(SQRT(2))+(X-SQRT(2))÷3-(X-SQRT(2))^2×SQRT(2)÷9+5×(X-SQRT(2))^3÷81-(X-SQRT(2))^4×SQRT(2)÷81
+taylor	35	23	1	35	8800	65536	X^3-2×X+1	SQRT(2)	4
+  before	OK	-2×SQRT(2)+2^1.5+1+4×(X-SQRT(2))+3×(X-SQRT(2))^2×SQRT(2)+(X-SQRT(2))^3
+  after	OK	1+4×(X-SQRT(2))+3×(X-SQRT(2))^2×SQRT(2)+(X-SQRT(2))^3
+taylor	35	23	2	35	8800	65536	(1+X)^(1÷3)	1÷2	6
+  before	OK	1.5^(1÷3)+(X-0.5)÷3÷1.5^(2÷3)-(X-0.5)^2÷9÷1.5^(5÷3)+5×(X-0.5)^3÷81÷1.5^(8÷3)-10×(X-0.5)^4÷243÷1.5^(11÷3)+22×(X-0.5)^5÷729÷1.5^(14÷3)-154×(X-0.5)^6÷6561÷1.5^(17÷3)
+  after	TOO_LONG	
+taylor	35	23	0	35	65536	65536	(1+X)^(1÷3)	1÷2	0
+  before	OK	1.5^(1÷3)
+  after	OK	0.5×12^(1÷3)
+taylor	35	23	1	35	8800	65536	SQRT(1+X)	1÷2	0
+  before	OK	SQRT(1.5)
+  after	OK	0.5×SQRT(6)
+taylor	1	23	2	1	8800	65536	SQRT(1+X)	1÷2	2
+  before	OK	SQRT(1.5)+0.5×(X-0.5)÷SQRT(1.5)-0.125×(X-0.5)^2÷1.5^1.5
+  after	OK	0.5×SQRT(6)+(X-0.5)×SQRT(6)÷6-(X-0.5)^2×SQRT(6)÷36
+taylor	35	23	0	35	65536	65536	((1+X)^(1÷3))×(ATAN(X))	1÷2	1
+  before	OK	ATAN(0.5)×1.5^(1÷3)+(X-0.5)×(ATAN(0.5)÷1.5^(2÷3)+432×1.5^(1÷3)÷π)÷3
+  after	OK	0.5×ATAN(0.5)×12^(1÷3)+(X-0.5)×(ATAN(0.5)×12^(1÷3)+648×12^(1÷3)÷π)÷9
+taylor	33	23	1	33	65536	65536	(1÷(2+X))×((1+X)^(1÷3))	1	4
+  before	TOO_LONG	
+  after	OK	2^(1÷3)÷3-(X-1)×2^(1÷3)÷18+(X-1)^2×2^(1÷3)÷108-(X-1)^3×2^(1÷3)÷1944-(X-1)^4×2^(1÷3)÷1458
+taylor	1	23	1	1	8800	65536	(SIN(X))×(COS(X)^2)	π÷6	3
+  before	OK	0.375-0.25×(X-π÷6)×(SQRT(3)-0.5×3^1.5)-1.1875×(X-π÷6)^2+5×(X-π÷6)^3×(SQRT(3)-0.35×3^1.5)÷12
+  after	OK	0.375+0.125×(X-π÷6)×SQRT(3)-1.1875×(X-π÷6)^2-(X-π÷6)^3×SQRT(3)÷48
+taylor	33	23	2	33	8800	65536	X^3-2×X+1+SQRT(1+X)	1÷2	2
+  before	OK	SQRT(1.5)+0.125+0.5×(X-0.5)×(1÷SQRT(1.5)-2.5)-0.125×(X-0.5)^2×(1÷1.5^1.5-12)
+  after	OK	0.5×SQRT(6)+0.125+(X-0.5)×(SQRT(6)-7.5)÷6-(X-0.5)^2×(SQRT(6)-54)÷36
+taylor	35	23	1	35	8800	65536	(1+X)^(1÷3)	1÷2	4
+  before	OK	1.5^(1÷3)+(X-0.5)÷3÷1.5^(2÷3)-(X-0.5)^2÷9÷1.5^(5÷3)+5×(X-0.5)^3÷81÷1.5^(8÷3)-10×(X-0.5)^4÷243÷1.5^(11÷3)
+  after	OK	0.5×12^(1÷3)+(X-0.5)×12^(1÷3)÷9-2×(X-0.5)^2×12^(1÷3)÷81+20×(X-0.5)^3×12^(1÷3)÷2187-80×(X-0.5)^4×12^(1÷3)÷19683
+taylor	35	23	0	35	65536	65536	(1+X)^(1÷3)	1	2
+  before	OK	2^(1÷3)+(X-1)÷3÷2^(2÷3)-(X-1)^2÷9÷2^(5÷3)
+  after	OK	2^(1÷3)+(X-1)×2^(1÷3)÷6-(X-1)^2×2^(1÷3)÷36
+taylor	35	23	0	35	65536	65536	ATAN(X)	SQRT(2)	6
+  before	TOO_LONG	
+  after	OK	ATAN(SQRT(2))+60×(X-SQRT(2))÷π-20×(X-SQRT(2))^2×SQRT(2)÷π+100×(X-SQRT(2))^3÷9÷π-20×(X-SQRT(2))^4×SQRT(2)÷9÷π+4×(X-SQRT(2))^5÷27÷π+100×(X-SQRT(2))^6×SQRT(2)÷243÷π
+taylor	35	23	1	35	65536	65536	X^3-2×X+1+SQRT(1+X)	1	5
+  before	OK	SQRT(2)+0.5×(X-1)×(1÷SQRT(2)+2)-0.125×(X-1)^2×(1÷2^1.5-24)+0.0625×(X-1)^3×(1÷2^2.5+16)-0.0390625×(X-1)^4÷2^3.5+0.02734375×(X-1)^5÷2^4.5
+  after	OK	SQRT(2)+0.25×(X-1)×(SQRT(2)+4)-0.03125×(X-1)^2×(SQRT(2)-96)+0.0078125×(X-1)^3×(SQRT(2)+128)-0.00244140625×(X-1)^4×SQRT(2)+0.0008544921875×(X-1)^5×SQRT(2)
+limit	35	23	1	35	8800	65536	SQRT(4+X)+SIN(X)	1÷2	
+  before	OK	SIN(0.5)+SQRT(4.5)
+  after	OK	SIN(0.5)+1.5×SQRT(2)
+limit	35	23	2	35	8800	65536	(SQRT(4+X))×(ATAN(X))	1÷2	-
+  before	OK	ATAN(0.5)×SQRT(4.5)
+  after	OK	1.5×ATAN(0.5)×SQRT(2)
+limit	33	23	2	33	8800	65536	(ATAN(X)+1)÷(SQRT(4+X))	-2	
+  before	OK	(ATAN(-2)+1)÷SQRT(2)
+  after	OK	0.5×(ATAN(-2)+1)×SQRT(2)
+limit	1	23	2	1	8800	65536	COS(X)+SQRT(1+X)-1	1÷2	
+  before	OK	COS(0.5)+SQRT(1.5)-1
+  after	OK	COS(0.5)+0.5×SQRT(6)-1
+limit	35	23	1	35	8800	65536	(SQRT(4+X))÷(ATAN(X)+1)	1÷2	+
+  before	OK	SQRT(4.5)÷(ATAN(0.5)+1)
+  after	OK	1.5×SQRT(2)÷(ATAN(0.5)+1)
+limit	35	23	0	35	65536	65536	(ATAN(X)+1)÷(SQRT(4+X))	-2	
+  before	OK	(ATAN(-2)+1)÷SQRT(2)
+  after	OK	0.5×(ATAN(-2)+1)×SQRT(2)
+limit	33	23	1	33	65536	65536	(3)÷(SQRT(4+X))	1	
+  before	OK	3÷SQRT(5)
+  after	OK	0.6×SQRT(5)
+limit	1	23	0	1	8800	65536	COS(X)+SQRT(1+X)-1	1÷2	+
+  before	OK	COS(0.5)+SQRT(1.5)-1
+  after	OK	COS(0.5)+0.5×SQRT(6)-1
+sum	35	10	1	35	65536	65536	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
+sum	35	10	1	35	8800	192	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
+sum	35	10	1	35	8800	65536	SQRT(2)^K×SQRT(1÷2)^K	1	100
+  before	NO_CLOSED_FORM	
+  after	OK	100
