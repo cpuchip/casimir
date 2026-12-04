@@ -126,7 +126,7 @@ static void logs_and_powers(void)
     is("EXP(2×LN(3))", CASIM_RAD, "9");
     is("EXP(LN(2)÷2)", CASIM_RAD, "SQRT(2)");
     is("EXP(-LN(4))", CASIM_RAD, "1÷4");
-    is("EXP(0.5×LN(8))", CASIM_RAD, "SQRT(8)");
+    is("EXP(0.5×LN(8))", CASIM_RAD, "2×SQRT(2)");     /* CAS 048 */
     is("EXP(X×LN(2))", CASIM_RAD, "EXP(X×LN(2))");          /* var inside: as written (002's order, unchanged) */
     is("4^(3÷2)", CASIM_RAD, "8");
     is("0.25^1.5", CASIM_RAD, "0.125");
@@ -135,7 +135,7 @@ static void logs_and_powers(void)
     is("16^(-1÷4)", CASIM_RAD, "1÷2");
     is("9^(-1.5)", CASIM_RAD, "1÷27");
     is("SQRT(0.25)", CASIM_RAD, "0.5");
-    is("SQRT(8)", CASIM_RAD, "SQRT(8)");
+    is("SQRT(8)", CASIM_RAD, "2×SQRT(2)");            /* CAS 048 */
     is("2^(1÷2)", CASIM_RAD, "SQRT(2)");
     is("12^(1÷3)", CASIM_RAD, "12^(1÷3)");
     is("SIN(X)+COS(0)", CASIM_RAD, "SIN(X)+1");

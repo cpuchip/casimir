@@ -22,6 +22,8 @@
 # it answers. Before CAS 017 it was NOT_INTEGRABLE (rule 1).
 # J0016 and J0018 moved with the calculator's arena, 8,192 B to 8,800 B (Michael, cas-arena-8800): J0016 answers there
 #   (its 64 KB answer), and J0018's partfrac fits (8,216 B) and its answer is past the slot (TOO_LONG, as at 64 KB).
+# J0007 moved with CAS 048 (work/048-radicals-in-simplify.md): simplify writes 1÷SQRT(3) as SQRT(3)÷3 (Michael's A128),
+#   so the hand-written sum's canonical form is 2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3; before, ...÷SQRT(3))÷SQRT(3).
 # ID | integrate | integrand | variable | angle | model | F (by hand), or the status
 J0001 | integrate | (5×X+1)÷(X^2+X-2) | X | RAD | 35 | 2×LN(ABS(X-1))+3×LN(ABS(X+2))
 J0002 | integrate | (X^2-3)÷(X^3-7×X+6) | X | RAD | 35 | LN(ABS(X-2))÷5+LN(ABS(X-1))÷2+3×LN(ABS(X+3))÷10
@@ -29,7 +31,7 @@ J0003 | integrate | 4×X÷(X^4-1) | X | RAD | 35 | LN(ABS(X-1))+LN(ABS(X+1))-LN(
 J0004 | integrate | 1÷(1-X^4) | X | RAD | 35 | -LN(ABS(X-1))÷4+LN(ABS(X+1))÷4+ATAN(X)÷2
 J0005 | integrate | 1÷(X^2-1) | X | RAD | 35 | LN(ABS(X-1))÷2-LN(ABS(X+1))÷2
 J0006 | integrate | (X^4+1)÷(X^3+1) | X | RAD | 35 | 2×LN(ABS(X+1))÷3-LN(-X+X^2+1)÷3+X^2÷2
-J0007 | integrate | 1÷(X^2+X+1) | X | RAD | 35 | 2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)
+J0007 | integrate | 1÷(X^2+X+1) | X | RAD | 35 | 2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3
 J0008 | integrate | 1÷(4×X^2+9) | X | RAD | 35 | ATAN(2×X÷3)÷6
 J0009 | integrate | X÷(X^2+1) | X | RAD | 35 | LN(X^2+1)÷2
 J0010 | integrate | (X^2+1)÷(X-1)^3 | X | RAD | 35 | LN(ABS(X-1))-1÷(X-1)^2-2÷(X-1)

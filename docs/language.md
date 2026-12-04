@@ -300,7 +300,7 @@ It answers NO_ROOM only when partfrac itself runs out of room (or past int64), n
 |---|---|
 | `casim integrate "(5×X+1)÷(X^2+X-2)" X RAD` | `2×LN(ABS(X-1))+3×LN(ABS(X+2))` |
 | `casim integrate "1÷(1-X^4)" X RAD` | `-LN(ABS(X-1))÷4+LN(ABS(X+1))÷4+ATAN(X)÷2` |
-| `casim integrate "1÷(X^2+X+1)" X RAD` | `2×ATAN(2×(X+1÷2)÷SQRT(3))÷SQRT(3)` |
+| `casim integrate "1÷(X^2+X+1)" X RAD` | `2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3` |
 | `casim integrate "1÷(X^2+1)" X DEG` | `π×ATAN(X)÷180` |
 | `casim integrate "X^2÷X" X RAD` | `NOT_INTEGRABLE` |
 | `casim integrate "(X^3+X^2+X+1)÷(X^2+1)" X RAD` | `X+X^2÷2` |

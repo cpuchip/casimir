@@ -24,7 +24,7 @@
 | `casim defint 'SIN(X)^2' X 0 1 RAD` | `-SIN(2)÷4+1÷2` |
 | `casim defint 'SIN(X)^2' X 0 180 DEG` | `90` |
 | `casim defint 'SIN(X)^2' X 0 45 DEG` | `-45÷π+45÷2` |
-| `casim defint 'COS(X)^3' X 30 60 DEG` | `-165÷2÷π+90×SQRT(3)÷π-15×3^(3÷2)÷2÷π` |
+| `casim defint 'COS(X)^3' X 30 60 DEG` | `-165÷2÷π+135×SQRT(3)÷2÷π` |
 | `casim defint 'SIN(X)^2' X 0 200 GRAD` | `100` |
 
 # - Part 3: letters in the integrand, with number bounds (ruling 1)
@@ -40,7 +40,7 @@
 | Command | Prints (lines joined by " / ") |
 |---|---|
 | `casim defint 'SIN(X)^2' X '-1' 2 RAD` | `SIN(-2)÷4-SIN(4)÷4+3÷2` |
-| `casim defint 'SIN(X)^3' X 0 'π÷6' RAD` | `-SQRT(3)÷2+3^(3÷2)÷24+2÷3` |
+| `casim defint 'SIN(X)^3' X 0 'π÷6' RAD` | `-3×SQRT(3)÷8+2÷3` |
 | `casim defint 'SIN(X)^3' X '-1' 1 RAD` | `COS(-1)-COS(1)-COS(-1)^3÷3+COS(1)^3÷3` |
 | `casim defint 'SIN(X)^3' X '-π' 'π' RAD` | `0` |
 

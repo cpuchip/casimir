@@ -1294,6 +1294,56 @@ static __attribute__((noinline)) ref pow_num(ctx *c, const rat *p, ref b, ref e)
 }
 
 static ref power(ctx *c, ref b, ref e);
+static bool pf_rmake(rat *r, int64_t p, int64_t q);
+static bool pf_rmul(rat *r, const rat *x, const rat *y);
+
+/* CAS 048: X
+ = a^n × X', X' free of the n-th powers of 2 to RAD_TRIAL - 1; false on overflow. No int_root on X': with p
+   and q coprime, a perfect X' makes p × q^(n-1) perfect, so p and q are too and rule 1 has answered (abacus #19770). */
+#define RAD_TRIAL 1000
+#define RAD_NMAX 12
+#define RAD_QMAX 1000000
+static bool rad_take(int64_t *X, int64_t n, int64_t *a)
+{
+    *a = 1;
+    for (int64_t d = 2; d < RAD_TRIAL; d++) {
+        int64_t dn = 1;
+        bool over = false;
+        for (int64_t i = 0; i < n && !over; i++) over = __builtin_mul_overflow(dn, d, &dn);
+        if (over || dn > *X) break;
+        while (*X % dn == 0) {
+            *X /= dn;
+            if (__builtin_mul_overflow(*a, d, a)) return false;
+        }
+    }
+    return true;
+}
+
+/* CAS 048: a number's root, rationalized. (p/q)^(m/n), p, q > 0, 2 <= n <= RAD_NMAX: p/q = (p × q^(n-1)) ÷ q^n, so it is
+   k × P^(r/n), P = p × q^(n-1) with its n-th powers taken out, 0 <= r < n. 0 (as typed) when nothing moves, when
+   q^(n-1) > RAD_QMAX, or on overflow. A typed decimal's mark goes on k. */
+static __attribute__((noinline)) ref pow_radical(ctx *c, ref b, ref e)
+{
+    const rat *v = val(c, b), *x = val(c, e);
+    int64_t n = x->q, m = x->p, P = v->p, qn = 1, a, w, r;
+    rat k, t, pr;
+    ref out;
+    if (n < 2 || n > RAD_NMAX) return 0;
+    for (int64_t i = 1; i < n; i++)
+        if (__builtin_mul_overflow(qn, v->q, &qn) || qn > RAD_QMAX) return 0;
+    if (__builtin_mul_overflow(P, qn, &P) || !rad_take(&P, n, &a) || !fits(P)) return 0;
+    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */
+    r = m - w * n;
+    if (v->q == 1 && a == 1 && w == 0) return 0;
+    pr = (rat){P, 1};
+    /* k = (a ÷ q)^m × P^w */
+    if (!pf_rmake(&k, a, v->q) || !rat_pow(&k, &k, (long)m) || !rat_pow(&t, &pr, (long)w) || !pf_rmul(&k, &k, &t))
+        return 0;
+    out = numm(c, &k, marked(c, b) || marked(c, e));
+    if (r == 0 || P == 1) return out;
+    t = (rat){r, n};                                    /* m/n is in lowest terms, so r/n is */
+    return mul2(c, out, mk(c, K_POW, num(c, &pr), num(c, &t)));
+}
 
 /* (k×s)^n = k^n × s^n, s primitive (b a sum, n whole); 0 when it doesn't apply. Out of power's recursive frame. */
 static __attribute__((noinline)) ref power_sum(ctx *c, ref b, ref e, long n)
@@ -1329,8 +1379,10 @@ static ref power(ctx *c, ref b, ref e)
             const rat *x = val(c, e);
             int64_t rp, rq;
             rat root;
+            ref rr;
             if (int_root(v->p, x->q, &rp) && int_root(v->q, x->q, &rq) && rat_make(&root, rp, rq) && rat_pow(&p, &root, x->p))
                 return pow_num(c, &p, b, e);
+            if ((rr = pow_radical(c, b, e)) != 0) return rr;     /* CAS 048 */
         }
     }
     if (w && nd(c, b)->kind == K_POW) return power(c, nd(c, b)->a, mul2(c, nd(c, b)->b, e));

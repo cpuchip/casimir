@@ -218,7 +218,8 @@ static void review(void)
     pair("X-4E18×4E18", "-4E18×4E18+X", CASIM_RAD);
     pair("Y-X×4E18×4E18", "-(X×4E18×4E18)+Y", CASIM_RAD);
     is("4E18×X×4E18×Y+4E18×Y×4E18×X", "X×Y×2×4000000000000000000×4000000000000000000");
-    is("2×SQRT(1.5)÷3", "2×SQRT(1.5)÷3");          /* a power of a number among numbers (pair test) */
+    is("2×SQRT(15)÷3", "2×SQRT(15)÷3");            /* a power of a number among numbers (pair test) */
+    is("2×SQRT(1.5)÷3", "SQRT(6)÷3");              /* the pair test's own row, rationalized from CAS 048 */
     /* the third review: a 19-digit decimal the printer writes reads back as the same number (CAS 019: made from a
        typed decimal, 2^-18; from 531441÷262144 alone it is that fraction) */
     is("531441×0.000003814697265625×X", "2.027286529541015625×X");
@@ -387,9 +388,36 @@ static void visible_pairs(void)
     CHECK(n == 12, "%d visible pairs read, want 12", n);
 }
 
+/* CAS 048 (work/048-radicals-in-simplify.md): a number's root in the rationalized form, each by is(): the text, the
+   value on the core, and idempotence. The bound is q^(n-1) at most 10^6, both sides; past casim's rationals (2^62) and
+   the overflow flag, as typed; a negative or zero base keeps its rules. */
+static void cas048(void)
+{
+    static const char *const R[][2] = {
+        {"SQRT(8)", "2×SQRT(2)"}, {"SQRT(12÷25)", "2×SQRT(3)÷5"}, {"1÷SQRT(2)", "SQRT(2)÷2"}, {"3÷SQRT(3)", "SQRT(3)"},
+        {"SQRT(8÷3)", "2×SQRT(6)÷3"}, {"SQRT(1÷2)", "SQRT(2)÷2"}, {"SQRT(0.5)", "0.5×SQRT(2)"}, {"2^(-0.5)", "0.5×SQRT(2)"},
+        {"54^(1÷3)", "3×2^(1÷3)"}, {"(1÷4)^(1÷3)", "2^(1÷3)÷2"}, {"32^(1÷4)", "2×2^(1÷4)"}, {"12^(2÷3)", "12^(2÷3)"},
+        {"2^(3÷2)", "2×SQRT(2)"}, {"8^1.5", "16×SQRT(2)"}, {"14^(8÷3)", "196×14^(2÷3)"}, {"2^(-7÷3)", "2^(2÷3)÷8"},
+        {"SQRT(18)+SQRT(8)", "5×SQRT(2)"}, {"8192^(1÷12)", "2×2^(1÷12)"}, {"64^(1÷13)", "64^(1÷13)"},
+        {"SQRT(1002955081)", "997×SQRT(1009)"}, {"SQRT(12216972)", "2×SQRT(3054243)"},
+        {"SQRT(3÷1000000)", "SQRT(3)÷1000"}, {"SQRT(3÷1000001)", "SQRT(3÷1000001)"},
+        {"(3÷1000)^(1÷3)", "3^(1÷3)÷10"}, {"(3÷1001)^(1÷3)", "(3÷1001)^(1÷3)"},
+        {"SQRT(999999937÷999999929)", "SQRT(999999937÷999999929)"}, {"1÷SQRT(1001)", "SQRT(1001)÷1001"},
+        {"SQRT(4000000000000000001÷3)", "SQRT(4000000000000000001÷3)"},
+        {"SQRT(3000000000000000001÷2)", "SQRT(3000000000000000001÷2)"},
+        {"SQRT(-8)", "SQRT(-8)"}, {"SQRT(-1÷2)", "SQRT(-1÷2)"}, {"(-54)^(1÷3)", "(-54)^(1÷3)"},
+        {"(-8)^(2÷3)", "(-8)^(2÷3)"}, {"(-8)^(-1÷3)", "1÷(-8)^(1÷3)"}, {"(-4)^(1÷2)", "SQRT(-4)"},
+        {"(-27)^(1÷3)×X", "X×(-27)^(1÷3)"},
+    };
+    char out[OUT];
+    for (size_t i = 0; i < sizeof R / sizeof R[0]; i++) is(R[i][0], R[i][1]);
+    CHECK(simp("0^(-1÷2)", CASIM_RAD, out) == CASIM_UNDEFINED, "simplify 0^(-1÷2) is not UNDEFINED: %s", out);
+}
+
 int main(void)
 {
     ce_init();
+    cas048();
     review();
     rules();
     folding();

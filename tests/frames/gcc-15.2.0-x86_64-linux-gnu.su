@@ -80,6 +80,7 @@ divisors_of.constprop	8
 do_collect	256
 do_defint	336
 do_derive	224
+do_dtrig	336
 do_expand	208
 do_factor	816
 do_integrate	224
@@ -98,6 +99,9 @@ do_subst	240
 do_sum	160
 do_sum_	832
 do_taylor	496
+ds_integ	112
+ds_term	96
+dt_defint	128
 edge_tol	112
 emit	8
 esym	32
@@ -295,6 +299,7 @@ poly_of	32
 poly_tree	112
 pow_hits	208
 pow_num	16
+pow_radical	176
 power	144
 power_sum	144
 pp_fix	160
@@ -470,6 +475,7 @@ td_defint	528
 td_defint_gate	48
 td_degen	112
 td_drop	8
+td_droppos	48
 td_eneg	128
 td_form	96
 td_g	64

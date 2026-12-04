@@ -124,7 +124,7 @@
 | `casim sum "100000000000000000000÷(K×(K+1))" K 1 N RAD` | `-100000000000000000000÷(N+1)+100000000000000000000` |
 | `casim sum "1÷EXP(K)" K 0 ∞ RAD` | `-1÷(EXP(-1)-1)` |
 | `casim sum "1÷ALOG(K)" K 0 ∞ RAD` | `10÷9` |
-| `casim sum "SQRT(2)^K×SQRT(1÷2)^K" K 1 100 RAD` | `NO_CLOSED_FORM` |
+| `casim sum "SQRT(2)^K×SQRT(1÷2)^K" K 1 100 RAD` | `100` |
 | `casim sum "0^(K+1)" K -1 100 RAD` | `NO_CLOSED_FORM` |
 | `casim sum "0^(K+1)" K -1 10 RAD` | `1` |
 | `casim sum "1" K N+2 N RAD` | `0` |

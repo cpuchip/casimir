@@ -1693,6 +1693,16 @@ MUTANTS = {
     "cas047-alog-off": [("src/casim.c", "(y->id == F_EXP || y->id == F_ALOG);", "(y->id == F_EXP);")],
     "cas047-all-fns": [("src/casim.c", "        case F_LN: case F_LOG:\n            if (ib_expo(c, x->a)) return true;                  /* CAS 047 */\n            /* fall through */\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n", "        case F_LN: case F_LOG:\n        case F_ASIN: case F_ACOS: case F_ATANH: case F_ACOSH: case F_TAN:\n            if (ib_expo(c, x->a)) return true;\n")],
     "cas049-gate-room-off": [("src/casim.c", "        if (!td_gated(c, r, P->su[i], P->sk[i], var) && c->st == CASIM_OK)\n", "        if (!td_gated(c, r, P->su[i], P->sk[i], var))\n")],
+    "cas048-off": [("src/casim.c", '            if ((rr = pow_radical(c, b, e)) != 0) return rr;     /* CAS 048 */\n', '            if (0 && (rr = pow_radical(c, b, e)) != 0) return rr;\n')],
+    "cas048-trial-3": [("src/casim.c", '#define RAD_TRIAL 1000\n', '#define RAD_TRIAL 3\n')],
+    "cas048-no-whole": [("src/casim.c", '    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */\n', '    w = 0;\n')],
+    "cas048-skip-marked": [("src/casim.c", '    if (n < 2 || n > RAD_NMAX) return 0;\n', '    if (n < 2 || n > RAD_NMAX || marked(c, b) || marked(c, e)) return 0;\n')],
+    "cas048-n-max-2": [("src/casim.c", '#define RAD_NMAX 12\n', '#define RAD_NMAX 2\n')],
+    "cas048-no-rationalize": [("src/casim.c", '        if (__builtin_mul_overflow(qn, v->q, &qn) || qn > RAD_QMAX) return 0;\n', '        if (qn > RAD_QMAX) return 0;\n')],
+    "cas048-neg-odd": [("src/casim.c", '        if (!w && is_num(c, e) && v->p > 0) {\n', '        if (!w && is_num(c, e)) {\n')],
+    "cas048-bound-off": [("src/casim.c", '#define RAD_QMAX 1000000\n', '#define RAD_QMAX 1000000000000000000\n')],
+    "cas048-bound-strict": [("src/casim.c", '|| qn > RAD_QMAX) return 0;\n', '|| qn >= RAD_QMAX) return 0;\n')],
+    "cas048-fits-off": [("src/casim.c", '|| !rad_take(&P, n, &a) || !fits(P)) return 0;\n', '|| !rad_take(&P, n, &a)) return 0;\n')],
 }
 
 

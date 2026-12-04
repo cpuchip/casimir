@@ -1,0 +1,64 @@
+# CAS 048's examples (work/048-radicals-in-simplify.md; abacus #19770, h048 frozen 2e5a32a2): a number's root in canon's
+# rationalized form (Michael's A128). n-th powers come out of the radicand, the exponent's whole part comes out, and a
+# denominator q goes under the root as p×q^(n-1) over q^n while q^(n-1) is at most 10^6; past that, a root of more than 12,
+# or an overflow, the root stays as typed. Each row is run by scripts/doc-examples.py, at the CLI's 8,800 B, and again
+# with the series route compiled out (CAS 021) and through the value check's build.
+
+# - Part 1: the rule (work/048-radicals-in-simplify.md §4)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim simplify 'SQRT(8)' RAD` | `2×SQRT(2)` |
+| `casim simplify 'SQRT(12÷25)' RAD` | `2×SQRT(3)÷5` |
+| `casim simplify '1÷SQRT(2)' RAD` | `SQRT(2)÷2` |
+| `casim simplify '3÷SQRT(3)' RAD` | `SQRT(3)` |
+| `casim simplify 'SQRT(8÷3)' RAD` | `2×SQRT(6)÷3` |
+| `casim simplify 'SQRT(1÷2)' RAD` | `SQRT(2)÷2` |
+| `casim simplify 'SQRT(0.5)' RAD` | `0.5×SQRT(2)` |
+| `casim simplify '54^(1÷3)' RAD` | `3×2^(1÷3)` |
+| `casim simplify '(1÷4)^(1÷3)' RAD` | `2^(1÷3)÷2` |
+| `casim simplify '32^(1÷4)' RAD` | `2×2^(1÷4)` |
+| `casim simplify '12^(2÷3)' RAD` | `12^(2÷3)` |
+| `casim simplify '2^(3÷2)' RAD` | `2×SQRT(2)` |
+| `casim simplify '8^1.5' RAD` | `16×SQRT(2)` |
+| `casim simplify '14^(8÷3)' RAD` | `196×14^(2÷3)` |
+| `casim simplify '2^(-7÷3)' RAD` | `2^(2÷3)÷8` |
+| `casim simplify 'SQRT(18)+SQRT(8)' RAD` | `5×SQRT(2)` |
+| `casim integrate '1÷(X^2+X+1)' X RAD` | `2×ATAN(2×(X+1÷2)×SQRT(3)÷3)×SQRT(3)÷3` |
+| `casim defint 'SIN(X)^3' X 0 'π÷6' RAD` | `-3×SQRT(3)÷8+2÷3` |
+| `casim defint 'COS(X)^3' X 30 60 DEG` | `-165÷2÷π+135×SQRT(3)÷2÷π` |
+| `casim solve 'X^2=8' X RAD` | `SOLVED: X=-2×SQRT(2); X=2×SQRT(2)` |
+| `casim solve '2×X^2+B×X+3=0' X RAD` | `SOLVED: X=-B÷4-SQRT(B^2-24)÷4; X=-B÷4+SQRT(B^2-24)÷4; ABS(B)≥2×SQRT(6)` |
+| `casim solve 'X^3=1÷2' X RAD` | `SOLVED, 2 CPLX: X=2^(2÷3)÷2` |
+| `casim solve '(-2)×X^6=(-5)' X RAD` | `SOLVED, 4 CPLX: X=-2^(5÷6)×5^(1÷6)÷2; X=2^(5÷6)×5^(1÷6)÷2` |
+| `casim limit '3÷SQRT(4-X)' X 1 '' RAD` | `SQRT(3)` |
+| `casim taylor 'SQRT(1+X)' X 1 3 RAD` | `SQRT(2)+(X-1)×SQRT(2)÷4-(X-1)^2×SQRT(2)÷32+(X-1)^3×SQRT(2)÷128` |
+| `casim sum '((1÷2)×X^(-2))^(K+1)' K 0 ∞ RAD` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(2)÷2` |
+
+# - Part 2: the bounds (q^(n-1) at most 10^6, trial division below 1,000, n at most 12, the 2^62 limit on a rational)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim simplify 'SQRT(3÷1000000)' RAD` | `SQRT(3)÷1000` |
+| `casim simplify 'SQRT(3÷1000001)' RAD` | `SQRT(3÷1000001)` |
+| `casim simplify '(3÷1000)^(1÷3)' RAD` | `3^(1÷3)÷10` |
+| `casim simplify '(3÷1001)^(1÷3)' RAD` | `(3÷1001)^(1÷3)` |
+| `casim simplify 'SQRT(999999937÷999999929)' RAD` | `SQRT(999999937÷999999929)` |
+| `casim simplify '1÷SQRT(1001)' RAD` | `SQRT(1001)÷1001` |
+| `casim simplify 'SQRT(1002955081)' RAD` | `997×SQRT(1009)` |
+| `casim simplify 'SQRT(12216972)' RAD` | `2×SQRT(3054243)` |
+| `casim simplify '8192^(1÷12)' RAD` | `2×2^(1÷12)` |
+| `casim simplify '64^(1÷13)' RAD` | `64^(1÷13)` |
+| `casim simplify 'SQRT(4000000000000000001÷3)' RAD` | `SQRT(4000000000000000001÷3)` |
+| `casim simplify 'SQRT(3000000000000000001÷2)' RAD` | `SQRT(3000000000000000001÷2)` |
+
+# - Part 3: a negative or zero base keeps its rules (the domain set)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim simplify 'SQRT(-8)' RAD` | `SQRT(-8)` |
+| `casim simplify 'SQRT(-1÷2)' RAD` | `SQRT(-1÷2)` |
+| `casim simplify '(-54)^(1÷3)' RAD` | `(-54)^(1÷3)` |
+| `casim simplify '(-8)^(-1÷3)' RAD` | `1÷(-8)^(1÷3)` |
+| `casim simplify '(-4)^(1÷2)' RAD` | `SQRT(-4)` |
+| `casim simplify '0^(-1÷2)' RAD` | `UNDEFINED` |

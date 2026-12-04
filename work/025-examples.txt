@@ -42,7 +42,7 @@
 | `casim sum 'K×(X×Y)^K÷Y' K 0 ∞ RAD` | `-X÷2÷(X×Y-X^2×Y^2÷2-1÷2); Y≠0; ABS(X×Y)<1` |
 #   CAS 031 (work/031-common-factor-cancel.md): the common factor cancelled; it printed `2×Y÷(Y-4×Y^2+4×Y^3); Y≠0; ABS(Y)<1÷2`
 | `casim sum 'K×(2×Y)^K÷Y' K 0 ∞ RAD` | `-1÷2÷(Y-Y^2-1÷4); Y≠0; ABS(Y)<1÷2` |
-| `casim sum '((1÷2)×X^(-2))^(K+1)' K 0 ∞ RAD` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(1÷2)` |
+| `casim sum '((1÷2)×X^(-2))^(K+1)' K 0 ∞ RAD` | `1÷2÷(X^2-1÷2); ABS(X)>SQRT(2)÷2` |
 | `casim sum 'X^(-K)' K 1 ∞ RAD` | `1÷(X-1); ABS(X)>1` |
 #   CAS 032 (work/032-redundant-row.md): `X≠0` left out, said by a kept row; it printed `-1÷(1÷X-1); X≠0; ABS(X)>1`
 | `casim sum 'X^(-K)' K 0 ∞ RAD` | `-1÷(1÷X-1); ABS(X)>1` |

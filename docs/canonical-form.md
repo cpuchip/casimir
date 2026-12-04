@@ -491,7 +491,19 @@ constructors evaluate the exact constants a student expects, so every operation 
 - **fn():** SIN, COS and TAN at an exact angle; ASIN, ACOS and ATAN at the values that table produces; LN(1) = 0,
   EXP(0) = 1; EXP(k×LN(a)) = a^k for a numeric a > 0 (exact when power() makes it so; EXP(X×LN(2)) stays).
 - **power():** a perfect rational power, (p/q)^(m/n) with p, q > 0 exact n-th powers: 4^(3÷2) = 8, 0.25^1.5 = 0.125.
-  SQRT(8) stays SQRT(8) (no square factors pulled out), and 12^(1÷3) stays.
+  Until CAS 048, SQRT(8) stayed SQRT(8) (no square factors pulled out). From CAS 048 (Michael's A128, the rationalized
+  form) any other such power of a number is a number times one root, the root's denominator cleared:
+  - n-th powers of 2 to 999 come out of the radicand (SQRT(8) = 2×SQRT(2), 54^(1÷3) = 3×2^(1÷3), 32^(1÷4) =
+    2×2^(1÷4)), and the exponent's whole part comes out (2^(3÷2) = 2×SQRT(2), 14^(8÷3) = 196×14^(2÷3)); 12^(1÷3) and
+    12^(2÷3) stay, with no cube in 12;
+  - a denominator q goes under the root as p×q^(n-1) over q^n (1÷SQRT(2) = SQRT(2)÷2, SQRT(8÷3) = 2×SQRT(6)÷3,
+    (1÷4)^(1÷3) = 2^(1÷3)÷2, 2^(-7÷3) = 2^(2÷3)÷8), while q^(n-1) is at most 10^6 (SQRT(3÷1000000) = SQRT(3)÷1000;
+    SQRT(3÷1000001) and (3÷1001)^(1÷3) stay as typed). The bound reads q only: 1÷SQRT(1001) is SQRT(1001)÷1001;
+  - a typed decimal keeps its mark on the coefficient (SQRT(0.5) = 0.5×SQRT(2), 8^1.5 = 16×SQRT(2));
+  - as typed: a root of more than 12 (64^(1÷13)), a product past casim's rationals (2^62), and a factor d^n with
+    d ≥ 1000 (SQRT(12216972) = 2×SQRT(3054243), the 1009^2 left in). Each is exact, only less reduced;
+  - a negative or zero base keeps its rules (SQRT(-8) and (-54)^(1÷3) stay), and roots of different numbers don't
+    combine (2^(5÷6)×5^(1÷6)÷2 stays two roots).
 
 **One table, three angle modes.** A constant argument is first turned into a rational multiple r of π: in RAD it
 must be 0, π or q×π; in DEG a number d gives r = d/180, in GRAD r = d/200 (π inside a DEG or GRAD argument is just a
@@ -552,8 +564,8 @@ is 1 or −1. So F at a bound prints LN(3), not LN(ABS(3)). Text changes only wh
 is −π+4, X×ABS(COS(2)) is −X×COS(2) in RAD. (SGN typed is refused by the parser; it occurs only inside integrate's
 check.)
 
-**Not reduced, by the unit:** LN(6)−LN(2) stays, as does LN(SQRT(2)÷2), and SQRT(8)'s square factor stays
-(2×8^1.5÷9): all exact, and whether to reduce them is a casimir-v1 question.
+**Not reduced, by the unit:** LN(6)−LN(2) stays, as does LN(SQRT(2)÷2): both exact, and whether to reduce them is a
+casimir-v1 question. SQRT(8)'s square factor stayed here too until CAS 048 (power() above).
 
 ## CAS 010: polynomial division, GCD and cancelling
 
