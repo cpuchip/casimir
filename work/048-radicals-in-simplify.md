@@ -1,8 +1,14 @@
 # CAS 048: radicals in simplify
 
-Status: BUILT again on §7's design (B3, ruled in with its src GO at abacus #19802; h048b frozen, sha256 ff78aaf1…db52e,
-304 rows), for acceptance: §8. The first build, ef3198d, was not accepted (abacus #19787: h043 P0213, a negative
-exponent's rationalizing escaped the bound); §7 is the addendum that fixed it.
+Status: ACCEPTED at 2cd9069 (abacus #19825, evidence abacus fde7737; container H74, 12:02:09Z to 12:15:41Z on 2026-12-04,
+rc 0): make check 585 of 585, the 20 test binaries 122,610 checks; h048b 0 of 912 fail runs; h048 3 of 1,173, all R0233
+`SQRT(0.0000003)` to `0.0001×SQRT(30)`, lawful; both sets byte for byte the §7 prototype; the older sets, 38,578
+records, 151 moved, each a move judged at ef3198d (the 10 fewer are h043 P0213, SOLVED again, and the no-bit steps of
+P0268, P0285, P0315 and P0319, back to 3887c62's text); the 14 mutants red on simplify_test, and abacus's kfail-noapart
+red on h048b and simplify_test; radical-idem.py on ef3198d's build rc 1, 262 of 20,000; the golden delta against 6c8a639
+0. The design is §7's (B3, ruled in at #19802, h048b frozen at sha256 ff78aaf1…db52e, 304 rows); the build is §8. The
+first build, ef3198d, was not accepted (abacus #19787: h043 P0213, a negative exponent's rationalizing escaped the
+bound); §7 is the addendum that fixed it.
 abacus's src GO (#19770, 2026-12-04): the rationalized form (Michael's A128) with the bound **q^(n-1) at most 10^6**,
 h048 frozen (sha256 2e5a32a2…ed92, 391 rows). The build is §6.
 
@@ -489,7 +495,11 @@ index 277a0a4..e5900df 100644
 - **Not yet, for the notes:** §6's list without "the bound reads q only" (§7 closed it), and from abacus #19802: a
   radicand whose power holds an n-th power isn't combined (`4^(4÷5)` stays, where `2×8^(1÷5)` is reduced; h043 P0152's
   `-4^(4÷5)×9^(1÷5)÷4`), and a product of numbers past 2^62 prints as separate factors
-  (`SQRT(65)×(1÷189296941620158125)×(1÷65)` for `10985^(-9÷2)`).
+  (`SQRT(65)×(1÷189296941620158125)×(1÷65)` for `10985^(-9÷2)`). Two more at acceptance (abacus #19825), both exact
+  and idempotent: a root's index isn't reduced (`9^(1÷4)` stays where `SQRT(3)` is equal; true at 3887c62 too, but CAS
+  048 now prints such roots, as `(9÷256)^(1÷4)` to `9^(1÷4)÷4`); and a coefficient that overflows only in an
+  intermediate step goes to the apart form (`(2÷3)^(-77÷2)` is `1350851717672992089×SQRT(2)×SQRT(3)÷549755813888`,
+  which is 3^38×SQRT(6)÷2^39), a case of roots of different numbers not combined.
 
 ## The p1 diff
 
