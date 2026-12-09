@@ -37,10 +37,10 @@ CORE_LIBS := build/libcore.a $(CB)/build/intel/libbid.a -lm
 all: $(LIB) build/casim build/hello build/golden_check
 
 check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_check build/pfcheck_check build/ircheck_check \
-       build/ibcheck_check build/smcheck_check check-abn build/casim-ser0 build/casim-ser2 build/golden_check-ser0 \
+       build/ibcheck_check build/smcheck_check build/incheck_check check-abn build/casim-ser0 build/casim-ser2 build/golden_check-ser0 \
        build/casim-vcheck build/golden_check-vcheck
 	scripts/run-tests.sh build/gcdprimes_check build/pfcheck_check build/ircheck_check build/ibcheck_check \
-	    build/smcheck_check
+	    build/smcheck_check build/incheck_check
 	scripts/frame-table.py
 	build/golden_check tests/golden/corpus.txt
 	scripts/golden-control.sh
@@ -61,6 +61,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/typed-values.py
 	scripts/doc-examples.py
 	scripts/radical-idem.py
+	scripts/ineq-values.py
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors
@@ -131,6 +132,10 @@ build/ircheck_check: tests/ircheck_check.c $(CASIM_SRC) $(CASIM_HDRS) build/abn_
 
 # CAS 017's substitution check, reached by spoiling G: one translation unit with src/casim.c
 build/ibcheck_check: tests/ibcheck_check.c $(CASIM_SRC) $(CASIM_HDRS) build/abn_intel.o
+	$(CC) $(CFLAGS) -I$(ABN) -Isrc -Itests -o $@ $< build/abn_intel.o build/intel/libbid.a -lm
+
+# CAS 050's order bound and check by points, reached by construction and by spoiling the walk: one translation unit
+build/incheck_check: tests/incheck_check.c $(CASIM_SRC) $(CASIM_HDRS) build/abn_intel.o
 	$(CC) $(CFLAGS) -I$(ABN) -Isrc -Itests -o $@ $< build/abn_intel.o build/intel/libbid.a -lm
 
 # CAS 018's antidifference check, reached by spoiling F: one translation unit with src/casim.c

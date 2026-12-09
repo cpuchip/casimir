@@ -613,6 +613,17 @@ def all_cases():
     rows.append(("tn angles differ", "SIN(3×X)^2×COS(X)×SIN(2×X)", "X", "RAD", "integrate", None, "35"))
     rows.append(("tn parity", "SIN(X)^5×COS(X)^4", "X", "RAD", "integrate", None, "35"))
     rows.append(("tn SIN^2", "SIN(X)^2", "X", "RAD", "integrate", None, "35"))
+    # CAS 050 (work/050-inequalities.md): CAS 005's heavy shapes as inequalities (the order, the walk and the check by
+    # points over solve's own work), and §3's rows
+    for expr, op in [("(X^2+X+6)^6", ">"), ("(X-1)^12", "≥"), ("(2×X-3)^4×(X^2-2)^4", "<"),
+                     ("8648640×X^12+X^11+X+8648640", "≤"), ("X^12-1", ">"), ("X^12-2", "<"), ("X^4-10×X^2+1", "≤"),
+                     ("(X-1)×(X-2)×(X-3)×(X-4)×(X-5)×(X-6)×(X-7)×(X-8)×(X-9)", "≤"), ("(2×X^2+X+3)^6", "<"),
+                     ("(X^2-2)×(X^2-3)×(X^2-5)×(X^2-6)×(X^2-7)×(X^2-10)", "<")]:
+        rows.append(("in " + expr + op + "0", expr + op + "0", "X", "RAD", "solve", None, "35"))
+    for t in ["X^2-3×X+2<0", "X^2-3×X+2≥0", "2×X+3>7", "-X^2+4>0", "X^2×(X-2)×(X-3)≤0", "(X-1)^2>0", "(X-1)^2≤0",
+              "(X^2-2)×(X^2-3)<0", "X^3<2", "X^4>2", "X^3+X+1>0", "X^2+1<0", "X^2+1>0", "0≤0", "X<=2",
+              "(X^2-4×X+1)×(X^2-2)>0"]:
+        rows.append(("in " + t, t, "X", "RAD", "solve", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

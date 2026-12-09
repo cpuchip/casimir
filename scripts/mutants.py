@@ -1507,8 +1507,8 @@ MUTANTS = {
     # answer, the factors again once x is in, LN's u≠1, SQRT's ≥ and ACOSH's u≥1, the merges into > and <, a failing
     # condition's two outcomes, and steps' mark (ls038-steps-fallback went at CAS 039, equivalent: there a letter
     # solve's page and the fallback's both give NO_ROOM. 1.5.0's fallback line back would move do_ssteps' host frame)
-    "ls038-off": [("src/casim.c", "    if (c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)) return ls_end(&c, &w);",
-                   "    if (c.st == CASIM_NOT_NUMERIC && 0 && ls_solve(&c, &w, var)) return ls_end(&c, &w);")],
+    "ls038-off": [("src/casim.c", "    if (c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)) return ls_end(&c, &w);",
+                   "    if (c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && 0 && ls_solve(&c, &w, var)) return ls_end(&c, &w);")],
     "ls038-gate-off": [("src/casim.c", "    if (c->st != CASIM_OK || !(strstr(c->s, PI_UTF8) || (nd(c, e)->kind == K_REQ",
                         "    if (c->st != CASIM_OK || !(1 || (nd(c, e)->kind == K_REQ")],
     "ls038-no-pi": [("src/casim.c", "!(strstr(c->s, PI_UTF8) || (nd(c, e)->kind == K_REQ", "!(0 || (nd(c, e)->kind == K_REQ")],
@@ -1698,6 +1698,19 @@ MUTANTS = {
     "cas048-no-whole": [("src/casim.c", '    w = m >= 0 ? m / n : -((-m + n - 1) / n);          /* floor, so 0 <= r < n */\n', '    w = 0;\n')],
     "cas048-skip-marked": [("src/casim.c", '    if (n < 2 || n > RAD_NMAX) return 0;\n', '    if (n < 2 || n > RAD_NMAX || marked(c, b) || marked(c, e)) return 0;\n')],
     "cas048-n-max-2": [("src/casim.c", '#define RAD_NMAX 12\n', '#define RAD_NMAX 2\n')],
+    # CAS 050 (work/050-inequalities.md §9, abacus #21255): solve with one relation
+    "in050-clear-sign": [("src/casim.c", "        if (REL(c) >= 4) c->nm ^= REL_GT << 4;  /* CAS 050: f negated, so the relation turns round */\n", "")],
+    "in050-flip-even": [("src/casim.c", "W->sg[i] = (int8_t)(W->r[i].mult & 1 ? -W->sg[i + 1] : W->sg[i + 1]);", "W->sg[i] = (int8_t)-W->sg[i + 1];")],
+    "in050-no-flip-odd3": [("src/casim.c", "W->sg[i] = (int8_t)(W->r[i].mult & 1 ? -W->sg[i + 1] : W->sg[i + 1]);", "W->sg[i] = (int8_t)(W->r[i].mult == 1 ? -W->sg[i + 1] : W->sg[i + 1]);")],
+    "in050-le-as-lt": [("src/casim.c", "    bool up = REL(c) & REL_GT, eq = REL(c) & REL_EQ, pure = false;", "    bool up = REL(c) & REL_GT, eq = false, pure = false;")],
+    "in050-even-joined": [("src/casim.c", "kept[e] = e & 1 ? eq : (W->sg[e / 2] > 0) == up;", "kept[e] = e & 1 ? eq || (!(W->r[e / 2].mult & 1) && (W->sg[e / 2] > 0) == up) : (W->sg[e / 2] > 0) == up;")],
+    "in050-order-no-bound": [("src/casim.c", "    k = abn_abs(&d);\n    if (abn_cmp(&k, &e) <= 0) return 0;\n    return abn_is_negative(&d) ? -1 : 1;", "    return abn_is_negative(&d) ? -1 : 1;")],
+    "in050-check-off": [("src/casim.c", "        if (in_sign(g, &t) != W->sg[i]) {", "        if (0 && in_sign(g, &t) != W->sg[i]) {")],
+    "in050-partial-set": [("src/casim.c", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT\");\n            return;\n", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT: \");\n")],
+    "in050-complex-read": [("src/casim.c", "(c->nm & NM_CX) && REL(c) < 4", "(c->nm & NM_CX)")],
+    "in050-other-ops": [("src/casim.c", "        else if (REL(c) && !eq && !any_opener(&p)", "        else if (!c->no_eq && !eq && !any_opener(&p)")],
+    "in050-letters": [("src/casim.c", "c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)", "c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)")],
+    "in050-steps": [("src/casim.c", "            if (REL(c) == 2) c->st = CASIM_BAD_ARG;", "            if (0) c->st = CASIM_BAD_ARG;")],
     "cas048-no-rationalize": [("src/casim.c", '    for (int64_t i = 1; i < n && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n', '    for (int64_t i = 1; i < 1 && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n')],
     "cas048-neg-odd": [("src/casim.c", '        if (!w && is_num(c, e) && v->p > 0) {\n', '        if (!w && is_num(c, e)) {\n')],
     "cas048-bound-off": [("src/casim.c", '#define RAD_QMAX 1000000\n', '#define RAD_QMAX 1000000000000000000\n')],

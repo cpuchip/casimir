@@ -165,7 +165,13 @@ ib_wlet	64
 im_abs	96
 impure	32
 impure_	48
+in_cmp	144
+in_err	128
+in_pair.isra	8
 in_place	48
+in_put	128
+in_sign	160
+in_u	80
 incl_disks	128
 int_gcd	160
 int_root	24
@@ -335,6 +341,7 @@ put_dec	48
 put_dvar	64
 put_exp	112
 put_factor	80
+put_ineq	432
 put_int	64
 put_istep	144
 put_left_out	80

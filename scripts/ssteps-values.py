@@ -681,6 +681,9 @@ def letter_page(e, var, model, rows, pout, rnd):
     return why
 
 
+RELATION = re.compile(r"[<>≤≥]")
+
+
 def check(e, var, angle, model, counts):
     """e through plain solve and both steps; the reasons it fails"""
     pc, pout = run(["--model", model, "solve", e, var, angle])
@@ -696,7 +699,11 @@ def check(e, var, angle, model, counts):
     for one in (False, True):
         rc, out = run(["--tsv", "--model", model] + (["--one-line"] if one else []) + ["steps", "solve", e, var, angle])
         outs[one] = (rc, out)
-        if letters and deg >= 2:
+        if RELATION.search(e):                  # CAS 050: an inequality has no page (abacus #21255, condition 3)
+            counts["relations"] = counts.get("relations", 0) + (not one)
+            if rc == 0 or out.strip() != "BAD_ARG":
+                why.append(f"steps {'one line' if one else 'two lines'} of an inequality: exit {rc} {out.strip()[-60:]!r}")
+        elif letters and deg >= 2:
             counts["letters041"] = counts.get("letters041", 0) + (not one)
             if rc == 0 or out.strip() != "BAD_ARG":
                 why.append(f"steps {'one line' if one else 'two lines'} of a CAS 041 solve: exit {rc} {out.strip()[-60:]!r}")
@@ -710,6 +717,8 @@ def check(e, var, angle, model, counts):
             why.append(f"steps {'one line' if one else 'two lines'}: exit {rc} {out.strip()[-60:]!r}, solve {pc} {pout!r}")
         if run(["--tsv", "--model", model] + (["--one-line"] if one else []) + ["steps", "solve", e, var, angle])[1] != out:
             why.append("a second run differs")
+    if RELATION.search(e):
+        return why
     if pc != 0 or why or letters:
         counts["letters"] = counts.get("letters", 0) + letters
         return why
@@ -892,6 +901,9 @@ def main():
             not letter_page("A×X+B=C", "X", "35", bad2, pa, random.Random(1)):
         failed += 1
         print("FAIL scripts/ssteps-values.py: the letter judge's control (a right page passes, two wrong ones fail)")
+    if not counts.get("relations"):
+        failed += 1
+        print("FAIL scripts/ssteps-values.py: no inequality among the inputs, so CAS 050's BAD_ARG is checked on none")
     if not counts.get("letters"):
         failed += 1
         print("FAIL scripts/ssteps-values.py: no letter solve among the inputs, so CAS 038's BAD_ARG is checked on none")
@@ -905,7 +917,7 @@ def main():
         print("FAIL scripts/ssteps-values.py: no PURE POWER page among the inputs (CAS 041)")
     print(f"solve steps: {len(cases)} equations ({len(cases) - n} from the corpus, the docs and aimed ones), {counts['lines']} "
           f"steps judged exactly and read back by casim (one line past 191 bytes), {PURE_SEEN[0]} PURE POWER pages, {counts.get('letters', 0)} letter solves' "
-          f"pages judged by value both ways; the judge refused its nine planted faults and the letter judge its two\n"
+          f"pages judged by value both ways, {counts.get('relations', 0)} inequalities BAD_ARG; the judge refused its nine planted faults and the letter judge its two\n"
           f"checks: {len(cases)} failed: {failed}")
     sys.exit(1 if failed or control else 0)
 

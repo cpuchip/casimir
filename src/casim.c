@@ -450,6 +450,16 @@ static const rat *val(const ctx *c, ref r)
 #define NM_CX 8                 /* solve: the complex roots too (SF_CX) */
 #define SF_RTL 1                /* do_solve's flags: the text is STU's */
 #define SF_CX 2                 /* and the complex roots are printed (CAS 020) */
+#define SF_REL 4                /* CAS 050: a relation is read (solve's public paths) */
+#define SF_STEP 8               /* and show steps asked: a relation is BAD_ARG (no page for it) */
+/* CAS 050, solve's relation, in nm's high bits (REL(c)): 1, one of < > ≤ ≥ (<= >=) may be read in place of =; 2, the
+   same for its steps, where one is BAD_ARG; once read, 4 + REL_GT for > and ≥ + REL_EQ for ≤ and ≥, REL_GT turned once
+   clear negated f. In nm, not a field of its own: a new field grows ctx on the S3 and moves eight frames, and no_eq
+   widened to a byte or a bit-field moves do_subst's on the host */
+#define REL(c) ((c)->nm >> 4)
+#define REL_SET(c, r) ((c)->nm = (uint8_t)(((c)->nm & 15) | (r) << 4))
+#define REL_GT 1
+#define REL_EQ 2
 
 static bool marked(const ctx *c, ref r)
 {
@@ -2143,7 +2153,7 @@ static ref parse(ctx *c)
     p.ops = (opent *)(void *)(c->mem + c->top + (len + 2) * sizeof(ref));
     while (c->st == CASIM_OK) {
         const char *t = s + i;
-        int op = -1;
+        int op = -1, oplen = 1;
         if (want) {
             bool done;
             int n = operand(c, &p, i, parg, &done);
@@ -2168,12 +2178,20 @@ static ref parse(ctx *c)
         else if (*t == '+') op = O_ADD;
         else if (*t == '-') op = O_SUB;
         else if (*t == '=' && !eq && !any_opener(&p) && !c->no_eq) op = O_EQ, eq = true;
+        else if (REL(c) && !eq && !any_opener(&p) && (*t == '<' || *t == '>' || strncmp(t, "\xe2\x89\xa4", 3) == 0 ||
+                                                    strncmp(t, "\xe2\x89\xa5", 3) == 0)) {
+            bool gt = *t == '>' || (*t != '<' && t[2] == '\xa5');
+            oplen = *t == '<' || *t == '>' ? 1 + (t[1] == '=') : 3;
+            if (REL(c) == 2) c->st = CASIM_BAD_ARG;    /* show steps has no page for a relation */
+            REL_SET(c, 4u + (gt ? REL_GT : 0) + (oplen == 1 ? 0 : REL_EQ));
+            op = O_EQ, eq = true;
+        }
         if (op >= 0) {
             /* left to right: apply what binds as tightly first; STU's ^ is right to left, so only what binds
                more tightly (2^3^2 is 2^(3^2)) */
             reduce_to(c, &p, op == O_EQ ? 1 : LEVEL[op] + (c->rtl && op == O_POW));
             p.ops[p.no++] = (opent){(uint8_t)op, 0, 0, 0};
-            i += op == O_MUL || op == O_DIV ? 2 : 1;
+            i += op == O_MUL || op == O_DIV ? 2 : oplen;
             want = true;
             parg = op == O_POW;
             continue;
@@ -4182,9 +4200,12 @@ typedef struct {
 typedef struct {
     double re[3 * SOLVE_DEG], im[3 * SOLVE_DEG], cf[SOLVE_DEG + 1];  /* n roots, then centroids */
     int count;
+    uint8_t var;                        /* CAS 050: the variable, for put_ineq (count's padding) */
     ifac fac[SOLVE_DEG];                /* each factor divides f: at most its degree of them */
     int nfac;
+    ref g;                              /* CAS 050: f as cleared (an ipoly), for the check by points (nfac's padding) */
 } solve_ws;
+_Static_assert(sizeof(solve_ws) == 8 * (3 * 2 * SOLVE_DEG + SOLVE_DEG + 1) + 8 + SOLVE_DEG * 40 + 8, "solve_ws grew");
 
 /* h / (q x - p) exactly, into g; false when it does not divide or a step would overflow. This, div_quad, square_free,
    quad_roots and put_root are always inline: solve inlined each (one caller) before show steps called them too, and
@@ -4853,7 +4874,10 @@ static bool clear(ctx *c, const rat *co, ipoly *f)
         g = gcd64(g, f->a[k]);
     }
     if (f->n < 0) return true;
-    if (f->a[f->n] < 0) g = -g;
+    if (f->a[f->n] < 0) {
+        g = -g;
+        if (REL(c) >= 4) c->nm ^= REL_GT << 4;  /* CAS 050: f negated, so the relation turns round */
+    }
     for (int k = 0; k <= f->n; k++) {
         f->a[k] /= g;
         if (f->a[k] > SOLVE_COEF || f->a[k] < -SOLVE_COEF) return c->st = CASIM_NO_ROOM, false;
@@ -5121,11 +5145,14 @@ no:
 /* the pass after put_solution: CAS 041's without the bit, CAS 043's under it */
 static __attribute__((noinline)) void pp_pass(ctx *c, out_t *w, int var)
 {
+    if (REL(c) >= 4) return;                        /* CAS 050: put_ineq read the pure power itself */
     if (c->nm & NM_CX) cx_fix(c, w, var);
     else pp_fix(c, w, var);
 }
 
 /* The answer's text (abacus #4841): its status first, then each root once, ascending, "; " between. */
+static void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s);
+
 static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, int var, solve_ws *s, int32_t *dq)
 {
     char name[2] = {(char)('A' + var), '\0'};
@@ -5134,6 +5161,14 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
     ref room = grab(c, SOLVE_DEG * sizeof(iroot));
     if (!room) return;
     rs = (iroot *)(void *)nd(c, room);
+    if (REL(c) >= 4) {                                  /* CAS 050: f's copy for the check by points */
+        if (!(s->g = grab(c, sizeof(ipoly)))) return;
+        s->var = (uint8_t)var, *(ipoly *)(void *)nd(c, s->g) = *f;
+        if (f->n <= 0) {
+            put_ineq(c, w, rs, 0, f->n, s);
+            return;
+        }
+    }
     if (f->n < 0) {
         puts_(w, "EVERY "), puts_(w, name);
         return;
@@ -5152,7 +5187,11 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
     for (int i = 0; i < s->nfac; i++) {
         const ifac *x = &s->fac[i];
         if (x->deg == 1) rational_root(rs, &nr, x->b, x->a, x->mult);
-        else if (!quad_roots(rs, &nr, x->a, x->b, x->c, x->mult, (c->nm & NM_CX) != 0)) f->n += 2 * x->mult;   /* left */
+        else if (!quad_roots(rs, &nr, x->a, x->b, x->c, x->mult, (c->nm & NM_CX) && REL(c) < 4)) f->n += 2 * x->mult;   /* left */
+    }
+    if (REL(c) >= 4) {
+        put_ineq(c, w, rs, nr, f->n, s);
+        return;
     }
     /* ascending, by value in decimal128 (34 digits); the complex pairs after the reals (root_after) */
     for (int i = 1; i < nr; i++) {
@@ -5175,6 +5214,200 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
 static bool ls_solve(ctx *c, out_t *w, int var);
 static casim_status ls_end(ctx *c, out_t *w);
 
+/* ---- CAS 050: inequalities, f op 0 (work/050-inequalities.md, abacus #21231, Michael's A206) ----
+   solve reads one relation in place of = (parse, REL), clear turns it round when it negates f, and put_solution
+   collects the real roots as for an equation and hands them here. The set is f's sign between the roots: f's lead
+   (positive) right of the largest, flipping at each root of odd multiplicity. The roots are ordered exactly (two
+   rationals), by construction (one quadratic's pair, a pure power's two), or by value past 8 times their error bounds
+   (CAS 022's test), else UNDECIDED; each interval's sign is then checked at a point inside it, by value past its bound,
+   else UNDECIDED, so the walk alone never prints a set. A factor left unsolved prints PARTIAL alone, never a part of a
+   set; a whole pure power gives its roots as CAS 041 does. The pieces ascend, "; " between: X<a, a<X<b (≤ for a kept
+   end), X>b, X=a. */
+typedef struct {
+    iroot *r;                   /* put_solution's roots, sorted here in place */
+    ref x[SOLVE_DEG];           /* a pure power's root as a tree (r[i].irr == 3) */
+    abn e[SOLVE_DEG];           /* each root's value's error bound */
+    int8_t sg[SOLVE_DEG + 1];   /* f's sign on each interval, left to right */
+} ineq_ws;
+
+/* k × 10^-33: decimal128's unit roundoff is 5 × 10^-34 */
+static __attribute__((noinline)) abn in_u(int k)
+{
+    abn r = abn_of(k), t = abn_of(1000000000000000000LL);
+    if (abn_div(&r, &r, &t) != ABN_OK || (t = abn_of(1000000000000000LL), abn_div(&r, &r, &t)) != ABN_OK) return abn_zero();
+    return r;
+}
+
+/* a root's value's error bound, its four roundings with room: 4u(|A| + 2|B|√r)/D, or 4u|p|/q */
+static __attribute__((noinline)) abn in_err(const iroot *x)
+{
+    abn a, b, t, u = in_u(4);
+    if (x->irr == 0) a = abn_of(x->p < 0 ? -x->p : x->p), b = abn_of(x->q);
+    else {
+        t = abn_of(x->r);
+        if (abn_sqrt(&t, &t) != ABN_OK) return abn_of(1);
+        b = abn_of(2 * (x->B < 0 ? -x->B : x->B)), abn_mul(&t, &t, &b);
+        a = abn_of(x->A < 0 ? -x->A : x->A), abn_add(&a, &a, &t), b = abn_of(x->D);
+    }
+    abn_div(&a, &a, &b), abn_mul(&a, &a, &u);
+    return a;
+}
+
+/* whether roots i < j are one quadratic factor's pair: (A ∓ B√r)/D */
+static bool in_pair(const ineq_ws *W, int i, int j)
+{
+    const iroot *a = &W->r[i], *b = &W->r[j];
+    return a->irr == 1 && b->irr == 1 && a->A == b->A && a->r == b->r && a->D == b->D && a->B == -b->B;
+}
+
+/* -1 when root i < root j, 1 when i > j, 0 when not decided */
+static __attribute__((noinline)) int in_cmp(const ineq_ws *W, int i, int j)
+{
+    const iroot *a = &W->r[i], *b = &W->r[j];
+    abn d, e, k = abn_of(8);
+    if (a->irr == 0 && b->irr == 0) {
+        int64_t l = a->p * b->q, r = b->p * a->q;               /* |p|, q ≤ 10^7 */
+        return l < r ? -1 : l > r;
+    }
+    if (in_pair(W, i, j)) return a->B < b->B ? -1 : 1;        /* the minus branch first (D > 0) */
+    if (abn_sub(&d, &a->v, &b->v) != ABN_OK || abn_add(&e, &W->e[i], &W->e[j]) != ABN_OK ||
+        abn_mul(&e, &e, &k) != ABN_OK)
+        return 0;
+    k = abn_abs(&d);
+    if (abn_cmp(&k, &e) <= 0) return 0;
+    return abn_is_negative(&d) ? -1 : 1;
+}
+
+/* f's sign at t by Horner, decided past 8 times the bound 4(n+1)u Σ|a_k||t|^k; 0 when not decided */
+static __attribute__((noinline)) int in_sign(const ipoly *f, const abn *t)
+{
+    abn s = abn_of(f->a[f->n]), m = abn_abs(&s), at = abn_abs(t), k, g;
+    for (int i = f->n - 1; i >= 0; i--) {
+        k = abn_of(f->a[i]);
+        if (abn_mul(&s, &s, t) != ABN_OK || abn_add(&s, &s, &k) != ABN_OK) return 0;
+        k = abn_abs(&k);
+        if (abn_mul(&m, &m, &at) != ABN_OK || abn_add(&m, &m, &k) != ABN_OK) return 0;
+    }
+    g = in_u(8 * 4 * (f->n + 1));
+    if (abn_mul(&m, &m, &g) != ABN_OK) return 0;
+    k = abn_abs(&s);
+    if (abn_cmp(&k, &m) <= 0) return 0;
+    return abn_is_negative(&s) ? -1 : 1;
+}
+
+/* root i as solve prints it, without its multiplicity */
+static __attribute__((noinline)) void in_put(ctx *c, out_t *w, ineq_ws *W, int i)
+{
+    if (W->r[i].irr == 3) print(c, w, W->x[i]);
+    else {
+        iroot x = W->r[i];
+        x.mult = 1;
+        put_root(w, &x);
+    }
+}
+
+/* A test build (tests/incheck_check.c) defines this to spoil the walk's signs before the check by points, which must
+   then refuse them (UNDECIDED, never the spoiled set) */
+#ifndef CASIM_IN_PLANT
+#define CASIM_IN_PLANT(sg, m) ((void)0)
+#endif
+
+/* the set of f op 0 from nr real roots rs (left: f's degree no factor gave, -1 for f = 0); s holds f's copy */
+static __attribute__((noinline)) void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s)
+{
+    static const char *const LE = "\xe2\x89\xa4", *const GE = "\xe2\x89\xa5";
+    char name[2] = {(char)('A' + s->var), '\0'};
+    int m, pieces = 0, kept[2 * SOLVE_DEG + 1];
+    bool up = REL(c) & REL_GT, eq = REL(c) & REL_EQ, pure = false;
+    ref room = grab(c, sizeof(ineq_ws));
+    ineq_ws *W;
+    const ipoly *g = (const ipoly *)(void *)nd(c, s->g);
+    if (!room) return;
+    W = (ineq_ws *)(void *)nd(c, room);
+    if (left < 0) {                                     /* 0 op 0 */
+        puts_(w, eq ? "EVERY " : "NO SOLUTION");
+        if (eq) puts_(w, name);
+        return;
+    }
+    W->r = rs;
+    if (left > 0) {                                     /* a factor left: a whole pure power, else PARTIAL alone */
+        long n;
+        int64_t p, q;
+        ref x[2];
+        int want;
+        size_t mark = c->used;
+        if (!pp_read(c, s->var, &n, &p, &q) || (want = pp_roots(c, n, p, q, x)) < 0) {
+            td_drop(c, mark);
+            if (c->st != CASIM_NO_ROOM) c->st = CASIM_OK;
+            puts_(w, "PARTIAL, DEGREE "), put_int(w, left), puts_(w, " LEFT");
+            return;
+        }
+        nr = 0, pure = true;                            /* pp_roots's order: -ρ first */
+        for (int i = 2 - want; i < 2; i++) {
+            iroot z = {3, 0, 1, 0, 0, 0, 1, 1, {{0}}};
+            if (const_val(c, x[i], &z.v) != CV_OK) {
+                c->st = CASIM_UNDECIDED;
+                return;
+            }
+            W->x[nr] = x[i], W->r[nr++] = z;
+        }
+    }
+    for (int i = 0; i < nr && !pure; i++) W->e[i] = in_err(&W->r[i]);
+    for (int i = 1; i < nr && !pure; i++) {             /* ascending, each step decided */
+        iroot t = W->r[i];
+        abn te = W->e[i];
+        int j = i, k;
+        while (j > 0) {
+            W->r[j] = t, W->e[j] = te;
+            if ((k = in_cmp(W, j - 1, j)) == 0) {
+                c->st = CASIM_UNDECIDED;
+                return;
+            }
+            if (k < 0) break;
+            W->r[j] = W->r[j - 1], W->e[j] = W->e[j - 1], j--;
+        }
+        W->r[j] = t, W->e[j] = te;
+    }
+    m = nr;
+    W->sg[m] = 1;                                       /* clear made the lead positive */
+    for (int i = m - 1; i >= 0; i--) W->sg[i] = (int8_t)(W->r[i].mult & 1 ? -W->sg[i + 1] : W->sg[i + 1]);
+    CASIM_IN_PLANT(W->sg, m);
+    for (int i = 0; i <= m; i++) {                      /* the check: each interval's sign at a point inside it */
+        abn t, one = abn_of(1), two = abn_of(2);
+        if (m == 0) t = abn_zero();
+        else if (i == 0) abn_sub(&t, &W->r[0].v, &one);
+        else if (i == m) abn_add(&t, &W->r[m - 1].v, &one);
+        else if (in_pair(W, i - 1, i)) t = abn_of(W->r[i].A), one = abn_of(W->r[i].D), abn_div(&t, &t, &one);   /* A/D */
+        else abn_add(&t, &W->r[i - 1].v, &W->r[i].v), abn_div(&t, &t, &two);
+        if (in_sign(g, &t) != W->sg[i]) {
+            c->st = CASIM_UNDECIDED;
+            return;
+        }
+    }
+    /* the line's elements, left to right: interval 0, root 0, interval 1, ..., root m-1, interval m */
+    for (int e = 0; e <= 2 * m; e++) kept[e] = e & 1 ? eq : (W->sg[e / 2] > 0) == up;
+    for (int e = 0, e1; e <= 2 * m; e = e1 + 1) {
+        if (!kept[e]) {
+            e1 = e;
+            continue;
+        }
+        for (e1 = e; e1 < 2 * m && kept[e1 + 1]; e1++) {}
+        if (e == 0 && e1 == 2 * m) {
+            puts_(w, "EVERY "), puts_(w, name);
+            return;
+        }
+        puts_(w, pieces++ ? "; " : "SOLVED: ");
+        if (e == e1 && (e & 1)) puts_(w, name), puts_(w, "="), in_put(c, w, W, e / 2);
+        else if (e == 0) puts_(w, name), puts_(w, e1 & 1 ? LE : "<"), in_put(c, w, W, e1 / 2);
+        else if (e1 == 2 * m) puts_(w, name), puts_(w, e & 1 ? GE : ">"), in_put(c, w, W, (e - 1) / 2);
+        else {
+            in_put(c, w, W, (e - 1) / 2), puts_(w, e & 1 ? LE : "<"), puts_(w, name);
+            puts_(w, e1 & 1 ? LE : "<"), in_put(c, w, W, e1 / 2);
+        }
+    }
+    if (!pieces) puts_(w, "NO SOLUTION");
+}
+
 static __attribute__((noinline)) casim_status do_solve(const char *eqn, int var, int angle, char *out, size_t cap,
                                                         void *arena, size_t arena_cap, int sf)
 {
@@ -5189,6 +5422,7 @@ static __attribute__((noinline)) casim_status do_solve(const char *eqn, int var,
     start(&c, eqn, angle, arena, arena_cap);
     c.rtl = (sf & SF_RTL) != 0;
     if (sf & SF_CX) c.nm |= NM_CX;
+    if (sf & SF_REL) REL_SET(&c, sf & SF_STEP ? 2u : 1u);
     c.opaque = true;
     cr = grab(&c, 2 * (SOLVE_DEG + 1) * sizeof(rat));
     mark = c.used;
@@ -5206,7 +5440,7 @@ static __attribute__((noinline)) casim_status do_solve(const char *eqn, int var,
             }
         } else pw(&c, n, var, co);
     }
-    if (c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)) return ls_end(&c, &w);
+    if (c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)) return ls_end(&c, &w);   /* CAS 050: numbers only */
     if (c.st != CASIM_OK) return pw_refused(&c, n, var), finish(&c, SPARE, out, cap < SLOT ? cap : SLOT);
     /* the tree is done with: its arena goes to the search (show steps reads cr and ws here afterwards: do_ssteps) */
     c.used = mark;
@@ -5234,7 +5468,7 @@ static casim_status solve_(const char *eqn, int var, int model, int angle, char 
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
-    return do_solve(eqn, var, angle, out, cap, arena, arena_cap, solve_flags(model, angle));
+    return do_solve(eqn, var, angle, out, cap, arena, arena_cap, solve_flags(model, angle) | SF_REL);
 }
 
 casim_status casim_solve(const char *eqn, int var, int model, int angle, char *out, size_t cap, void *arena,
@@ -5649,11 +5883,11 @@ static SS_KEEP_ARGS casim_status do_ssteps(const casim_req *rq, walk_t *P, out_t
         return CASIM_BAD_ARG;
     if (cap == 0 && k >= 0) return CASIM_TOO_LONG;
     st = arena_cap < SLOT ? CASIM_NO_ROOM
-                          : do_solve(rq->eqn, rq->var, rq->angle, ans, SLOT, arena, room, solve_flags(rq->model, rq->angle));
+                          : do_solve(rq->eqn, rq->var, rq->angle, ans, SLOT, arena, room, solve_flags(rq->model, rq->angle) | SF_REL | SF_STEP);
     if (st == CASIM_NO_ROOM) {
         /* the slot took the room solve needed: plain solve's own run says whether it refuses (its status and out),
            or answers, and then only the steps don't fit */
-        st = do_solve(rq->eqn, rq->var, rq->angle, out, cap, arena, arena_cap, solve_flags(rq->model, rq->angle));
+        st = do_solve(rq->eqn, rq->var, rq->angle, out, cap, arena, arena_cap, solve_flags(rq->model, rq->angle) | SF_REL | SF_STEP);
         if (cap) out[0] = st == CASIM_OK ? '\0' : out[0];
         if (st != CASIM_OK) return st;
         st = CASIM_NO_ROOM;                     /* a letter solve's mark below gives it back (CAS 039) */

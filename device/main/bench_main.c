@@ -20,7 +20,8 @@
 
 #define REPS 15
 #define ARENA_MAX 32768        /* the arena's size; cases run with bench_arena of it (scripts/device_cases.py) */
-#define CASES_MAX 1536          /* more than case_count (checked in app_main): 838 at CAS 012, 1,065 at CAS 016, 1,290 at 018's fix */
+#define CASES_MAX 2048          /* more than case_count (checked in app_main): 838 at CAS 012, 1,065 at CAS 016, 1,290 at 018's fix,
+                                   1,547 at CAS 050 (the tables below) */
 #define OUT_MAX 16384
 #define STACK 65536
 #define WSTACK 65536
@@ -39,11 +40,13 @@ static const char *const IRQ_ROWS[] = {"I0010", "I0001", "I0030", "ASIN nest, DE
                                        "SQRT(X)÷… quotients", "192 pairs S0005+… D", "192 X×Y×… product D STU",
                                        "(X+1)÷(X-1)×…", "192 (X+1)÷(X-1)×… D STU"};
 
+/* the two tables are CASES_MAX long, in the RAM the 64 KB task stacks are taken from: kept small (CAS 050, 2,048 cases
+   in 72 KB, where 1,536 took 96 KB; a case's time in µs fits 32 bits) */
 typedef struct {
-    int ok;                 /* the S3's text equals the host's */
-    int64_t us_min, us_med;
-    size_t arena;
+    int32_t us_min, us_med;
+    uint32_t arena;
     unsigned stack;         /* bytes of stack one derivative takes */
+    uint8_t ok;             /* the S3's text equals the host's */
 } result;
 
 static unsigned char arena[ARENA_MAX] __attribute__((aligned(8)));
@@ -51,9 +54,10 @@ static char out[OUT_MAX];
 static result res[CASES_MAX];
 
 typedef struct {
-    int count, ok;          /* the pages; the last ends in the host's answer */
-    int64_t us_max, us_med; /* the slowest page, once each; the last page's median */
+    int32_t us_max, us_med; /* the slowest page, once each; the last page's median */
     unsigned stack;         /* bytes of stack the last page takes */
+    uint16_t count;         /* the pages */
+    uint8_t ok;             /* the last ends in the host's answer */
 } paged;
 
 static paged pg[CASES_MAX];
@@ -144,8 +148,8 @@ static void run_cases(void)
             t[r] = esp_timer_get_time() - t0;
         }
         qsort(t, REPS, sizeof t[0], cmp64);
-        res[i].us_min = t[0];
-        res[i].us_med = t[REPS / 2];
+        res[i].us_min = (int32_t)t[0];
+        res[i].us_med = (int32_t)t[REPS / 2];
         if (k->status != CASIM_OK && k->status != CASIM_PARTIAL) lo = hi = 0;   /* no arena gives its answer */
         while (lo < hi) {
             size_t mid = lo + (hi - lo) / 2;
@@ -182,13 +186,13 @@ static void run_pages(void)
             k->status != CASIM_OK ||
             page(k, -1, &info) != CASIM_OK)
             continue;
-        pg[i].count = info.count;
+        pg[i].count = (uint16_t)info.count;
         pg[i].us_max = 0;
         for (int at = 0; at < info.count; at++) {
             int64_t t0 = esp_timer_get_time(), dt;
             page(k, at, &info);
             dt = esp_timer_get_time() - t0;
-            if (dt > pg[i].us_max) pg[i].us_max = dt;
+            if (dt > pg[i].us_max) pg[i].us_max = (int32_t)dt;
         }
         for (int r = 0; r < REPS; r++) {
             int64_t t0 = esp_timer_get_time();
@@ -196,7 +200,7 @@ static void run_pages(void)
             t[r] = esp_timer_get_time() - t0;
         }
         qsort(t, REPS, sizeof t[0], cmp64);
-        pg[i].us_med = t[REPS / 2];
+        pg[i].us_med = (int32_t)t[REPS / 2];
         /* the last page is the root's result: "d/dX(...) = <answer>", or the derived equation, or solve's answer itself */
         lo = strlen(out);
         pg[i].ok = page(k, pg[i].count - 1, &info) == CASIM_OK && info.depth == 0 && info.line == CASIM_STEP_RESULT &&

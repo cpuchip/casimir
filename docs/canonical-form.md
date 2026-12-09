@@ -386,6 +386,16 @@ stays checked: an overflow means "not a factor", which a true factor never cause
   goes in only where the line with it fits (191 bytes at most); else the line is as it was, never TOO_LONG for it
   (abacus #10148). The calculator's report shows the status as its first row, 31 cells, and the widest status is
   `PARTIAL, DEGREE 10 LEFT, 2 CPLX`: the degree left and n together are at most 12.
+- **Inequalities (CAS 050, work/050-inequalities.md):** a relation in place of = (`<`, `>`, `≤`, `≥`, and `<=`, `>=`)
+  is read as f = L−R op 0, f cleared as above; where clear negates f to make its lead positive, the relation turns
+  round. The roots are an equation's (the bit is ignored: an order is real), ordered exactly for two rationals and for
+  one quadratic factor's pair (the minus branch first), otherwise by their decimal128 values only past 8 times their
+  error bounds (4u(|A|+2|B|√r)/D, or 4u|p|/q, u = 10^-33), else UNDECIDED. The sign right of the largest root is +,
+  flipping at each root of odd multiplicity; each interval's sign is checked by Horner at a point inside it (the
+  centre A/D for one factor's pair, else the midpoint, or a root ∓ 1 on the rays), decided past 8 times 4(n+1)u
+  Σ|a_k||t|^k, else UNDECIDED. The pieces ascend with "; " between: `X<a`, `X≤a`, `a<X<b` (≤ at a kept end), `X>b`,
+  `X≥b` and `X=a`; the whole line is EVERY X and none NO SOLUTION. A factor of degree ≥ 3 left prints `PARTIAL, DEGREE
+  n LEFT` alone unless the whole text is a pure power (CAS 041's roots, ordered by construction).
 
 ## CAS 006: integrate
 

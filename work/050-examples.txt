@@ -1,0 +1,85 @@
+# CAS 050's examples (work/050-inequalities.md; abacus #21231 and #21255, h050 frozen 06fb8702): solve with one relation
+# (<, >, ≤, ≥, or <= and >=) in place of =, in Michael's form (A206): the set as relations, ascending, one piece per row
+# on the calculator, "; " between. Each answer was worked by hand from the factors (the sign right of the largest root
+# is the lead's, flipping at each root of odd multiplicity), and every SOLVED row is also judged at 60 digits against
+# its factors (§10). Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again with the series route
+# compiled out (CAS 021), and through the value check's build; the smallest arena any row needs is 4,712 B.
+
+# - Part 1: §3's table, form A
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^2-3×X+2<0' X RAD` | `SOLVED: 1<X<2` |
+| `casim solve 'X^2-3×X+2≥0' X RAD` | `SOLVED: X≤1; X≥2` |
+| `casim solve '2×X+3>7' X RAD` | `SOLVED: X>2` |
+| `casim solve '-X^2+4>0' X RAD` | `SOLVED: -2<X<2` |
+| `casim solve 'X^2×(X-2)×(X-3)≤0' X RAD` | `SOLVED: X=0; 2≤X≤3` |
+| `casim solve '(X-1)^2>0' X RAD` | `SOLVED: X<1; X>1` |
+| `casim solve '(X-1)^2≤0' X RAD` | `SOLVED: X=1` |
+| `casim solve '(X^2-2)×(X^2-3)<0' X RAD` | `SOLVED: -SQRT(3)<X<-SQRT(2); SQRT(2)<X<SQRT(3)` |
+| `casim solve 'X^3<2' X RAD` | `SOLVED: X<2^(1÷3)` |
+| `casim solve 'X^3+X+1>0' X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+
+# - Part 2: how a relation is read: both spellings, either side, the minus clear takes out (the relation turns round)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^2-3×X+2>=0' X RAD` | `SOLVED: X≤1; X≥2` |
+| `casim solve 'X^2-3×X+2<=0' X RAD` | `SOLVED: 1≤X≤2` |
+| `casim solve '-X^2+4≤0' X RAD` | `SOLVED: X≤-2; X≥2` |
+| `casim solve '0>X^2-1' X RAD` | `SOLVED: -1<X<1` |
+| `casim solve 'X^2>X+6' X RAD` | `SOLVED: X<-2; X>3` |
+| `casim solve '0.5×X^2≥1' X RAD` | `SOLVED: X≤-SQRT(2); X≥SQRT(2)` |
+| `casim solve 'Y^2-4<0' Y RAD` | `SOLVED: -2<Y<2` |
+| `casim solve 'X^2-3×X+2<0' X DEG` | `SOLVED: 1<X<2` |
+| `casim --model 33 solve 'X^2<4' X RAD` | `SOLVED: -2<X<2` |
+| `casim --model STU solve 'X^2^1<4' X RAD` | `SOLVED: -2<X<2` |
+| `casim --complex solve '(X-2)×(X^2+1)>0' X RAD` | `SOLVED: X>2` |
+
+# - Part 3: multiplicities: an even root is a gap for < and >, and joins its neighbours or stands alone for ≤ and ≥
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^2×(X^2-1)≤0' X RAD` | `SOLVED: -1≤X≤1` |
+| `casim solve '(X-1)^3×(X+2)^2≥0' X RAD` | `SOLVED: X=-2; X≥1` |
+| `casim solve '(X-1)^2≥0' X RAD` | `EVERY X` |
+| `casim solve '(X-1)^2<0' X RAD` | `NO SOLUTION` |
+
+# - Part 4: surds, pure powers, and a long line
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^2-X-1≥0' X RAD` | `SOLVED: X≤(1-SQRT(5))÷2; X≥(1+SQRT(5))÷2` |
+| `casim solve 'X^4>2' X RAD` | `SOLVED: X<-2^(1÷4); X>2^(1÷4)` |
+| `casim solve '-X^4+2≥0' X RAD` | `SOLVED: -2^(1÷4)≤X≤2^(1÷4)` |
+| `casim solve 'X^3>-16' X RAD` | `SOLVED: X>-2×2^(1÷3)` |
+| `casim solve '(X-1)×(X-2)×(X-3)×(X-4)×(X-5)×(X-6)×(X-7)×(X-8)×(X-9)≤0' X RAD` | `SOLVED: X≤1; 2≤X≤3; 4≤X≤5; 6≤X≤7; 8≤X≤9` |
+| `casim solve '(X^2+7×X-1)×(X^2-7×X-1)×(X^2+5×X-3)×(X^2-5×X-3)<0' X RAD` | `SOLVED: (-7-SQRT(53))÷2<X<(-5-SQRT(37))÷2; (5-SQRT(37))÷2<X<(7-SQRT(53))÷2; (-7+SQRT(53))÷2<X<(-5+SQRT(37))÷2; (5+SQRT(37))÷2<X<(7+SQRT(53))÷2` |
+| `casim solve '(X^2+7×X-1)×(X^2-7×X-1)×(X^2+5×X-3)×(X^2-5×X-3)×(X^2+11×X-5)×(X^2-11×X-5)<0' X RAD` | `TOO_LONG` |
+
+# - Part 5: the empty set, every real, and what isn't solved
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'X^4+1>0' X RAD` | `EVERY X` |
+| `casim solve 'X^2+1<0' X RAD` | `NO SOLUTION` |
+| `casim solve '5<0' X RAD` | `NO SOLUTION` |
+| `casim solve '-5<0' X RAD` | `EVERY X` |
+| `casim solve '0≤0' X RAD` | `EVERY X` |
+| `casim solve 'X-X<0' X RAD` | `NO SOLUTION` |
+| `casim solve '(X-1)×(X^3+X+1)<0' X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+
+# - Part 6: refusals: letters and π (no case split), not a polynomial, a chain, show steps, and every other operation
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim solve 'A×X>2' X RAD` | `NOT_NUMERIC` |
+| `casim solve 'X^2≤π' X RAD` | `NOT_NUMERIC` |
+| `casim solve '1÷X>2' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'SQRT(X)>2' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve '1<X<2' X RAD` | `SYNTAX 3` |
+| `casim solve 'X=1<2' X RAD` | `SYNTAX 3` |
+| `casim solve 'X<2=1' X RAD` | `SYNTAX 3` |
+| `casim steps solve 'X^2<1' X RAD` | `BAD_ARG` |
+| `casim simplify 'X<2' RAD` | `SYNTAX 1` |
+| `casim derive 'X<2' X RAD` | `SYNTAX 1` |

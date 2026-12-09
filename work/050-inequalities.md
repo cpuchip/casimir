@@ -1,8 +1,8 @@
 # CAS 050: inequalities
 
-Status: BLUEPRINT, read by abacus (#21231, with #21232's correction), PROTOTYPED (§10, abacus's GO #21231). The form
-is Michael's: **"Relations, one per row: X≤1; X≥2"** (A206 on T99, 2026-12-09), so §3's form A with `; `. src waits on
-abacus's word. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
+Status: BLUEPRINT, read by abacus (#21231, with #21232's correction), PROTOTYPED (§10, abacus's GO #21231), BUILT
+(§11, abacus's src GO #21255; h050 frozen at 295 rows, 06fb8702…e06c7, abacus fe3a3c8). The form is Michael's:
+**"Relations, one per row: X≤1; X≥2"** (A206 on T99, 2026-12-09), so §3's form A with `; `. Acceptance is abacus's. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
 Casimir 1.15.0), on 2026-12-09. casim writes the unit; abacus writes the hidden set and the Accepted section.
 
 **abacus's rulings (#21231, #21232):** (1) the form to Michael, abacus recommending A with `; ` because the firmware
@@ -213,4 +213,65 @@ each interval at a point, and prints the pieces with `; `.
 **For the build:** do_solve's and put_solution's frames back to 288 and 400; the mutants of §9; the examples file; the
 doc's own rows in docs/language.md; `steps solve` on a relation BAD_ARG (the prototype gives SYNTAX, since steps never
 sets the flag).
+
+## 11. The build (abacus #21255: src GO, five conditions)
+
+The prototype's design, kept, with the relation carried where no frame pays for it, the steps refusal moved into the
+parser, the guards no answer reaches made testable, and the docs. Measured on 2026-12-09.
+
+- **Where the relation lives.** In ctx's `nm` byte, bits 4 to 6 (`REL(c)`): 1, a relation may be read (solve's public
+  paths); 2, the same for show steps, where reading one is BAD_ARG; once read, 4 + REL_GT (for > and ≥) + REL_EQ (for ≤
+  and ≥), and clear turns REL_GT when it negates f. Two other homes were tried and measured: `no_eq` widened from bool
+  to uint8_t moved do_subst's host frame 240→256 (a char-typed field aliases every store; a bit-field moved it the
+  same way), and a field of its own (even an int in the host's padding after seed_id, which the S3's 32-bit ctx
+  hasn't got) grew ctx and moved eight S3 frames by 16 (seven up, do_irational down). `nm`'s other stores set or clear single bits, and start()
+  zeroes it.
+- **Condition 1, frames.** S3 (the toolchain size-s3 uses): every function of 1.15.0 at its frame, **do_solve 288,
+  put_solution 400**, parse 128, clear 96, pp_pass 32, do_subst 160, do_ssteps 352; new put_ineq 272, in_sign 112, in_err
+  112, in_cmp 80, in_u 80, in_put 64, in_pair 32. Host (gcc 15.2.0, the frame table): the same, every recorded frame as
+  it was, the seven new ones recorded (put_ineq 432). The steps check cost do_solve 16 B on both while it sat there
+  (`if (rel && SF_STEP)`), so the parser refuses instead.
+- **Condition 2, mutants.** 12 in scripts/mutants.py, each caught (`scripts/mutants.py in050-…`, 13 of 13 with
+  ls038-off rewritten onto the guarded line): the clearing's sign dropped, a flip at an even root, no flip at a root of
+  multiplicity 3, ≤ and ≥ read as < and >, an even root joined for a strict relation, the order without the bound, the
+  check by points skipped, a partial set beside PARTIAL, the complex bit read for a relation, a relation let into
+  every other operation, letters let through to CAS 038's route, and steps let through. The order's bound and the
+  check by points change no answer solve can reach (§10's search: the closest roots are 18 orders past the bound, and
+  the walk is right whenever the roots are), so tests/incheck_check.c reaches them by construction: in_cmp on two
+  roots 10^-32 apart (undecided) and 10^-20 apart (ordered), in_sign at √2 (undecided), and a build that negates the
+  walk's signs before the check, where nine answers must each refuse UNDECIDED and print as built without the plant.
+  The first gate to stop each mutant is named in the run; several are stopped by that test before the examples.
+- **Condition 3, steps.** `steps solve "X^2<1" X RAD` is BAD_ARG, one line and two; ssteps-values.py checks it on every
+  inequality it is given (9, docs/language.md's rows) and fails if it is given none.
+- **Condition 4, the examples.** work/050-examples.txt, 49 rows in six parts (§3's table; how a relation is read;
+  multiplicities; surds, pure powers and a TOO_LONG line; the empty set and PARTIAL; the refusals), and 9 rows and a
+  paragraph in docs/language.md's solve section (and a note in docs/canonical-form.md). Each row is run by
+  doc-examples.py at 8,800 B, with the series route compiled out, and through the value check's build: 3,493 checks, 0
+  failed. Every SOLVED row was also judged against its factors at 60 digits by a separate judge (endpoints roots,
+  membership at 6,001 points and between every two endpoints): 28 of 28, and a row planted with one end open was
+  refused.
+- **Condition 5, the arena.** Every row of §3, and every relation in the examples, needs 4,712 B (`--min-arena`), an
+  equation 4,360: +352, f's copy (112) and the order's room. The prototype took 5,664; the build sorts put_solution's
+  roots in place rather than copying them. 8,800 B leaves 4,088.
+- **Checked against the truth.** scripts/ineq-values.py, now in make check: 3,000 seeded inequalities (§10's
+  generator) through one golden_check process, 1,955 SOLVED, 165 EVERY X, 142 NO SOLUTION, 738 NO_ROOM, **0 wrong**,
+  and a set with its relation turned round refused. §10's checker on the build, four seeds of 3,000 (degree to 12 and
+  to 7): 0 wrong, 0 UNDECIDED. §10's close-pair search through the build: 200 pairs, closest 3.257×10^-13, none
+  refused, 1.15.0's order right in all 200.
+- **The golden boundary.** make check and make test green: corpus 0 of 10,822 moved, →DEC 0 of 10,788, and the
+  boundaries (series, signs, conditions, ratio, left-out, said, typed, missing) as they were.
+- **S3 text: 307,324 B, +4,538 over 1.15.0's 302,786** (the prototype's +5,270), 24,452 B under decision 105's line.
+  Symbols against 1.15.0's object: put_ineq 1,716 B, in_put 518, in_err 367, in_sign 329, in_cmp 300, in_u 157, in_pair
+  118; parse +368, put_solution +51, do_solve +48, clear +20, casim_solve +17.
+- **The device (XIAO S3, /dev/ttyACM2, 16,384 B arena), 07:35:41Z to 07:57:02Z with the build and flash: DEVICE PASS,
+  1,547 cases byte-identical to the host,** 26 of them CAS 050's (scripts/measure.py: solve's ten heavy shapes as
+  relations and §3's rows). A relation's arena 4,712 B against the same shape's 4,360 as an equation; its stack at
+  most 2,864 B (the pure-power and PARTIAL path) against 1,616 to 1,936 for the ten shapes as equations; the bench's worst unchanged, 11,360
+  masked (STU chain X^ 44 d) + 384 = 11,744 of 12,288. Time, the median of 15: the slowest relation is the six surd
+  quadratics `<0`, 390 ms; `(X-1)…(X-9)≤0` 166 ms against 144 ms as an equation; `X^12-1>0` 23 against 14; the
+  ~300 ms shapes within 1 to 7% of their equations; the textbook rows 0.1 to 34 ms.
+- **The bench itself.** 1,547 cases passed its table of 1,536, so CASES_MAX is 2,048, and its two tables now hold
+  32-bit times and a byte for the verdict (20 and 16 B an entry, 72 KB in all against 96 KB at 1,536): at 32 B an
+  entry the extra 32 KB came out of the RAM the 64 KB task stacks are taken from, and that run never reported in
+  25 minutes. The capture now waits 2,700 s (1,500 before; CAS 048's whole bench took about 18 minutes).
 

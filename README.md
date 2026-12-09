@@ -145,6 +145,9 @@ gzipped), most of it the decimal library's tables.
   - sums judged by adding the summand itself, term by term at 60 digits, against the answer read at each N, and to ∞
     against a sum run until its terms vanish or the telescoping construction's own value (scripts/sum-values.py); the
     antidifference's check reached by spoiling its answer (tests/smcheck_check.c).
+  - inequalities judged against seeded products of known factors: every endpoint a true root at 60 digits and
+    membership right at every root and inside every interval and ray (scripts/ineq-values.py); the order's bound and
+    the check by points reached by construction and by spoiling the walk (tests/incheck_check.c).
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.

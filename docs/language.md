@@ -217,6 +217,20 @@ printed only where its rows all hold at once at one witness point (CAS 040's six
 pattern), each surely by the bound; otherwise it is NOT_NUMERIC, as X^2+1+A^2=0 is. A row drops a constant factor
 above 0 and π's powers (V≥0, not 3×V÷4÷π≥0). Show steps has no page for these (BAD_ARG).
 
+**Inequalities** (CAS 050, work/050-inequalities.md): one relation, `<`, `>`, `≤` or `≥` (<= and >= read the same),
+in place of = gives the set of var where it holds, read as L−R op 0 with L−R a polynomial as above, its coefficients
+numbers only: a letter or π is NOT_NUMERIC, since its sign would split the answer into cases. The set is the sign of
+L−R between its real roots, the roots exactly as an equation's: positive right of the largest when the lead is, and
+turning at each root of odd multiplicity. It prints as relations, ascending, `; ` between pieces (Michael's choice,
+A206; the calculator gives each piece a row): X^2-3×X+2≥0 is `SOLVED: X≤1; X≥2`, a root alone is `X=0`, and a root
+of even multiplicity is a gap for < and > ((X-1)^2>0 is `SOLVED: X<1; X>1`). The empty set is NO SOLUTION, every real
+EVERY X, and a factor of degree 3 or more left unsolved is `PARTIAL, DEGREE 3 LEFT` with no set, since no piece of it
+is known; a whole pure power gives its roots as above (X^3<2 is `SOLVED: X<2^(1÷3)`). The complex bit doesn't
+apply. The roots are ordered exactly, or by value past 8 times their error bounds (CAS 022's test), and each
+interval's sign is checked at a point inside it the same way; where either isn't decided the answer is UNDECIDED.
+A chain (1<X<2) is SYNTAX, as two = are, and so is a relation in any other operation; show steps has no page for
+one (BAD_ARG).
+
 Statuses: NOT_POLYNOMIAL, NOT_NUMERIC (a coefficient that is not an exact rational, where letters as coefficients
 don't answer: degree 3 or more with a letter but a pure power, a mix of degree 2 and above, var inside a function or a denominator, var dropping out, a condition no
 row writes (ASIN's ABS(u)≤1, ATANH's ABS(u)<1), model 33's i, a coefficient that reads 0 (CAS 040), rows with no
@@ -261,6 +275,15 @@ with neither a letter nor π, SQRT(2) or SIN(1)), NO_ROOM (degree past 12, or a 
 | `casim solve "(SIN(A)^2+COS(A)^2-1)×X=1" X RAD` | `NOT_NUMERIC` |
 | `casim solve "A×X^3+X=1" X RAD` | `NOT_NUMERIC` |
 | `casim solve "X^14-1" X RAD` | `NO_ROOM` |
+| `casim solve "X^2-3×X+2≥0" X RAD` | `SOLVED: X≤1; X≥2` |
+| `casim solve "-X^2+4>0" X RAD` | `SOLVED: -2<X<2` |
+| `casim solve "X^2×(X-2)×(X-3)≤0" X RAD` | `SOLVED: X=0; 2≤X≤3` |
+| `casim solve "(X-1)^2>0" X RAD` | `SOLVED: X<1; X>1` |
+| `casim solve "(X^2-2)×(X^2-3)<0" X RAD` | `SOLVED: -SQRT(3)<X<-SQRT(2); SQRT(2)<X<SQRT(3)` |
+| `casim solve "X^3<2" X RAD` | `SOLVED: X<2^(1÷3)` |
+| `casim solve "X^2+1>0" X RAD` | `EVERY X` |
+| `casim solve "X^3+X+1>0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "A×X>2" X RAD` | `NOT_NUMERIC` |
 
 ### integrate: an antiderivative
 
