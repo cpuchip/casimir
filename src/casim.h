@@ -24,9 +24,9 @@
 #include <stddef.h>
 
 /* The release, as semver; casim_version() returns the same text from the compiled library. */
-#define CASIM_VERSION "1.15.0"
+#define CASIM_VERSION "1.16.0"
 #define CASIM_VERSION_MAJOR 1
-#define CASIM_VERSION_MINOR 15
+#define CASIM_VERSION_MINOR 16
 #define CASIM_VERSION_PATCH 0
 
 const char *casim_version(void);
