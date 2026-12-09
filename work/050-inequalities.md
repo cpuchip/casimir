@@ -1,8 +1,14 @@
 # CAS 050: inequalities
 
-Status: BLUEPRINT, read by abacus (#21231, with #21232's correction), PROTOTYPED (§10, abacus's GO #21231), BUILT
-(§11, abacus's src GO #21255; h050 frozen at 295 rows, 06fb8702…e06c7, abacus fe3a3c8). The form is Michael's:
-**"Relations, one per row: X≤1; X≥2"** (A206 on T99, 2026-12-09), so §3's form A with `; `. Acceptance is abacus's. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
+Status: ACCEPTED at 4cace99 (abacus #21377, evidence abacus 83bbc03, docs/evidence/2026-12-09-cas-050-acceptance;
+container H116, 08:01Z to 08:10Z on 2026-12-09, rc 0): h050 (295 rows, 06fb8702…e06c7) 0 wrong of 590 runs at 8,800 and
+65,536 B, no NO_ROOM, every close pair answered right (0 UNDECIDED), and 1.15.0 576 of 590 wrong (every relation
+SYNTAX); make check 585 checks, the 20 test binaries 122,610; the older sets h005 to h048b, 1.15.0 against 4cace99, 0
+of 40,663 moved, two planted moves caught; the 12 mutants each red on at least one of abacus's gates (h050, incheck,
+ineq-values). abacus's further mutant, typed <= and >= losing their equality, is in scripts/mutants.py
+(in050-typed-le-strict), caught here by work/050-examples.txt's two typed rows. Before: BLUEPRINT (abacus #21231,
+#21232), PROTOTYPED (§10), BUILT (§11, src GO #21255). The form is Michael's: **"Relations, one per row: X≤1; X≥2"**
+(A206 on T99, 2026-12-09), so §3's form A with `; `. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
 Casimir 1.15.0), on 2026-12-09. casim writes the unit; abacus writes the hidden set and the Accepted section.
 
 **abacus's rulings (#21231, #21232):** (1) the form to Michael, abacus recommending A with `; ` because the firmware

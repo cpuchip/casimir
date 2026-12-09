@@ -1710,6 +1710,7 @@ MUTANTS = {
     "in050-complex-read": [("src/casim.c", "(c->nm & NM_CX) && REL(c) < 4", "(c->nm & NM_CX)")],
     "in050-other-ops": [("src/casim.c", "        else if (REL(c) && !eq && !any_opener(&p)", "        else if (!c->no_eq && !eq && !any_opener(&p)")],
     "in050-letters": [("src/casim.c", "c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)", "c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)")],
+    "in050-typed-le-strict": [("src/casim.c", "(oplen == 1 ? 0 : REL_EQ)", "(oplen == 3 ? REL_EQ : 0)")],   # abacus #21377
     "in050-steps": [("src/casim.c", "            if (REL(c) == 2) c->st = CASIM_BAD_ARG;", "            if (0) c->st = CASIM_BAD_ARG;")],
     "cas048-no-rationalize": [("src/casim.c", '    for (int64_t i = 1; i < n && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n', '    for (int64_t i = 1; i < 1 && in; i++) in = !__builtin_mul_overflow(qn, v->q, &qn);\n')],
     "cas048-neg-odd": [("src/casim.c", '        if (!w && is_num(c, e) && v->p > 0) {\n', '        if (!w && is_num(c, e)) {\n')],
