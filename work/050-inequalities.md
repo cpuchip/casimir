@@ -1,8 +1,15 @@
 # CAS 050: inequalities
 
-Status: BLUEPRINT, for abacus to read before any src (abacus #21225; basecamp's go #21227). Nothing is built or
-prototyped. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
+Status: BLUEPRINT, read by abacus (#21231, with #21232's correction), PROTOTYPED (§10, abacus's GO #21231). The form
+is Michael's: **"Relations, one per row: X≤1; X≥2"** (A206 on T99, 2026-12-09), so §3's form A with `; `. src waits on
+abacus's word. Every "today" line below was measured on the CLI rebuilt from a0cdc9d (its src and cli equal 822fc8d's,
 Casimir 1.15.0), on 2026-12-09. casim writes the unit; abacus writes the hidden set and the Accepted section.
+
+**abacus's rulings (#21231, #21232):** (1) the form to Michael, abacus recommending A with `; ` because the firmware
+already splits solve's line into rows at `; ` (stu32-firmware core/calc.c, unit 048), and `X<1; X>1` with no `X≠1`
+case; (2) the order by the bound for every comparison but two exact ones: two rationals, and the two roots of one
+quadratic factor (by construction). A rational against a surd does not fit int64 at solve's bounds (about 5×10^29);
+(3) the library reads `<=` and `>=` too (one parser); (4) no `∪` in the firmware, so B would need a glyph unit.
 
 ## Why now
 
@@ -155,3 +162,55 @@ alone. This catches a wrong order, a dropped multiplicity, a lost minus from §1
   the order taken from decimal128 without the bound; the check by points skipped; a partial set printed beside
   PARTIAL; the complex bit read for a relation; a relation let into another operation.
 - **The device:** the S3 bench byte-identical to the host, with its time, stack and flash.
+
+## 10. The prototype (throwaway, not pushed: 3bd65f1 plus 218 lines of src/casim.c)
+
+What it does, as §1 to §5 with the rulings: the parser reads `<`, `>`, `≤`, `≥`, `<=`, `>=` only where solve's public
+path asks (`no_eq` widened to a byte, 2 meaning a relation is read too), and keeps the relation in the K_REQ node's id;
+do_solve reads it before the tree's arena is reused, flips it when clear negated f, drops the complex bit, and hands it
+to put_solution in solve_ws's padding (with a ref to f's copy), which collects the roots as for an equation and then
+calls put_ineq in place of its printer. put_ineq takes a whole pure power's roots when a factor is left (CAS 041's
+pp_read and pp_roots), orders the roots (exact, by construction, or past 8 times the bounds), walks the signs, checks
+each interval at a point, and prints the pieces with `; `.
+
+- **Answers:** every row in §3's table prints as form A with `; ` (`X^2-3×X+2≥0` is `SOLVED: X≤1; X≥2`), the chain
+  `1<X<2` stays `SYNTAX 3`, and `--complex` doesn't reach a relation (`(X-2)×(X^2+1)>0` is `SOLVED: X>2`).
+- **Checked against the truth:** a seeded generator (products of up to four linear and quadratic factors over Q, each
+  to a power up to 3, leads of both signs, every op, 20% typed as `0 op f`, and 12% whole pure powers a×X^n+k) builds
+  each case from known roots. Every printed endpoint must be a true root at 60 digits, and membership must agree at
+  every root and at a point inside every interval and ray. On the final code, 6,000 cases (degree to 12 and to 7):
+  4,432 SOLVED, 299 EVERY X, 281 NO SOLUTION, 987 NO_ROOM (solve's 10^7 bound), 1 TOO_LONG, **0 wrong, 0 UNDECIDED**.
+  Plants, on the first cut (before the shared collection below), each on the same 300 cases: the clearing's sign not carried, 98 wrong sets, caught by the checker; a flip
+  at every root, 58 refused UNDECIDED by §5's check by points; the same with the check off, 58 wrong sets, caught.
+- **§2.4's search (abacus's question):** for 200 quadratics with small coefficients, the second factor (linear or
+  quadratic) with a root closest to one of theirs, under the 10^7 bound on the product (quadratic partners searched to
+  leading coefficient 400 and |b|, |c| ≤ 4,000; linear ones by continued fractions), run as `f<0` and through 1.15.0's
+  solve. The closest pair is 3.26×10^-13 apart, (4×X^2+7×X+1)×(1266287×X+198718); 196 of the 200 closest partners were
+  linear, 4 quadratic. **The bound refused none of the 200, and 1.15.0's order was right in all 200.** At the closest pair the test's threshold (8 times the two bounds) is
+  about 8×10^-32, so the margin is about 18 orders; this is a search, not a proof, and the guard stays.
+- **The golden boundary:** corpus 0 of 10,822 moved, under →DEC 0 of 10,788, complex 0 of 523, the doc examples 0 of
+  3,370 (and through the value check), and series, signs, conditions, ratio, left-out, said, typed and missing 0;
+  typed-values and radical-idem green. A first cut moved 2 corpus lines (`integrate SIN(X)+1÷(X^2-1)` at a tight arena,
+  to NO_ROOM): f's copy inside solve_ws made it 112 B larger, and partfrac uses solve_ws too. The fields now sit in its
+  padding (a static assert holds its size) and the copy is a grab of its own, only for a relation.
+- **S3 text: 308,056 B, +5,270 over 1.15.0's 302,786** (the estimate in §8 was 1.5 to 2.5 KB), 23,720 B under decision
+  105's line. put_ineq 2,068 B; in_put, in_cmp, in_err, in_sign and in_u 1,822 B; parse +421; do_solve +347 (the symbol sizes
+  against 1.15.0's object).
+  A first cut that collected its own roots cost +9,594: quad_roots and square_free are always inline, so a second copy
+  was about 5 KB. Sharing put_solution's collection halved it.
+- **S3 frames:** new put_ineq 304, in_sign 128, in_err 112, in_cmp 96, in_u 80, in_put 64. Moved: **do_solve 288→304
+  and put_solution 400→416**, which the build must bring back (no accepted frame may move). A first cut moved every
+  operation's frame by 16 (two fields in ctx); the relation now rides in `no_eq` and the tree, so ctx, parse (128) and
+  reduce (32) are as they were.
+- **The device (XIAO S3, /dev/ttyACM2, 16,384 B arena, the shipping interrupt mask), 2026-12-09, run on the final
+  code:** DEVICE PASS, 36 of 36 byte-identical to the host: solve's ten heavy shapes as equations and as relations, and
+  §3's rows. A relation takes 5,664 B of arena against an equation's 4,360 (the ordering's room and f's copy, +1,304),
+  and its stack peaks at 2,912 B (the pure-power and PARTIAL path, through pp_read) against 1,760 for the same shape as
+  an equation; the bench's worst is 2,912 + 384 for interrupts of 12,288. Time, the median of the bench's runs: the
+  slowest relation is the six surd quadratics `<0`, 383 ms against 301 ms as an equation (the bounds and the check by
+  points at 13 intervals); `(X-1)…(X-9)≤0` 165 ms against 144; the textbook rows 0.1 to 33 ms.
+
+**For the build:** do_solve's and put_solution's frames back to 288 and 400; the mutants of §9; the examples file; the
+doc's own rows in docs/language.md; `steps solve` on a relation BAD_ARG (the prototype gives SYNTAX, since steps never
+sets the flag).
+
