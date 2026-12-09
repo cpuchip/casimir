@@ -1,0 +1,39 @@
+# The mutant count at the v1.16.0 tag: 685 of 693 caught at the tag's tree (2026-12-09); the eight survivors are
+# 1.15.0's eight, named below.
+#
+# The tree: aaab7a1, the version commit on 1414e32 (CAS 050 as accepted at 4cace99, abacus #21377, with its status
+# commit, which adds abacus's in050-typed-le-strict to scripts/mutants.py), which changes only README.md,
+# idf_component.yml and src/casim.h's version text. The bench's code size (442,685 B, scripts/device.sh --build at
+# 16,384 B) was measured at 1414e32, whose code is aaab7a1's but for the version text.
+#
+# The control: a worktree made at aaab7a1 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 20 tests, 122,610 checks, golden reporting "Casimir 1.16.0" (2026-12-09 08:25:52Z to 08:35:58Z).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# aaab7a1's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (08:36:15Z to 13:10:33Z, 8 shards of 87 or 86, scripts/mutants.py on copies of that tree, nice 19, a 6 h
+# timeout per shard, under a claim):
+#   693 of 693 reached: 685 caught, 8 survived; none not built, none not tested. The shards ended between 12:46:13Z and
+#     13:10:33Z.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 08:39:01Z to 08:41:23Z, 1,758 jobs, none failing), with 1.15.0's inputs
+#     (work/v1.15.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.15.0's
+#     tree (each mutant's diff file identical to 1.15.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.15.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 050
+#     answers only text that 1.15.0 refused as SYNTAX: no solve input here holds a relation, and the 27 sum inputs
+#     that do are SYNTAX at both trees.
+#   The 13 new since 1.15.0 are caught: CAS 050's 12, six by tests/incheck_check.c (in050-clear-sign, -flip-even,
+#     -le-as-lt, -even-joined, -order-no-bound, -check-off), where make check runs it before the doc check, and six by
+#     work/050-examples.txt rows (-no-flip-odd3 :44, -partial-set :21 and :70 with docs/language.md:285, -complex-read
+#     :37, -other-ops :84 and :85, -letters :76 and :77 with docs/language.md:286, -steps :83); and abacus's
+#     in050-typed-le-strict by work/050-examples.txt :27 and :28 (#21377: h050 caught it, incheck and ineq-values didn't). ls038-off,
+#     re-anchored by CAS 050 onto the line that now keeps relations out of CAS 038's route, is caught as at 1.15.0
+#     (tests/golden/corpus.txt 598, 599 and 1656).
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its eight copies,
+# sampled every 5 s: 2,633,804 KiB at most (08:36:23Z). /tmp and /dev/shm weren't sampled in this run, nor the copies
+# on disk.
