@@ -36,12 +36,13 @@
 #     same one limit line in the series-only build, the other six none.
 #   The unmutated build's own lines moved against 1.16.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 051
 #     moves only lines that were PARTIAL with a biquadratic left over, and none of these inputs leaves one.
-#   The 15 new since 1.16.0 are caught, all in the logged shards 8 and 9: CAS 051's 12, six by tests/incheck_check.c,
-#     which make check runs before the doc check (bq051-print-b-sign, -readback-off-t-wrong and -y-sign, and the three
-#     of abacus's condition (1), -bound-off, -bound-zero and -bound-im-off), eight by work/051-examples.txt rows (-denest-nonsquare :15 with docs/language.md:273, -print-div-dropped :14 with
+#   The 15 new since 1.16.0 are caught, all in the logged shards 8 and 9. CAS 051's 12, as built at f9fef1d: three by
+#     tests/incheck_check.c, which make check runs before the doc check (bq051-print-b-sign, -readback-off-t-wrong and
+#     -y-sign), eight by work/051-examples.txt rows (-denest-nonsquare :15 with docs/language.md:273, -print-div-dropped :14 with
 #     docs/language.md:274 and :276, -count-dropped :26 with docs/language.md:275, -imaginary-order :18 and :19,
 #     -guard-off-one-sign :17 with docs/language.md:276, -complex-read :51, -relation-sign :49, -pure-power-off :47
-#     with work/043-examples.txt:15), and -steps-partial-page by build/bq_test. The four CAS 051 re-anchored are caught
+#     with work/043-examples.txt:15), and -steps-partial-page by build/bq_test. Abacus's condition (1)'s three, added at 131e748:
+#     bq051-bound-off, -bound-zero and -bound-im-off, each by tests/incheck_check.c. The four CAS 051 re-anchored are caught
 #     as at 1.16.0: cx-pairs-by-im-descending by work/020-examples.txt :20 and :21, cx-negative-last by
 #     docs/language.md:259 and :260, cx-pairs-before-reals by work/020-examples.txt :19 and :28, in050-complex-read by
 #     work/050-examples.txt:37.

@@ -156,8 +156,9 @@ gzipped), most of it the decimal library's tables.
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
 - **Mutants** (scripts/mutants.py, run locally because it is slow): 708 deliberate faults, each of which the tests must
-  catch, but eight named. At CAS 051's accepted tree `make test` caught its 15 new and the four it re-anchored
-  (work/051-biquadratics.md). At 1.17.0's tree (deeeab7) `make test` caught 700 of 708 (work/v1.17.0-mutants.txt):
+  catch, but eight named. At CAS 051's accepted tree (f9fef1d) `make test` caught its 12 new and the four it
+  re-anchored; at 131e748 the three of abacus's condition (1), bq051-bound-off, -bound-zero and -bound-im-off, by
+  tests/incheck_check.c (work/051-biquadratics.md §14). At 1.17.0's tree (deeeab7) `make test` caught 700 of 708 (work/v1.17.0-mutants.txt):
   the eight are 1.16.0's, and searched again there each moves exactly the lines it moved at 1.16.0's tree. At CAS 050's accepted tree (4cace99) `make test` caught its 12 new, and ls038-off,
   re-anchored; at 1414e32 abacus's in050-typed-le-strict (work/050-inequalities.md). At 1.16.0's tree (aaab7a1)
   `make test` caught 685 of 693 (work/v1.16.0-mutants.txt): the eight are 1.15.0's, and searched again there each

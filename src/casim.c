@@ -5354,7 +5354,7 @@ no:
    test), its real part and then its |imaginary part|; false (UNDECIDED) where a step isn't decided. Two of CAS 051's
    are one biquadratic's, in order by construction (§4); two of the others are as 1.16.0 orders them */
 /* A test build (tests/incheck_check.c) defines this to move another factor's root beside a CAS 051 root after the
-   sort, which no typed input reaches: within the bound bq_sorted must refuse it */
+   sort, which no input found reaches: within the bound bq_sorted must refuse it */
 #ifndef CASIM_BQ_PLANT
 #define CASIM_BQ_PLANT(rs, nr) ((void)0)
 #endif

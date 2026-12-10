@@ -283,7 +283,7 @@ Prototype B's design, kept, with the conditions met and the steps page added. Me
 ## 14. After acceptance (abacus #21835: ACCEPTED at f9fef1d, three conditions before 1.17.0's tag)
 
 - **(1) Ruling 3's bound, guarded.** abacus's mutant ab051-bound-off (the bq_sorted call made dead) survived h051,
-  bq_test and bq-values: no typed input puts another factor's root within 8 times the bounds of a CAS 051 root. As CAS
+  bq_test and bq-values: no input found puts another factor's root within 8 times the bounds of a CAS 051 root. As CAS
   050's bound was, it is now reached by construction in tests/incheck_check.c, which includes src/casim.c. A test-only
   hook, CASIM_BQ_PLANT (a no-op in the library), sets X=3 in `(X-3)×(X^4-10×X^2+1)` to -SQRT(2)+SQRT(3)'s value plus
   10^-32 after the sort, where the answer must be UNDECIDED, and plus 10^-20, where it must print the same SOLVED line;

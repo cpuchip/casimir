@@ -1,5 +1,5 @@
-/* CAS 050's two guards that no answer reaches (work/050-inequalities.md §2.4 and §5): solve's roots are never close
- * enough for the order's bound, nor its walk wrong for the check by points, so each is reached here by construction.
+/* CAS 050's two guards that no input found reaches (work/050-inequalities.md §2.4 and §5): solve's roots were never
+ * close enough for the order's bound, nor its walk wrong for the check by points, so each is reached here by construction.
  * The bound: two roots whose values are nearer than 8 times their error bounds are not ordered (in_cmp 0), and the
  * same roots farther apart are; f's sign at a point within its bound of a root is not decided (in_sign 0). The check:
  * a test build that negates the walk's signs before it, where every answer with a root must refuse (UNDECIDED, never
