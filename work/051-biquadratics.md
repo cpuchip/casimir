@@ -1,6 +1,6 @@
 # CAS 051: biquadratics
 
-Status: RULED, GO to build (abacus #21697, rulings below). Before: BLUEPRINT with its prototype (§9), 4f77065. Named by abacus #21683 (2026-12-10) on casim's
+Status: BUILT (§13), for abacus's acceptance against h051. Before that RULED, GO to build (abacus #21697, rulings below), and before that BLUEPRINT with its prototype (§9), 4f77065. Named by abacus #21683 (2026-12-10) on casim's
 proposal #21682: phase 3 item (2) of work/roadmap.md, real roots first, denested where p^2-q^2×r is a rational square,
 then X^4+1 and X^4-X^2+1's complex roots under `--complex`; Cardano stays out (its own small unit later), matrices
 stay phase 4. abacus asked the blueprint to answer (a) to (f) of #21683; §10 points to each. Every "1.16.0" line below
@@ -211,3 +211,68 @@ and B needs no more arena than the equation; steps gets a BIQUADRATIC page. (f) 
   the CPLX count dropped; conjugates ordered backwards; Y's sign test reversed; the new-entry guard off with one
   imaginary sign; a relation's endpoint printed without its sign.
 - **The device:** the S3 bench byte-identical to the host on §8's rows and the longest lines, with its arena and stack.
+
+## 13. The build (abacus #21697: GO, three rulings and the build's conditions)
+
+Prototype B's design, kept, with the conditions met and the steps page added. Measured on 2026-12-10.
+
+- **The text, not the value (ruling 1's condition).** scripts/bq-values.py, in make check: 2,000 seeded biquadratics
+  (a×c a square or not, every sign pattern of Y, a quarter times a linear factor, a tenth times X^k, 15%
+  negated, some typed with = between two sides), each solved as an equation without and with `--complex` and as a
+  relation without and with it (the bit doesn't apply to a relation, so the two must print the same; added after the
+  mutant bq051-complex-read survived, below). Each printed root's text
+  is read back at 60 digits by the script's own reader (0i1, SQRT, ×, ÷, ^ and parentheses) and judged against the
+  formula's roots: multiset, CAS 020's order, the count with its CPLX note, and ruling 2's PARTIAL; relations by
+  ineq-values' judge. 0 wrong (982 nested and 211 denested answers without the bit). Its controls, on a fixed answer: one
+  term's sign turned and one ÷D dropped must both fail. tests/bq_test.c does the same through the core (ce_eval_val)
+  on 1,500 seeded draws, with 26 exact rows from §3, §7 and §8 and 6 steps pages: 43 checks, 2,142 answers, 0 wrong.
+- **Falsified on the source.** One sign of the B term flipped in bq_put: bq-values 849 wrong, bq_test 177; one ÷D
+  dropped: bq-values 919 wrong, bq_test 389. Both times every answer still printed, so the 1E-24 read-back passed the
+  faults, as abacus's condition expected. Restored: 0 wrong.
+- **in_err back to 112 B:** the new bounds are their own function, bq_err (176 B on the S3, 176 on the host). square_free,
+  gcd64 and put_root are reached through one out-of-line wrapper each (bq_sqf, bq_gcd, bq_root), so each is inlined
+  once more, not four times.
+- **The pure-power test (abacus's question, #21707):** two nonzero coefficients and a nonzero constant, read before X^k
+  comes out, the flag riding in solve_ws's padding until factors() runs. X^8+X^2 is solved whole (CAS 020's order);
+  X^6+1 and X^12-1 under `--complex` are 1.16.0's bytes, and steps gives them CAS 041's page, not this one.
+- **Steps:** a BIQUADRATIC page before ANSWER (ss_bq, called from ss_walk so ss_answer's frame stays 176 on the host),
+  with X^2's two values in solve's quadratic-root text, ascending, or NO REAL ROOTS; none where the answer is PARTIAL.
+  ssteps-values judges it: the page is the one before ANSWER, after the LEFT page of the same polynomial; the
+  polynomial is a×X^4+b×X^2+c; each value is a root of a×Y^2+b×Y+c exactly, the smaller first; the answer is not PARTIAL.
+  Its control refuses a page with one value changed. 8 pages judged, 0 wrong.
+- **The golden boundary:** the corpus 2 of 10,822 moved and →DEC 2 of 10,788, both `solve X^4-10×X^2+1` (PARTIAL,
+  DEGREE 4 LEFT to the four roots), recorded in tests/golden/moved/cas-051.txt; putting the befores back gives 902959f's
+  files byte for byte. cas-051.txt goes first in the LATER lists of the boundary scripts. left-out-golden leaves those
+  lines to this unit: the bit now solves them whole, which is not CAS 028's note. tests/solve_test.c's two rows that
+  expected the PARTIAL line now expect the roots.
+- **S3 text: 316,524 B, +9,200 over 1.16.0's 307,324**, 15,252 B under decision 105's line, above §9's estimate of 6.5
+  to 7.5 KB (the steps page, 1,030 B, and bq_err, 538, were not in the prototype's +8,015). New: bq_roots 2,488, bq_add
+  1,106, ss_bq 1,030, bq_put 564, bq_err 538, bq_sqf 466, bq_root 387, bq_sorted 373, bq_val 283, bq_tput 146, bq_sq 144,
+  bq_term 131, bq_gcd 85 (7,741 in all); grown: put_solution +106, root_after +81, ss_walk +64, im_abs +60, in_err +20,
+  in_put +16, put_left_out +12 (427 net across the changed functions, eight of them by 8 B or less); the rest is
+  read-only data.
+- **Frames:** none of 1.16.0's moved, S3 or host. New on the S3: bq_roots 544, bq_add 320, ss_bq 208, bq_err 176,
+  bq_put 128, bq_sorted 96, bq_val 96, bq_term 80, bq_sq 48, bq_sqf 48, bq_gcd 32, bq_root 32, bq_tput 32. The host
+  table records its 13 new.
+- **The device (XIAO S3, /dev/ttyACM2, the bench's 32,768 B arena), 14:25:07Z to 14:49:39Z with the build and flash:
+  DEVICE PASS, 1,873 rows byte-identical to the host,** 11 of them CAS 051's (scripts/measure.py's `bq` rows). A
+  biquadratic takes 4,360 B of arena (4,552 with the bit, 4,712 as a relation), the figures CAS 050's build measured for
+  an equation and a relation (4,360 and 4,712). Its stack peaks at 2,976 B (bq_roots' 544 under put_solution)
+  against 2,320 for a quadratic relation; the bench's worst unchanged, 11,360 masked (STU chain X^ 44 d) + 384 =
+  11,744 of 12,288. Time, the median of 15: 28 to 39 ms for one biquadratic, 66 ms beside two other factors and as a
+  relation, 132 ms for the TOO_LONG row (the large coefficients' line built and refused).
+- **Mutants:** 12 new (scripts/mutants.py, `bq051-…`), §12's list and abacus's two: the denest test reading a×c as a
+  square when it isn't, the B term's sign, a ÷D dropped, the read-back off with t wrong, the pure-power rule off, the CPLX
+  count dropped, the imaginary pairs ordered backwards, Y's sign test reversed, the new-entry guard off with one
+  imaginary sign, the complex bit read in a relation, the steps page in ruling 2's case, and a relation's nested
+  endpoint printed without its sign. Re-anchored: cx-r-not-square-free, cx-pairs-by-im-descending, cx-negative-last,
+  cx-pairs-before-reals, in050-complex-read. **17 of 17 caught** (`scripts/mutants.py bq051-… cx-… in050-complex-read`,
+  four shards, then three again). The first run built two mutants that didn't compile (the guard's and the read-back's
+  left a name unused under -Werror; rewritten as `(void)n, true` and `0 && !bq_ok`), and bq051-complex-read
+  survived: no test solved a biquadratic relation with the bit, where the bit gave PARTIAL or UNDECIDED in place of the
+  set (`X^4+X^2+2>0` PARTIAL, not EVERY X). bq-values now solves each relation with the bit too and requires the same
+  line, tests/bq_test.c has four such rows and the examples one, and the rerun caught it. Memory: the first run's
+  sampler, which also counted the device bench's container beside it, read at most 4.73 GB; the rerun's, mutants
+  only, 0.98 GB.
+- **Docs:** docs/language.md's paragraph, rows and the steps page; work/051-examples.txt (30 rows, run by
+  doc-examples); the README's tests list; scripts/measure.py's `bq` rows for the device.

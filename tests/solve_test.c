@@ -76,7 +76,7 @@ static void exact(void)
     is("X^3-2", "SOLVED, 2 CPLX: X=2^(1÷3)");                 /* CAS 041: a pure power, solved whole */
     is("(X-1)×(X^3-2)", "PARTIAL, DEGREE 3 LEFT: X=1");
     is("(X^3-2)^2", "PARTIAL, DEGREE 6 LEFT");
-    is("X^4-10×X^2+1", "PARTIAL, DEGREE 4 LEFT");         /* irreducible, with real roots ±√2±√3 */
+    is("X^4-10×X^2+1", "SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)");   /* CAS 051 */
     is("3=0", "NO SOLUTION");
     is("X=X+1", "NO SOLUTION");
     is("X-X", "EVERY X");
@@ -141,7 +141,8 @@ static void edges(void)
         CHECK(solve(t, 'X' - 'A', CASIM_MODEL_35, out) == CASIM_OK && strstr(out, "X=1") != NULL, "%s: \"%s\"", t, out);
     }
     /* an irreducible quartic with real roots, times a rational and a quadratic root pair */
-    is("(X^4-10×X^2+1)×(2×X+1)×(X^2-3)", "PARTIAL, DEGREE 4 LEFT: X=-SQRT(3); X=-1÷2; X=SQRT(3)");
+    is("(X^4-10×X^2+1)×(2×X+1)×(X^2-3)", "SOLVED: X=-SQRT(2)-SQRT(3); X=-SQRT(3); X=-1÷2; X=SQRT(2)-SQRT(3); "
+       "X=-SQRT(2)+SQRT(3); X=SQRT(3); X=SQRT(2)+SQRT(3)");                  /* CAS 051: among the others, by value */
 }
 
 /* The review of 93daf60: every multiplicity. (q X - p)^m for m = 1..12, exact text wherever its expanded

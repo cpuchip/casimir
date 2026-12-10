@@ -349,7 +349,7 @@ def judge(rows, e, var, model, plain, tv):
             why.append(f"step {b[0]} repeats step {a[0]}: {b[4]}")
     if any(r[3] in ("BOTH SIDES", "POLYNOMIAL") and r[4] in (e, e + "=0") for r in rows):
         why.append("the move repeats the text as typed")
-    d0 = [r for r in rows if r[1] == "0" and r[2] == "R" and r[3] not in ("ANSWER", "PURE POWER")]
+    d0 = [r for r in rows if r[1] == "0" and r[2] == "R" and r[3] not in ("ANSWER", "PURE POWER", "BIQUADRATIC")]
     d1 = [r for r in rows if r[1] == "1" and r[2] == "R"]
     prods, prev = [], None
     for r in rows:
@@ -357,6 +357,8 @@ def judge(rows, e, var, model, plain, tv):
         try:
             if rule == "PURE POWER":
                 why += pure_power(rows, int(k), text, plain)
+            elif rule == "BIQUADRATIC":
+                why += biquadratic(rows, int(k), text, plain)
             elif depth == "0" and line == "R" and rule != "ANSWER":
                 lhs = text.removesuffix("=0")
                 vals = [ev(lhs, x).a for x in POINTS]
@@ -560,6 +562,48 @@ def pure_power(rows, k, text, plain):
     return why
 
 
+BQ_SEEN = [0]
+
+
+def biquadratic(rows, k, text, plain):
+    """CAS 051 (work/051-biquadratics.md §7): BIQUADRATIC is the page just before ANSWER, at depth 0, after the LEFT page
+    of the same a×X^4+b×X^2+c; its body is NO REAL ROOTS (b^2-4ac < 0) or X^2's two values, each a root of a×Y^2+b×Y+c
+    exactly, the smaller first; and the answer it reaches is not PARTIAL"""
+    BQ_SEEN[0] += 1
+    m = re.fullmatch(r"(.+)=0: (.+)", text)
+    if k != len(rows) - 2 or rows[k][1] != "0" or not m or not any(r[3] == "LEFT" and r[4] == f"{m.group(1)}=0: DEGREE 4 LEFT"
+                                                                     for r in rows[:k]):
+        return [f"step {k} BIQUADRATIC: {text} is not the factor left, just before ANSWER"]
+    p, body = m.group(1), m.group(2)
+    v = [ev(p, F(x)).a for x in (0, 1, 2, 3, -1)]
+    c, a = v[0], (v[2] - 4 * v[1] + 3 * v[0]) / 12
+    b = v[1] - c - a
+    if v[3] != 81 * a + 9 * b + c or v[4] != v[1] or a == 0:
+        return [f"step {k}: {p} is not a×X^4+b×X^2+c"]
+    if plain.startswith("PARTIAL"):
+        return [f"step {k}: the page reaches a PARTIAL answer {plain}"]
+    if body == "NO REAL ROOTS":
+        return [] if b * b - 4 * a * c < 0 else [f"step {k}: NO REAL ROOTS, but X^2 has real values"]
+    ys = body.split("; ")
+    if len(ys) != 2 or not all(y.startswith("X^2=") for y in ys):
+        return [f"step {k}: {body} is not X^2's two values"]
+    y = [ev(t.removeprefix("X^2="), F(0)) for t in ys]
+    why = [f"step {k}: X^2={t} is not a root of a×Y^2+b×Y+c" for t, q in zip(ys, y)
+           if not (q * q * QR(a, 0, 1) + q * QR(b, 0, 1) + QR(c, 0, 1)).zero()]
+    if not why and y[0].float() >= y[1].float():
+        why.append(f"step {k}: {body} is not ascending")
+    return why
+
+
+def bq_control():
+    """biquadratic's control: a right page passes, a wrong value fails"""
+    rows = [["0", "1", "R", "LEFT", "X^4-10×X^2+1=0: DEGREE 4 LEFT"],
+            ["1", "0", "R", "BIQUADRATIC", "X^4-10×X^2+1=0: X^2=5-2×SQRT(6); X^2=5+2×SQRT(6)"],
+            ["2", "0", "R", "ANSWER", "SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)"]]
+    bad = [r[:4] + [r[4].replace("5+2×", "5+3×")] for r in rows]
+    return not biquadratic(rows, 1, rows[1][4], rows[2][4]) and bool(biquadratic(bad, 1, bad[1][4], bad[2][4]))
+
+
 def pure_control():
     """pure_power's control: a page whose root is not the answer's, or not an n-th root of c, is refused"""
     rows = [["0", "1", "R", "LEFT", "X^3-2=0: DEGREE 3 LEFT"], ["1", "0", "R", "PURE POWER", "X^3=2: X=3^(1÷3)"],
@@ -577,7 +621,7 @@ def readback(rows, var, model):
     """each side of every line, read by casim (subst at a point) and by this reader, agree (D2)"""
     why, x = [], F(3, 7)
     for r in rows:
-        if r[3] in ("ANSWER", "PURE POWER"):            # PURE POWER: judged by pure_power, its roots by value
+        if r[3] in ("ANSWER", "PURE POWER", "BIQUADRATIC"):   # judged by pure_power and biquadratic, by value
             continue
         sides = []
         for part in re.split(r"=0: |; |=|<0", r[4]):
@@ -741,7 +785,9 @@ def check(e, var, angle, model, counts):
 # quadratics to a power (the hidden set's (MULT 5), abacus #6288), with and without real roots
 LONG = ("(X-1)×(X^11+1234567×X^10-1345678×X^9+1456789×X^8-1567891×X^7+1678912×X^6-1789123×X^5+1891234×X^4-1912345×X^3"
         "+1123456×X^2-1234561×X+1345671)")
-AIMED = [(LONG, "X", "RAD", "35"), ("(X^2-2)^5", "X", "RAD", "35"), ("(X^2+X+1)^3×(X-2)^2", "X", "RAD", "35"),
+AIMED = [(LONG, "X", "RAD", "35"), ("X^4-10×X^2+1", "X", "RAD", "35"), ("(X-1)×(X^4-4×X^2+2)", "X", "RAD", "35"),
+         ("X^4+X^2+2", "X", "RAD", "35"), ("X^4-2×X^2-1", "X", "RAD", "35"), ("29×X^4-77×X^2+43", "X", "RAD", "35"),
+         ("X^8+X^2", "X", "RAD", "35"), ("(X^2-2)^5", "X", "RAD", "35"), ("(X^2+X+1)^3×(X-2)^2", "X", "RAD", "35"),
          ("X^3×(3×X^2-5)^2=0", "X", "RAD", "35"), ("(2×X+1)^4×(X^2-3)^3", "X", "RAD", "35"),
          # a power left (abacus #6311: H01143's shape) and X alone beside other factors
          ("(X^3+6×X^2+6×X+3)^4", "X", "RAD", "35"), ("(X-1)×(X^3+X+1)^2", "X", "RAD", "35"),
@@ -907,6 +953,13 @@ def main():
     if not counts.get("letters"):
         failed += 1
         print("FAIL scripts/ssteps-values.py: no letter solve among the inputs, so CAS 038's BAD_ARG is checked on none")
+    bq = BQ_SEEN[0]
+    if not bq_control():
+        failed += 1
+        print("FAIL scripts/ssteps-values.py: the BIQUADRATIC judge's control (a right page passes, a wrong value fails)")
+    if not bq:
+        failed += 1
+        print("FAIL scripts/ssteps-values.py: no BIQUADRATIC page among the inputs (CAS 051)")
     seen = PURE_SEEN[0]
     if not pure_control():
         failed += 1
@@ -916,7 +969,7 @@ def main():
         failed += 1
         print("FAIL scripts/ssteps-values.py: no PURE POWER page among the inputs (CAS 041)")
     print(f"solve steps: {len(cases)} equations ({len(cases) - n} from the corpus, the docs and aimed ones), {counts['lines']} "
-          f"steps judged exactly and read back by casim (one line past 191 bytes), {PURE_SEEN[0]} PURE POWER pages, {counts.get('letters', 0)} letter solves' "
+          f"steps judged exactly and read back by casim (one line past 191 bytes), {PURE_SEEN[0]} PURE POWER pages, {bq} BIQUADRATIC pages, {counts.get('letters', 0)} letter solves' "
           f"pages judged by value both ways, {counts.get('relations', 0)} inequalities BAD_ARG; the judge refused its nine planted faults and the letter judge its two\n"
           f"checks: {len(cases)} failed: {failed}")
     sys.exit(1 if failed or control else 0)

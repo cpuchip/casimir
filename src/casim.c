@@ -3139,7 +3139,8 @@ static const char *const RULE_NAME[] = {"SUM", "CONSTANT", "VARIABLE", "CONSTANT
                                         "ANSWER"};
 static const char *const RULE_EXT_NAME[] = {"POLYNOMIAL PART", "FACTOR", "FORM", "CLEARED", "COVER-UP", "COEFFICIENTS",
                                                "PARTIAL FRACTIONS", "SPLIT", "LOG DERIVATIVE", "COMPLETE THE SQUARE",
-                                               "ARCTANGENT", "SUBSTITUTION", "BY PARTS", "CYCLE", "PURE POWER"};
+                                               "ARCTANGENT", "SUBSTITUTION", "BY PARTS", "CYCLE", "PURE POWER",
+                                               "BIQUADRATIC"};
 
 const char *casim_rule_name(int rule)
 {
@@ -4201,6 +4202,7 @@ typedef struct {
     double re[3 * SOLVE_DEG], im[3 * SOLVE_DEG], cf[SOLVE_DEG + 1];  /* n roots, then centroids */
     int count;
     uint8_t var;                        /* CAS 050: the variable, for put_ineq (count's padding) */
+    uint8_t bqcx;                       /* CAS 051: a biquadratic's complex roots, counted without the bit */
     ifac fac[SOLVE_DEG];                /* each factor divides f: at most its degree of them */
     int nfac;
     ref g;                              /* CAS 050: f as cleared (an ipoly), for the check by points (nfac's padding) */
@@ -4430,7 +4432,9 @@ static __attribute__((noinline)) void factors(ctx *c, ipoly *f, solve_ws *s, int
 }
 
 /* A root: irr 0, rational p/q (q > 0); irr 1, (A + B√r)/D with r square-free > 1, D > 0, B != 0 (its sign the
-   root's); irr 2 (CAS 020), (A + B√r i)/D, r square-free >= 1, and v its real part. */
+   root's); irr 2 (CAS 020), (A + B√r i)/D, r square-free >= 1, and v its real part; BQ_C to BQ_I + BQ_NEST, CAS 051's
+   biquadratic roots (below put_solution). */
+enum { BQ_C = 4, BQ_SUM = 5, BQ_NEST = 6, BQ_I = 16 };
 typedef struct {
     uint8_t irr;
     int64_t p, q, A, B, r, D;
@@ -4536,12 +4540,23 @@ static inline __attribute__((always_inline)) bool quad_roots(iroot *rs, int *n, 
     return true;
 }
 
+static abn bq_val(const iroot *x);
 /* a complex root's |imaginary part|, |B|√r/D */
 static abn im_abs(const iroot *x)
 {
     abn B = abn_of(x->B < 0 ? -x->B : x->B), R = abn_of(x->r), D = abn_of(x->D), t;
+    if (x->irr > BQ_I) {
+        t = bq_val(x);
+        return abn_abs(&t);
+    }
     if (abn_sqrt(&t, &R) != ABN_OK || abn_mul(&t, &t, &B) != ABN_OK || abn_div(&t, &t, &D) != ABN_OK) t = abn_zero();
     return t;
+}
+
+/* not real: CAS 020's pairs and CAS 051's complex and imaginary roots */
+static inline bool is_cplx(const iroot *x)
+{
+    return x->irr == 2 || x->irr == BQ_C || x->irr > BQ_I;
 }
 
 /* Whether root a comes after b in the answer: the reals ascending, then the complex pairs, by real part, then by
@@ -4550,11 +4565,12 @@ static __attribute__((noinline)) bool root_after(const iroot *a, const iroot *b)
 {
     int k;
     abn x, y;
-    if ((a->irr == 2) != (b->irr == 2)) return a->irr == 2;
-    if ((k = abn_cmp(&a->v, &b->v)) != 0 || a->irr != 2) return k > 0;
+    bool ca = is_cplx(a), cb = is_cplx(b);
+    if (ca != cb) return ca;
+    if ((k = abn_cmp(&a->v, &b->v)) != 0 || !ca) return k > 0;
     x = im_abs(a), y = im_abs(b);
     if ((k = abn_cmp(&x, &y)) != 0) return k > 0;
-    return a->B > b->B;
+    return a->irr > BQ_I ? a->q > b->q : a->B > b->B;
 }
 
 static inline __attribute__((always_inline)) void put_root(out_t *w, const iroot *x)
@@ -4897,6 +4913,7 @@ static __attribute__((noinline)) void put_left_out(out_t *w, const solve_ws *s)
         const ifac *x = &s->fac[i];
         if (x->deg == 2 && x->b * x->b - 4 * x->a * x->c < 0) n += 2 * x->mult;    /* quad_roots' d < 0 */
     }
+    n += s->bqcx;
     if (!n) return;
     if (n >= 10) t[k++] = (char)('0' + n / 10 % 10);
     t[k++] = (char)('0' + n % 10);
@@ -5150,6 +5167,208 @@ static __attribute__((noinline)) void pp_pass(ctx *c, out_t *w, int var)
     else pp_fix(c, w, var);
 }
 
+/* ---- CAS 051: a X^4 + b X^2 + c left whole by factoring (work/051-biquadratics.md, abacus #21697) ----
+   Y = X^2 by the quadratic formula; each real Y gives ±√|Y|, real for Y > 0 and imaginary for Y < 0, written √s ± √t
+   where a×c is a square (s, t = (|b| ± 2√(ac))÷(4a)), else ±√Y with Y's own text (form B, ruling 1); a complex pair
+   of Y (d < 0) only where a×c is a square, as √s ± √|t| i. The kinds (iroot's irr): BQ_SUM (A√p + B√r)÷D; BQ_NEST
+   σ√((A + B√r)÷D), σ in p; BQ_C (A√p + B√r i)÷D; BQ_I + either, times i, q the imaginary part's sign. Integers
+   only, no tree: the arena is the equation's. Each root is read back in decimal128 before it is kept (§5). */
+static abn in_err(const iroot *x);
+
+/* square_free, gcd64 and put_root out of line: their inline copies stay where they were, and CAS 051's callers share these */
+static __attribute__((noinline)) void bq_sqf(int64_t d, int64_t *k, int64_t *r)
+{
+    square_free(d, k, r);
+}
+
+static __attribute__((noinline)) int64_t bq_gcd(int64_t a, int64_t b)
+{
+    return gcd64(a, b);
+}
+
+static __attribute__((noinline)) void bq_root(out_t *w, const iroot *x)
+{
+    put_root(w, x);
+}
+static abn bq_term(int64_t A, int64_t p)
+{
+    abn t = abn_of(p), a = abn_of(A);
+    if (p == 1) return a;
+    if (abn_sqrt(&t, &t) != ABN_OK) return abn_zero();
+    abn_mul(&t, &t, &a);
+    return t;
+}
+
+/* kinds 5 and 6's value (21 and 22's imaginary part), kind 4's real part */
+static __attribute__((noinline)) abn bq_val(const iroot *x)
+{
+    abn s, t, d = abn_of(x->D);
+    if ((x->irr & 15) == BQ_NEST) {
+        s = abn_of(x->A), t = bq_term(x->B, x->r), abn_add(&s, &s, &t), abn_div(&s, &s, &d);
+        if (abn_sqrt(&s, &s) != ABN_OK) return abn_zero();
+        return x->p < 0 ? abn_neg(&s) : s;
+    }
+    s = bq_term(x->A, x->p);
+    if ((x->irr & 15) == BQ_SUM) t = bq_term(x->B, x->r), abn_add(&s, &s, &t);
+    abn_div(&s, &s, &d);
+    return s;
+}
+
+/* a z^4 + b z^2 + c at z = re + im i, within 1E-24 of its terms' size (CAS 008 rule 6) */
+static bool bq_ok(const iroot *x, const int64_t *f)
+{
+    abn re = bq_val(x), im = abn_zero(), x2, y2, u, v, t, k, s, m, tol;
+    if (x->irr == BQ_C) im = bq_term(x->B, x->r), t = abn_of(x->D), abn_div(&im, &im, &t);
+    else if (x->irr > BQ_I) im = re, re = abn_zero();
+    abn_mul(&x2, &re, &re), abn_mul(&y2, &im, &im);
+    abn_sub(&u, &x2, &y2), abn_mul(&v, &re, &im), t = abn_of(2), abn_mul(&v, &v, &t);  /* z² = u + v i */
+    abn_add(&m, &x2, &y2);                                                            /* |z|² */
+    abn_mul(&x2, &u, &u), abn_mul(&y2, &v, &v), abn_sub(&s, &x2, &y2);
+    abn_mul(&t, &u, &v), k = abn_of(2), abn_mul(&t, &t, &k);                          /* z⁴ = s + t i */
+    k = abn_of(f[4]), abn_mul(&s, &s, &k), abn_mul(&t, &t, &k);
+    k = abn_of(f[2]), abn_mul(&x2, &u, &k), abn_add(&s, &s, &x2), abn_mul(&y2, &v, &k), abn_add(&t, &t, &y2);
+    k = abn_of(f[0]), abn_add(&s, &s, &k);
+    k = abn_of(f[2] < 0 ? -f[2] : f[2]), abn_mul(&x2, &m, &k), abn_mul(&m, &m, &m), k = abn_of(f[4]), abn_mul(&m, &m, &k);
+    abn_add(&m, &m, &x2), k = abn_of(f[0] < 0 ? -f[0] : f[0]), abn_add(&m, &m, &k);
+    tol = abn_from_int(10), abn_ipow(&tol, -24), abn_mul(&tol, &tol, &m);
+    s = abn_abs(&s), t = abn_abs(&t);
+    return abn_cmp(&s, &tol) <= 0 && abn_cmp(&t, &tol) <= 0;
+}
+
+/* A×SQRT(p), signed: lead prints no +; a coefficient 1 and a radicand 1 left out */
+static void bq_tput(out_t *w, int64_t A, int64_t p, bool lead)
+{
+    int64_t a = A < 0 ? -A : A;
+    if (A < 0) puts_(w, "-");
+    else if (!lead) puts_(w, "+");
+    if (p == 1) {
+        put_int(w, a);
+        return;
+    }
+    if (a != 1) put_int(w, a), puts_(w, TIMES);
+    puts_(w, "SQRT("), put_int(w, p), puts_(w, ")");
+}
+
+static __attribute__((noinline)) void bq_put(out_t *w, const iroot *x)
+{
+    bool im = x->irr > BQ_I, paren = x->D != 1 || im;
+    if ((x->irr & 15) == BQ_NEST) {
+        iroot y = *x;
+        y.irr = 1;
+        if (x->p < 0) puts_(w, "-");
+        puts_(w, "SQRT("), bq_root(w, &y), puts_(w, ")");
+        if (im) puts_(w, TIMES), puts_(w, "0i1");
+        return;
+    }
+    if (x->irr == BQ_C) paren = x->D != 1;
+    if (paren) puts_(w, "(");
+    bq_tput(w, x->A, x->p, true);
+    if (x->irr == BQ_C) {
+        int64_t b = x->B < 0 ? -x->B : x->B;
+        puts_(w, x->B < 0 ? "-" : "+");
+        if (b != 1) put_int(w, b), puts_(w, TIMES);
+        if (x->r != 1) puts_(w, "SQRT("), put_int(w, x->r), puts_(w, ")"), puts_(w, TIMES);
+        puts_(w, "0i1");
+    } else bq_tput(w, x->B, x->r, false);
+    if (paren) puts_(w, ")");
+    if (im) puts_(w, TIMES), puts_(w, "0i1");
+    if (x->D != 1) puts_(w, DIVIDE), put_int(w, x->D);
+}
+
+/* √(p÷q) = *k √*rho ÷ *den (p ≥ 0, q > 0) */
+static __attribute__((noinline)) void bq_sq(int64_t p, int64_t q, int64_t *k, int64_t *rho, int64_t *den)
+{
+    int64_t g = bq_gcd(p, q);
+    p /= g, q /= g;
+    bq_sqf(p * q, k, rho);
+    g = bq_gcd(*k, q), *k /= g, *den = q / g;
+}
+
+/* x into rs after its check, as a new entry (a repeated root reads back as a root: only the count sees it); false
+   where it doesn't check */
+static __attribute__((noinline)) bool bq_add(iroot *rs, int *nr, iroot x, const int64_t *f)
+{
+    int n = *nr;
+    x.v = x.irr > BQ_I ? abn_zero() : bq_val(&x);
+    if (!bq_ok(&x, f)) return false;
+    add_root(rs, nr, x);
+    return *nr == n + 1;
+}
+
+/* f = a X^4 + b X^2 + c (a > 0, b and c not 0): its roots into rs, true; the complex ones only under cx, else counted
+   in *ncx; false (rs as it was) where a root can't be written or doesn't check */
+static __attribute__((noinline)) bool bq_roots(iroot *rs, int *nr, const ipoly *f, bool cx, int *ncx)
+{
+    int64_t a = f->a[4], b = f->a[2], cc = f->a[0], d = b * b - 4 * a * cc, k, r, m = -1, k1, r1, d1, k2, r2, d2, D;
+    int n0 = *nr;
+    if (a <= 0 || !b || !cc || !d) return false;
+    if (a * cc > 0) m = lq_iroot(a * cc, 2);                     /* -1: not a square */
+    bq_sqf(d < 0 ? -d : d, &k, &r);
+    if (d < 0) {                                                  /* Y a complex pair: √s ± √|t| i, s, |t| > 0 */
+        if (!cx) return *ncx += 4, true;
+        if (m < 0) return false;
+        bq_sq(-b + 2 * m, 4 * a, &k1, &r1, &d1), bq_sq(b + 2 * m, 4 * a, &k2, &r2, &d2);
+        D = d1 / bq_gcd(d1, d2) * d2;
+        for (int i = 0; i < 4; i++) {
+            iroot x = {BQ_C, r1, 1, (i < 2 ? -k1 : k1) * (D / d1), (i & 1 ? k2 : -k2) * (D / d2), r2, D, 1, {{0}}};
+            if (!bq_add(rs, nr, x, f->a)) goto no;
+        }
+        return true;
+    }
+    for (int s = -1; s <= 1; s += 2) {                            /* Y = (-b + s k√r)÷(2a) */
+        int64_t A = -b, B = s * k, g = bq_gcd(bq_gcd(A < 0 ? -A : A, k), 2 * a), e;
+        iroot x = {BQ_NEST, 1, 1, 0, 0, r, 2 * a / g, 1, {{0}}};
+        A /= g, B /= g;
+        if ((A >= 0) == (B >= 0)) e = A > 0 ? 1 : -1;
+        else e = (A * A > B * B * r) == (A > 0) ? 1 : -1;
+        if (e < 0 && !cx) {
+            *ncx += 2;
+            continue;
+        }
+        x.A = e * A, x.B = e * B;
+        if (m >= 0) {                                             /* √|Y| = √s + s e √t, s > t > 0 */
+            bq_sq(e * -b + 2 * m, 4 * a, &k1, &r1, &d1), bq_sq(e * -b - 2 * m, 4 * a, &k2, &r2, &d2);
+            if (r1 == r2) goto no;
+            D = d1 / bq_gcd(d1, d2) * d2, k1 *= D / d1, k2 *= s * e * (D / d2);
+            if (r1 > r2) x.A = k2, x.p = r2, x.B = k1, x.r = r1;
+            else x.A = k1, x.p = r1, x.B = k2, x.r = r2;
+            g = bq_gcd(bq_gcd(k1 < 0 ? -k1 : k1, k2 < 0 ? -k2 : k2), D);
+            x.irr = BQ_SUM, x.A /= g, x.B /= g, x.D = D / g;
+        }
+        if (e < 0) x.irr += BQ_I;
+        for (int i = -1; i <= 1; i += 2) {
+            iroot y = x;
+            y.q = i;
+            if ((y.irr & 15) == BQ_SUM) y.A *= i, y.B *= i;     /* the sum negated */
+            else y.p = i;
+            if (!bq_add(rs, nr, y, f->a)) goto no;
+        }
+    }
+    return true;
+no:
+    *nr = n0;
+    return false;
+}
+
+/* ruling 3: beside a CAS 051 root, another factor's root is in its place past 8 times the two bounds (CAS 050's
+   test), its real part and then its |imaginary part|; false (UNDECIDED) where a step isn't decided. Two of CAS 051's
+   are one biquadratic's, in order by construction (§4); two of the others are as 1.16.0 orders them */
+static __attribute__((noinline)) bool bq_sorted(const iroot *rs, int nr)
+{
+    for (int i = 1; i < nr; i++) {
+        const iroot *a = &rs[i - 1], *b = &rs[i];
+        abn d, e, f, k = abn_of(8);
+        if ((a->irr >= BQ_C) == (b->irr >= BQ_C) || is_cplx(a) != is_cplx(b)) continue;
+        e = in_err(a), f = in_err(b), abn_add(&e, &e, &f), abn_mul(&e, &e, &k);
+        abn_sub(&d, &a->v, &b->v), d = abn_abs(&d);
+        if (abn_cmp(&d, &e) > 0) continue;
+        if (!is_cplx(a)) return false;
+        d = im_abs(a), f = im_abs(b), abn_sub(&d, &d, &f), d = abn_abs(&d);
+        if (abn_cmp(&d, &e) <= 0) return false;
+    }
+    return true;
+}
+
 /* The answer's text (abacus #4841): its status first, then each root once, ascending, "; " between. */
 static void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s);
 
@@ -5177,12 +5396,21 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
         puts_(w, "NO SOLUTION");
         return;
     }
+    {
+        int terms = 0;                                  /* x^n + c, c ≠ 0, as typed: CAS 041's and 043's */
+        for (int i = 0; i <= f->n; i++) terms += f->a[i] != 0;
+        s->bqcx = terms > 2 || f->a[0] == 0;            /* CAS 051 may read f's leftover (the count's byte, for now) */
+    }
     while (f->n >= 1 && f->a[0] == 0) {                 /* the root 0, and its multiplicity */
         memmove(f->a, f->a + 1, (size_t)f->n * sizeof f->a[0]);
         f->n--, zero++;
     }
     s->nfac = 0;
     factors(c, f, s, dq);
+    if (s->bqcx && (s->bqcx = 0, f->n == 4) && !f->a[1] && !f->a[3]) {
+        int ncx = 0;
+        if (bq_roots(rs, &nr, f, (c->nm & NM_CX) && REL(c) < 4, &ncx)) f->n = 0, s->bqcx = (uint8_t)ncx;
+    }
     if (zero) rational_root(rs, &nr, 0, 1, zero);
     for (int i = 0; i < s->nfac; i++) {
         const ifac *x = &s->fac[i];
@@ -5200,13 +5428,18 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
         while (j > 0 && root_after(&rs[j - 1], &t)) rs[j] = rs[j - 1], j--;
         rs[j] = t;
     }
+    if (!bq_sorted(rs, nr)) {
+        c->st = CASIM_UNDECIDED;
+        return;
+    }
     if (f->n >= 3) {
         puts_(w, "PARTIAL, DEGREE "), put_int(w, f->n), puts_(w, " LEFT");
     } else puts_(w, nr ? "SOLVED" : "NO REAL ROOTS");
     bool note = (nr || f->n >= 3) && !(c->nm & NM_CX);   /* CAS 028: NO REAL ROOTS says it already */
     for (int i = 0; i < nr; i++) {
         puts_(w, i ? "; " : ": "), puts_(w, name), puts_(w, "=");
-        put_root(w, &rs[i]);
+        if (rs[i].irr >= BQ_C) bq_put(w, &rs[i]);
+        else put_root(w, &rs[i]);
     }
     if (note) put_left_out(w, s);
 }
@@ -5238,10 +5471,13 @@ static __attribute__((noinline)) abn in_u(int k)
     return r;
 }
 
+static abn bq_err(const iroot *x);
+
 /* a root's value's error bound, its four roundings with room: 4u(|A| + 2|B|√r)/D, or 4u|p|/q */
 static __attribute__((noinline)) abn in_err(const iroot *x)
 {
     abn a, b, t, u = in_u(4);
+    if (x->irr >= BQ_C) return bq_err(x);
     if (x->irr == 0) a = abn_of(x->p < 0 ? -x->p : x->p), b = abn_of(x->q);
     else {
         t = abn_of(x->r);
@@ -5250,6 +5486,23 @@ static __attribute__((noinline)) abn in_err(const iroot *x)
         a = abn_of(x->A < 0 ? -x->A : x->A), abn_add(&a, &a, &t), b = abn_of(x->D);
     }
     abn_div(&a, &a, &b), abn_mul(&a, &a, &u);
+    return a;
+}
+
+/* CAS 051's bounds (§4): a nested root √W, W's bound over 2√W and 16u(√W + 1); a sum, 8u(|A|√p + |B|√r)÷D; a
+   complex one, the same of its real part (its imaginary part's is no larger) */
+static __attribute__((noinline)) abn bq_err(const iroot *x)
+{
+    abn a, b, t;
+    if ((x->irr & 15) == BQ_NEST) {
+        iroot y = *x;
+        y.irr = 1, a = in_err(&y), b = bq_val(x), b = abn_abs(&b), t = abn_of(2), abn_mul(&t, &t, &b);
+        if (abn_div(&a, &a, &t) != ABN_OK) return abn_of(1);
+        t = abn_of(1), abn_add(&b, &b, &t), t = in_u(16), abn_mul(&b, &b, &t), abn_add(&a, &a, &b);
+        return a;
+    }
+    a = bq_term(x->A < 0 ? -x->A : x->A, x->p), b = bq_term(x->B < 0 ? -x->B : x->B, x->r), abn_add(&a, &a, &b);
+    b = abn_of(x->D), abn_div(&a, &a, &b), t = in_u(8), abn_mul(&a, &a, &t);
     return a;
 }
 
@@ -5299,6 +5552,7 @@ static __attribute__((noinline)) int in_sign(const ipoly *f, const abn *t)
 static __attribute__((noinline)) void in_put(ctx *c, out_t *w, ineq_ws *W, int i)
 {
     if (W->r[i].irr == 3) print(c, w, W->x[i]);
+    else if (W->r[i].irr >= BQ_C) bq_put(w, &W->r[i]);
     else {
         iroot x = W->r[i];
         x.mult = 1;
@@ -5496,6 +5750,7 @@ typedef struct {
     iroot r[2];
     char t[SLOT];
     bool pure;                          /* CAS 041: no root 0, so x^n = c may have its page (CAS 043: bit or not) */
+    bool cx;                            /* CAS 051: the complex bit, for the BIQUADRATIC page */
 } sswork;
 
 /* whether this step is page k (counted either way); out starts afresh for it, but for the answer, already there */
@@ -5707,6 +5962,34 @@ static int64_t ss_kpart(int64_t x, long n, long *k)
    root or two, as solve prints them, where factoring didn't reach them (c's numerator and denominator each a
    power's root, k ≥ 3 for one of them); or, where it did, NO OTHER REAL ROOT. Integers only: no tree is built here,
    so ss_walk's frame is as it was */
+/* CAS 051's page (§7): what factoring left, a x^4 + b x^2 + c = 0, and x^2's two values as solve prints a
+   quadratic's roots, or NO REAL ROOTS for x^2 complex without the bit; no page where the answer stays PARTIAL (the
+   bit, d < 0 and a×c not a square). Integers only, as the PURE POWER page */
+static __attribute__((noinline)) void ss_bq(out_t *w, sstep_t *S, int var, const sswork *W)
+{
+    char name[2] = {(char)('A' + var), '\0'};
+    const ipoly *u = &W->cur;
+    int64_t a = u->a[4], b = u->a[2], cc = u->a[0], d = b * b - 4 * a * cc, k, r, g;
+    int terms = 0;
+    if (u->n != 4 || u->a[1] || u->a[3] || !b || !cc || !d || a <= 0) return;
+    for (int i = 0; W->pure && i <= W->g.n; i++) terms += W->g.a[i] != 0;
+    if (terms == 2) return;                             /* x^n = c as typed: CAS 041's page (§1) */
+    if (d < 0 && W->cx && lq_iroot(a * cc, 2) < 0) return;
+    if (!ss_hit(S, w, 0, CASIM_STEP_RESULT, CASIM_RULE_BIQUADRATIC)) return;
+    ss_ipoly(w, u, var, false), puts_(w, "=0: ");
+    if (d < 0 && !W->cx) {
+        puts_(w, "NO REAL ROOTS");
+        return;
+    }
+    bq_sqf(d < 0 ? -d : d, &k, &r);
+    g = bq_gcd(bq_gcd(b < 0 ? -b : b, k), 2 * a);
+    for (int s = -1; s <= 1; s += 2) {
+        iroot y = {d < 0 ? 2 : 1, 0, 1, -b / g, s * (k / g), r, 2 * a / g, 1, {{0}}};
+        if (s > 0) puts_(w, "; ");
+        puts_(w, name), puts_(w, "^2="), bq_root(w, &y);
+    }
+}
+
 static __attribute__((noinline)) void ss_answer(out_t *w, sstep_t *S, int var, const sswork *W)
 {
     char name[2] = {(char)('A' + var), '\0'};
@@ -5779,6 +6062,7 @@ static __attribute__((noinline)) void ss_walk(ctx *c, out_t *w, sstep_t *S, int 
         while (W->g.n >= 1 && W->g.a[0] == 0)
             memmove(W->g.a, W->g.a + 1, (size_t)W->g.n * sizeof W->g.a[0]), W->g.n--, zero++;
         W->pure = !zero;                        /* CAS 043: under the bit too (abacus #17279) */
+        W->cx = (c->nm & NM_CX) != 0;
         if (zero && W->g.n >= 1 && ss_hit(S, w, 0, CASIM_STEP_RESULT, CASIM_RULE_COMMON_FACTOR))
             ss_product(w, var, zero, W->fs, 0, &W->g, nf == 0);
         memcpy(W->fs, s->fac, (size_t)nf * sizeof W->fs[0]);
@@ -5837,6 +6121,7 @@ static __attribute__((noinline)) void ss_walk(ctx *c, out_t *w, sstep_t *S, int 
         if (W->cur.n >= 3 && ss_hit(S, w, 1, CASIM_STEP_RESULT, CASIM_RULE_LEFT))
             ss_left(w, &W->cur, var, false), puts_(w, "=0: DEGREE "), put_int(w, W->cur.n), puts_(w, " LEFT");
     }
+    ss_bq(w, S, var, W);                                /* CAS 051's page, or */
     ss_answer(w, S, var, W);                            /* CAS 041: x^n = c's page, then ANSWER */
 }
 

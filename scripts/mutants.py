@@ -1023,11 +1023,10 @@ MUTANTS = {
                             "    g = d < 0 ? 1 : gcd64(gcd64(b, k), 2 * a);\n    for (int s = -1; s <= 1; s += 2) {")],
     "cx-r-not-square-free": [("src/casim.c", "    square_free(d < 0 ? -d : d, &k, &r);",
                               "    if (d < 0) k = 1, r = -d;\n    else square_free(d, &k, &r);")],
-    "cx-pairs-by-im-descending": [("src/casim.c", "    if ((k = abn_cmp(&x, &y)) != 0) return k > 0;\n    return a->B > b->B;",
-                                   "    if ((k = abn_cmp(&x, &y)) != 0) return k < 0;\n    return a->B > b->B;")],
-    "cx-negative-last": [("src/casim.c", "    return a->B > b->B;\n}", "    return a->B < b->B;\n}")],
-    "cx-pairs-before-reals": [("src/casim.c", "    if ((a->irr == 2) != (b->irr == 2)) return a->irr == 2;",
-                               "    if ((a->irr == 2) != (b->irr == 2)) return b->irr == 2;")],
+    "cx-pairs-by-im-descending": [("src/casim.c", "    if ((k = abn_cmp(&x, &y)) != 0) return k > 0;\n    return a->irr > BQ_I",
+                                   "    if ((k = abn_cmp(&x, &y)) != 0) return k < 0;\n    return a->irr > BQ_I")],
+    "cx-negative-last": [("src/casim.c", "a->q > b->q : a->B > b->B;\n}", "a->q > b->q : a->B < b->B;\n}")],   # CAS 051 re-anchored
+    "cx-pairs-before-reals": [("src/casim.c", "    if (ca != cb) return ca;", "    if (ca != cb) return cb;")],
     "cx-steps-ignore-bit": [("src/casim.c", "    if (solve_flags(rq->model, rq->angle) & SF_CX) c.nm |= NM_CX;     /* the walk's quadratics as solve's */",
                              "    (void)0;")],
     # the core's own literal AiB for r = 1 (abacus #9364): a leading minus negates the whole literal, so -1+2i reads -1-2i
@@ -1707,7 +1706,7 @@ MUTANTS = {
     "in050-order-no-bound": [("src/casim.c", "    k = abn_abs(&d);\n    if (abn_cmp(&k, &e) <= 0) return 0;\n    return abn_is_negative(&d) ? -1 : 1;", "    return abn_is_negative(&d) ? -1 : 1;")],
     "in050-check-off": [("src/casim.c", "        if (in_sign(g, &t) != W->sg[i]) {", "        if (0 && in_sign(g, &t) != W->sg[i]) {")],
     "in050-partial-set": [("src/casim.c", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT\");\n            return;\n", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT: \");\n")],
-    "in050-complex-read": [("src/casim.c", "(c->nm & NM_CX) && REL(c) < 4", "(c->nm & NM_CX)")],
+    "in050-complex-read": [("src/casim.c", "x->mult, (c->nm & NM_CX) && REL(c) < 4)", "x->mult, (c->nm & NM_CX))")],
     "in050-other-ops": [("src/casim.c", "        else if (REL(c) && !eq && !any_opener(&p)", "        else if (!c->no_eq && !eq && !any_opener(&p)")],
     "in050-letters": [("src/casim.c", "c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)", "c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)")],
     "in050-typed-le-strict": [("src/casim.c", "(oplen == 1 ? 0 : REL_EQ)", "(oplen == 3 ? REL_EQ : 0)")],   # abacus #21377
@@ -1721,6 +1720,24 @@ MUTANTS = {
     "cas048-apart-typed": [("src/casim.c", '    if (m > 0) return 0;\n', '    if (m > 0 || 1) return 0;\n')],
     "cas048-q-typed-only": [("src/casim.c", '    in = rad_small(qq, n);\n', '    in = rad_small(v->q, n);\n')],
     "cas048-p-typed-only": [("src/casim.c", '        in = rad_small(pp, n);\n', '        in = false;\n')],
+    # CAS 051 (work/051-biquadratics.md §12, abacus #21697): the denest test, the printed text, the read-back, the rules
+    "bq051-denest-nonsquare": [("src/casim.c", "    if (a * cc > 0) m = lq_iroot(a * cc, 2);",
+                                "    if (a * cc > 0) m = (int64_t)__builtin_sqrt((double)(a * cc));")],
+    "bq051-print-b-sign": [("src/casim.c", "    } else bq_tput(w, x->B, x->r, false);", "    } else bq_tput(w, -x->B, x->r, false);")],
+    "bq051-print-div-dropped": [("src/casim.c", "    if (im) puts_(w, TIMES), puts_(w, \"0i1\");\n    if (x->D != 1) puts_(w, DIVIDE), put_int(w, x->D);",
+                                 "    if (im) puts_(w, TIMES), puts_(w, \"0i1\");")],
+    "bq051-readback-off-t-wrong": [("src/casim.c", "    if (!bq_ok(&x, f)) return false;\n", "    if (0 && !bq_ok(&x, f)) return false;\n"),
+                                   ("src/casim.c", "bq_sq(e * -b - 2 * m, 4 * a, &k2, &r2, &d2)", "bq_sq(e * -b - 2 * m + 4 * a, 4 * a, &k2, &r2, &d2)")],
+    "bq051-pure-power-off": [("src/casim.c", "        s->bqcx = terms > 2 || f->a[0] == 0;", "        s->bqcx = 1;")],
+    "bq051-count-dropped": [("src/casim.c", "    n += s->bqcx;\n", "")],
+    "bq051-imaginary-order": [("src/casim.c", "    return a->irr > BQ_I ? a->q > b->q :", "    return a->irr > BQ_I ? a->q < b->q :")],
+    "bq051-y-sign": [("src/casim.c", "        else e = (A * A > B * B * r) == (A > 0) ? 1 : -1;", "        else e = (A * A > B * B * r) == (A > 0) ? -1 : 1;")],
+    "bq051-guard-off-one-sign": [("src/casim.c", "    return *nr == n + 1;\n", "    return (void)n, true;\n"),
+                                 ("src/casim.c", "(i & 1 ? k2 : -k2)", "k2")],
+    "bq051-complex-read": [("src/casim.c", "bq_roots(rs, &nr, f, (c->nm & NM_CX) && REL(c) < 4, &ncx)", "bq_roots(rs, &nr, f, (c->nm & NM_CX), &ncx)")],
+    "bq051-relation-sign": [("src/casim.c", "    else if (W->r[i].irr >= BQ_C) bq_put(w, &W->r[i]);",
+                             "    else if (W->r[i].irr >= BQ_C) { iroot y_ = W->r[i]; y_.p = y_.p < 0 ? -y_.p : y_.p; bq_put(w, &y_); }")],
+    "bq051-steps-partial-page": [("src/casim.c", "    if (d < 0 && W->cx && lq_iroot(a * cc, 2) < 0) return;\n", "")],
 }
 
 

@@ -188,6 +188,19 @@ form, ρ×(COS(θ)±SIN(θ)×0i1). Each root is read back before it prints, its 
 1E-24. Where every root doesn't fit the line, it prints the line without the bit, every real root and the complex
 count. A line the bit already printed whole keeps it, and steps' PURE POWER page has the answer's roots.
 
+**Biquadratics** (CAS 051, work/051-biquadratics.md): where factoring leaves a×X^4+b×X^2+c whole (a, b, c and
+b²−4×a×c not 0), and the polynomial as typed isn't a pure power (above), its roots come from X^2 = Y, Y by the formula,
+written as solve writes a quadratic's roots. A real Y > 0 gives ±SQRT(Y): X^4-4×X^2+2 is `X=-SQRT(2+SQRT(2));
+X=-SQRT(2-SQRT(2)); X=SQRT(2-SQRT(2)); X=SQRT(2+SQRT(2))`. Where a×c is a square, the root sign comes out (√Y = √s ± √t,
+s and t rational): X^4-10×X^2+1 is `X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)`. A
+Y < 0 gives two imaginary roots and a complex pair of Y four complex ones, printed with the bit and counted without it
+(X^4-2×X^2-1 is `SOLVED, 2 CPLX: X=-SQRT(1+SQRT(2)); X=SQRT(1+SQRT(2))`); a complex Y's roots print only where a×c is
+a square (with the bit, X^4-X^2+1 is `X=(-SQRT(3)-0i1)÷2; X=(-SQRT(3)+0i1)÷2; X=(SQRT(3)-0i1)÷2; X=(SQRT(3)+0i1)÷2`),
+and otherwise the line with the bit stays `PARTIAL, DEGREE 4 LEFT`. Each root is read back before it prints, a×z^4+b×z^2+c
+against 0 within 1E-24 of its terms, and the roots take their places among the other factors' in the order above, one
+beside another factor's past 8 times their error bounds, else UNDECIDED. A relation reads them too, and steps gives a
+BIQUADRATIC page, X^2's two values, before ANSWER.
+
 **Letters as coefficients** (CAS 038): an equation linear in var whose coefficients hold another letter or π, as
 typed, is solved for var. L−R is read as a×var+b, a and b free of var, and var=−b÷a prints as canon prints it once
 putting it back into L−R gives 0: V=I×R for R is `R=V÷I; I≠0`. Its rows are where the answer holds, as a sum's are:
@@ -256,6 +269,12 @@ with neither a letter nor π, SQRT(2) or SIN(1)), NO_ROOM (degree past 12, or a 
 | `casim --complex solve "X^4=-16" X RAD` | `SOLVED: X=SQRT(2)-SQRT(2)×0i1; X=SQRT(2)+SQRT(2)×0i1; X=-SQRT(2)-SQRT(2)×0i1; X=-SQRT(2)+SQRT(2)×0i1` |
 | `casim --complex solve "X^5=32" X RAD` | `SOLVED: X=2; X=2×(COS(2×π÷5)-SIN(2×π÷5)×0i1); X=2×(COS(2×π÷5)+SIN(2×π÷5)×0i1); X=2×(COS(4×π÷5)-SIN(4×π÷5)×0i1); X=2×(COS(4×π÷5)+SIN(4×π÷5)×0i1)` |
 | `casim --complex solve "X^9=64" X RAD` | `SOLVED, 8 CPLX: X=4^(1÷3)` |
+| `casim solve "X^4-10×X^2+1" X RAD` | `SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)` |
+| `casim solve "X^4-4×X^2+2" X RAD` | `SOLVED: X=-SQRT(2+SQRT(2)); X=-SQRT(2-SQRT(2)); X=SQRT(2-SQRT(2)); X=SQRT(2+SQRT(2))` |
+| `casim solve "X^4-4×X^2+1" X RAD` | `SOLVED: X=(-SQRT(2)-SQRT(6))÷2; X=(SQRT(2)-SQRT(6))÷2; X=(-SQRT(2)+SQRT(6))÷2; X=(SQRT(2)+SQRT(6))÷2` |
+| `casim solve "X^4-2×X^2-1" X RAD` | `SOLVED, 2 CPLX: X=-SQRT(1+SQRT(2)); X=SQRT(1+SQRT(2))` |
+| `casim --complex solve "X^4-X^2+1" X RAD` | `SOLVED: X=(-SQRT(3)-0i1)÷2; X=(-SQRT(3)+0i1)÷2; X=(SQRT(3)-0i1)÷2; X=(SQRT(3)+0i1)÷2` |
+| `casim --complex solve "X^4+X^2+2" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim solve "SIN(X)=0.5" X RAD` | `NOT_POLYNOMIAL` |
 | `casim solve "V=I×R" R RAD` | `SOLVED: R=V÷I; I≠0` |
 | `casim solve "(A^2-1)×X=A+1" X RAD` | `SOLVED: X=(A+1)÷(A^2-1); A≠-1; A≠1` |
@@ -278,6 +297,7 @@ with neither a letter nor π, SQRT(2) or SIN(1)), NO_ROOM (degree past 12, or a 
 | `casim solve "X^2-3×X+2≥0" X RAD` | `SOLVED: X≤1; X≥2` |
 | `casim solve "-X^2+4>0" X RAD` | `SOLVED: -2<X<2` |
 | `casim solve "X^2×(X-2)×(X-3)≤0" X RAD` | `SOLVED: X=0; 2≤X≤3` |
+| `casim solve "X^4-10×X^2+1<0" X RAD` | `SOLVED: -SQRT(2)-SQRT(3)<X<SQRT(2)-SQRT(3); -SQRT(2)+SQRT(3)<X<SQRT(2)+SQRT(3)` |
 | `casim solve "(X-1)^2>0" X RAD` | `SOLVED: X<1; X>1` |
 | `casim solve "(X^2-2)×(X^2-3)<0" X RAD` | `SOLVED: -SQRT(3)<X<-SQRT(2); SQRT(2)<X<SQRT(3)` |
 | `casim solve "X^3<2" X RAD` | `SOLVED: X<2^(1÷3)` |
@@ -550,6 +570,8 @@ them, in descending powers. The steps are:
 - PURE POWER (CAS 041), for x^n = c where a factor of degree 3 or more is left: x^n = c, then its real roots as the
   answer prints them, NO OTHER REAL ROOT where the pages above found them all, or NO REAL ROOTS for an even n and
   c < 0;
+- BIQUADRATIC (CAS 051), for a×X^4+b×X^2+c left whole: it, then X^2's two values as solve prints a quadratic's roots,
+  the smaller first, or NO REAL ROOTS where they are complex and the bit is off; no page where the answer stays PARTIAL;
 - ANSWER is solve's own answer.
 
 An equation solve answers with letters as coefficients (CAS 038) pages the same way (CAS 039): BOTH SIDES (or

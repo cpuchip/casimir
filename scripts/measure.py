@@ -624,6 +624,16 @@ def all_cases():
               "(X^2-2)×(X^2-3)<0", "X^3<2", "X^4>2", "X^3+X+1>0", "X^2+1<0", "X^2+1>0", "0≤0", "X<=2",
               "(X^2-4×X+1)×(X^2-2)>0"]:
         rows.append(("in " + t, t, "X", "RAD", "solve", None, "35"))
+    # CAS 051 (work/051-biquadratics.md): a×X^4+b×X^2+c left whole, nested, denested, complex under the bit, beside
+    # other factors' roots (the order bound), as a relation, and the near-limit coefficients
+    for name, expr, ang in [("bq nested", "X^4-4×X^2+2", "RAD"), ("bq denested", "X^4-10×X^2+1", "RAD"),
+                            ("bq ÷D", "29×X^4-77×X^2+43", "RAD"), ("bq Y<0", "X^4-2×X^2-1", "RAD+C"),
+                            ("bq complex Y", "X^4-X^2+1", "RAD+C"), ("bq partial", "X^4+X^2+2", "RAD+C"),
+                            ("bq product", "(X-1)×(X^2-3)×(X^4-10×X^2+1)", "RAD"),
+                            ("bq X^8+X^2", "X^8+X^2", "RAD+C"), ("bq big", "9973×X^4-99991×X^2+997", "RAD"),
+                            ("bq too long", "9999991×X^4-9999973×X^2+1", "RAD"),
+                            ("bq relation", "X^4-4×X^2+2>0", "RAD")]:
+        rows.append((name, expr, "X", ang, "solve", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

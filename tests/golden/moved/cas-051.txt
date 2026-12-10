@@ -1,0 +1,20 @@
+# The golden lines CAS 051 (biquadratics: work/051-biquadratics.md) moved. Each line's inputs, then its status and
+# answer before (902959f, 1.16.0's tree with CAS 051's blueprint) and after. Putting every before back gives 902959f's
+# files byte for byte (their sha256 below). The one input is solve X^4-10×X^2+1, which factoring leaves whole: PARTIAL,
+# DEGREE 4 LEFT before, its four roots after. The corpus: 2 lines (at 65,536 B, and at 8,800 B with the 192 B cap);
+# →DEC's 2 below: the same.
+# 902959f corpus.txt sha256 4713ad1626540a8718df1a8eacfc8c5c564777ef321457d564c66b547c459b79
+# 902959f decimal.txt sha256 364bf2c754a94dd40059228c5bcb2e3eee3ebdcfbbd467e72449b6409e040f0a
+solve	35	23	1	35	65536	65536	X^4-10×X^2+1	\N	\N
+  before	OK	PARTIAL, DEGREE 4 LEFT
+  after	OK	SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)
+solve	35	23	1	35	8800	192	X^4-10×X^2+1	\N	\N
+  before	OK	PARTIAL, DEGREE 4 LEFT
+  after	OK	SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)
+# Under →DEC (tests/golden/decimal.txt): 2 lines
+solve	35	23	1	35	65536	65536	X^4-10×X^2+1	\N	\N
+  before	OK	PARTIAL, DEGREE 4 LEFT
+  after	OK	SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)
+solve	35	23	1	35	8800	192	X^4-10×X^2+1	\N	\N
+  before	OK	PARTIAL, DEGREE 4 LEFT
+  after	OK	SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)

@@ -62,6 +62,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/doc-examples.py
 	scripts/radical-idem.py
 	scripts/ineq-values.py
+	scripts/bq-values.py
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors

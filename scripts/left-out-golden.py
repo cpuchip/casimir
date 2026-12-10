@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOLDEN = os.path.join(ROOT, "tests", "golden")
 MOVED = os.path.join(GOLDEN, "moved", "cas-028.txt")
 CLI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "casim")
-LATER = [os.path.join(GOLDEN, "moved", "cas-048.txt"), os.path.join(GOLDEN, "moved", "cas-042.txt"), os.path.join(GOLDEN, "moved", "cas-041.txt"),   # latest first: a line two units moved goes back in turn
+LATER = [os.path.join(GOLDEN, "moved", "cas-051.txt"), os.path.join(GOLDEN, "moved", "cas-048.txt"), os.path.join(GOLDEN, "moved", "cas-042.txt"), os.path.join(GOLDEN, "moved", "cas-041.txt"),   # latest first: a line two units moved goes back in turn
          os.path.join(GOLDEN, "moved", "cas-032.txt"), os.path.join(GOLDEN, "moved", "cas-035.txt"),
          os.path.join(GOLDEN, "moved", "cas-036.txt")]
 BASE = "c96b328"
@@ -88,6 +88,10 @@ def before(name, mv, keep=None):
     # boundary and CAS 043's tests, and not here
     (c41, d41), _ = moved(os.path.join(GOLDEN, "moved", "cas-041.txt"))
     pure = set(c41 if name == "corpus.txt" else d41)
+    # CAS 051: the lines it moved are PARTIAL at their before, and the bit now solves them whole, which isn't CAS 028's
+    # note; cas-051.txt and CAS 051's tests judge them
+    (c51, d51), _ = moved(os.path.join(GOLDEN, "moved", "cas-051.txt"))
+    bq = set(c51 if name == "corpus.txt" else d51)
     for ln in open(os.path.join(GOLDEN, name), encoding="utf-8").read().split("\n"):
         f = ln.split("\t")
         key = "\t".join(f[:10])
@@ -108,7 +112,7 @@ def before(name, mv, keep=None):
             if key != keep:
                 f = f[:10] + b[:2]
         elif keep is None and ln and not ln.startswith("#") and f[0] == "solve" and f[10] == "OK" and \
-                f[11].startswith(("SOLVED", "PARTIAL")) and key not in pure:
+                f[11].startswith(("SOLVED", "PARTIAL")) and key not in pure and key not in bq:
             on = with_bit(f)
             n = on and count(on) - count(f[11])
             if n and len(noted(f[11], n).encode("utf-8")) <= 191:

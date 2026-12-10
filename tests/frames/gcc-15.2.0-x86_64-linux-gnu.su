@@ -12,6 +12,18 @@ as_power	96
 below	8
 binom.part.0	24
 blocks	80
+bq_add	384
+bq_err	176
+bq_gcd	8
+bq_put	176
+bq_root	80
+bq_roots.constprop	480
+bq_sorted	144
+bq_sq	32
+bq_sqf	48
+bq_term	80
+bq_tput	80
+bq_val	96
 by_factor	80
 by_mono	64
 cancel_	64
@@ -449,6 +461,7 @@ sort	112
 split	480
 split_impure	96
 ss_answer	176
+ss_bq	208
 ss_cxpage	32
 ss_ipoly	272
 ss_kroot	80

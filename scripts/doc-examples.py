@@ -30,7 +30,7 @@ DOCS = [os.path.join(ROOT, "docs", "language.md"), os.path.join(ROOT, "work", "0
         os.path.join(ROOT, "work", "040-examples.txt"), os.path.join(ROOT, "work", "041-examples.txt"),
         os.path.join(ROOT, "work", "042-examples.txt"), os.path.join(ROOT, "work", "043-examples.txt"),
         os.path.join(ROOT, "work", "044-examples.txt"), os.path.join(ROOT, "work", "048-examples.txt"),
-        os.path.join(ROOT, "work", "050-examples.txt")]
+        os.path.join(ROOT, "work", "050-examples.txt"), os.path.join(ROOT, "work", "051-examples.txt")]
 CLI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "casim")   # or CAS 022's check build
 OFF = os.path.join(ROOT, "build", "casim-ser0")
 MOVED = os.path.join(ROOT, "tests", "golden", "moved", "cas-021-examples.txt")

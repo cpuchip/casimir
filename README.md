@@ -148,11 +148,16 @@ gzipped), most of it the decimal library's tables.
   - inequalities judged against seeded products of known factors: every endpoint a true root at 60 digits and
     membership right at every root and inside every interval and ray (scripts/ineq-values.py); the order's bound and
     the check by points reached by construction and by spoiling the walk (tests/incheck_check.c).
+  - biquadratics judged by the text they print, not the value they computed: each root's text read back at 60 digits
+    against the formula's roots, in order, counted, real and with the complex bit, and as relations
+    (scripts/bq-values.py), and the same through the core with seeded draws (tests/bq_test.c); both refuse a root
+    printed with one sign turned or one ÷D dropped.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 693 deliberate faults, each of which the tests must
-  catch, but eight named. At CAS 050's accepted tree (4cace99) `make test` caught its 12 new, and ls038-off,
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 705 deliberate faults, each of which the tests must
+  catch, but eight named. At CAS 051's build `make test` caught its 12 new and the five it re-anchored
+  (work/051-biquadratics.md). At CAS 050's accepted tree (4cace99) `make test` caught its 12 new, and ls038-off,
   re-anchored; at 1414e32 abacus's in050-typed-le-strict (work/050-inequalities.md). At 1.16.0's tree (aaab7a1)
   `make test` caught 685 of 693 (work/v1.16.0-mutants.txt): the eight are 1.15.0's, and searched again there each
   moves exactly the lines it moved at 1.15.0's tree. At CAS 048's accepted tree (2cd9069) `make test` caught its 14 new, the five for its bound in
