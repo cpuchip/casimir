@@ -1,0 +1,52 @@
+# The mutant count at the v1.17.0 tag: 700 of 708 caught at the tag's tree (2026-12-10); the eight survivors are
+# 1.16.0's eight, named below.
+#
+# The tree: deeeab7, the version commit on 131e748 (CAS 051 as accepted at f9fef1d, abacus #21835, with its conditions
+# commit, abacus #21838, which adds bq051-bound-off, -bound-zero and -bound-im-off to scripts/mutants.py), which
+# changes only README.md, idf_component.yml and src/casim.h's version text. The bench's code size (450,290 B,
+# scripts/device.sh --build at 16,384 B) was measured at deeeab7.
+#
+# The control: a worktree made at deeeab7 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.17.0" (2026-12-10 15:54:01Z to 15:58:59Z).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# deeeab7's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (15:59:10Z, 8 shards of 89 or 88, scripts/mutants.py on copies of that tree, nice 19, a 6 h timeout per
+# shard, under a claim), and how it was finished:
+#   Shards 0, 1, 2 and 5 ended between 21:18:19Z and 21:54:38Z with every result logged. Shards 3, 4, 6 and 7 reached
+#     the 6 h timeout at 21:59:10Z (1.16.0's whole run took 4 h 34 min; this one has 15 more mutants and each make test
+#     runs scripts/bq-values.py), and because mutants.py's output was block-buffered into its log, the kill lost those
+#     four logs. Seen coming at 20:46Z, shard 7's names 57 to 88 ran in two more copies of the tree (shards 8 and 9,
+#     20:46:46Z to 21:51:04Z, 32 of 32 caught, logged).
+#   For the four killed shards the copies on disk say the rest: mutants.py deletes a mutant's copy only on the line
+#     that prints "caught", and copies the tree before it builds. So each name before the one in progress that left no
+#     copy was caught: 305 (shard 3 names 1 to 88, shard 4 names 1 to 82 but 8, 26 and 71, shard 6 names 1 to 84 but 60
+#     and 61, shard 7 names 1 to 56). The 16 left (the three in progress, ser-root-of-negative, cplx028-cap-early and
+#     tn042-half; the eight shards 4 and 6 never reached; and the five copies left, the known survivors) ran again in
+#     five fresh copies with python3 -u (22:00:13Z to 22:25:27Z, logged): 10 caught, 6 survived. The three
+#     re-anchored cx-* that shard 3 caught ran again for their logged catchers (to 22:35:54Z), each caught.
+#   708 of 708 reached: 700 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 16:01:40Z to 16:04:39Z, 1,758 jobs, none failing), with 1.16.0's inputs
+#     (work/v1.16.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.16.0's
+#     tree (each mutant's diff file identical to 1.16.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.16.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 051
+#     moves only lines that were PARTIAL with a biquadratic left over, and none of these inputs leaves one.
+#   The 15 new since 1.16.0 are caught, all in the logged shards 8 and 9: CAS 051's 12, six by tests/incheck_check.c,
+#     which make check runs before the doc check (bq051-print-b-sign, -readback-off-t-wrong and -y-sign, and the three
+#     of abacus's condition (1), -bound-off, -bound-zero and -bound-im-off), eight by work/051-examples.txt rows (-denest-nonsquare :15 with docs/language.md:273, -print-div-dropped :14 with
+#     docs/language.md:274 and :276, -count-dropped :26 with docs/language.md:275, -imaginary-order :18 and :19,
+#     -guard-off-one-sign :17 with docs/language.md:276, -complex-read :51, -relation-sign :49, -pure-power-off :47
+#     with work/043-examples.txt:15), and -steps-partial-page by build/bq_test. The four CAS 051 re-anchored are caught
+#     as at 1.16.0: cx-pairs-by-im-descending by work/020-examples.txt :20 and :21, cx-negative-last by
+#     docs/language.md:259 and :260, cx-pairs-before-reals by work/020-examples.txt :19 and :28, in050-complex-read by
+#     work/050-examples.txt:37.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 5 s: 2,606,508 KiB at most (16:01:11Z); 2,589,140 KiB at most with the two extra shards (21:04:27Z); 1,688,840
+# KiB in the rerun. /tmp and /dev/shm together, box-wide, read beside each sample: 8,389,276 to 8,389,344 KiB through
+# the run, so the run wrote nothing there that the reading shows. The copies on disk weren't sampled.
