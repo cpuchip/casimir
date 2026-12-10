@@ -7,10 +7,28 @@
  * src/casim.c itself). */
 static int mode;                    /* 0 as built, 1 every interval's sign negated */
 #define CASIM_IN_PLANT(sg, m) do { if (mode == 1) for (int k_ = 0; k_ <= (m); k_++) (sg)[k_] = (int8_t)-(sg)[k_]; } while (0)
+/* CAS 051's bound (ruling 3, abacus #21835): modes 2 and 3 set the first real root of another factor beside a CAS 051
+   root to that root's value plus 10^-32 (within 8 times their bounds) or plus 10^-20 (past them), after the sort */
+static void bq_plant(void *rs_, int nr);
+#define CASIM_BQ_PLANT(rs, nr) bq_plant((rs), (nr))
 #include "../src/casim.c"
 
 #include <stdio.h>
 #include <string.h>
+
+static void bq_plant(void *rs_, int nr)
+{
+    iroot *rs = rs_;
+    if (mode < 2) return;
+    for (int k = 1; k < nr; k++) {
+        iroot *a = &rs[k - 1], *b = &rs[k];
+        if ((a->irr >= BQ_C) == (b->irr >= BQ_C) || is_cplx(a) || is_cplx(b)) continue;
+        iroot *o = a->irr >= BQ_C ? b : a, *q = o == a ? b : a;
+        abn d;
+        abn_pow10(&d, mode == 2 ? -32 : -20), abn_add(&o->v, &q->v, &d);
+        return;
+    }
+}
 
 static unsigned char arena[65536];
 static int failed, checks;
@@ -66,6 +84,33 @@ int main(void)
     t = abn_from_int(1);
     CHECK(in_sign(&f, &t) == -1, "X^2-2 at 1: %d", in_sign(&f, &t));
     CHECK(in_sign(&f, &two) == 1, "X^2-2 at 2: %d", in_sign(&f, &two));
+
+    /* CAS 051's bound through solve: X=3 set beside -SQRT(2)+SQRT(3) */
+    static const char *const bq = "SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=3; X=SQRT(2)+SQRT(3)";
+    is("(X-3)×(X^4-10×X^2+1)", 0, CASIM_OK, bq);
+    is("(X-3)×(X^4-10×X^2+1)", 2, CASIM_UNDECIDED, "");          /* 10^-32 apart: not ordered */
+    is("(X-3)×(X^4-10×X^2+1)", 3, CASIM_OK, bq);                  /* 10^-20 apart: ordered, the same line */
+
+    /* and on constructed roots: √2+√3 (BQ_SUM) beside a quadratic root 10^-32 and 10^-20 above it; two of CAS 051's
+       as close are one biquadratic's, not judged; a complex pair beside a CAS 051 pair, the real parts equal, decided
+       by |imaginary part| only where those differ past the bound */
+    static iroot b2[2];
+    abn s3, v;
+    t = abn_from_int(3), abn_sqrt(&s3, &t), abn_add(&v, &s2, &s3);
+    b2[0] = qroot(1, 1, 2, 1, v), b2[0].irr = BQ_SUM, b2[0].A = 1, b2[0].p = 2, b2[0].B = 1, b2[0].r = 3, b2[0].D = 1;
+    abn_pow10(&d, -32), abn_add(&t, &v, &d), b2[1] = qroot(1, 1, 5, 1, t);
+    CHECK(!bq_sorted(b2, 2), "a CAS 051 root and another 10^-32 apart sorted");
+    abn_pow10(&d, -20), abn_add(&b2[1].v, &v, &d);
+    CHECK(bq_sorted(b2, 2), "a CAS 051 root and another 10^-20 apart not sorted");
+    b2[1] = b2[0], b2[1].B = -1;
+    CHECK(bq_sorted(b2, 2), "two CAS 051 roots judged by the bound");
+    b2[0] = qroot(1, 1, 3, 2, abn_from_int(1)), b2[0].irr = BQ_C, b2[0].A = 1, b2[0].p = 1, b2[0].B = 1, b2[0].r = 3,
+    b2[0].D = 2;                                                     /* (1 + √3 i)/2, |im| √3/2 */
+    b2[1] = qroot(1, 1, 3, 2, abn_from_int(1)), b2[1].irr = 2;      /* a quadratic's pair, real part 1 too */
+    b2[1].A = 2, b2[1].B = 1, b2[1].r = 3, b2[1].D = 2;              /* |im| √3/2: equal */
+    CHECK(!bq_sorted(b2, 2), "complex roots with equal parts sorted");
+    b2[1].B = 2;                                                     /* |im| √3: apart */
+    CHECK(bq_sorted(b2, 2), "complex roots apart in |im| not sorted");
 
     printf("checks: %d failed: %d\n", checks, failed);
     return failed != 0;

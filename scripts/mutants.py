@@ -1737,6 +1737,12 @@ MUTANTS = {
     "bq051-complex-read": [("src/casim.c", "bq_roots(rs, &nr, f, (c->nm & NM_CX) && REL(c) < 4, &ncx)", "bq_roots(rs, &nr, f, (c->nm & NM_CX), &ncx)")],
     "bq051-relation-sign": [("src/casim.c", "    else if (W->r[i].irr >= BQ_C) bq_put(w, &W->r[i]);",
                              "    else if (W->r[i].irr >= BQ_C) { iroot y_ = W->r[i]; y_.p = y_.p < 0 ? -y_.p : y_.p; bq_put(w, &y_); }")],
+    # ruling 3's bound, which no typed input reaches (abacus #21835's ab051-bound-off): caught by tests/incheck_check.c
+    "bq051-bound-off": [("src/casim.c", "    if (!bq_sorted(rs, nr)) {", "    if (0 && !bq_sorted(rs, nr)) {")],
+    "bq051-bound-zero": [("src/casim.c", "abn_add(&e, &e, &f), abn_mul(&e, &e, &k);\n        abn_sub(&d, &a->v, &b->v)",
+                          "abn_add(&e, &e, &f), abn_mul(&e, &e, &k), e = abn_zero();\n        abn_sub(&d, &a->v, &b->v)")],
+    "bq051-bound-im-off": [("src/casim.c", "        d = im_abs(a), f = im_abs(b), abn_sub(&d, &d, &f), d = abn_abs(&d);\n        if (abn_cmp(&d, &e) <= 0) return false;",
+                            "        d = im_abs(a), f = im_abs(b), abn_sub(&d, &d, &f), d = abn_abs(&d);\n        if (0) return false;")],
     "bq051-steps-partial-page": [("src/casim.c", "    if (d < 0 && W->cx && lq_iroot(a * cc, 2) < 0) return;\n", "")],
 }
 

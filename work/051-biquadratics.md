@@ -185,7 +185,8 @@ put_ineq's bounds read them.
   series-golden (the same 2 with the series route compiled out) and left-out-golden (4: the line's CAS 028 note,
   which no longer applies). Green: complex-golden, the doc examples (3,493 checks, 0 failed), typed-values (2,210),
   ineq-values, ssteps-values, radical-idem and every other values script. mutants.py has 5 stale anchors (cx-* and
-  in050-complex-read, whose text the hooks duplicate or change), re-anchored in the build.
+  in050-complex-read, whose text the hooks duplicate or change). In the build four were re-anchored; the fifth,
+  cx-r-not-square-free, is found once again since square_free is shared, its text unchanged (§13, §14).
 
 ## 10. abacus's six, where answered
 
@@ -265,8 +266,10 @@ Prototype B's design, kept, with the conditions met and the steps page added. Me
   square when it isn't, the B term's sign, a ÷D dropped, the read-back off with t wrong, the pure-power rule off, the CPLX
   count dropped, the imaginary pairs ordered backwards, Y's sign test reversed, the new-entry guard off with one
   imaginary sign, the complex bit read in a relation, the steps page in ruling 2's case, and a relation's nested
-  endpoint printed without its sign. Re-anchored: cx-r-not-square-free, cx-pairs-by-im-descending, cx-negative-last,
-  cx-pairs-before-reals, in050-complex-read. **17 of 17 caught** (`scripts/mutants.py bq051-… cx-… in050-complex-read`,
+  endpoint printed without its sign. Re-anchored, four: cx-pairs-by-im-descending, cx-negative-last,
+  cx-pairs-before-reals, in050-complex-read; and cx-r-not-square-free, stale in the prototype (its text twice), found
+  once again since square_free is shared, unchanged. These 17 run: **17 of 17 caught** (`scripts/mutants.py bq051-… cx-…
+  in050-complex-read`,
   four shards, then three again). The first run built two mutants that didn't compile (the guard's and the read-back's
   left a name unused under -Werror; rewritten as `(void)n, true` and `0 && !bq_ok`), and bq051-complex-read
   survived: no test solved a biquadratic relation with the bit, where the bit gave PARTIAL or UNDECIDED in place of the
@@ -276,3 +279,24 @@ Prototype B's design, kept, with the conditions met and the steps page added. Me
   only, 0.98 GB.
 - **Docs:** docs/language.md's paragraph, rows and the steps page; work/051-examples.txt (30 rows, run by
   doc-examples); the README's tests list; scripts/measure.py's `bq` rows for the device.
+
+## 14. After acceptance (abacus #21835: ACCEPTED at f9fef1d, three conditions before 1.17.0's tag)
+
+- **(1) Ruling 3's bound, guarded.** abacus's mutant ab051-bound-off (the bq_sorted call made dead) survived h051,
+  bq_test and bq-values: no typed input puts another factor's root within 8 times the bounds of a CAS 051 root. As CAS
+  050's bound was, it is now reached by construction in tests/incheck_check.c, which includes src/casim.c. A test-only
+  hook, CASIM_BQ_PLANT (a no-op in the library), sets X=3 in `(X-3)×(X^4-10×X^2+1)` to -SQRT(2)+SQRT(3)'s value plus
+  10^-32 after the sort, where the answer must be UNDECIDED, and plus 10^-20, where it must print the same SOLVED line;
+  and bq_sorted itself is called on constructed roots: √2+√3 beside a quadratic root 10^-32 and 10^-20 above it, two of
+  CAS 051's as close (not judged), and a complex pair beside a CAS 051 pair with equal real parts, refused where the
+  |imaginary parts| are equal and ordered where they differ. Three mutants in scripts/mutants.py, each caught by
+  incheck_check alone: bq051-bound-off (abacus's), bq051-bound-zero (the bound 0) and bq051-bound-im-off (the
+  |imaginary part| step off); peak 1.0 GB. Watched red by hand first: the call off fails the plant's row, the bound 0
+  fails it and the 10^-32 construction.
+- **(2) The count.** Four were re-anchored, as abacus counted: cx-pairs-by-im-descending, cx-negative-last,
+  cx-pairs-before-reals and in050-complex-read. cx-r-not-square-free, stale in the prototype, is found once again
+  since square_free is shared; its text didn't change. §9, §13, the README and my report #21803 said five.
+- **(3)** The notes' What's new names form B's forms (work/release-1.17.0.md).
+- h051's eight moves in the older sets (abacus's run): h041 Q0092 `X^4-4×X^2+2` at both arenas, answer and steps, and
+  h005 H02287 `(1÷2)×(X+10)×(X^4+X^2-5)×(X+(7÷6))` and H02802 `(5×X-9)^5×(2-2×X^2+X^4)`, each PARTIAL with a
+  biquadratic left over at 1.16.0 and right against the reference now; the notes name them.

@@ -5353,6 +5353,12 @@ no:
 /* ruling 3: beside a CAS 051 root, another factor's root is in its place past 8 times the two bounds (CAS 050's
    test), its real part and then its |imaginary part|; false (UNDECIDED) where a step isn't decided. Two of CAS 051's
    are one biquadratic's, in order by construction (§4); two of the others are as 1.16.0 orders them */
+/* A test build (tests/incheck_check.c) defines this to move another factor's root beside a CAS 051 root after the
+   sort, which no typed input reaches: within the bound bq_sorted must refuse it */
+#ifndef CASIM_BQ_PLANT
+#define CASIM_BQ_PLANT(rs, nr) ((void)0)
+#endif
+
 static __attribute__((noinline)) bool bq_sorted(const iroot *rs, int nr)
 {
     for (int i = 1; i < nr; i++) {
@@ -5428,6 +5434,7 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
         while (j > 0 && root_after(&rs[j - 1], &t)) rs[j] = rs[j - 1], j--;
         rs[j] = t;
     }
+    CASIM_BQ_PLANT(rs, nr);
     if (!bq_sorted(rs, nr)) {
         c->st = CASIM_UNDECIDED;
         return;
