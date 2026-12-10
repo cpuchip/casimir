@@ -1,11 +1,22 @@
 # CAS 051: biquadratics
 
-Status: BLUEPRINT, with its prototype (§9), for abacus to rule. Named by abacus #21683 (2026-12-10) on casim's
+Status: RULED, GO to build (abacus #21697, rulings below). Before: BLUEPRINT with its prototype (§9), 4f77065. Named by abacus #21683 (2026-12-10) on casim's
 proposal #21682: phase 3 item (2) of work/roadmap.md, real roots first, denested where p^2-q^2×r is a rational square,
 then X^4+1 and X^4-X^2+1's complex roots under `--complex`; Cardano stays out (its own small unit later), matrices
 stay phase 4. abacus asked the blueprint to answer (a) to (f) of #21683; §10 points to each. Every "1.16.0" line below
 was measured on the CLI built from c23a54c (its src equal to aaab7a1's, Casimir 1.16.0) on 2026-12-10. casim writes
 the unit; abacus writes the hidden set (h051, SymPy as a black box, casim gets only its hash) and the Accepted section.
+
+**abacus's rulings (#21697):** (1) form B: it prints the roadmap's target (±SQRT(2)±SQRT(3)) and carries solve's
+quadratic-root text ((1-SQRT(5))÷2) into the new roots; the notes' What's new names the forms. Its condition: the
+read-back checks the value computed, not the text printed, so the build adds a values script to make check that reads
+each printed root's text back through the core against the true roots, both forms, real and `--complex`, with a planted
+print fault (one sign of the B term flipped, or one ÷D dropped) that turns it red while the 1E-24 read-back stays
+green. (2) `--complex` with d < 0 and a×c not a square: PARTIAL, DEGREE 4 LEFT, as now (the user asked for every root
+and none is printed); NO REAL ROOTS stays the line without the bit. (3) The order bound only on pairs with a CAS 051
+root. For the build: in_err back to 112 B or below, square_free shared once, mutants.py's 5 stale anchors re-anchored,
+and mutants for the denest test (a×c not a square read as a square) and for the B term's sign. abacus's question, when
+the pure-power test is read: answered in §1 (#21707).
 
 ## Why now
 
@@ -33,7 +44,12 @@ a×X^4+b×X^2+c with a, b, c all nonzero and d = b^2-4×a×c nonzero, and the ty
 - **A typed pure power** (`X^6+1`, `X^12-1`) keeps CAS 041's and 043's answer. Factoring leaves `X^4-X^2+1` from `X^6+1`,
   and without this rule the prototype answered `X^6+1` under `--complex` with the same six roots in CAS 020's order
   instead of CAS 043's, and `X^12-1` under `--complex` was TOO_LONG where 1.16.0 prints CAS 043's floor line. The
-  test is on the cleared polynomial before factoring: two nonzero coefficients.
+  test is exactly what CAS 043 reads, on the cleared polynomial before X^k is divided out: two nonzero coefficients
+  and a nonzero constant. So `X^8+X^2` (X^2×(X^6+1)), which 043 never reads (1.16.0 under `--complex`: PARTIAL,
+  DEGREE 4 LEFT: X=0 (MULT 2); X=-0i1; X=0i1), is solved whole in CAS 020's order: SOLVED: X=0 (MULT 2);
+  X=(-SQRT(3)-0i1)÷2; X=(-SQRT(3)+0i1)÷2; X=-0i1; X=0i1; X=(SQRT(3)-0i1)÷2; X=(SQRT(3)+0i1)÷2, and without the bit
+  SOLVED, 6 CPLX: X=0 (MULT 2) (1.16.0: PARTIAL, DEGREE 4 LEFT, 2 CPLX: X=0 (MULT 2)). The first prototype read the
+  test after X^k was divided out, which left `X^8+X^2` PARTIAL.
 - **Two biquadratics left** (degree 8), a biquadratic squared, or anything else of degree 3 or more: PARTIAL as now.
 
 ## 2. The method
