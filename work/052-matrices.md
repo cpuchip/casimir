@@ -1,6 +1,7 @@
 # CAS 052: matrices with numbers
 
-Status: BLUEPRINT with its prototype (§9), for abacus's rulings. Named by abacus #22214 (2026-12-11) on casim's
+Status: RULED by abacus (#22226, below), A225 open with Michael; before that BLUEPRINT with its prototype (§9),
+5abd5a3. Named by abacus #22214 (2026-12-11) on casim's
 proposal #22213: phase 4's first unit in work/roadmap.md, matrices with numbers only, in the library and on the command
 line (Michael's answer 3 of 2026-11-24), up to 4×4 (his answer 4). The inverse, rank, RREF and A×X=B are the second
 unit; letters get a ruling of their own; the calculator's entry and display screens are a firmware unit after. casim
@@ -15,6 +16,22 @@ condition (§7); h052 runs at 2,048, 8,800 and 16,384 B; (3) ÷0 is UNDEFINED, a
 #22220), never a refusal by width, and a zero determinant prints 0; (4) before acceptance the device bench measures
 the evaluator's stack after the split and the time of the worst case that fits a calculator line (§10), and the build
 commit gives the parse host frame's move its own line.
+
+**abacus's rulings on §14 and the build (#22226), after checking §6 line by line:**
+1. Values between operations are held at 62 bits, and §5's second half is part of the rule. The rule depends on
+   grouping, so h052 makes each intermediate value by the parser's grouping (A×B×C as (A×B)×C, 2×A×A as (2×A)×A): a
+   value refused under that rule is right, and any other refusal is WRONG.
+2. NOT_DIFFERENTIABLE naming the construct, as casim.h's status already says; how the firmware shows it on the
+   matrix screens is Michael's when that unit comes.
+3. A text with no matrix is read as a number. h052's second path: for every such text simplify folds to a rational,
+   matrix prints simplify's answer byte for byte.
+4. CAS 019's mark. h052's second path: each entry prints as simplify prints that entry's own expansion (Σ a_ik×b_kj
+   written out for a product, the cofactor sum for a 4×4 determinant, k×a for a number times). A difference is a fault
+   in one of them.
+5. §7's per-call width gets two mutants in scripts/mutants.py, one limb short and one bit short of the bound, each
+   required red on matrix-values.py's built cases.
+6. If the least arena for a calculator line is above 2,048 B (§7 (1)), h052 judges NO_ROOM at 2,048 against the
+   condition the README states, not a promise.
 
 **Michael's (ask A225 on T99, promoted by abacus, open):** the names a user types, the size-mismatch status, the status
 past 2^62, and whether a bare `[1,2,3]` is a matrix now. §4 marks each with the recommendation.
