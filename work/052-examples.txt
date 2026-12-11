@@ -1,10 +1,10 @@
 # CAS 052's examples (work/052-matrices.md; abacus #22214, #22218, #22226 and #22228): matrices with numbers, up to
 # 4×4, through `casim matrix`. On 2026-12-11 every answer's value was worked again in Python's fractions (the
-# definitions, Gaussian elimination for DET), apart from casim: all 25 equal. Each entry prints as numbers do in every
+# definitions, Gaussian elimination for DET), apart from casim: all 32 equal. Each entry prints as numbers do in every
 # other answer, CAS 019's mark entry by entry (§8: a product of numbers is marked when any factor is and it isn't 0 or
 # 1; a sum when any term is and it isn't 0), and scripts/matrix-values.py judges the same forms against simplify's.
 # Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again with the series route compiled out (CAS 021),
-# and through the value check's build. The names and the statuses are those of ask A225's recommendations.
+# and through the value check's build. The names and the statuses are A225's recommendations, which Michael took.
 
 # - Part 1: the operations
 
@@ -56,6 +56,7 @@
 | `casim matrix "2+3" RAD` | `5` |
 | `casim matrix "0.5+1÷4" RAD` | `0.75` |
 | `casim matrix "[[SIN(π÷6),2^10],[SQRT(4),0.25]]" RAD` | `[[1÷2,1024],[2,0.25]]` |
+| `casim matrix "[[1]]×(2^40×2^40÷2^30)" RAD` | `[[1125899906842624]]` |
 
 # - Part 5: refusals
 
@@ -71,6 +72,7 @@
 | `casim matrix "[[SQRT(2)]]" RAD` | `NOT_NUMERIC` |
 | `casim matrix "[[2^70]]" RAD` | `TOO_LONG` |
 | `casim matrix "[[4611686018427387903]]×[[2]]" RAD` | `TOO_LONG` |
+| `casim matrix "[[1]]×2^40×2^40÷2^30" RAD` | `TOO_LONG` |
 | `casim matrix "[1,2,3]" RAD` | `NOT_DIFFERENTIABLE [` |
 | `casim matrix "[[[1]]]" RAD` | `NOT_DIFFERENTIABLE [` |
 | `casim matrix "[[1,2],[3,4]]^2" RAD` | `NOT_DIFFERENTIABLE ^` |

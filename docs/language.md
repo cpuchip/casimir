@@ -947,8 +947,12 @@ folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text co
 `-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)` and `DET(A)`, and groups as any other text does. A text
 with no matrix in it prints what simplify prints.
 - **Exact, and printed under one rule.** The work is in wide integers, so nothing is lost on the way; the answer
-  prints when every number in it, and in each value made on the way as the text groups ((A×B)×C), is below 2^62.
-  Past that it is TOO_LONG, or NO_ROOM where the arena runs out first. A zero determinant prints 0.
+  prints when every number in it, and in each value made on the way as the text groups ((A×B)×C) that holds a matrix
+  or a name, is below 2^62. A part with no matrix or name in it is one number, folded whole by simplify as an entry
+  is, so a product inside it may pass 2^62 on the way (the table's last two rows). Past that it is TOO_LONG, or
+  NO_ROOM where the arena runs out first. A zero determinant prints 0.
+- **Nesting:** parentheses nested around a matrix answer to 42 deep and are NO_ROOM from 43; a part with no matrix
+  nests as simplify's does, to 22, and inside an entry to 21.
 - **Typed decimals** keep CAS 019's mark entry by entry: a product of numbers is marked when any factor is and its
   value isn't 0 or 1, a sum when any term is and it isn't 0, and -A, TRANSPOSE( and a 1×1's DET( keep each entry's.
 - **The statuses:** SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( of a matrix that isn't
@@ -964,6 +968,8 @@ with no matrix in it prints what simplify prints.
 | `casim matrix "[[0.5,1],[2,3]]×[[1],[0.25]]" RAD` | `[[0.75],[2.75]]` |
 | `casim matrix "[[1,2]]+[[1],[2]]" RAD` | `SIZE_MISMATCH` |
 | `casim matrix "[[1,2],[3,4]]^2" RAD` | `NOT_DIFFERENTIABLE ^` |
+| `casim matrix "[[1]]×(2^40×2^40÷2^30)" RAD` | `[[1125899906842624]]` |
+| `casim matrix "[[1]]×2^40×2^40÷2^30" RAD` | `TOO_LONG` |
 
 ### Fractions and →DEC (CAS 019)
 

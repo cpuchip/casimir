@@ -141,9 +141,19 @@ this unit). The CLI: `casim matrix "<text>" RAD|DEG|GRAD`.
 
 ## 5. The rule printed on the answer
 
-The rule, as the README and the notes will say it: **an answer whose every number is below 2^62, in numerator and
-denominator, is printed; so is each matrix and number the expression makes on the way to it.** A refusal by width
-under it is a fault, counted WRONG in h052 (abacus #22218).
+The rule, as the README and the notes say it: **an answer is printed when every number in it is below 2^62, in
+numerator and denominator, and so is every number in each value made on the way that holds a matrix or a name
+(`DET(`, `TRANSPOSE(`), made in the parser's grouping. A part of the text with no matrix and no name is one number,
+folded whole by simplify as an entry is, so nothing inside it is held to 62 bits; it is TOO_LONG only when what
+simplify folds it to is past 2^62 (`2^70`).** A refusal by width under it is a fault, counted WRONG in h052 (abacus
+#22218). The second clause is #22266 (4), which h052 judges against (abacus #22292).
+
+**Nesting** (measured on the build at 8,800 and 16,384 B, the same at both): parentheses nested around a matrix,
+`[[1]]+([[1]]+(…))`, `2×(2×(…[[1]]…))` or `TRANSPOSE(TRANSPOSE(…))`, answer to 42 nestings and are NO_ROOM from 43,
+a level of the depth guard's 44 each. A part with no matrix nests as simplify's does, two levels a nesting: `1+(` and
+`2×(` answer to 22 and are NO_ROOM from 23, the whole text or an operand. Inside an entry the same nest answers to 21
+and is NO_ROOM from 22, since the matrix walk has taken a level before the entry is folded. A minus sign (`-(-(…))`)
+and plain parentheses aren't levels, as in simplify: 95 nestings answer.
 
 The second half is this file's proposal, for abacus: each value the expression makes is held as Casimir's numbers
 are, 62-bit rationals, between operations. One operation on typed matrices (the common case, and every row of §1) is
@@ -222,8 +232,8 @@ generated lines at 2,304 B as a gate on the work's growth (a regression check, n
 
 **Flat chains** (`A+B+C+…`, `1+1+…+1`, `------A`, `2×2×…×A`) are worked down their left side by a loop, a level for the
 chain and one for each right operand, as simplify's canon walks a sum. Before this a chain of more than 44 links was
-NO_ROOM by the depth guard where simplify answers (`1+1+…+1`, 96 of them, under the matrix call). Right nesting past 44
-levels stays NO_ROOM, as it is in simplify.
+NO_ROOM by the depth guard where simplify answers (`1+1+…+1`, 96 of them, under the matrix call). Right nesting
+stays bounded by the guard, as in simplify: §5 gives each family's depth in nestings.
 
 ## 8. How the answer prints
 
