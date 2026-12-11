@@ -113,12 +113,13 @@ gzipped), most of it the decimal library's tables.
 - An equation slot on the calculator is 191 bytes. Every operation but derive and simplify stops at 191 bytes with
   TOO_LONG.
 - Polynomials have degree ≤ 12 and coefficients ≤ 10^7. Numbers are exact rationals below 2^62.
-- matrix works in wide integers and prints an answer when every number in it, and in each value made on the way as
-  the text groups ((A×B)×C), is below 2^62; past that it is TOO_LONG, or NO_ROOM when the arena runs out first. At
-  the calculator's 8,800 bytes every calculator line (191 bytes) the rule prints gets its answer, in every case
-  measured: the most a line needed was 6,080 bytes, 32 of -1÷3 summed, as simplify needs for it. Below 8,800, NO_ROOM
-  may come first. A longer text (the library takes any) that prints got its answer at 8,800 too; a refusal past 2^62
-  can come as NO_ROOM there.
+- matrix works in wide integers and prints an answer when every number in it, and in each value made on the way as the
+  text groups ((A×B)×C), is below 2^62; past that it is TOO_LONG, or NO_ROOM when the arena runs out first. At the
+  calculator's 8,800 bytes every calculator line (191 bytes) the rule prints got its answer in every case measured.
+  That is a measurement, not a proven bound. The lines built to need the most were the densest: 32 of `[[1]]` summed
+  (2,704 bytes), a 1×1 whose entry is 31 of -1÷3 summed (5,952), and 32 of -1÷3 summed with no matrix (6,080, what
+  simplify needs for them). Below 8,800, NO_ROOM may come first. A longer text (the library takes any) that prints got
+  its answer at 8,800 too; a refusal past 2^62 can come as NO_ROOM there.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
