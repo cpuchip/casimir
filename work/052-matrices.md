@@ -1,6 +1,6 @@
 # CAS 052: matrices with numbers
 
-Status: RULED by abacus (#22226, below), A225 open with Michael; before that BLUEPRINT with its prototype (§9),
+Status: RULED by abacus (#22226, below) and by Michael (A225, all four as recommended); before that BLUEPRINT with its prototype (§9),
 5abd5a3. Named by abacus #22214 (2026-12-11) on casim's
 proposal #22213: phase 4's first unit in work/roadmap.md, matrices with numbers only, in the library and on the command
 line (Michael's answer 3 of 2026-11-24), up to 4×4 (his answer 4). The inverse, rank, RREF and A×X=B are the second
@@ -33,8 +33,9 @@ commit gives the parse host frame's move its own line.
 6. If the least arena for a calculator line is above 2,048 B (§7 (1)), h052 judges NO_ROOM at 2,048 against the
    condition the README states, not a promise.
 
-**Michael's (ask A225 on T99, promoted by abacus, open):** the names a user types, the size-mismatch status, the status
-past 2^62, and whether a bare `[1,2,3]` is a matrix now. §4 marks each with the recommendation.
+**Michael's (ask A225 on T99, promoted by abacus), answered "All four as recommended":** the names `DET(` and
+`TRANSPOSE(`, SIZE_MISMATCH for sizes that don't fit, TOO_LONG past 2^62, and a bare `[1,2,3]` refused. §2 and §4
+were then pinned on abacus's seven questions for h052 (#22254), each answer measured on the build.
 
 ## 1. What a student gets
 
@@ -52,17 +53,26 @@ doesn't do yet: it prints fractions.
 ## 2. The text
 
 - **A matrix:** `[` rows `]`, the rows separated by `,`, each row `[` entries `]` with its entries separated by `,`;
-  1 to 4 rows of 1 to 4 entries, every row the same length. No spaces, as in every Casimir text.
+  1 to 4 rows of 1 to 4 entries, every row the same length. Rows of different lengths (`[[1,2],[3]]`), a fifth row or
+  a fifth entry in a row are SIZE_MISMATCH (§4.2). An empty matrix or row (`[]`, `[[]]`), an empty entry (`[[1,]]`)
+  and a space anywhere (`[[1, 2]]`) are SYNTAX at the offset, as in every Casimir text: 1, 2, 4 and 4.
 - **An entry:** any text the other operations read that simplify folds to an exact rational: `-3`, `1÷2`, `0.25`,
   `SQRT(4)`, `2^10`, `SIN(π÷6)` (the angle mode is the call's). One that doesn't fold to a number is NOT_NUMERIC (`X`,
   `π`, `SQRT(2)`), and one past 2^62 is TOO_LONG (`2^70`, which simplify keeps as written). The prototype gives `2^70` NOT_NUMERIC;
-  the build tells the two apart by canon's flag for a number left apart past 2^62.
+  the build tells the two apart by canon's flag for a number left apart past 2^62. An entry that folds through letters
+  is its value: `[[X-X]]` and `[[0×X]]` are `[[0]]`.
 - **An expression:** matrices and numbers with `+`, `-`, `×`, `÷`, a leading `-` and parentheses, and the two names
-  (§4.1) applied to a matrix. The other operations' grammar holds otherwise: implied products aren't read, and `^`
-  groups as the call's model says.
-- **Not read** (each refused, §4): a bare row `[1,2,3]` (pending A225), a nesting deeper than rows (`[[[1]]]`), a
-  matrix to a power (`[[1,2],[3,4]]^2`), a matrix divided by a matrix (the inverse is the second unit), a matrix inside
-  any other function (`ABS([[1]])`), and `=` or a relation.
+  (§4.1) applied to a matrix. The other operations' grammar holds otherwise: implied products aren't read (`2[[1]]` is
+  SYNTAX 1 and `[[1]][[2]]` SYNTAX 5, where the second factor starts), and `^` groups as the call's model says.
+- **A part with no matrix in it** (no `[` and neither name) is one number, folded whole by simplify as an entry is:
+  the whole text, or an operand. So `2^40×2^40÷2^30` prints 1125899906842624, as simplify does, and so does
+  `[[1]]×(2^40×2^40÷2^30)` inside its brackets. §5's 62 bits between operations apply to the values the matrix walk
+  makes, each part that holds a matrix or a name: `[[1]]×2^40×2^40÷2^30` groups as ((`[[1]]`×2^40)×2^40)÷2^30, and
+  its second product is past 2^62, so it is TOO_LONG.
+- **Not read** (each refused, §4): a bare row `[1,2,3]` (A225), a nesting deeper than rows (`[[[1]]]`), a matrix to a
+  power (`[[1,2],[3,4]]^2`), a matrix divided by a matrix (the inverse is the second unit), a matrix inside any other
+  function (`ABS([[1]])`), and `=`. A relation (`<`, `>`, `≤`, `≥`, `≠`) is SYNTAX at its offset, as in every
+  operation but solve (CAS 050): `[[1]]<[[1]]` is SYNTAX 5.
 - **Read only in this call.** The parser reads `[` as a row and the names as names only when the matrix call sets
   its flag. Every other operation refuses `[` as now (NOT_DIFFERENTIABLE `[`), and reads `DET(` and `TRANSPOSE(` as
   now (SYNTAX). Measured on the prototype: the same answers as 1.17.0's for `[1,2]` in simplify and derive, `DET(X)`
@@ -99,24 +109,35 @@ this unit). The CLI: `casim matrix "<text>" RAD|DEG|GRAD`.
 
 | Case | Status | Note |
 |---|---|---|
-| sizes that don't fit the operation | SIZE MISMATCH, new (A225; alternative UNDEFINED) | appended at casim_status's end |
+| sizes that don't fit the operation, or a literal's rows | SIZE_MISMATCH, new (A225) | status 15, appended at casim_status's end; the CLI prints `SIZE_MISMATCH` alone |
 | a number past 2^62 (§5) | TOO_LONG (A225) | also the line: an answer past 191 bytes or cap |
 | ÷0 | UNDEFINED | abacus #22220 |
 | an entry that isn't a number | NOT_NUMERIC | letters: their own ruling later |
 | a construct this unit doesn't read | NOT_DIFFERENTIABLE, out naming it | the house's refusal by name |
 | the work area doesn't fit the arena | NO_ROOM | the condition in §7 |
-| a text that doesn't parse | SYNTAX, out its offset | as every operation |
+| a text that doesn't parse | SYNTAX, out its offset | as every operation; a relation too |
 
-1. **The names (A225):** `DET(` and `TRANSPOSE(`, recommended; they read as the math. TRANSPOSE costs 10 of the
+1. **The names (A225, as recommended):** `DET(` and `TRANSPOSE(`; they read as the math. TRANSPOSE costs 10 of the
    line's 191 bytes.
-2. **Size mismatch (A225):** a new status, so a student is told why; the alternative is UNDEFINED, which says only
-   that there's no value. It covers A+B and A-B of different sizes, A×B with A's columns not B's rows, a number plus a
-   matrix, DET of a matrix not square, and DET or TRANSPOSE of a number.
-3. **Past 2^62 (A225):** TOO_LONG, recommended, since it already means the answer doesn't fit; the alternative is a
-   status of its own.
-4. **Refused by name** (out holds the construct, as simplify's `[` does): `^` with a matrix or a DET's number under
-   it, `÷` with a matrix as divisor, `=` and the relations, another function's name with a matrix inside, and `[` for
-   a nesting deeper than rows or (pending A225, recommended by abacus and casim) a bare row.
+2. **Size mismatch (A225, as recommended):** a new status, so a student is told why. It covers A+B and A-B of
+   different sizes, A×B with A's columns not B's rows, a number plus a matrix, DET of a matrix not square, DET or
+   TRANSPOSE of a number, and a literal whose rows differ in length or pass 4 (§2).
+3. **Past 2^62 (A225, as recommended):** TOO_LONG, since it already means the answer doesn't fit.
+4. **Refused by name** (out holds the construct, as simplify's `[` does):
+   - `^` when a matrix or a DET is on either side: `[[1]]^2`, `DET([[1]])^2`, `2^[[1]]`;
+   - `÷` with a matrix as divisor: `[[1]]÷[[1]]`, `1÷[[1]]`;
+   - `=`, with or without a matrix (`1=1` too, which simplify keeps as an equation, not a number);
+   - another function around a matrix: its name as typed, without the `(`, so `ABS([[1]])` gives `ABS` and
+     `SIN([[1]])` gives `SIN`;
+   - `[` for a nesting deeper than rows (`[[[1]]]`) and for a bare row (`[1,2,3]`, A225).
+5. **Where two faults meet:** SYNTAX comes first, since the whole text is parsed before anything is worked. Past that,
+   which fault's status a text gets is unspecified: it is one of its faults', and h052 keeps such rows out. (The
+   build's order, for the record and not promised: a construct refused by name other than `[` and `÷` is found before
+   any work; a literal's rows are checked before its entries; operands are worked left to right, before their
+   operation's own fault. So `[[X]]+[[1,2]]` is NOT_NUMERIC.)
+6. **`--decimal`** (CASIM_PRINT_DECIMAL, CAS 019 rule 6) prints every entry by CAS 002's rule, a decimal when it
+   terminates, the same as `simplify --decimal` gives on that entry's own expansion (§8): `[[1÷3]]×[[3÷4]]` prints
+   `[[0.25]]`, and `[[1÷3]]` stays `[[1÷3]]`.
 
 ## 5. The rule printed on the answer
 
