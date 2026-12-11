@@ -1,0 +1,52 @@
+# The mutant count at the v1.18.0 tag: 729 of 737 caught at the tag's tree (2026-12-11); the eight survivors are
+# 1.17.0's eight, named below.
+#
+# The tree: 40d4841, the version commit on a4c53f0 (CAS 052 accepted at 74fb1ca, abacus #22350, with its record commit,
+# which changes only scripts/matrix-asan.sh and work/052-matrices.md), which changes only README.md, idf_component.yml
+# and src/casim.h's version text. The bench's code size (459,779 B, scripts/device.sh --build at 16,384 B) was measured
+# at 40d4841.
+#
+# The control: a worktree made at 40d4841 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.18.0" (2026-12-11 16:51:34Z to 17:01:09Z).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# 40d4841's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (17:01:35Z to 22:22:31Z, 10 shards of 74 or 73, scripts/mutants.py on copies of that tree with python3 -u, so
+# a killed shard keeps its log, nice 19, a 9 h timeout per shard, under a claim): every shard ended on its own with every
+# result logged, the last at 22:22:31Z, 5 h 21 min after the start.
+#   737 of 737 reached: 729 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 1,758 jobs to 17:32:48Z, none failing), with 1.17.0's inputs
+#     (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.17.0's
+#     tree (each mutant's diff file identical to 1.17.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.17.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 052
+#     adds the matrix call, and none of these inputs calls it.
+#   The 29 new since 1.17.0, CAS 052's, are caught, each by the first stage of make test that fails:
+#     by scripts/matrix-values.py: mat052-add-carry, -add-size, -bracket-everywhere, -div-sign, -drop-off, -keep-off,
+#       -mark-det1, -mark-prod-zero, -mark-sum-zero, -mark-unary, -mul-carry, -pack-off, -prod-size, -sub-borrow;
+#     by work/052-examples.txt rows: -bare-row :76, -big-off :73, -chain-neg :19, -chain-order :23, -det-pivot :31 and
+#       :34, -det-sign and -det-zero-col :33, :34 and :38, -div-zero :70, -has-right :16, :23, :37 and :49,
+#       -mark-prod-one :45 and :48, -rule-62 :74;
+#     by docs/language.md's rows with work/052-examples.txt's: -gcd-twos (docs/language.md:967 and five example rows),
+#       -size-bit (four docs rows and 26 example rows), -size-limb (docs/language.md:971 with :59), -transpose
+#       (docs/language.md:966 with :20).
+#   h052 catches 23 of the 29 (abacus #22350). The six it passes, and the gate inside matrix-values.py that catches each,
+#     measured at 74fb1ca, whose src is this tree's but for the version text (work/052-matrices.md §12):
+#     -add-size: the two fixed cases with the same rows and other columns ([[1,2]]+[[3]], [[1],[2]]-[[1,2],[3,4]]),
+#       answered instead of SIZE_MISMATCH; h052's size rows still answer SIZE_MISMATCH without the check.
+#     -mark-prod-one, -mark-prod-zero, -mark-sum-zero: the fixed decimal cases (5, 1 and 3 wrong), each a mark that
+#       prints a decimal where simplify prints the fraction; -mark-prod-one also by the two example rows above.
+#     -pack-off, -drop-off: only the 2,304 B gate on generated lines (6 and 367 wrong, each as NO_ROOM there); at 8,800 and
+#       16,384 B every answer is right (MATRIX_ARENAS=16384,8800: 0 wrong). They waste arena without changing an answer
+#       the README's condition covers; in h052 they add NO_ROOM only at 2,048 B (47 and 71 against 41, abacus #22360).
+#   ASan (scripts/matrix-asan.sh) at 74fb1ca: the real build clean, its control stopped; mat052-size-limb and
+#     mat052-size-bit under it 627 and 1,229 wrong with 0 ASan reports.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 5 s: 3,476,700 KiB at most (17:04:00Z). /tmp and /dev/shm together, box-wide, read beside each sample:
+# 8,389,264 to 8,389,348 KiB through the run, so the run wrote nothing there that the reading shows. The copies on disk
+# weren't sampled.
