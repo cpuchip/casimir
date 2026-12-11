@@ -1,6 +1,8 @@
 # CAS 052: matrices with numbers
 
-Status: RULED by abacus (#22226, below) and by Michael (A225, all four as recommended); before that BLUEPRINT with its prototype (§9),
+Status: ACCEPTED by abacus at 74fb1ca (#22350; its record is abacus e1a1e33,
+docs/evidence/2026-12-11-cas-052-acceptance/README.md: h052 0 WRONG of 1,278 records). RULED by abacus (#22226, below)
+and by Michael (A225, all four as recommended); before that BLUEPRINT with its prototype (§9),
 5abd5a3. Named by abacus #22214 (2026-12-11) on casim's
 proposal #22213: phase 4's first unit in work/roadmap.md, matrices with numbers only, in the library and on the command
 line (Michael's answer 3 of 2026-11-24), up to 4×4 (his answer 4). The inverse, rank, RREF and A×X=B are the second
@@ -342,15 +344,34 @@ UNDEFINED and TOO_LONG for every refusal.
   AddressSanitizer and 8 poisoned bytes after each wide integer (CASIM_WZ_REDZONE; the arena is one block, so plain ASan
   sees nothing inside it). Its control, the room check taken out and every value one limb short, must be stopped by
   ASan. The real build: clean and right, 2,663 cases. The two short-size mutants under it: caught by wrong answers
-  (one limb short 626, one bit short 1,226), with 0 ASan reports, since the room check refuses first.
+  (one limb short 627, one bit short 1,229, at 74fb1ca), with 0 ASan reports, since the room check refuses first.
+  `scripts/matrix-asan.sh MUTANT ...` applies the named mutants to the real build's copy only, after the control is
+  made from the clean src: run by hand, mat052-size-limb meets the control's own edit of the same line (abacus, at
+  acceptance).
 - **29 mutants** in scripts/mutants.py (mat052-*): the sizes (one limb and one bit short), the carries and the borrow,
   the quotient's sign, the gcd's twos, the swap's sign, the zero column, the pivot, the 62-bit rule, each size check,
   ÷ 0, TRANSPOSE, the bare row, the unfolded number, each mark branch, the arena given back (three places), the bracket
   flag, the chain's minus and order, and mat_has's right side. The room check alone is matrix-asan's control instead:
-  with the sizes exact it never fires, so no answer shows it.
-- **work/052-examples.txt** (47 rows, each value worked again in Python's fractions) in doc-examples, and a matrix
-  section in docs/language.md.
-- **The corpus:** unchanged for the other operations; matrix rows added once the build is accepted.
+  with the sizes exact it never fires, so no answer shows it. h052 catches 23 of the 29 (abacus #22350). The other six
+  and the gate that catches each, measured at 74fb1ca:
+  - add-size (the column check of + and -): matrix-values.py's two fixed cases with the same rows and other columns,
+    `[[1,2]]+[[3]]` and `[[1],[2]]-[[1,2],[3,4]]`, answer instead of SIZE_MISMATCH; h052's size rows still answer
+    SIZE_MISMATCH without the check (abacus).
+  - pack-off and drop-off (a dot product's running sum not packed down, and an entry's fold not given back):
+    matrix-values.py's 2,304 B gate on generated lines, 6 and 367 wrong as NO_ROOM there; at 8,800 and 16,384 B every
+    answer is right (0 wrong, rerun with MATRIX_ARENAS=16384,8800). The gate is a regression check on the work's
+    growth, not a promise, so these two waste arena without changing an answer the README's condition covers.
+  - mark-prod-one (a product of 1 marked): matrix-values.py's fixed decimal cases, 5 wrong (`[[0.5,1]]×[[2],[1÷4]]`
+    prints [[1.25]] for [[5÷4]]), and work/052-examples.txt lines 45 and 48.
+  - mark-prod-zero (a product of 0 marked): matrix-values.py's `[[0.5,1]]×[[0],[1÷4]]`, [[0.25]] for [[1÷4]].
+  - mark-sum-zero (a sum of 0 marked): matrix-values.py's three fixed sums to 0 beside a fraction, as
+    `[[0.5]]-[[0.5]]+[[1÷4]]` printing [[0.25]] for [[1÷4]].
+- **work/052-examples.txt** (49 rows; each of the 32 answers worked again in Python's fractions) in doc-examples, and a
+  matrix section in docs/language.md.
+- **The corpus:** unchanged, and no matrix lines after all. The plan was to add them at acceptance, but the golden
+  boundary checks (signs-golden.py and the rest) hash corpus.txt and decimal.txt whole against older commits, so 83
+  appended lines would need each of them taught to strip them. Those lines are already checked: the 49 examples by
+  doc-examples at every make check, and the bench's 17 matrix cases host against device by the bench.
 
 ## 13. Size
 

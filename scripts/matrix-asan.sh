@@ -4,7 +4,10 @@
 # figures, so its other arenas aren't judged here). The real build must be clean and right. Its control first: the
 # room check made a no-op and each value one limb short must be stopped by ASan, or ASan sees nothing.
 #
-#   scripts/matrix-asan.sh [extra CFLAGS for the library, e.g. a mutant's -D]
+#   scripts/matrix-asan.sh [MUTANT ...]   mutants named in scripts/mutants.py, applied to the real build's copy only
+#
+# Run it on a clean tree: the control is made from src/casim.c as it stands, so a mutant edited into src first would
+# meet the control's own edits (mat052-size-limb edits the line the control does; abacus's acceptance of CAS 052).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D=build/asan
@@ -33,6 +36,17 @@ if python3 scripts/matrix-values.py "$D/golden_check" >"$D/control.log" 2>&1; th
 fi
 grep -q "AddressSanitizer" "$D/control.log" || { echo "matrix-asan: the control failed without ASan" >&2; exit 1; }
 echo "matrix-asan control: a write past a short value stopped by ASan"
-cp src/casim.c "$D/casim.c"
-build "$@"
+python3 - src/casim.c "$D/casim.c" "$@" <<'PY'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("mutants", "scripts/mutants.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+s = open(sys.argv[1], encoding="utf-8").read()
+for name in sys.argv[3:]:
+    for f, o, n in mod.MUTANTS[name]:
+        assert f == "src/casim.c" and s.count(o) == 1, (name, o)
+        s = s.replace(o, n)
+open(sys.argv[2], "w", encoding="utf-8").write(s)
+PY
+build
 python3 scripts/matrix-values.py "$D/golden_check"
