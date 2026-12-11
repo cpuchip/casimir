@@ -62,10 +62,13 @@ typedef enum {
     CASIM_NO_CLOSED_FORM,       /* CAS 018, sum: no closed form this unit finds (a class that doesn't telescope, a
                                    function of var, a letter in a ratio), and the bounds aren't integers at most 64
                                    apart; out is "" */
-    CASIM_DECIMAL_FORM          /* CAS 019 rule 5: an answer, printed by CAS 002's rule (as →DEC), because its
+    CASIM_DECIMAL_FORM,         /* CAS 019 rule 5: an answer, printed by CAS 002's rule (as →DEC), because its
                                    fractions passed cap or the arena, and holding a decimal (casim_run only; with
                                    none it is OK, and when that run fails too its status is the answer's); out
                                    holds it */
+    CASIM_SIZE_MISMATCH         /* CAS 052, matrix: sizes the operation can't take (A+B of two sizes, A×B with A's
+                                   columns not B's rows, a number plus a matrix, DET of a matrix not square, DET or
+                                   TRANSPOSE of a number), rows of two lengths, or past 4 rows or 4 entries; out is "" */
 } casim_status;
 
 /* The angle modes, numbered as the core's ab_angle (AB_ANGLE_DEG, _RAD, _GRAD). */
@@ -120,7 +123,7 @@ casim_status casim_subst(const char *eqn, int var, const char *repl, int angle, 
 
 typedef enum { CASIM_DERIVE, CASIM_SIMPLIFY, CASIM_EXPAND, CASIM_COLLECT, CASIM_SUBST, CASIM_SOLVE, CASIM_INTEGRATE,
                CASIM_FACTOR, CASIM_DEFINT, CASIM_PDIV, CASIM_PGCD, CASIM_CANCEL, CASIM_PARTFRAC,
-               CASIM_TAYLOR, CASIM_LIMIT, CASIM_SUM } casim_op;
+               CASIM_TAYLOR, CASIM_LIMIT, CASIM_SUM, CASIM_MATRIX } casim_op;
 
 typedef struct {
     casim_op op;
@@ -210,6 +213,18 @@ casim_status casim_step(const casim_req *rq, int k, int flags, casim_step_info *
                         void *arena, size_t arena_cap);
 /* A rule's name, uppercase and short (SUM, PRODUCT, CHAIN, SIN, ...); "" for an id that is none. */
 const char *casim_rule_name(int rule);
+
+/* Unit CAS 052 (work/052-matrices.md): eqn as a matrix expression with numbers, up to 4×4: [[1,2],[3,4]] (rows of
+   entries, each entry a text simplify folds to a number), with +, -, ×, ÷ a number, a leading -, parentheses, DET(m)
+   and TRANSPOSE(m); out is the matrix, [[a,b],[c,d]], or a number (a DET, or a text with no matrix, as simplify prints
+   it). The rule: an answer whose every number, and every number of each value made on the way to it as the text
+   groups, is below 2^62 in numerator and denominator is printed; past it TOO_LONG, as an answer past 191 bytes or cap.
+   SIZE_MISMATCH for sizes the operation can't take; UNDEFINED for ÷0; NOT_NUMERIC for an entry not a number;
+   NOT_DIFFERENTIABLE, out the construct, for one this unit doesn't read (^ of a matrix, ÷ by a matrix, =, another
+   function of a matrix, a bare row or a deeper nesting: "["); NO_ROOM when the arena can't hold the work (the README
+   states the least arenas). The decimal mark is CAS 019's, entry by entry; CASIM_PRINT_DECIMAL prints every number by
+   CAS 002's rule. Also through casim_run as CASIM_MATRIX, the text read as its model. */
+casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap);
 
 /* Unit CAS 005: the real roots of eqn (L=R as L-R=0, an expression as expr=0), a polynomial in var (0-25)
    with exact rational coefficients, read as model. out is one line, its status first (abacus #4841):

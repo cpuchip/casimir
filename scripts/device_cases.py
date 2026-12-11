@@ -11,7 +11,8 @@ import measure  # noqa: E402
 
 ANGLES = {"DEG": 0, "RAD": 1, "GRAD": 2, "DEG+C": 0 | 32, "RAD+C": 1 | 32, "GRAD+C": 2 | 32}   # CAS 043: | CASIM_COMPLEX
 STATUS = {"TOO_LONG": 3, "BAD_ARG": 4, "NO_ROOM": 5, "NOT_POLYNOMIAL": 6, "NOT_NUMERIC": 7, "NOT_INTEGRABLE": 8,
-          "PARTIAL": 9, "UNDEFINED": 10, "IMPROPER": 11, "UNDECIDED": 12, "NO_CLOSED_FORM": 13, "DECIMAL_FORM": 14}
+          "PARTIAL": 9, "UNDEFINED": 10, "IMPROPER": 11, "UNDECIDED": 12, "NO_CLOSED_FORM": 13, "DECIMAL_FORM": 14,
+          "SIZE_MISMATCH": 15}
 
 
 def c_str(s):
@@ -39,7 +40,7 @@ def main(path):
             print(f"skipped {name}: its {len(want.encode())}-byte text exceeds the bench's buffer")
             continue
         ops = ["derive", "simplify", "expand", "collect", "subst", "solve", "integrate", "factor", "defint", "pdiv", "pgcd",
-               "cancel", "partfrac", "taylor", "limit", "sum"]
+               "cancel", "partfrac", "taylor", "limit", "sum", "matrix"]
         lo, hi = (repl.split("|", 1) if op in ("defint", "taylor", "limit", "sum") else (repl or "", ""))   # point, n, side
         rows.append(f"    {{{c_str(name)}, {c_str(expr)}, {ord(var) - ord('A')}, {ANGLES[angle]}, "
                     f"{ops.index(op)}, {c_str(lo)}, {models[model]}, {len(expr)}, {status}, {c_str(want)}, {c_str(hi)}}},")

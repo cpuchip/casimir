@@ -30,7 +30,8 @@ enum {
     K_NEG, K_BADD, K_BSUB, K_BMUL, K_BDIV, K_BPOW, K_RFN, K_REQ, K_BAD,
     K_GROUP,                    /* a chain in written parentheses: a chain's walk stops there */
     K_ROFN,                     /* an opaque function as parsed */
-    K_FWD                       /* a node moved by compact(): a is where it went */
+    K_FWD,                      /* a node moved by compact(): a is where it went */
+    K_RVEC                      /* CAS 052: [..] as the matrix call parses it, n operands in the list at a */
 };
 
 /* The ids of the opaque kinds that are not NAMES entries. */
@@ -42,7 +43,9 @@ enum {
 /* The functions casim knows (SGN only appears in a derivative). */
 enum {
     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
-    F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED
+    F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
+    F_MDET = 100, F_MTP,         /* CAS 052: the matrix call's names, read only there */
+    F_MNEG                      /* and its negation, as mat_un's op */
 };
 
 static const char *const FNAME[] = {
@@ -101,6 +104,8 @@ static const name_t NAMES[] = {
 #define IND_J "\xe2\x92\xa5"
 #define TIMES "\xc3\x97"
 #define DIVIDE "\xc3\xb7"
+#define MAT_DET "DET"             /* CAS 052: the names the matrix call reads (ask A225) */
+#define MAT_TP "TRANSPOSE"
 
 /* The constants the rules use, one node each per call. */
 enum { C_M1, C_0, C_1, C_2, C_10, C_180, C_200, C_HALF, C_MHALF, C_M2, SMALL };
@@ -133,6 +138,8 @@ typedef struct {
     int sub_var, sub_count;     /* subst: the variable replaced, and how often */
     ref sub_val;                /* its canonical replacement */
     ref small[SMALL], pi;
+    bool mat;                   /* CAS 052: the matrix call: [..] is a row, DET( and TRANSPOSE( are names (here, in
+                                   steps' padding: a field elsewhere grows ctx and moves eight frames on the S3) */
     bool steps;                 /* show steps: derive records each node's (before, after) as it returns */
     ref step_last;              /* the last step recorded; each links to the one before */
 } ctx;
@@ -190,6 +197,19 @@ static inline __attribute__((always_inline)) ref deriv(ctx *c, ref r);
 
 /* ---- the arena ---- */
 
+/* CAS 052's ASan run (scripts/matrix-asan.sh, abacus #22228): 8 poisoned bytes after each wide integer, so a write past
+   one is seen; otherwise nothing */
+#ifdef CASIM_WZ_REDZONE
+#include <sanitizer/asan_interface.h>
+#define WZ_RZ 8u
+#define RZ_OPEN(p, n) ASAN_UNPOISON_MEMORY_REGION(p, n)
+#define RZ_SHUT(p, n) ASAN_POISON_MEMORY_REGION(p, n)
+#else
+#define WZ_RZ 0u
+#define RZ_OPEN(p, n) ((void)0)
+#define RZ_SHUT(p, n) ((void)0)
+#endif
+
 static ref grab(ctx *c, size_t bytes)
 {
     size_t need = (bytes + 7u) & ~(size_t)7u;
@@ -198,6 +218,7 @@ static ref grab(ctx *c, size_t bytes)
     if (c->st == CASIM_OK && c->used + need > c->top) c->st = CASIM_NO_ROOM, c->starved = true;   /* the arena */
     if (c->st != CASIM_OK) return 0;
     r = (ref)(c->used / 8u);
+    RZ_OPEN(c->mem + c->used, need);
     memset(c->mem + c->used, 0, need);
     c->used += need;
     return r;
@@ -1947,6 +1968,25 @@ static bool any_opener(const pstack *p)
     return false;
 }
 
+/* CAS 052: the bytes of a matrix name and its "(" at t, or 0 */
+static __attribute__((noinline)) int mat_name(const char *t)
+{
+    return strncmp(t, MAT_DET "(", sizeof MAT_DET) == 0 ? (int)sizeof MAT_DET
+         : strncmp(t, MAT_TP "(", sizeof MAT_TP) == 0 ? (int)sizeof MAT_TP : 0;
+}
+
+/* CAS 052: a row as parsed, its n operands (out of line: parse's frame stays as it was) */
+static __attribute__((noinline)) ref mat_row(ctx *c, const ref *v, int n)
+{
+    ref l = grab(c, (size_t)n * sizeof(ref)), r = 0;
+    if (l) {
+        memcpy(list(c, l), v, (size_t)n * sizeof(ref));
+        r = mk(c, K_RVEC, l, 0);
+        if (r != SPARE) nd(c, r)->n = (uint16_t)n;
+    }
+    return r;
+}
+
 /* An operand where one is expected: a minus, a number, an opener, a name, a variable. Returns the bytes
    consumed and sets *done when an operand is complete; -1 on a syntax error. */
 static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
@@ -1994,7 +2034,7 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
         return j - i;
     }
     if (*t == '(' || *t == '[') {
-        if (*t == '[') refuse(c, t, 1);
+        if (*t == '[' && !c->mat) refuse(c, t, 1);
         p->ops[p->no++] = (opent){*t == '(' ? M_PAREN : M_VEC, 0, 1, 3};
         *done = false;
         return 1;
@@ -2003,6 +2043,11 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
         /* a name: the longest that fits; a function name needs its "(" */
         const name_t *best = NULL;
         size_t bl = 0;
+        if (c->mat && (n = mat_name(t)) != 0) {
+            p->ops[p->no++] = (opent){M_FN, (uint8_t)(n == (int)sizeof MAT_DET ? F_MDET : F_MTP), 1, 1};
+            *done = false;
+            return n;
+        }
         for (size_t k = 0; k < sizeof NAMES / sizeof NAMES[0]; k++) {
             size_t m;
             if (NAMES[k].name[0] != *t) continue;          /* most never share the first byte */
@@ -2118,7 +2163,7 @@ static bool closer(ctx *c, pstack *p, int *i)
     }
     if (o && t == ',' && o->op == M_VEC) {
         (*i)++;
-        if (o->args == 3) {
+        if (o->args == (c->mat ? 255 : 3)) {      /* the matrix call refuses past 4 by size, after the parse */
             fail(c, *i);
             return false;
         }
@@ -2126,8 +2171,9 @@ static bool closer(ctx *c, pstack *p, int *i)
         return true;
     }
     if (o && t == ']' && o->op == M_VEC) {
+        ref r = c->mat ? mat_row(c, p->val + p->nv - o->args, o->args) : 0;
         p->nv -= o->args - 1;
-        p->val[p->nv - 1] = leaf(c, K_BAD, 0);
+        p->val[p->nv - 1] = r ? r : leaf(c, K_BAD, 0);
         p->no--;
         (*i)++;
         return true;
@@ -4097,6 +4143,9 @@ static casim_status sum_(const char *eqn, int var, const char *lo, const char *h
 static casim_status limit_(const char *eqn, int var, const char *point, const char *side, int model, int angle, char *out,
                            size_t cap, void *arena, size_t arena_cap);
 
+static casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap,
+                              bool rtl);
+
 static inline __attribute__((always_inline)) casim_status run_(const casim_req *rq, int angle, char *out, size_t cap,
                                                                void *arena, size_t arena_cap)
 {
@@ -4131,6 +4180,7 @@ static inline __attribute__((always_inline)) casim_status run_(const casim_req *
         }
         return taylor_(rq->eqn, rq->var, rq->repl, n, rq->model, angle, out, cap, arena, arena_cap);
     }
+    case CASIM_MATRIX: return do_matrix(rq->eqn, angle, out, cap, arena, arena_cap, rtl);
     case CASIM_SUM:
         return sum_(rq->eqn, rq->var, rq->repl, rq->repl2, rq->model, angle, out, cap, arena, arena_cap);
     case CASIM_LIMIT:
@@ -4931,6 +4981,13 @@ static ref ib_neg(ctx *c, ref r);
 static ref ir_rat(ctx *c, int64_t p, int64_t q);
 static void td_drop(ctx *c, size_t mark);
 
+/* ir_rat for pp_roots, out of line: gcc's budget for the whole file, grown by CAS 052, inlined it there and moved
+   pp_roots's frame (16 B on the S3), as td_drop's own copy keeps taylor_drop's */
+static __attribute__((noinline)) ref pp_rat(ctx *c, int64_t p, int64_t q)
+{
+    return ir_rat(c, p, q);
+}
+
 /* CAS 041 ruling 7: x^n = p÷q's real roots into x[2 - want .. 1] (want 0, 1 or 2, or -1 where one doesn't check):
    c's numerator and denominator each the largest m-th power, m dividing n (X^9=8 is 2^(1÷3)), an odd n's negative c
    as -(-c)^(1÷n), the pair ± for an even n; c = 0 is the one root 0. Each is put back: x^n - c expands to 0 */
@@ -4947,13 +5004,13 @@ static __attribute__((noinline)) int pp_roots(ctx *c, long n, int64_t p, int64_t
         for (; m > 1; m--)
             if (n % m == 0 && (b = lq_iroot(part[j], (int)m)) >= 0) break;
         if (m == 1) b = part[j];
-        u[j] = power(c, ir_rat(c, b, 1), ir_rat(c, j ? -1 : 1, n / m));
+        u[j] = power(c, pp_rat(c, b, 1), pp_rat(c, j ? -1 : 1, n / m));
     }
     x[1] = ib_canon(c, mul2(c, u[0], u[1]));
     if (p < 0) x[1] = ib_canon(c, ib_neg(c, x[1]));
     x[0] = want == 2 ? ib_canon(c, ib_neg(c, x[1])) : x[1];
     for (int i = 2 - want; i < 2; i++) {
-        ref z = expand_fully(c, ib_canon(c, add2(c, power(c, x[i], ir_rat(c, n, 1)), ir_rat(c, -p, q))));
+        ref z = expand_fully(c, ib_canon(c, add2(c, power(c, x[i], pp_rat(c, n, 1)), pp_rat(c, -p, q))));
         if (c->st != CASIM_OK || !is_k(c, z, 0, 1)) return -1;
     }
     return want;
@@ -16577,4 +16634,764 @@ casim_status casim_sum(const char *eqn, int var, const char *lo, const char *hi,
                        size_t cap, void *arena, size_t arena_cap)
 {
     return unpoint(sum_(eqn, var, lo, hi, model, angle, out, cap, arena, arena_cap), out, cap);
+}
+
+/* ---- matrices with numbers (unit CAS 052, work/052-matrices.md) ---- */
+
+/* Wide integers for the exact work, sign and magnitude in 32-bit limbs, in the arena. Each is made with the bits its
+   operation's result can reach, from the operands' bit lengths (§7): a product bitlen(a)+bitlen(b), a sum the larger
+   plus 1, an exact quotient bitlen(a)-bitlen(b)+1. Every operation checks that need against the room the value was
+   made with before it writes a limb, so a short size refuses and never writes past (abacus #22228). */
+typedef struct {
+    uint16_t n;                 /* limbs in use, the top one nonzero; 0 is the number 0 */
+    uint16_t lim;               /* limbs held */
+    uint16_t cap;               /* bits held */
+    uint8_t neg;
+    uint32_t d[];
+} wz;
+
+static wz *wzp(const ctx *c, ref r)
+{
+    return (wz *)(void *)(c->mem + (size_t)r * 8u);
+}
+
+static unsigned wz_bits(const wz *a)
+{
+    return a->n ? (unsigned)a->n * 32u - (unsigned)__builtin_clz(a->d[a->n - 1]) : 0;
+}
+
+static void wz_norm(wz *a)
+{
+    while (a->n && !a->d[a->n - 1]) a->n--;
+    if (!a->n) a->neg = 0;
+}
+
+static ref wz_new(ctx *c, unsigned bits)
+{
+    unsigned lim = (bits + 31u) / 32u;
+    ref r;
+    if (bits > 65535u) {
+        if (c->st == CASIM_OK) c->st = CASIM_NO_ROOM;
+        return 0;
+    }
+    r = grab(c, sizeof(wz) + (size_t)lim * 4u + WZ_RZ);
+    if (r) {
+        wzp(c, r)->lim = (uint16_t)lim;
+        wzp(c, r)->cap = (uint16_t)bits;
+        RZ_SHUT(wzp(c, r)->d + lim, WZ_RZ);
+    }
+    return r;
+}
+
+/* Whether r holds need bits; a size the operations make always does, so a refusal here is a fault (TOO_LONG, which the
+   rule counts wrong: §5) */
+static bool wz_room(ctx *c, const wz *r, unsigned need)
+{
+    if (need <= r->cap && (need + 31u) / 32u <= r->lim) return true;
+    if (c->st == CASIM_OK) c->st = CASIM_TOO_LONG;
+    return false;
+}
+
+static ref wz_int(ctx *c, int64_t v)
+{
+    uint64_t m = v < 0 ? 0u - (uint64_t)v : (uint64_t)v;
+    unsigned hi = (uint32_t)(m >> 32), lo = (uint32_t)m;
+    unsigned need = hi ? 64u - (unsigned)__builtin_clz(hi) : lo ? 32u - (unsigned)__builtin_clz(lo) : 0;
+    ref r = wz_new(c, need);
+    wz *w;
+    if (!r || !wz_room(c, wzp(c, r), need)) return 0;
+    w = wzp(c, r);
+    w->neg = v < 0;
+    if (lo || hi) w->d[0] = lo, w->n = 1;
+    if (hi) w->d[1] = hi, w->n = 2;
+    return r;
+}
+
+static int wz_cmpm(const wz *a, const wz *b)
+{
+    if (a->n != b->n) return a->n < b->n ? -1 : 1;
+    for (int i = a->n - 1; i >= 0; i--)
+        if (a->d[i] != b->d[i]) return a->d[i] < b->d[i] ? -1 : 1;
+    return 0;
+}
+
+/* |a| -= |b|, |a| >= |b| */
+static void wz_subm(wz *a, const wz *b)
+{
+    int64_t k = 0;
+    for (int i = 0; i < a->n; i++) {
+        k += (int64_t)a->d[i] - (i < b->n ? (int64_t)b->d[i] : 0);
+        a->d[i] = (uint32_t)k;
+        k = k < 0 ? -1 : 0;
+    }
+    wz_norm(a);
+}
+
+/* a × 2 + bit, in place, within the room the caller checked */
+static void wz_shl1(wz *a, unsigned bit)
+{
+    uint32_t k = bit;
+    for (int i = 0; i < a->n; i++) {
+        uint32_t t = a->d[i] >> 31;
+        a->d[i] = a->d[i] << 1 | k;
+        k = t;
+    }
+    if (k) a->d[a->n++] = k;
+}
+
+static ref wz_mul(ctx *c, ref ra, ref rb)
+{
+    unsigned need;
+    ref r;
+    const wz *a, *b;
+    wz *w;
+    if (!ra || !rb) return 0;
+    need = wz_bits(wzp(c, ra)) + wz_bits(wzp(c, rb));
+    if (!(r = wz_new(c, need)) || !wz_room(c, wzp(c, r), need)) return 0;
+    a = wzp(c, ra), b = wzp(c, rb), w = wzp(c, r);
+    /* a's and b's limbs below need's: every index written is below w->lim, the top carry when it isn't 0 */
+    for (int i = 0; i < a->n; i++) {
+        uint64_t k = 0;
+        for (int j = 0; j < b->n; j++) {
+            k += (uint64_t)a->d[i] * b->d[j] + w->d[i + j];
+            w->d[i + j] = (uint32_t)k;
+            k >>= 32;
+        }
+        if (k) w->d[i + b->n] = (uint32_t)k;
+    }
+    w->n = w->lim;
+    w->neg = a->neg ^ b->neg;
+    wz_norm(w);
+    return r;
+}
+
+/* a + b, or a - b with sub */
+static ref wz_add(ctx *c, ref ra, ref rb, bool sub)
+{
+    unsigned ba, bb, need;
+    ref r;
+    const wz *a, *b;
+    wz *w;
+    bool bn;
+    if (!ra || !rb) return 0;
+    ba = wz_bits(wzp(c, ra)), bb = wz_bits(wzp(c, rb)), need = (ba > bb ? ba : bb) + 1;
+    if (!(r = wz_new(c, need)) || !wz_room(c, wzp(c, r), need)) return 0;
+    a = wzp(c, ra), b = wzp(c, rb), w = wzp(c, r);
+    bn = b->neg ^ sub;
+    if (a->neg == bn) {
+        uint64_t k = 0;
+        int n = a->n > b->n ? a->n : b->n;
+        for (int i = 0; i < n; i++) {
+            k += (uint64_t)(i < a->n ? a->d[i] : 0) + (i < b->n ? b->d[i] : 0);
+            w->d[i] = (uint32_t)k;
+            k >>= 32;
+        }
+        w->n = (uint16_t)n;
+        if (k) w->d[w->n++] = (uint32_t)k;
+        w->neg = a->neg;
+    } else {
+        const wz *x = wz_cmpm(a, b) >= 0 ? a : b, *y = x == a ? b : a;
+        memcpy(w->d, x->d, (size_t)x->n * 4u);
+        w->n = x->n;
+        wz_subm(w, y);
+        w->neg = x == a ? a->neg : bn;
+    }
+    wz_norm(w);
+    return r;
+}
+
+/* a ÷ b, exact (b divides a), bit by bit */
+static ref wz_div(ctx *c, ref ra, ref rb)
+{
+    unsigned ba, bb, need;
+    ref q, rm;
+    size_t mark;
+    const wz *a, *b;
+    wz *w, *m;
+    if (!ra || !rb) return 0;
+    ba = wz_bits(wzp(c, ra)), bb = wz_bits(wzp(c, rb)), need = ba >= bb ? ba - bb + 1 : 1;
+    if (!(q = wz_new(c, need)) || !wz_room(c, wzp(c, q), need)) return 0;
+    mark = c->used;
+    if (!(rm = wz_new(c, bb + 1)) || !wz_room(c, wzp(c, rm), bb + 1)) return 0;     /* the remainder, below 2|b| */
+    a = wzp(c, ra), b = wzp(c, rb), w = wzp(c, q), m = wzp(c, rm);
+    for (int i = (int)ba - 1; i >= 0; i--) {
+        wz_shl1(m, a->d[i / 32] >> (i % 32) & 1u);
+        if (wz_cmpm(m, b) >= 0) {
+            if ((unsigned)i >= w->cap) {
+                if (c->st == CASIM_OK) c->st = CASIM_TOO_LONG;      /* a quotient past its bound: a fault */
+                return 0;
+            }
+            wz_subm(m, b);
+            w->d[i / 32] |= 1u << (i % 32);
+        }
+    }
+    w->n = w->lim;
+    w->neg = a->neg ^ b->neg;
+    wz_norm(w);
+    c->used = mark;
+    return q;
+}
+
+/* gcd(|a|, |b|), binary; gcd(a, 0) is |a| */
+static ref wz_gcd(ctx *c, ref ra, ref rb)
+{
+    unsigned ba, bb, need, k = 0;
+    ref g, ru, rv;
+    size_t mark;
+    wz *u, *v;
+    if (!ra || !rb) return 0;
+    ba = wz_bits(wzp(c, ra)), bb = wz_bits(wzp(c, rb));
+    need = !ba ? bb : !bb ? ba : ba < bb ? ba : bb;
+    if (!(g = wz_new(c, need)) || !wz_room(c, wzp(c, g), need)) return 0;
+    mark = c->used;
+    if (!(ru = wz_new(c, ba)) || !(rv = wz_new(c, bb)) || !wz_room(c, wzp(c, ru), ba) ||
+        !wz_room(c, wzp(c, rv), bb)) return 0;
+    u = wzp(c, ru), v = wzp(c, rv);
+    memcpy(u->d, wzp(c, ra)->d, (size_t)wzp(c, ra)->n * 4u), u->n = wzp(c, ra)->n;
+    memcpy(v->d, wzp(c, rb)->d, (size_t)wzp(c, rb)->n * 4u), v->n = wzp(c, rb)->n;
+    if (u->n && v->n) {
+        while (!((u->d[0] | v->d[0]) & 1u)) {
+            /* the common 2s, counted and shifted out of both */
+            for (wz *x = u;; x = v) {
+                for (int i = 0; i < x->n; i++) x->d[i] = x->d[i] >> 1 | (i + 1 < x->n ? x->d[i + 1] << 31 : 0);
+                wz_norm(x);
+                if (x == v) break;
+            }
+            k++;
+        }
+        while (v->n) {
+            wz *t;
+            while (!(v->d[0] & 1u)) {
+                for (int i = 0; i < v->n; i++) v->d[i] = v->d[i] >> 1 | (i + 1 < v->n ? v->d[i + 1] << 31 : 0);
+                wz_norm(v);
+            }
+            while (u->n && !(u->d[0] & 1u)) {
+                for (int i = 0; i < u->n; i++) u->d[i] = u->d[i] >> 1 | (i + 1 < u->n ? u->d[i + 1] << 31 : 0);
+                wz_norm(u);
+            }
+            if (wz_cmpm(u, v) > 0) t = u, u = v, v = t;
+            wz_subm(v, u);
+        }
+    } else if (!u->n) u = v;
+    {
+        wz *w = wzp(c, g);
+        memcpy(w->d, u->d, (size_t)u->n * 4u);
+        w->n = u->n;
+        while (k--) wz_shl1(w, 0);       /* within need: the gcd divides both */
+    }
+    c->used = mark;
+    return g;
+}
+
+/* A value: a matrix, r rows of cc entries, or (r 0) a number in e[0]. mk: CAS 019's mark, a bit for each entry. */
+typedef struct {
+    uint8_t r, cc;
+    uint16_t mk;
+    uint32_t pad_;
+    rat e[];
+} mt;
+
+static mt *mtp(const ctx *c, ref r)
+{
+    return (mt *)(void *)(c->mem + (size_t)r * 8u);
+}
+
+static ref mt_new(ctx *c, int r, int cc)
+{
+    ref v = grab(c, sizeof(mt) + (size_t)(r ? r * cc : 1) * sizeof(rat));
+    if (v) mtp(c, v)->r = (uint8_t)r, mtp(c, v)->cc = (uint8_t)cc;
+    return v;
+}
+
+static ref mat_fail(ctx *c, casim_status st, const char *bad)
+{
+    if (c->st == CASIM_OK) {
+        c->st = st;
+        if (bad) c->bad = bad, c->badlen = (int)strlen(bad);
+    }
+    return 0;
+}
+
+static bool wz_rat(ctx *c, ref p, ref q, rat *out);
+static void wz_pack(ctx *c, size_t base, ref *v, int n);
+
+/* Σ x[k×xs] × y[k×ys] over k < n, exactly, as the rule prints it: below 2^62 in each part, else TOO_LONG (§5). The
+   arena it used is given back. */
+static __attribute__((noinline)) bool mat_dot(ctx *c, const rat *x, int xs, const rat *y, int ys, int n, rat *out)
+{
+    size_t mark = c->used;
+    ref v[2] = {0, 0};          /* the sum so far, its numerator and denominator */
+    bool ok = true;
+    for (int k = 0; k < n && ok; k++) {
+        const rat *a = &x[k * xs], *b = &y[k * ys];
+        ref tn = wz_mul(c, wz_int(c, a->p), wz_int(c, b->p)), td = wz_mul(c, wz_int(c, a->q), wz_int(c, b->q));
+        if (!v[0]) v[0] = tn, v[1] = td;
+        else v[0] = wz_add(c, wz_mul(c, v[0], td), wz_mul(c, tn, v[1]), false), v[1] = wz_mul(c, v[1], td);
+        if ((ok = v[0] && v[1])) wz_pack(c, mark, v, 2);
+    }
+    ok = ok && wz_rat(c, v[0], v[1], out);
+    c->used = mark;
+    return ok && c->st == CASIM_OK;
+}
+
+/* CAS 019 rule 3 as simplify applies it to the expansion written out (§8): a product of numbers is marked when any
+   factor is and it isn't 0 or 1; a sum when any term is and it isn't 0 */
+static bool mk_prod(const rat *v, bool m)
+{
+    return m && v->p != 0 && !(v->p == 1 && v->q == 1);
+}
+
+static bool mk_sum(const rat *v, bool m)
+{
+    return m && v->p != 0;
+}
+
+/* The n values v (0 for none) moved down to base in address order, and the arena after them given back: the work's
+   live values, so a step's garbage doesn't stay (§7). Each was made at base or after. */
+static void wz_pack(ctx *c, size_t base, ref *v, int n)
+{
+    size_t at = base;
+    for (;;) {
+        ref lo = 0, nv;
+        size_t size;
+        for (int i = 0; i < n; i++)
+            if (v[i] && (size_t)v[i] * 8u >= at && (!lo || v[i] < lo)) lo = v[i];
+        if (!lo) break;
+        size = sizeof(wz) + (size_t)wzp(c, lo)->lim * 4u;
+        RZ_OPEN(c->mem + at, size);
+        memmove(c->mem + at, c->mem + (size_t)lo * 8u, size);
+        RZ_SHUT(c->mem + at + size, WZ_RZ);
+        size = (size + WZ_RZ + 7u) & ~(size_t)7u;
+        nv = (ref)(at / 8u);
+        for (int i = 0; i < n; i++)
+            if (v[i] == lo) v[i] = nv;
+        at += size;
+    }
+    c->used = at;
+}
+
+/* p÷q reduced, each part below 2^62 (the rule, §5), into out */
+static bool wz_rat(ctx *c, ref p, ref q, rat *out)
+{
+    ref g = wz_gcd(c, p, q), a = wz_div(c, p, g), b = wz_div(c, q, g);
+    const wz *A, *B;
+    int64_t pv;
+    if (!a || !b) return false;
+    A = wzp(c, a), B = wzp(c, b);
+    if (wz_bits(A) > 62 || wz_bits(B) > 62) return mat_fail(c, CASIM_TOO_LONG, NULL);
+    pv = (int64_t)(A->n > 1 ? (uint64_t)A->d[1] << 32 : 0) | (A->n ? A->d[0] : 0);
+    out->p = A->neg ^ B->neg ? -pv : pv;
+    out->q = (int64_t)(B->n > 1 ? (uint64_t)B->d[1] << 32 : 0) | (B->n ? B->d[0] : 0);
+    return true;
+}
+
+/* The determinant: Bareiss on the rows scaled to integers (§3, §6). v holds the live values: the entries (n×n), the
+   rows' scales (n), their product and the last pivot. */
+static __attribute__((noinline)) bool mat_det(ctx *c, const mt *m, rat *out, bool *mk)
+{
+    int n = m->r, nn = n * n, nv = nn + n + 2;
+    size_t mark = c->used, base;
+    ref lv = grab(c, (size_t)nv * sizeof(ref)), *v, *e;
+    bool neg = false, tm = false, ok;
+    if (n == 1) {
+        *out = m->e[0], *mk = m->mk & 1u;
+        c->used = mark;
+        return true;
+    }
+    if (!lv) return false;
+    v = list(c, lv), e = v;
+    base = c->used;
+    v[nn + n] = wz_int(c, 1), v[nn + n + 1] = wz_int(c, 1);
+    for (int i = 0; i < n && c->st == CASIM_OK; i++) {
+        ref *l = &v[nn + i];
+        *l = wz_int(c, 1);
+        for (int j = 0; j < n; j++) {
+            ref q = wz_int(c, m->e[i * n + j].q);
+            *l = wz_mul(c, *l, wz_div(c, q, wz_gcd(c, *l, q)));
+        }
+        for (int j = 0; j < n; j++)
+            e[i * n + j] = wz_mul(c, wz_int(c, m->e[i * n + j].p), wz_div(c, *l, wz_int(c, m->e[i * n + j].q)));
+        v[nn + n] = wz_mul(c, v[nn + n], *l);
+        *l = 0;
+        wz_pack(c, base, v, nv);
+    }
+    for (int k = 0; k < n - 1 && c->st == CASIM_OK; k++) {
+        if (!wzp(c, e[k * n + k])->n) {
+            int i = k + 1;
+            while (i < n && !wzp(c, e[i * n + k])->n) i++;
+            if (i == n) {
+                out->p = 0, out->q = 1, *mk = false;
+                c->used = mark;
+                return true;
+            }
+            for (int j = 0; j < n; j++) {
+                ref t = e[k * n + j];
+                e[k * n + j] = e[i * n + j], e[i * n + j] = t;
+            }
+            neg = !neg;
+        }
+        for (int i = k + 1; i < n; i++)
+            for (int j = k + 1; j < n; j++)
+                e[i * n + j] = wz_div(c, wz_add(c, wz_mul(c, e[k * n + k], e[i * n + j]),
+                                                 wz_mul(c, e[i * n + k], e[k * n + j]), true), v[nn + n + 1]);
+        v[nn + n + 1] = e[k * n + k];
+        for (int i = k; i < n; i++) e[i * n + k] = e[k * n + i] = i == k ? e[k * n + k] : 0;     /* done with */
+        wz_pack(c, base, v, nv);
+    }
+    if (c->st != CASIM_OK) return false;
+    if (neg) wzp(c, e[nn - 1])->neg ^= wzp(c, e[nn - 1])->n != 0;
+    ok = wz_rat(c, e[nn - 1], v[nn + n], out);
+    /* the mark of the expansion, Σ ± the products of n entries, one from each row and column (§8) */
+    for (int s = 0; ok && !tm && s < (n == 2 ? 2 : n == 3 ? 6 : 24); s++) {
+        int col[4] = {0, 1, 2, 3}, k = s;
+        rat pr = {1, 1};
+        bool pm = false, okp = true;
+        for (int i = 0; i < n; i++) {           /* permutation s, by its factorial digits */
+            int f = 1, t;
+            for (int j = 2; j < n - i; j++) f *= j;
+            t = i + k / f, k %= f;
+            for (int j = t; j > i; j--) {
+                int x = col[j];
+                col[j] = col[j - 1], col[j - 1] = x;
+            }
+        }
+        for (int i = 0; i < n && okp; i++) {
+            rat r;
+            pm |= (m->mk >> (i * n + col[i])) & 1u;
+            if ((okp = rat_mul(&r, &pr, &m->e[i * n + col[i]]))) pr = r;
+        }
+        tm = okp ? mk_prod(&pr, pm) : pm;
+    }
+    *mk = ok && mk_sum(out, tm);
+    c->used = mark;
+    return ok && c->st == CASIM_OK;
+}
+
+/* A×B (§3); the marks by §8's expansion, Σ a_ik × b_kj */
+static __attribute__((noinline)) ref mat_prod(ctx *c, ref xa, ref xb)
+{
+    const mt *a = mtp(c, xa), *b = mtp(c, xb);
+    ref v;
+    mt *w;
+    if (a->cc != b->r) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    if (!(v = mt_new(c, a->r, b->cc))) return 0;
+    w = mtp(c, v), a = mtp(c, xa), b = mtp(c, xb);
+    for (int i = 0; i < a->r; i++)
+        for (int j = 0; j < b->cc; j++) {
+            rat *o = &w->e[i * b->cc + j];
+            bool tm = false;
+            if (!mat_dot(c, &a->e[i * a->cc], 1, &b->e[j], b->cc, a->cc, o)) return 0;
+            for (int k = 0; k < a->cc && !tm; k++) {
+                /* a term's mark by its product; one past 62 bits isn't folded by simplify, so its factors' */
+                rat t;
+                bool fm = ((a->mk >> (i * a->cc + k)) | (b->mk >> (k * b->cc + j))) & 1u;
+                tm = rat_mul(&t, &a->e[i * a->cc + k], &b->e[k * b->cc + j]) ? mk_prod(&t, fm) : fm;
+            }
+            if (a->cc > 1 ? mk_sum(o, tm) : tm) w->mk |= (uint16_t)(1u << (i * b->cc + j));
+        }
+    return v;
+}
+
+/* A + B, A - B (the same size), and a number with a matrix or a number: k × A, A × k, A ÷ k (§3) */
+static __attribute__((noinline)) ref mat_bin(ctx *c, int kind, ref xa, ref xb)
+{
+    const mt *a = mtp(c, xa), *b = mtp(c, xb), *s, *k;
+    static const rat ONES[2] = {{1, 1}, {1, 1}};
+    ref v;
+    mt *w;
+    int n;
+    if (kind == K_BMUL && a->r && b->r) return mat_prod(c, xa, xb);
+    if (kind == K_BDIV && b->r) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, DIVIDE);
+    if ((kind == K_BADD || kind == K_BSUB) && (a->r != b->r || a->cc != b->cc))
+        return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    s = a->r || !b->r ? a : b;                  /* the matrix (a, when both are numbers) */
+    n = s->r ? s->r * s->cc : 1;
+    if (!(v = mt_new(c, s->r, s->cc))) return 0;
+    w = mtp(c, v), a = mtp(c, xa), b = mtp(c, xb);
+    s = a->r || !b->r ? a : b, k = s == a ? b : a;
+    for (int i = 0; i < n; i++) {
+        rat x[2];
+        if (kind == K_BADD || kind == K_BSUB) {
+            x[0] = a->e[i], x[1] = b->e[i];
+            if (kind == K_BSUB) x[1].p = -x[1].p;
+            if (!mat_dot(c, x, 1, ONES, 1, 2, &w->e[i])) return 0;
+            if (mk_sum(&w->e[i], ((a->mk | b->mk) >> i) & 1u)) w->mk |= (uint16_t)(1u << i);
+            continue;
+        }
+        x[0] = s->e[i], x[1] = k->e[0];
+        if (kind == K_BDIV) {
+            if (x[1].p == 0) return mat_fail(c, CASIM_UNDEFINED, NULL);
+            x[1] = (rat){x[1].p < 0 ? -x[1].q : x[1].q, x[1].p < 0 ? -x[1].p : x[1].p};
+        }
+        if (!mat_dot(c, x, 1, x + 1, 1, 1, &w->e[i])) return 0;
+        if (mk_prod(&w->e[i], ((s->mk >> i) | k->mk) & 1u)) w->mk |= (uint16_t)(1u << i);
+    }
+    return v;
+}
+
+/* -A, TRANSPOSE(A) and DET(A) (§3) */
+static __attribute__((noinline)) ref mat_un(ctx *c, int fn, ref xa)
+{
+    const mt *a = mtp(c, xa);
+    ref v;
+    mt *w;
+    if (fn != F_MNEG && !a->r) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);     /* DET or TRANSPOSE of a number */
+    if (fn == F_MDET) {
+        rat d;
+        bool mk;
+        if (a->r != a->cc) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+        if (!mat_det(c, a, &d, &mk) || !(v = mt_new(c, 0, 0))) return 0;
+        mtp(c, v)->e[0] = d, mtp(c, v)->mk = mk;
+        return v;
+    }
+    if (!(v = mt_new(c, fn == F_MTP ? a->cc : a->r, fn == F_MTP ? a->r : a->cc))) return 0;
+    w = mtp(c, v), a = mtp(c, xa);
+    for (int i = 0; i < (a->r ? a->r : 1); i++)
+        for (int j = 0; j < (a->r ? a->cc : 1); j++) {
+            int f = i * a->cc + j, t = fn == F_MTP ? j * a->r + i : f;
+            w->e[t] = a->e[f];
+            if (fn != F_MTP) w->e[t].p = -w->e[t].p;
+            w->mk |= (uint16_t)(((a->mk >> f) & 1u) << t);
+        }
+    return v;
+}
+
+/* Whether r holds a matrix, or a matrix name (a guarded walk) */
+static bool mat_has(const ctx *c, ref r);
+
+static bool mat_has_(const ctx *c, ref r)
+{
+    for (;;) {                  /* down the a side by the loop, the other side a level: a flat chain is one level */
+        const node *x = nd(c, r);
+        switch (x->kind) {
+        case K_RVEC: return true;
+        case K_RFN:
+            if (x->id >= F_MDET) return true;
+            break;
+        case K_NEG: case K_GROUP: break;
+        case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: case K_BPOW: case K_REQ: case K_ROFN:
+            if (x->b && mat_has(c, x->b)) return true;
+            break;
+        default: return false;
+        }
+        if ((r = x->a) == 0 || r == SPARE) return false;
+    }
+}
+
+static bool mat_has(const ctx *c, ref r)
+{
+    bool v;
+    if (r == 0 || r == SPARE || !enter((ctx *)c)) return false;
+    v = mat_has_(c, r);
+    ((ctx *)c)->depth--;
+    return v;
+}
+
+/* Whether r is a number simplify left unfolded past 2^62: numbers as typed (more than 18 digits), whole powers, sums
+   and products of them (a guarded walk) */
+static bool mat_big(const ctx *c, ref r)
+{
+    const node *x = nd(c, r);
+    bool v = true;
+    if (r == 0 || r == SPARE || !enter((ctx *)c)) return false;
+    if (x->kind == K_POW) v = mat_big(c, x->a) && is_num(c, x->b) && val(c, x->b)->q == 1;
+    else if (x->kind == K_ADD || x->kind == K_MUL)
+        for (int i = 0; i < x->n && v; i++) v = mat_big(c, list(c, x->a)[i]);
+    else v = x->kind == K_NUM || x->kind == K_LIT;
+    ((ctx *)c)->depth--;
+    return v;
+}
+
+/* the arena back to mark and the constants cached since dropped, as td_drop does (its own copy, for the same reason) */
+static __attribute__((noinline)) void mat_drop(ctx *c, size_t mark)
+{
+    if (c->pi >= mark / 8u) c->pi = 0;
+    for (int j = SMALL - 1; j >= 0; j--)
+        if (c->small[j] >= mark / 8u) c->small[j] = 0;
+    c->used = mark;
+}
+
+/* A text without a matrix: its number, with CAS 019's mark; past 2^62 TOO_LONG, else not a number. The arena canon
+   used is given back. */
+static __attribute__((noinline)) bool mat_num(ctx *c, ref r, rat *v, bool *mk)
+{
+    size_t mark = c->used;
+    ref n;
+    c->apart = false;
+    n = canon(c, r);
+    if (c->st != CASIM_OK) return false;
+    if (!is_num(c, n)) {
+        mat_fail(c, c->apart || mat_big(c, n) ? CASIM_TOO_LONG : CASIM_NOT_NUMERIC, NULL);
+        return false;
+    }
+    *v = *val(c, n), *mk = marked(c, n);
+    mat_drop(c, mark);
+    return true;
+}
+
+/* [[..],..] as a value: rows of numbers, 1 to 4 of 1 to 4, each row as long */
+static __attribute__((noinline)) ref mat_lit(ctx *c, ref r)
+{
+    const node *x = nd(c, r);
+    int nr = x->n, nc = 0;
+    ref v;
+    for (int i = 0; i < nr; i++) {
+        const node *row = nd(c, list(c, x->a)[i]);
+        if (row->kind != K_RVEC) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "[");    /* a bare row (A225) */
+        if (i && row->n != nc) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+        nc = row->n;
+    }
+    if (nr > 4 || nc > 4) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    if (!(v = mt_new(c, nr, nc))) return 0;
+    for (int i = 0; i < nr; i++)
+        for (int j = 0; j < nc; j++) {
+            ref t = list(c, nd(c, list(c, nd(c, r)->a)[i])->a)[j];
+            bool mk;
+            if (mat_has(c, t)) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "[");
+            if (!mat_num(c, t, &mtp(c, v)->e[i * nc + j], &mk)) return 0;
+            mtp(c, v)->mk |= (uint16_t)((unsigned)mk << (i * nc + j));
+        }
+    return v;
+}
+
+/* The value of r, a matrix or a number: only the dispatch is on the recursion; the work is in the calls out of line,
+   so their frames are on the stack once, at the deepest point (§10) */
+static ref mat_ev(ctx *c, ref r);
+
+/* v moved down to mark, over what was made above it there (its operands, used once: §7) */
+static ref mat_keep(ctx *c, size_t mark, ref v)
+{
+    if (v && (size_t)v * 8u > mark) {
+        const mt *m = mtp(c, v);
+        size_t size = (sizeof(mt) + (size_t)(m->r ? m->r * m->cc : 1) * sizeof(rat) + 7u) & ~(size_t)7u;
+        RZ_OPEN(c->mem + mark, size);
+        memmove(c->mem + mark, m, size);
+        mat_drop(c, mark);
+        c->used = mark + size;
+        v = (ref)(mark / 8u);
+    }
+    return v;
+}
+
+/* A link of r's chain: a minus sign or + - × ÷, holding a matrix */
+static bool mat_link(const ctx *c, ref r)
+{
+    int k = nd(c, r)->kind;
+    return (k == K_NEG || k == K_BADD || k == K_BSUB || k == K_BMUL || k == K_BDIV) && mat_has(c, r);
+}
+
+/* r's chain down its left side (A+B+C+..., ---A), worked from the bottom up in the parser's grouping, each right
+   operand a level and the chain itself one, as simplify's sums are: a flat chain passes no depth guard */
+static ref mat_chain(ctx *c, ref r)
+{
+    size_t base = c->used;
+    int m = 0;
+    ref s = r, v;
+    while (mat_link(c, s)) s = nd(c, s)->a, m++;
+    v = mat_ev(c, s);
+    while (v && m-- > 0) {
+        const node *x;
+        s = r;
+        for (int k = 0; k < m; k++) s = nd(c, s)->a;
+        x = nd(c, s);
+        if (x->kind == K_NEG) v = mat_un(c, F_MNEG, v);
+        else v = (s = mat_ev(c, x->b)) != 0 ? mat_bin(c, x->kind, v, s) : 0;
+        v = mat_keep(c, base, v);
+    }
+    return v;
+}
+
+static ref mat_ev_(ctx *c, ref r)
+{
+    const node *x = nd(c, r);
+    ref a;
+    if (x->kind == K_REQ) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "=");
+    if (!mat_has(c, r)) {
+        rat v;
+        bool mk;
+        if (!mat_num(c, r, &v, &mk) || !(a = mt_new(c, 0, 0))) return 0;
+        mtp(c, a)->e[0] = v, mtp(c, a)->mk = mk;
+        return a;
+    }
+    switch (x->kind) {
+    case K_RVEC: return mat_lit(c, r);
+    case K_NEG: case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: return mat_chain(c, r);
+    case K_RFN:
+        if (x->id < F_MDET) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, FNAME[x->id]);
+        return (a = mat_ev(c, x->a)) ? mat_un(c, x->id, a) : 0;
+    case K_BPOW: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "^");
+    case K_ROFN: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, x->id == ID_FACT ? "!" : NAMES[x->id].name);
+    default: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "[");
+    }
+}
+
+/* r's value, and nothing else its evaluation made: the value is moved down to where the arena stood, over its
+   operands, which are used once (§7) */
+static ref mat_ev(ctx *c, ref r)
+{
+    size_t mark = c->used;
+    ref v;
+    if (!enter(c)) return 0;
+    v = mat_keep(c, mark, mat_ev_(c, r));
+    c->depth--;
+    return v;
+}
+
+/* The answer: [[a,b],[c,d]] or a number, each as numbers print (CAS 019), within 191 bytes (CAS 003) */
+static __attribute__((noinline)) casim_status mat_print(ctx *c, ref v, char *out, size_t cap)
+{
+    const mt *m = mtp(c, v);
+    out_t w = {out, cap < SLOT ? cap : SLOT, 0, false};
+    size_t mark = c->used;
+    if (!m->r) {
+        print(c, &w, numm(c, &m->e[0], m->mk & 1u));
+    } else {
+        put(&w, "[", 1);
+        for (int i = 0; i < m->r; i++) {
+            put(&w, i ? ",[" : "[", i ? 2 : 1);
+            for (int j = 0; j < m->cc; j++) {
+                int f = i * m->cc + j;
+                if (j) put(&w, ",", 1);
+                print(c, &w, numm(c, &mtp(c, v)->e[f], (m->mk >> f) & 1u));
+                mat_drop(c, mark);
+            }
+            put(&w, "]", 1);
+        }
+        put(&w, "]", 1);
+    }
+    if (c->st == CASIM_OK && w.full) c->st = CASIM_TOO_LONG;
+    if (c->st != CASIM_OK) out[0] = '\0';
+    return c->st;
+}
+
+static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena,
+                                                         size_t arena_cap, bool rtl)
+{
+    ctx c;
+    ref n = SPARE, v = 0;
+    if (cap) out[0] = '\0';
+    if (!eqn) return CASIM_BAD_ARG;
+    if (angle < CASIM_DEG || (angle & ~ANGLE_BITS) > CASIM_GRAD) return CASIM_BAD_ARG;
+    start(&c, eqn, angle, arena, arena_cap);
+    c.rtl = rtl;
+    c.opaque = true;
+    c.mat = true;
+    if (c.st == CASIM_OK) n = parse(&c);
+    if (c.st == CASIM_OK && nd(&c, n)->kind != K_REQ && !mat_has(&c, n)) {
+        /* no matrix: simplify's answer for a number (abacus #22226 (3)) */
+        c.apart = false;
+        n = canon(&c, n);
+        if (c.st == CASIM_OK && !is_num(&c, n))
+            mat_fail(&c, c.apart || mat_big(&c, n) ? CASIM_TOO_LONG : CASIM_NOT_NUMERIC, NULL);
+        return finish(&c, n, out, cap);
+    }
+    if (c.st == CASIM_OK) v = mat_ev(&c, n);
+    if (c.st == CASIM_OK && !v) c.st = CASIM_NO_ROOM;
+    if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);
+    return mat_print(&c, v, out, cap);
+}
+
+casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap)
+{
+    return unpoint(do_matrix(eqn, angle, out, cap, arena, arena_cap, false), out, cap);
 }

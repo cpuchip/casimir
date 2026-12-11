@@ -30,14 +30,15 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | taylor | a Taylor polynomial to order 12 about a point, exact (`LN(X)` about 1 to 3 is `(X-1)-(X-1)^2÷2+(X-1)^3÷3`) |
 | limit | a limit at a point from either side or both, or at ∞ and -∞, exact (`(1+3÷X)^X` at ∞ is `EXP(3)`) |
 | sum | a sum in closed form, to N or to ∞ (`K×2^K` from 1 to N is `-2^(N+1)+N×2^(N+1)+2`, `1÷(K×(K+1))` from 1 to ∞ is `1`), or exactly, term by term, between whole bounds |
+| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE( and DET(, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`) |
 | steps | the working of derive, integrate (a rational function through its partial fractions too), solve and partfrac, a step a page, as a student walks it, each ending on the op's answer (`casim_step`) |
 
 docs/language.md is the input language, with every operation's statuses and examples.
 docs/how-this-was-built.md says who built Casimir, a team of AI agents with Michael, and how each unit ran.
 
 **What it doesn't do (yet):** complex roots beyond a quadratic's (solve's `--complex` gives those), a sum with no
-closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), matrices, and letters as
-coefficients past degree 1 (X^2=A). The input uses the calculator's notation (`×`, `÷`, `π`,
+closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), a matrix's inverse,
+rank or letters, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
 upper-case names) and doesn't read implied products (`2X`).
 
 ## The guarantee
@@ -112,6 +113,12 @@ gzipped), most of it the decimal library's tables.
 - An equation slot on the calculator is 191 bytes. Every operation but derive and simplify stops at 191 bytes with
   TOO_LONG.
 - Polynomials have degree ≤ 12 and coefficients ≤ 10^7. Numbers are exact rationals below 2^62.
+- matrix works in wide integers and prints an answer when every number in it, and in each value made on the way as
+  the text groups ((A×B)×C), is below 2^62; past that it is TOO_LONG, or NO_ROOM when the arena runs out first. At
+  the calculator's 8,800 bytes every calculator line (191 bytes) the rule prints gets its answer, in every case
+  measured: the most a line needed was 6,080 bytes, 32 of -1÷3 summed, as simplify needs for it. Below 8,800, NO_ROOM
+  may come first. A longer text (the library takes any) that prints got its answer at 8,800 too; a refusal past 2^62
+  can come as NO_ROOM there.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.

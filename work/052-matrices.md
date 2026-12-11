@@ -168,36 +168,57 @@ limbs, so random draws don't reach the width, and only the built cases test it (
 
 ## 7. The work area and the arena
 
-The prototype's work area is fixed: 24 wide numbers of 196 B (48 limbs) whatever the matrix, so DET of a 2×2 needs
-5,194 B of arena. The build sizes it to the call:
+The prototype's work area was fixed: 24 wide numbers of 196 B (48 limbs) whatever the matrix, so DET of a 2×2 needed
+5,194 B of arena. The build sizes each value from its operands (abacus #22228 accepted this in place of a per-call
+width):
 
-- **Each operation's width comes from its inputs,** by §6's bound with the actual numbers in place of 2^62: for a
-  determinant, s is the largest scaled entry's bit length, and the width is two (n-1)×(n-1) minors' limbs plus one;
-  for a product, the sum of the terms' denominator bits plus 2. A 4×4 of entries -9 to 9 needs 1 or 2 limbs where the
-  worst case needs 48. So the width can't refuse an answer the rule promises, since it is the bound for those inputs.
-- **Each operation grabs its area, computes and gives the area back,** so the arena's peak is the parse, the values
-  the expression holds, and the largest single operation's area.
-- The determinant's area is (n² + T) wide numbers of (4 + 4W) B, T the temporaries (8 in the prototype; the build
-  will try for fewer). At the worst 4×4 (W = 48) that is 24 × 196 = 4,704 B with T = 8.
+- **Each wide integer is made at the size its operation can reach,** exactly: a product bitlen(a) + bitlen(b) bits, a
+  sum or difference max + 1, an exact quotient bitlen(a) - bitlen(b) + 1. Each records its limbs and its bits, and
+  wz_room checks both before any limb is written, so a size one short refuses (TOO_LONG) and never writes past. §6 is
+  the bound on what these sizes add up to, so on the arena; it no longer sets a width.
+- **What is dead is given back as the work goes:** the product's running sum is packed down after each term, the
+  determinant's values after each row's scale and each Bareiss step, each operation's result is moved down over its
+  operands, and the entries' canon work and each printed entry are dropped (as td_drop does).
+- **Measured** (the CLI's --min-arena, to the byte):
 
-**The condition, stated on the answer:** NO_ROOM comes only when the arena can't hold the parse, the values and the
-largest operation's area. The build measures, and the README states, the least arena at which:
-1. every matrix text of at most 191 bytes (a calculator line) gets its answer under the rule: the number for h052's
-   2,048, 8,800 and 16,384;
-2. every 4×4 under the rule gets its answer, whatever its length: the library's number, where the worst case is about
-   4.7 KB of work area plus a parse of a 650-byte text.
+  | Texts | The most a text needed |
+  |---|---|
+  | matrix-values.py's generated lines (600 line cases, and the random and built ones within 191 bytes) | 2,200 B |
+  | 3,000 line cases at each of the seeds 7, 8, 9 and 10 | 2,256 B, (A×B)×(C×D) of 4×4 integers |
+  | 32 of `[[1]]` summed (191 bytes), the densest chain of matrices | 2,704 B |
+  | a 1×1 whose entry is 31 of -1÷3 summed | 5,952 B |
+  | the same sum with no matrix (simplify's path, ruling 3) | 6,080 B, as simplify needs |
+  | longer texts that print (the library's) | at most 6,144 B (the --least tiers) |
+  | longer texts refused past 2^62 | at most 12,288 B (the tiers), so NO_ROOM below it |
 
-If (1) is above 2,048 B, the README says so and states the condition; it doesn't promise 2,048.
+  Taking out the product's pack raises the generated lines' most from 2,200 to 2,472 B.
+
+**The condition the README states:** at the calculator's 8,800 B, every line the rule prints gets its answer, in
+every case measured; the most a line needed is simplify's own 6,080 B. Below 8,800, NO_ROOM may come first, so h052's
+2,048 judges NO_ROOM against this (ruling 6). An earlier draft put 2,560 B on a line with a matrix; the chain of 32
+`[[1]]` needs 2,704, so that figure was wrong and is not stated. matrix-values.py judges every case at 8,800 B, and the
+generated lines at 2,304 B as a gate on the work's growth (a regression check, not a promise).
+
+**Flat chains** (`A+B+C+…`, `1+1+…+1`, `------A`, `2×2×…×A`) are worked down their left side by a loop, a level for the
+chain and one for each right operand, as simplify's canon walks a sum. Before this a chain of more than 44 links was
+NO_ROOM by the depth guard where simplify answers (`1+1+…+1`, 96 of them, under the matrix call). Right nesting past 44
+levels stays NO_ROOM, as it is in simplify.
 
 ## 8. How the answer prints
 
 - `[[a,b],[c,d]]`: rows in order, no spaces; each entry printed as a number prints in every other answer (`-3`,
   `1÷2`, `0.75`). A number answer prints alone.
 - **Decimals (CAS 019 rules 2, 3 and 6):** an entry made from a typed decimal prints as a decimal when it terminates,
-  as simplify's numbers do: today `0.5+1÷4` prints 0.75 and `1÷3+0.5` prints 5÷6. Each entry carries the mark; an entry
-  made from a marked number is marked (a product's entry when any of its terms is; k×A's entries when k or the entry
-  is; a DET when any entry is). CASIM_PRINT_DECIMAL prints every number by CAS 002's rule. The prototype prints
-  fractions throughout; this is new in the build.
+  as simplify's numbers do: today `0.5+1÷4` prints 0.75 and `1÷3+0.5` prints 5÷6. Each entry carries the mark, by the
+  rule simplify's own folding follows (the build read it off simplify, one probe per branch, before writing it):
+  - a product of numbers is marked when any factor is, unless its value is 0 or 1 (`2×0.5` is `1`; -1 keeps it);
+  - a sum is marked when any term is, unless its value is 0;
+  - -A and TRANSPOSE( keep each entry's mark, DET( of a 1×1 keeps its entry's, and a lone number its own.
+  A product entry and a determinant are computed as one sum of products, so they follow the two rules above as
+  simplify does for the expansion written out (ruling 4's second path). A compound text is judged one operation at a
+  time, as the text groups: simplify's own answers depend on how a sum is written (`-(2×0.5)+1÷4` is `-3÷4`, but
+  `-2×0.5+1÷4` is `-0.75`), so its expansion is the second path for one operation only. CASIM_PRINT_DECIMAL prints
+  every number by CAS 002's rule. The prototype printed fractions throughout.
 - **The line:** an answer past 191 bytes, or past cap, is TOO_LONG with out "" (CAS 003's rule). A 4×4 of entries
   above about 9 bytes each doesn't fit.
 
@@ -238,16 +259,34 @@ UNDEFINED and TOO_LONG for every refusal.
 
 ## 10. Stack and time on the S3
 
-- **The split:** mat_eval's 208 B a level is about four times canon_'s 48, and the depth guard allows 44 levels:
-  9,152 B. The build keeps only a dispatcher on the recursion (its target: canon_'s size or less), with the
-  determinant, the product and the entry-by-entry work in out-of-line functions called from it, so they add their
-  frames once at the deepest point and not at each level. The S3 .su gives the figure; the frame guard (1 KB) and the
-  host table hold as now.
-- **The device bench** (scripts/device.sh) gains matrix rows: the deepest nesting the guard allows, each operation at
-  4×4, and the worst case that fits a calculator line for time (16 entries of about 10 bytes each, chosen to make the
-  largest scaled entries). It reports the stack under docs/stack-gate.md's figure and the time, before acceptance
-  (abacus #22218 (4)). The division in the prototype goes bit by bit; if that case is slow, the build replaces it with
-  a division by limbs, and says what it measured.
+- **The split, measured** (build/s3/casim.su): the evaluator's recursion is one frame, mat_ev at 80 B with its
+  dispatcher and the chain inline, a level for each right operand or function; the determinant (176), the product
+  (112), the entry work and the printer (64) are out of line and add their frames once, at the deepest point. 44 levels
+  are 3,520 B. §10's target was canon_'s 48 B; the build is 80. Keeping the chain out of line made it 64 + 48 = 112 B
+  a level, so it is inline.
+- **No existing frame moves,** on the S3 or the host's table. Three changes keep it so: the matrix flag sits in
+  steps' padding in ctx (a field elsewhere grew ctx and moved eight S3 frames), the name check and the row builder are
+  out of parse (parse moved 224 to 240 on the host before), and pp_roots calls ir_rat through an out-of-line pp_rat
+  (gcc's inlining budget for the file, grown by this unit, inlined ir_rat there and moved pp_roots 112 to 128 on the
+  S3).
+- **The device bench** (scripts/device.sh, abacus #22218 (4)), run 2026-12-11 on the S3 (ESP-IDF 5.4.2, the
+  chip at 32,768 B of arena): 17 matrix rows in scripts/measure.py, each answer equal to the host's (DEVICE PASS over
+  every row of the bench). Stack is the worker's use less an idle worker's 528 B; times are the median of the runs.
+
+  | Row | Text | Stack | Time | Arena |
+  |---|---|---|---|---|
+  | [[1]]+( … ) 42 levels deep | 341 B | 4,624 B | 2.9 ms | 4,136 B |
+  | [[1]]×( … ) 40 deep around DET of a 4×4 | 370 B | 5,360 B | 4.9 ms | 4,656 B |
+  | [[1,0],[0,1]]×( … ) 41 deep around a product | 683 B | 5,360 B | 11.4 ms | 8,160 B |
+  | each operation on a 4×4 of 1÷p (×, +, -, k×, ÷k, -A, TRANSPOSE, DET) | 86-131 B | 1,456-2,160 B | 3.5-12.1 ms | up to 1,712 B |
+  | the slowest calculator line, (A×B)×(C×D) of 4×4 integers | 188 B | 2,240 B | 6.5 ms | 2,256 B |
+  | a line DET that prints (-3330) | 170 B | 1,504 B | 6.3 ms | 2,080 B |
+  | a line DET refused past 2^62 | 174 B | 1,344 B | 3.0 ms | |
+  | the densest chain, 32 of [[1]] summed | 191 B | 1,344 B | 1.8 ms | 2,704 B |
+
+  The most a matrix row used is 5,360 B of stack, under the bench's worst of 11,360 B (an STU power chain), which
+  is unchanged; the budget stays 11,744 of 12,288 B. The slowest row is the 4×4 product of fractions at 12.1 ms (its
+  answer TOO_LONG for the line), and the slowest calculator line 6.5 ms. The division bit by bit stays.
 
 ## 11. The older sets
 
@@ -261,25 +300,31 @@ UNDEFINED and TOO_LONG for every refusal.
 ## 12. The checks the build adds
 
 - **scripts/matrix-values.py in make check**, its oracle Python's fractions (Gaussian elimination and the
-  definitions, written for it, no CAS): seeded random cases at every size and op, and the built cases at the bound.
-  - The determinant: M_ij = U_ij × c_j, U an integer matrix with entries -15 to 15 and a determinant not 0, and
-    c_j = p_j ÷ p_(j+1 mod n), p_j odd near 2^57. The product of the c's is 1, so det M = det U, small, while every row
-    has n different denominators near 2^57 and so a scale near 2^(57n).
-  - The product: a row of terms x_k × y_k that cancel in pairs, each over its own two denominators near 2^60.
-  - Every answer is parsed from the printed text and compared, refusals against the rule computed in Python (every
-    number of every value below 2^62 must print), at arenas 2,048, 8,800 and 16,384 against §7's condition.
-  - Its controls, planted and required to fail: a narrowed width, a sign, entries transposed in print.
-- **Mutants** in scripts/mutants.py for each branch: the swap's sign, the 0-pivot path, the scale, each refusal, the
-  mark, the size checks.
-- **work/052-examples.txt** in examples_test, rows for the README.
+  definitions, written for it, no CAS): 2,663 cases, 1,600 random at every size and op, 400 built at §6's bound, 600
+  calculator lines and the fixed cases (each refusal, the mark's branches by exact text, the chains), judged at 16,384,
+  8,800, 2,304 and 2,048 B. Each answer is read back from its text; each entry's form is simplify's of its expansion;
+  TOO_LONG for the line only when both the fractions and →DEC are past 191 bytes. The other operations still refuse
+  `[` (simplify, derive, expand). Controls, 2,154 a run, each required to fail: an answer transposed, an entry's sign
+  turned, a decimal mark turned, a TOO_LONG where the answer fits. Its failures print as FAIL lines, so the mutant
+  harness counts them.
+- **scripts/matrix-asan.sh** (`make matrix-asan`, abacus #22228): matrix-values.py through golden_check built with
+  AddressSanitizer and 8 poisoned bytes after each wide integer (CASIM_WZ_REDZONE; the arena is one block, so plain ASan
+  sees nothing inside it). Its control, the room check taken out and every value one limb short, must be stopped by
+  ASan. The real build: clean and right, 2,663 cases. The two short-size mutants under it: caught by wrong answers
+  (one limb short 626, one bit short 1,226), with 0 ASan reports, since the room check refuses first.
+- **29 mutants** in scripts/mutants.py (mat052-*): the sizes (one limb and one bit short), the carries and the borrow,
+  the quotient's sign, the gcd's twos, the swap's sign, the zero column, the pivot, the 62-bit rule, each size check,
+  ÷ 0, TRANSPOSE, the bare row, the unfolded number, each mark branch, the arena given back (three places), the bracket
+  flag, the chain's minus and order, and mat_has's right side. The room check alone is matrix-asan's control instead:
+  with the sizes exact it never fires, so no answer shows it.
+- **work/052-examples.txt** (47 rows, each value worked again in Python's fractions) in doc-examples, and a matrix
+  section in docs/language.md.
 - **The corpus:** unchanged for the other operations; matrix rows added once the build is accepted.
 
 ## 13. Size
 
-The prototype is +7,616 B. The build adds the per-call width, the area given back, the marks, the split, SIZE
-MISMATCH, the refusals by name and the casim_run entry, and takes out the prototype's fixed area. My estimate is 1 to
-3 KB more, so 8.6 to 10.6 KB, inside the 15,252 B left. That is an estimate; the build measures it, and if it passes
-the room, abacus takes the measured number to Michael (#22214 (2)).
+Measured: S3 text 326,819 B, +10,295 over 1.17.0's 316,524, leaving 4,957 B of decision 105's room. The estimate was
+8.6 to 10.6 KB. abacus takes the number to Michael (#22214 (2)).
 
 ## 14. For abacus
 

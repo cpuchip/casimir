@@ -939,6 +939,32 @@ NO_CLOSED_FORM (13): no closed form here, as for Σ 1÷K (harmonic numbers) and 
 | `casim sum "X^K" K 0 ∞ RAD` | `-1÷(X-1); ABS(X)<1` |
 | `casim sum "X^K÷Y^K" K 1 N RAD` | `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1` |
 
+### matrix: matrices of numbers (CAS 052)
+
+`casim_matrix(text, angle, out, cap, arena, arena_cap)`, or `CASIM_MATRIX` in a request; the command line's
+`casim matrix "<text>" RAD|DEG|GRAD`. A matrix is written as rows, `[[1,2],[3,4]]`, each entry any text simplify
+folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text combines matrices and numbers with `+`,
+`-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)` and `DET(A)`, and groups as any other text does. A text
+with no matrix in it prints what simplify prints.
+- **Exact, and printed under one rule.** The work is in wide integers, so nothing is lost on the way; the answer
+  prints when every number in it, and in each value made on the way as the text groups ((A×B)×C), is below 2^62.
+  Past that it is TOO_LONG, or NO_ROOM where the arena runs out first. A zero determinant prints 0.
+- **Typed decimals** keep CAS 019's mark entry by entry: a product of numbers is marked when any factor is and its
+  value isn't 0 or 1, a sum when any term is and it isn't 0, and -A, TRANSPOSE( and a 1×1's DET( keep each entry's.
+- **The statuses:** SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( of a matrix that isn't
+  square or of a number, rows of different lengths, more than 4), UNDEFINED for ÷ 0, NOT_NUMERIC for an entry that
+  isn't a number, and NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`, `÷` by a matrix, `=`, another
+  function, a bare row `[1,2,3]`).
+
+| Command | Prints |
+|---|---|
+| `casim matrix "[[1,2],[3,4]]×[[5,6],[7,8]]" RAD` | `[[19,22],[43,50]]` |
+| `casim matrix "TRANSPOSE([[1,2,3],[4,5,6]])" RAD` | `[[1,4],[2,5],[3,6]]` |
+| `casim matrix "DET([[1÷2,1÷3],[1÷4,1÷5]])" RAD` | `1÷60` |
+| `casim matrix "[[0.5,1],[2,3]]×[[1],[0.25]]" RAD` | `[[0.75],[2.75]]` |
+| `casim matrix "[[1,2]]+[[1],[2]]" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "[[1,2],[3,4]]^2" RAD` | `NOT_DIFFERENTIABLE ^` |
+
 ### Fractions and →DEC (CAS 019)
 
 Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (work/019-fractions.md).
@@ -979,7 +1005,7 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 |---|---|---|---|
 | 0 | OK | the answer | the answer, with its condition rows after "; " (sum, taylor, limit) |
 | 1 | SYNTAX | the text cannot be read | the character offset of the first error |
-| 2 | NOT_DIFFERENTIABLE | derive met a name it cannot differentiate (or subst would copy a draw) | the name |
+| 2 | NOT_DIFFERENTIABLE | derive met a name it cannot differentiate (or subst would copy a draw); matrix, a construct it doesn't take | the name |
 | 3 | TOO_LONG | the answer does not fit: past cap, or past 191 bytes where the operation has that bound | "" |
 | 4 | BAD_ARG | an argument out of range, or an equation where an expression is needed | "" |
 | 5 | NO_ROOM | the arena ran out, the depth guard stopped a walk, or a bound (degree, coefficient) was passed | "" |
@@ -992,6 +1018,7 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 | 12 | UNDECIDED | limit: the walk couldn't decide (past 12 L'Hôpital steps, a damped oscillation, a form not covered), nor the series route; never "no limit". taylor: an SGN(0) it can't decide, nor the series route a sign. taylor, limit and sum: a constant whose sign or zero the error bound can't decide, or whose value is past the range (CAS 022) | "" |
 | 13 | NO_CLOSED_FORM | sum: no closed form found (Σ 1÷K, Σ SIN(K)), and the bounds aren't whole numbers at most 64 apart | "" |
 | 14 | DECIMAL_FORM | casim_run: the answer, in →DEC's form, because its fractions passed cap or the arena, and it holds a decimal (CAS 019) | the answer |
+| 15 | SIZE_MISMATCH | matrix: sizes that don't fit the operation, rows of different lengths, or more than 4 rows or columns (CAS 052) | "" |
 
 ## The bounds
 

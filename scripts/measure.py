@@ -634,6 +634,29 @@ def all_cases():
                             ("bq too long", "9999991×X^4-9999973×X^2+1", "RAD"),
                             ("bq relation", "X^4-4×X^2+2>0", "RAD")]:
         rows.append((name, expr, "X", ang, "solve", None, "35"))
+    # CAS 052 (work/052-matrices.md §10): the deepest right nesting the guard lets each leaf answer at, each operation at
+    # 4×4, and for time the slowest calculator lines found on the host (a DET that prints, one refused past 2^62, the
+    # densest chain, (A×B)×(C×D))
+    def nest(leaf, link, d):
+        for _ in range(d):
+            leaf = f"{link}({leaf})"
+        return leaf
+    m4 = "[[2,-1,0,3],[1,4,-2,5],[0,3,1,-1],[7,2,6,-3]]"
+    f4 = "[[1÷2,1÷3,1÷5,1÷7],[1÷11,1÷13,1÷17,1÷19],[1÷23,1÷29,1÷31,1÷37],[1÷41,1÷43,1÷47,1÷53]]"
+    for name, expr in [("mat nest 42", nest("[[1]]", "[[1]]+", 42)), ("mat nest det2 41", nest("DET([[1,2],[3,4]])", "[[1]]×", 41)),
+                       ("mat nest det4 40", nest(f"DET({m4})", "[[1]]×", 40)),
+                       ("mat nest prod 41", nest("[[1,2],[3,4]]×[[5,6],[7,8]]", "[[1,0],[0,1]]×", 41)),
+                       ("mat 4x4 ×", f"{f4}×{m4}"), ("mat 4x4 +", f"{f4}+{m4}"), ("mat 4x4 -", f"{f4}-{m4}"),
+                       ("mat 4x4 k×", f"(-7÷3)×{f4}"), ("mat 4x4 ÷k", f"{f4}÷(-9)"), ("mat 4x4 neg", f"-{f4}"),
+                       ("mat 4x4 T", f"TRANSPOSE({f4})"), ("mat 4x4 det", f"DET({f4})"), ("mat 4x4 det int", f"DET({m4})"),
+                       ("mat line det", "DET([[-1982÷983,-4915÷941,4705÷929,3716÷991],[-2973÷983,-2949÷941,-4705÷929,2787÷991],"
+                                        "[-3964÷983,-4915÷941,-2823÷929,-2787÷991],[-8919÷983,3932÷941,-1882÷929,-6503÷991]])"),
+                       ("mat line det refused", "DET([[513653999,244272509,160721575,355512575],[353454709,768835601,951842431,447712782],"
+                                                "[343423564,597150363,713538868,585738843],[609566391,378108254,214706269,324390934]])"),
+                       ("mat line chain", "[[1]]" + "+[[1]]" * 31),
+                       ("mat line (AB)(CD)", "([[9,9,-7,2],[4,9,8,6],[-4,-6,-1,5],[6,-9,-1,1]]×[[5,-2,3,5],[2,6,7,4],[2,4,7,8],[5,8,4,2]])×"
+                                             "([[-2,6,6,-1],[5,9,0,-7],[-6,-9,-9,2],[-6,5,-5,3]]×[[9,6,5,3],[4,1,-8,-8],[7,0,8,7],[2,8,6,6]])")]:
+        rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

@@ -33,7 +33,7 @@ CORE_INTEL_SRC := $(CB)/third_party/intel-dfp/IntelRDFPMathLib20U5/LIBRARY/src
 TESTS := $(patsubst tests/%.c,build/%,$(wildcard tests/*_test.c))
 CORE_LIBS := build/libcore.a $(CB)/build/intel/libbid.a -lm
 
-.PHONY: all check test check-abn size wasm clean
+.PHONY: all check test check-abn size wasm clean matrix-asan
 all: $(LIB) build/casim build/hello build/golden_check
 
 check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_check build/pfcheck_check build/ircheck_check \
@@ -63,6 +63,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/radical-idem.py
 	scripts/ineq-values.py
 	scripts/bq-values.py
+	scripts/matrix-values.py
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors
@@ -112,6 +113,10 @@ build/hello: examples/hello.c src/casim.h $(LIB)
 
 build/golden_check: tests/golden_check.c src/casim.h $(LIB)
 	$(CC) $(CFLAGS) -Isrc -o $@ $< $(LIB) -lm
+
+# CAS 052's ASan run (abacus #22228): its control, then matrix-values.py through an ASan golden_check
+matrix-asan:
+	scripts/matrix-asan.sh
 
 # ---- the standalone checks ----
 

@@ -22,10 +22,10 @@
 #define ARENA (1 << 19)
 
 static const char *const OPS[] = {"derive", "simplify", "expand", "collect", "subst", "solve", "integrate", "factor",
-                                  "defint", "pdiv", "pgcd", "cancel", "partfrac", "taylor", "limit", "sum"};
+                                  "defint", "pdiv", "pgcd", "cancel", "partfrac", "taylor", "limit", "sum", "matrix"};
 static const char *const STATUSES[] = {"OK", "SYNTAX", "NOT_DIFFERENTIABLE", "TOO_LONG", "BAD_ARG", "NO_ROOM",
                                        "NOT_POLYNOMIAL", "NOT_NUMERIC", "NOT_INTEGRABLE", "PARTIAL", "UNDEFINED",
-                                       "IMPROPER", "UNDECIDED", "NO_CLOSED_FORM", "DECIMAL_FORM"};
+                                       "IMPROPER", "UNDECIDED", "NO_CLOSED_FORM", "DECIMAL_FORM", "SIZE_MISMATCH"};
 #define COUNT(a) ((int)(sizeof a / sizeof a[0]))
 
 static _Alignas(8) unsigned char arena[ARENA];     /* aligned, as tests/golden_log.c logs the arena */

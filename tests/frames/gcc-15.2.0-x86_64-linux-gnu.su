@@ -39,6 +39,7 @@ casim_expand	48
 casim_factor	48
 casim_integrate	48
 casim_limit	48
+casim_matrix	48
 casim_partfrac	48
 casim_pdiv	64
 casim_pgcd	64
@@ -101,6 +102,7 @@ do_irational	400
 do_irsteps.isra	560
 do_itrig	224
 do_limit	432
+do_matrix	208
 do_partfrac	272
 do_poly	352
 do_psteps	336
@@ -275,6 +277,20 @@ ls_solve	432
 ls_steps	464
 ls_unit	80
 ls_zero	160
+mat_big	48
+mat_bin	144
+mat_det	336
+mat_dot.constprop	128
+mat_ev	112
+mat_has.part.0	48
+mat_keep.part.0	48
+mat_lit	128
+mat_name	16
+mat_num	48
+mat_print	144
+mat_prod	208
+mat_row	64
+mat_un	96
 mk	8
 mode_scale	112
 mono_pow	128
@@ -322,6 +338,7 @@ power	144
 power_sum	144
 pp_fix	160
 pp_pass	8
+pp_rat	64
 pp_read	128
 pp_roots	160
 prim_factor	128
@@ -546,3 +563,12 @@ tn_zero	96
 to_modp	16
 unpoint.part.0	8
 walk	80
+wz_add	64
+wz_div	112
+wz_gcd	112
+wz_int	64
+wz_mul	80
+wz_new	32
+wz_pack	64
+wz_rat	48
+wz_subm	8

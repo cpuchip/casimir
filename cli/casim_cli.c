@@ -50,7 +50,7 @@ enum { OP_DERIVE = CASIM_DERIVE, OP_SIMPLIFY = CASIM_SIMPLIFY, OP_EXPAND = CASIM
        OP_SUBST = CASIM_SUBST, OP_SOLVE = CASIM_SOLVE, OP_INTEGRATE = CASIM_INTEGRATE, OP_FACTOR = CASIM_FACTOR,
        OP_DEFINT = CASIM_DEFINT, OP_PDIV = CASIM_PDIV, OP_PGCD = CASIM_PGCD, OP_CANCEL = CASIM_CANCEL,
        OP_PARTFRAC = CASIM_PARTFRAC, OP_TAYLOR = CASIM_TAYLOR, OP_LIMIT = CASIM_LIMIT,
-       OP_SUM = CASIM_SUM };
+       OP_SUM = CASIM_SUM, OP_MATRIX = CASIM_MATRIX };
 
 static int model = CASIM_MODEL_35, repl_model = CASIM_MODEL_35, print_dec = 0, complex_roots = 0;
 static size_t out_cap = OUT;
@@ -143,7 +143,8 @@ int main(int argc, char **argv)
        : strcmp(argv[i], "defint") == 0 ? OP_DEFINT : strcmp(argv[i], "pdiv") == 0 ? OP_PDIV
        : strcmp(argv[i], "pgcd") == 0 ? OP_PGCD : strcmp(argv[i], "cancel") == 0 ? OP_CANCEL
        : strcmp(argv[i], "partfrac") == 0 ? OP_PARTFRAC : strcmp(argv[i], "taylor") == 0 ? OP_TAYLOR
-       : strcmp(argv[i], "limit") == 0 ? OP_LIMIT : strcmp(argv[i], "sum") == 0 ? OP_SUM : -1;
+       : strcmp(argv[i], "limit") == 0 ? OP_LIMIT : strcmp(argv[i], "sum") == 0 ? OP_SUM
+       : strcmp(argv[i], "matrix") == 0 ? OP_MATRIX : -1;
     args = op == OP_DERIVE || op == OP_COLLECT || op == OP_SOLVE || op == OP_INTEGRATE || op == OP_FACTOR || op == OP_CANCEL ||
            op == OP_PARTFRAC ? 4
          : op == OP_SUBST || op == OP_PDIV || op == OP_PGCD ? 5 : op == OP_DEFINT || op == OP_TAYLOR || op == OP_LIMIT || op == OP_SUM ? 6
@@ -181,6 +182,7 @@ int main(int argc, char **argv)
     case CASIM_UNDECIDED: printf("UNDECIDED\n"); break;
     case CASIM_NO_CLOSED_FORM: printf("NO_CLOSED_FORM\n"); break;
     case CASIM_DECIMAL_FORM: printf("DECIMAL_FORM\n%s\n", out); break;
+    case CASIM_SIZE_MISMATCH: printf("SIZE_MISMATCH\n"); break;
     }
     if (min_arena && st == CASIM_OK) {
         /* the smallest arena giving OK, by bisection over [0, cap] */
@@ -198,6 +200,7 @@ usage:
     fprintf(stderr, "Casimir, computer algebra for the STU-32\n"
                     "usage: casim [--arena N] [--min-arena] [--model STU|33|35] derive \"<text>\" X RAD|DEG|GRAD\n"
                     "       casim [--arena N] [--min-arena] simplify \"<text>\" RAD|DEG|GRAD\n"
+                    "       casim [--arena N] [--min-arena] [--model STU|33|35] matrix \"<text>\" RAD|DEG|GRAD\n"
                     "       casim [--arena N] [--min-arena] expand \"<text>\" RAD|DEG|GRAD\n"
                     "       casim [--arena N] [--min-arena] collect \"<text>\" X RAD|DEG|GRAD\n"
                     "       casim [--arena N] [--min-arena] subst \"<text>\" X \"<u>\" RAD|DEG|GRAD\n"
