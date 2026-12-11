@@ -1,0 +1,567 @@
+diff --git a/cli/casim_cli.c b/cli/casim_cli.c
+index 1c98b3a..6d2f0a9 100644
+--- a/cli/casim_cli.c
++++ b/cli/casim_cli.c
+@@ -124,6 +124,11 @@ int main(int argc, char **argv)
+         else goto usage;
+     }
+     if (cap > sizeof arena || i >= argc) goto usage;
++    if (strcmp(argv[i], "matrix") == 0 && argc - i == 2) {
++        st = casim_matrix(argv[i + 1], out, sizeof out, arena, cap);
++        printf("%d %s\n", (int)st, out);
++        return st == CASIM_OK ? 0 : 1;
++    }
+     if (strcmp(argv[i], "steps") == 0) {
+         const char *a = argv[argc - 1];
+         int sop = CASIM_DERIVE;
+diff --git a/src/casim.c b/src/casim.c
+index a0247fa..3070338 100644
+--- a/src/casim.c
++++ b/src/casim.c
+@@ -30,7 +30,8 @@ enum {
+     K_NEG, K_BADD, K_BSUB, K_BMUL, K_BDIV, K_BPOW, K_RFN, K_REQ, K_BAD,
+     K_GROUP,                    /* a chain in written parentheses: a chain's walk stops there */
+     K_ROFN,                     /* an opaque function as parsed */
+-    K_FWD                       /* a node moved by compact(): a is where it went */
++    K_FWD,                      /* a node moved by compact(): a is where it went */
++    K_RVEC                      /* CAS 052 prototype: [..] as parsed, n operands in the list at a */
+ };
+ 
+ /* The ids of the opaque kinds that are not NAMES entries. */
+@@ -42,7 +43,8 @@ enum {
+ /* The functions casim knows (SGN only appears in a derivative). */
+ enum {
+     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
+-    F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED
++    F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
++    F_MDET = 100, F_MTP          /* CAS 052 prototype: matrix names, read only with ctx's mat */
+ };
+ 
+ static const char *const FNAME[] = {
+@@ -125,6 +127,7 @@ typedef struct {
+     bool starved;               /* the arena ran out (grab): integrate's walks keep NO_ROOM for it (review) */
+     bool apart;                 /* something was left apart past 2^62 (numbers, or a run of like terms):
+                                    until then no sum can merge once divided, and no term holds numbers */
++    bool mat;                   /* CAS 052 prototype: [..] is a row, DET( and TRANSPOSE( are names */
+     uint8_t nm;                 /* CAS 019's bits: NM_DEC, every number prints by CAS 002's rule (→DEC, rule 5's
+                                    fallback; the angle's ANGLE_DEC carries it into nested calls); NM_PW, a number pw
+                                    read was marked (rule 3: one mark for the list); NM_FOLD, fold folded a marked one */
+@@ -1994,7 +1997,7 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
+         return j - i;
+     }
+     if (*t == '(' || *t == '[') {
+-        if (*t == '[') refuse(c, t, 1);
++        if (*t == '[' && !c->mat) refuse(c, t, 1);
+         p->ops[p->no++] = (opent){*t == '(' ? M_PAREN : M_VEC, 0, 1, 3};
+         *done = false;
+         return 1;
+@@ -2003,6 +2006,11 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
+         /* a name: the longest that fits; a function name needs its "(" */
+         const name_t *best = NULL;
+         size_t bl = 0;
++        if (c->mat && (strncmp(t, "DET(", 4) == 0 || strncmp(t, "TRANSPOSE(", 10) == 0)) {
++            p->ops[p->no++] = (opent){M_FN, (uint8_t)(*t == 'D' ? F_MDET : F_MTP), 1, 1};
++            *done = false;
++            return *t == 'D' ? 4 : 10;
++        }
+         for (size_t k = 0; k < sizeof NAMES / sizeof NAMES[0]; k++) {
+             size_t m;
+             if (NAMES[k].name[0] != *t) continue;          /* most never share the first byte */
+@@ -2118,7 +2126,7 @@ static bool closer(ctx *c, pstack *p, int *i)
+     }
+     if (o && t == ',' && o->op == M_VEC) {
+         (*i)++;
+-        if (o->args == 3) {
++        if (o->args == (c->mat ? 4 : 3)) {
+             fail(c, *i);
+             return false;
+         }
+@@ -2126,8 +2134,14 @@ static bool closer(ctx *c, pstack *p, int *i)
+         return true;
+     }
+     if (o && t == ']' && o->op == M_VEC) {
++        ref r = 0, l = c->mat ? grab(c, o->args * sizeof(ref)) : 0;
++        if (l) {
++            memcpy(list(c, l), p->val + p->nv - o->args, o->args * sizeof(ref));
++            r = mk(c, K_RVEC, l, 0);
++            if (r != SPARE) nd(c, r)->n = o->args;
++        }
+         p->nv -= o->args - 1;
+-        p->val[p->nv - 1] = leaf(c, K_BAD, 0);
++        p->val[p->nv - 1] = r ? r : leaf(c, K_BAD, 0);
+         p->no--;
+         (*i)++;
+         return true;
+@@ -16578,3 +16592,457 @@ casim_status casim_sum(const char *eqn, int var, const char *lo, const char *hi,
+ {
+     return unpoint(sum_(eqn, var, lo, hi, model, angle, out, cap, arena, arena_cap), out, cap);
+ }
++
++/* ---- CAS 052 prototype: matrices with numbers (throwaway; measures bytes, frame, arena) ---- */
++
++#ifndef WZ_LIMBS
++#define WZ_LIMBS 48             /* 32-bit limbs: 1,536 bits, a 4x4 of 62-bit rationals' Bareiss work */
++#endif
++
++typedef struct {
++    uint16_t n;                 /* limbs used; the top one nonzero; 0 is zero */
++    uint8_t neg;
++    uint32_t d[WZ_LIMBS];
++} wz;
++
++#define WZ(c, r) ((wz *)(void *)((c)->mem + (size_t)(r) * 8u))
++
++static void wz_norm(wz *a)
++{
++    while (a->n && !a->d[a->n - 1]) a->n--;
++    if (!a->n) a->neg = 0;
++}
++
++static void wz_set(wz *a, int64_t v)
++{
++    uint64_t m = v < 0 ? (uint64_t)0 - (uint64_t)v : (uint64_t)v;
++    a->neg = v < 0;
++    a->d[0] = (uint32_t)m;
++    a->d[1] = (uint32_t)(m >> 32);
++    a->n = 2;
++    wz_norm(a);
++}
++
++static int wz_cmpm(const wz *a, const wz *b)
++{
++    if (a->n != b->n) return a->n < b->n ? -1 : 1;
++    for (int i = a->n - 1; i >= 0; i--)
++        if (a->d[i] != b->d[i]) return a->d[i] < b->d[i] ? -1 : 1;
++    return 0;
++}
++
++/* r = a + b, or a - b with sub; r may be a or b. false past WZ_LIMBS. */
++static bool wz_add(wz *r, const wz *a, const wz *b, bool sub)
++{
++    bool bn = b->neg ^ sub, an = a->neg;
++    int n = a->n > b->n ? a->n : b->n;
++    if (an == bn) {
++        uint64_t k = 0;
++        for (int i = 0; i < n; i++) {
++            k += (uint64_t)(i < a->n ? a->d[i] : 0) + (i < b->n ? b->d[i] : 0);
++            r->d[i] = (uint32_t)k;
++            k >>= 32;
++        }
++        if (k) {
++            if (n == WZ_LIMBS) return false;
++            r->d[n++] = (uint32_t)k;
++        }
++        r->n = (uint16_t)n;
++        r->neg = an;
++    } else {
++        const wz *x = a, *y = b;
++        bool xn = an;
++        int64_t k = 0;
++        if (wz_cmpm(a, b) < 0) x = b, y = a, xn = bn;
++        for (int i = 0; i < n; i++) {
++            k += (int64_t)(i < x->n ? x->d[i] : 0) - (int64_t)(i < y->n ? y->d[i] : 0);
++            r->d[i] = (uint32_t)k;
++            k = k < 0 ? -1 : 0;
++        }
++        r->n = (uint16_t)n;
++        r->neg = xn;
++    }
++    wz_norm(r);
++    return true;
++}
++
++/* r = a × b, r neither a nor b. */
++static bool wz_mul(wz *r, const wz *a, const wz *b)
++{
++    int n = a->n + b->n;
++    if (n > WZ_LIMBS) return false;
++    memset(r->d, 0, (size_t)n * 4u);
++    for (int i = 0; i < a->n; i++) {
++        uint64_t k = 0;
++        for (int j = 0; j < b->n; j++) {
++            k += (uint64_t)a->d[i] * b->d[j] + r->d[i + j];
++            r->d[i + j] = (uint32_t)k;
++            k >>= 32;
++        }
++        r->d[i + b->n] = (uint32_t)k;
++    }
++    r->n = (uint16_t)n;
++    r->neg = a->neg ^ b->neg;
++    wz_norm(r);
++    return true;
++}
++
++static void wz_shl1(wz *a, unsigned bit)
++{
++    uint32_t k = bit;
++    for (int i = 0; i < a->n; i++) {
++        uint32_t t = a->d[i] >> 31;
++        a->d[i] = a->d[i] << 1 | k;
++        k = t;
++    }
++    if (k && a->n < WZ_LIMBS) a->d[a->n++] = k;
++    wz_norm(a);
++}
++
++static void wz_shr(wz *a, unsigned s)
++{
++    unsigned w = s / 32, b = s % 32;
++    for (int i = 0; i < a->n; i++) {
++        uint64_t v = (unsigned)i + w < a->n ? a->d[i + w] : 0;
++        uint64_t h = (unsigned)i + w + 1 < a->n ? a->d[i + w + 1] : 0;
++        a->d[i] = (uint32_t)(((h << 32 | v) >> b));
++    }
++    wz_norm(a);
++}
++
++static unsigned wz_tz(const wz *a)
++{
++    unsigned s = 0;
++    int i = 0;
++    while (i < a->n && !a->d[i]) i++, s += 32;
++    return i < a->n ? s + (unsigned)__builtin_ctz(a->d[i]) : 0;
++}
++
++/* q = a ÷ b, truncated; rem the remainder (q may be NULL); q and rem neither a nor b. Bit by bit. */
++static void wz_div(wz *q, wz *rem, const wz *a, const wz *b)
++{
++    rem->n = 0, rem->neg = 0;
++    if (q) q->n = a->n, q->neg = 0, memset(q->d, 0, (size_t)a->n * 4u);
++    for (int i = a->n * 32 - 1; i >= 0; i--) {
++        wz_shl1(rem, a->d[i / 32] >> (i % 32) & 1u);
++        if (wz_cmpm(rem, b) >= 0) {
++            bool bn = b->neg;
++            ((wz *)b)->neg = 0;
++            wz_add(rem, rem, b, true);
++            ((wz *)b)->neg = bn;
++            if (q) q->d[i / 32] |= 1u << (i % 32);
++        }
++    }
++    if (q) q->neg = a->neg ^ b->neg, wz_norm(q);
++    if (rem->n) rem->neg = a->neg;
++}
++
++/* g = gcd(|a|, |b|), binary; u and v are scratch. */
++static void wz_gcd(wz *g, const wz *a, const wz *b, wz *u, wz *v)
++{
++    unsigned k, ta, tb;
++    *u = *a, *v = *b;
++    u->neg = v->neg = 0;
++    if (!u->n) { *g = *v; return; }
++    if (!v->n) { *g = *u; return; }
++    ta = wz_tz(u), tb = wz_tz(v), k = ta < tb ? ta : tb;
++    wz_shr(u, ta);
++    wz_shr(v, tb);
++    while (v->n) {
++        wz_shr(v, wz_tz(v));
++        if (wz_cmpm(u, v) > 0) { wz *t = u; u = v; v = t; }
++        wz_add(v, v, u, true);
++    }
++    *g = *u;
++    for (unsigned i = 0; i < k; i++) wz_shl1(g, 0);
++}
++
++/* The work area: WS wide integers in the arena. */
++enum { W_N, W_D, W_T, W_U, W_V, W_G, W_Q, W_R, WS };
++
++typedef struct { uint8_t r, c; rat e[16]; } mt;
++
++/* n/d reduced into *out; false when a part is past 2^62 (the refusal rule). w the work area, n and d in it. */
++static bool wq_out(wz *w, rat *out)
++{
++    wz *n = &w[W_N], *d = &w[W_D];
++    int64_t v[2];
++    wz_gcd(&w[W_G], n, d, &w[W_U], &w[W_V]);
++    wz_div(&w[W_Q], &w[W_R], n, &w[W_G]);
++    *n = w[W_Q];
++    wz_div(&w[W_Q], &w[W_R], d, &w[W_G]);
++    *d = w[W_Q];
++    if (d->neg) n->neg ^= 1, d->neg = 0;
++    for (int k = 0; k < 2; k++) {
++        wz *x = k ? d : n;
++        uint64_t m;
++        if (x->n > 2) return false;
++        m = (uint64_t)(x->n > 1 ? x->d[1] : 0) << 32 | (x->n ? x->d[0] : 0);
++        if (m >= (uint64_t)RAT_MAX) return false;
++        v[k] = x->neg ? -(int64_t)m : (int64_t)m;
++    }
++    out->p = v[0], out->q = v[1];
++    return true;
++}
++
++/* acc (W_N/W_D) += sx × x × y (y NULL: 1) */
++static bool wq_acc(wz *w, const rat *x, const rat *y, int sx)
++{
++    wz *t = &w[W_T], *u = &w[W_U], *v = &w[W_V];
++    wz_set(u, x->p * sx);
++    if (y) wz_set(v, y->p), wz_mul(t, u, v), *u = *t;     /* u: the numerator */
++    wz_set(v, x->q);
++    if (y) wz_set(t, y->q), wz_mul(&w[W_G], v, t), *v = w[W_G];   /* v: the denominator */
++    /* N/D + u/v = (N×v + u×D) / (D×v) */
++    if (!wz_mul(t, &w[W_N], v)) return false;
++    if (!wz_mul(&w[W_G], u, &w[W_D])) return false;
++    if (!wz_add(&w[W_N], t, &w[W_G], false)) return false;
++    if (!wz_mul(t, &w[W_D], v)) return false;
++    w[W_D] = *t;
++    return true;
++}
++
++static void wq_zero(wz *w)
++{
++    wz_set(&w[W_N], 0);
++    wz_set(&w[W_D], 1);
++}
++
++static bool mat_vec(const ctx *c, ref r);
++
++static bool mat_vec_(const ctx *c, ref r)
++{
++    const node *x = nd(c, r);
++    switch (x->kind) {
++    case K_RVEC: return true;
++    case K_RFN: return x->id >= F_MDET || mat_vec(c, x->a);
++    case K_NEG: case K_GROUP: return mat_vec(c, x->a);
++    case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: case K_BPOW: case K_REQ:
++        return mat_vec(c, x->a) || mat_vec(c, x->b);
++    case K_ROFN: return mat_vec(c, x->a) || (x->b && mat_vec(c, x->b));
++    default: return false;
++    }
++}
++
++static bool mat_vec(const ctx *c, ref r)
++{
++    bool v;
++    if (r == 0 || r == SPARE || !enter((ctx *)c)) return false;
++    v = mat_vec_(c, r);
++    ((ctx *)c)->depth--;
++    return v;
++}
++
++/* A value: a matrix (m nonzero) or a number s. */
++typedef struct { ref m; rat s; } mv;
++
++static mv mat_eval(ctx *c, ref r, ref w);
++
++static bool mat_fail(ctx *c, casim_status st)
++{
++    if (c->st == CASIM_OK) c->st = st;
++    return false;
++}
++
++static mv mat_eval_(ctx *c, ref r, ref wr)
++{
++    mv v = {0, {0, 1}}, a, b;
++    node *x = nd(c, r);
++    wz *w = WZ(c, wr);
++    mt *m, *p, *q;
++    if (!mat_vec(c, r)) {
++        ref n = canon(c, r);
++        if (c->st == CASIM_OK && (n == SPARE || nd(c, n)->kind != K_NUM)) mat_fail(c, CASIM_NOT_NUMERIC);
++        if (c->st == CASIM_OK) v.s = *rt(c, nd(c, n)->a);
++        return v;
++    }
++    if (x->kind == K_RVEC) {
++        ref *l = list(c, x->a);
++        int rows = x->n, cols = 0;
++        v.m = grab(c, sizeof(mt));
++        if (!v.m) return v;
++        m = (mt *)(void *)nd(c, v.m);
++        for (int i = 0; i < rows; i++) {
++            node *row = nd(c, l[i]);
++            int k = row->kind == K_RVEC ? row->n : 0;
++            if (!k || (i && k != cols)) { mat_fail(c, CASIM_UNDEFINED); return v; }
++            cols = k;
++            for (int j = 0; j < k; j++) {
++                a = mat_eval(c, list(c, row->a)[j], wr);
++                if (c->st != CASIM_OK) return v;
++                if (a.m) { mat_fail(c, CASIM_UNDEFINED); return v; }
++                m->e[i * 4 + j] = a.s;
++            }
++        }
++        m->r = (uint8_t)rows, m->c = (uint8_t)cols;
++        return v;
++    }
++    if (x->kind == K_GROUP) return mat_eval(c, x->a, wr);
++    a = mat_eval(c, x->a, wr);
++    if (c->st != CASIM_OK) return v;
++    if (x->kind == K_NEG || x->kind == K_RFN) {
++        if (!a.m || (x->kind == K_RFN && x->id < F_MDET)) { mat_fail(c, CASIM_UNDEFINED); return v; }
++        p = (mt *)(void *)nd(c, a.m);
++        if (x->kind == K_RFN && x->id == F_MDET) {
++            /* Bareiss on the rows scaled to integers: det = M[n-1][n-1] ÷ (the rows' scales) */
++            int n = p->r, sg = 1;
++            ref e = grab(c, (size_t)16 * sizeof(wz));
++            wz *E;
++            if (p->r != p->c) { mat_fail(c, CASIM_UNDEFINED); return v; }
++            if (!e) return v;
++            E = WZ(c, e);
++            wz_set(&w[W_D], 1);
++            for (int i = 0; i < n; i++) {
++                wz *L = &w[W_N];
++                wz_set(L, 1);
++                for (int j = 0; j < n; j++) {      /* L = lcm of the row's denominators */
++                    wz_set(&w[W_T], p->e[i * 4 + j].q);
++                    wz_gcd(&w[W_G], L, &w[W_T], &w[W_U], &w[W_V]);
++                    wz_div(&w[W_Q], &w[W_R], &w[W_T], &w[W_G]);
++                    if (!wz_mul(&w[W_U], L, &w[W_Q])) { mat_fail(c, CASIM_TOO_LONG); return v; }
++                    *L = w[W_U];
++                }
++                for (int j = 0; j < n; j++) {
++                    wz_set(&w[W_T], p->e[i * 4 + j].q);
++                    wz_div(&w[W_Q], &w[W_R], L, &w[W_T]);
++                    wz_set(&w[W_T], p->e[i * 4 + j].p);
++                    if (!wz_mul(&E[i * 4 + j], &w[W_Q], &w[W_T])) { mat_fail(c, CASIM_TOO_LONG); return v; }
++                }
++                if (!wz_mul(&w[W_U], &w[W_D], L)) { mat_fail(c, CASIM_TOO_LONG); return v; }
++                w[W_D] = w[W_U];
++            }
++            wz_set(&w[W_G], 1);                     /* the last pivot */
++            for (int k = 0; k < n - 1; k++) {
++                if (!E[k * 4 + k].n) {
++                    int i = k + 1;
++                    while (i < n && !E[i * 4 + k].n) i++;
++                    if (i == n) { wz_set(&w[W_N], 0); goto done; }
++                    for (int j = 0; j < n; j++) {
++                        w[W_Q] = E[k * 4 + j];
++                        E[k * 4 + j] = E[i * 4 + j], E[i * 4 + j] = w[W_Q];
++                    }
++                    sg = -sg;
++                }
++                for (int i = k + 1; i < n; i++)
++                    for (int j = k + 1; j < n; j++) {
++                        if (!wz_mul(&w[W_T], &E[k * 4 + k], &E[i * 4 + j]) ||
++                            !wz_mul(&w[W_U], &E[i * 4 + k], &E[k * 4 + j]) ||
++                            !wz_add(&w[W_T], &w[W_T], &w[W_U], true)) { mat_fail(c, CASIM_TOO_LONG); return v; }
++                        wz_div(&E[i * 4 + j], &w[W_R], &w[W_T], &w[W_G]);
++                    }
++                w[W_G] = E[k * 4 + k];
++            }
++            w[W_N] = E[(n - 1) * 4 + n - 1];
++            if (sg < 0) w[W_N].neg ^= w[W_N].n != 0;
++        done:
++            if (!wq_out(w, &v.s)) mat_fail(c, CASIM_TOO_LONG);
++            return v;
++        }
++        v.m = grab(c, sizeof(mt));
++        if (!v.m) return v;
++        m = (mt *)(void *)nd(c, v.m);
++        p = (mt *)(void *)nd(c, a.m);
++        m->r = x->kind == K_NEG ? p->r : p->c, m->c = x->kind == K_NEG ? p->c : p->r;
++        for (int i = 0; i < p->r; i++)
++            for (int j = 0; j < p->c; j++)
++                if (x->kind == K_NEG) m->e[i * 4 + j] = p->e[i * 4 + j], m->e[i * 4 + j].p *= -1;
++                else m->e[j * 4 + i] = p->e[i * 4 + j];
++        return v;
++    }
++    b = mat_eval(c, x->b, wr);
++    if (c->st != CASIM_OK) return v;
++    if (x->kind == K_BPOW || x->kind == K_REQ || (x->kind == K_BDIV && b.m) || (!a.m && !b.m)) {
++        mat_fail(c, CASIM_UNDEFINED);
++        return v;
++    }
++    v.m = grab(c, sizeof(mt));
++    if (!v.m) return v;
++    m = (mt *)(void *)nd(c, v.m);
++    p = a.m ? (mt *)(void *)nd(c, a.m) : NULL;
++    q = b.m ? (mt *)(void *)nd(c, b.m) : NULL;
++    if (x->kind == K_BMUL && p && q) {
++        if (p->c != q->r) { mat_fail(c, CASIM_UNDEFINED); return v; }
++        m->r = p->r, m->c = q->c;
++        for (int i = 0; i < p->r; i++)
++            for (int j = 0; j < q->c; j++) {
++                wq_zero(w);
++                for (int k = 0; k < p->c; k++)
++                    if (!wq_acc(w, &p->e[i * 4 + k], &q->e[k * 4 + j], 1)) { mat_fail(c, CASIM_TOO_LONG); return v; }
++                if (!wq_out(w, &m->e[i * 4 + j])) { mat_fail(c, CASIM_TOO_LONG); return v; }
++            }
++        return v;
++    }
++    if (x->kind == K_BMUL || x->kind == K_BDIV) {
++        /* a number times a matrix, or a matrix over a number */
++        const mt *s = p ? p : q;
++        rat k = p ? b.s : a.s;
++        if (x->kind == K_BDIV) {
++            if (!k.p) { mat_fail(c, CASIM_UNDEFINED); return v; }
++            int64_t t = k.p;
++            k.p = k.q, k.q = t;
++            if (k.q < 0) k.p = -k.p, k.q = -k.q;
++        }
++        m->r = s->r, m->c = s->c;
++        for (int i = 0; i < s->r * 4; i++) {
++            if (i % 4 >= s->c) continue;
++            wq_zero(w);
++            if (!wq_acc(w, &s->e[i], &k, 1) || !wq_out(w, &m->e[i])) { mat_fail(c, CASIM_TOO_LONG); return v; }
++        }
++        return v;
++    }
++    /* + and - */
++    if (!p || !q || p->r != q->r || p->c != q->c) { mat_fail(c, CASIM_UNDEFINED); return v; }
++    m->r = p->r, m->c = p->c;
++    for (int i = 0; i < p->r * 4; i++) {
++        if (i % 4 >= p->c) continue;
++        wq_zero(w);
++        if (!wq_acc(w, &p->e[i], NULL, 1) || !wq_acc(w, &q->e[i], NULL, x->kind == K_BSUB ? -1 : 1) ||
++            !wq_out(w, &m->e[i])) { mat_fail(c, CASIM_TOO_LONG); return v; }
++    }
++    return v;
++}
++
++static mv mat_eval(ctx *c, ref r, ref w)
++{
++    mv v = {0, {0, 1}};
++    if (!enter(c)) return v;
++    v = mat_eval_(c, r, w);
++    c->depth--;
++    return v;
++}
++
++casim_status casim_matrix(const char *eqn, char *out, size_t cap, void *arena, size_t arena_cap)
++{
++    ctx c;
++    ref n = SPARE, w = 0;
++    mv v = {0, {0, 1}};
++    out_t o = {out, cap, 0, false};
++    if (cap) out[0] = '\0';
++    if (!eqn || !cap) return CASIM_BAD_ARG;
++    start(&c, eqn, CASIM_RAD, arena, arena_cap);
++    c.opaque = true;
++    c.mat = true;
++    if (c.st == CASIM_OK) n = parse(&c);
++    if (c.st == CASIM_OK) w = grab(&c, (size_t)WS * sizeof(wz));
++    if (c.st == CASIM_OK) v = mat_eval(&c, n, w);
++    if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);
++    if (!v.m) return finish(&c, num(&c, &v.s), out, cap);
++    {
++        mt *m = (mt *)(void *)nd(&c, v.m);
++        put(&o, "[", 1);
++        for (int i = 0; i < m->r; i++) {
++            put(&o, i ? ",[" : "[", i ? 2 : 1);
++            for (int j = 0; j < m->c; j++) {
++                if (j) put(&o, ",", 1);
++                print(&c, &o, num(&c, &m->e[i * 4 + j]));
++            }
++            put(&o, "]", 1);
++        }
++        put(&o, "]", 1);
++    }
++    if (o.full || c.st != CASIM_OK) {
++        out[0] = '\0';
++        return c.st != CASIM_OK ? c.st : CASIM_TOO_LONG;
++    }
++    return CASIM_OK;
++}
+diff --git a/src/casim.h b/src/casim.h
+index ed5c046..1fd9370 100644
+--- a/src/casim.h
++++ b/src/casim.h
+@@ -211,6 +211,10 @@ casim_status casim_step(const casim_req *rq, int k, int flags, casim_step_info *
+ /* A rule's name, uppercase and short (SUM, PRODUCT, CHAIN, SIN, ...); "" for an id that is none. */
+ const char *casim_rule_name(int rule);
+ 
++/* CAS 052 prototype: a matrix expression with numbers: [[1,2],[3,4]], + - ×, a number ×, ÷ a number, DET(m),
++   TRANSPOSE(m). */
++casim_status casim_matrix(const char *eqn, char *out, size_t cap, void *arena, size_t arena_cap);
++
+ /* Unit CAS 005: the real roots of eqn (L=R as L-R=0, an expression as expr=0), a polynomial in var (0-25)
+    with exact rational coefficients, read as model. out is one line, its status first (abacus #4841):
+      SOLVED: X=2; X=3            every irreducible factor over Q has degree <= 2 (a root's multiplicity
