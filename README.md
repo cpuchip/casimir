@@ -117,8 +117,9 @@ gzipped), most of it the decimal library's tables.
   text groups ((A×B)×C) that holds a matrix or a name, is below 2^62; past that it is TOO_LONG, or NO_ROOM when the
   arena runs out first. A part with no matrix or name in it is one number, folded whole by simplify as an entry is, so
   `[[1]]×(2^40×2^40÷2^30)` prints while `[[1]]×2^40×2^40÷2^30` is TOO_LONG.
-  Parentheses nested around a matrix answer to 42 deep and are NO_ROOM from 43; a part with no matrix nests to 22, as
-  in simplify, and an entry to 21. At the
+  A matrix nested in parentheses that each carry an operation (`[[1]]+(…)`, `2×(…)`, `TRANSPOSE(…)`) answers to 42
+  deep and is NO_ROOM from 43; a minus sign and plain parentheses aren't levels (95 answer). A part with no matrix
+  nests to 22, as in simplify, and an entry to 21. At the
   calculator's 8,800 bytes every calculator line (191 bytes) the rule prints got its answer in every case measured.
   That is a measurement, not a proven bound. The lines built to need the most were the densest: 32 of `[[1]]` summed
   (2,704 bytes), a 1×1 whose entry is 31 of -1÷3 summed (5,952), and 32 of -1÷3 summed with no matrix (6,080, what

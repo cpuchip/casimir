@@ -951,8 +951,9 @@ with no matrix in it prints what simplify prints.
   or a name, is below 2^62. A part with no matrix or name in it is one number, folded whole by simplify as an entry
   is, so a product inside it may pass 2^62 on the way (the table's last two rows). Past that it is TOO_LONG, or
   NO_ROOM where the arena runs out first. A zero determinant prints 0.
-- **Nesting:** parentheses nested around a matrix answer to 42 deep and are NO_ROOM from 43; a part with no matrix
-  nests as simplify's does, to 22, and inside an entry to 21.
+- **Nesting:** a matrix nested in parentheses that each carry an operation (a + or × with another operand, or
+  TRANSPOSE( around them) answers to 42 deep and is NO_ROOM from 43; a minus sign and plain parentheses aren't
+  levels (95 answer). A part with no matrix nests as simplify's does, to 22, and inside an entry to 21.
 - **Typed decimals** keep CAS 019's mark entry by entry: a product of numbers is marked when any factor is and its
   value isn't 0 or 1, a sum when any term is and it isn't 0, and -A, TRANSPOSE( and a 1×1's DET( keep each entry's.
 - **The statuses:** SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( of a matrix that isn't

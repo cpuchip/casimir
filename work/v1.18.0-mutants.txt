@@ -42,7 +42,8 @@
 #       prints a decimal where simplify prints the fraction; -mark-prod-one also by the two example rows above.
 #     -pack-off, -drop-off: only the 2,304 B gate on generated lines (6 and 367 wrong, each as NO_ROOM there); at 8,800 and
 #       16,384 B every answer is right (MATRIX_ARENAS=16384,8800: 0 wrong). They waste arena without changing an answer
-#       the README's condition covers; in h052 they add NO_ROOM only at 2,048 B (47 and 71 against 41, abacus #22360).
+#       the README's condition covers; in h052 at 2,048 B, pack-off none (41, the real build's count), drop-off 71 against
+#       41 (abacus #22360, corrected in #22480).
 #   ASan (scripts/matrix-asan.sh) at 74fb1ca: the real build clean, its control stopped; mat052-size-limb and
 #     mat052-size-bit under it 627 and 1,229 wrong with 0 ASan reports.
 #
