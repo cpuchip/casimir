@@ -657,6 +657,22 @@ def all_cases():
                        ("mat line (AB)(CD)", "([[9,9,-7,2],[4,9,8,6],[-4,-6,-1,5],[6,-9,-1,1]]×[[5,-2,3,5],[2,6,7,4],[2,4,7,8],[5,8,4,2]])×"
                                              "([[-2,6,6,-1],[5,9,0,-7],[-6,-9,-9,2],[-6,5,-5,3]]×[[9,6,5,3],[4,1,-8,-8],[7,0,8,7],[2,8,6,6]])")]:
         rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
+    # CAS 053 (work/053-matrix-solve.md §10): each name nested 42 deep, as TRANSPOSE( is; each of the four at 4×4; and
+    # the heaviest calculator lines found on the host: the most arena (a 4×4 LINSOLVE( with a 4×4 B, fractions, 3,616 B),
+    # the widest integers (a 4×4 INVERSE( of 10-digit entries, TOO_LONG), the lawful TOO_LONG and the marked line
+    b4 = "[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]"
+    i9 = ("[[-951443620,668789612,375348900,-746593826],[920705355,676117057,827256475,-610509666],"
+          "[566925522,661634142,-894491472,868722517],[908726325,436604316,837021739,-890745343]]")
+    for name, expr in [("mat53 nest inverse 42", nest("[[2]]", "INVERSE", 42)),
+                       ("mat53 nest linsolve 42", "LINSOLVE([[2]]," * 42 + "[[1]]" + ")" * 42),
+                       ("mat53 4x4 inverse", f"INVERSE({f4})"), ("mat53 4x4 rank", f"RANK({b4})"), ("mat53 4x4 rref", f"RREF({f4})"),
+                       ("mat53 4x4 linsolve", f"LINSOLVE({f4},{m4})"),
+                       ("mat53 line linsolve arena", "LINSOLVE([[7÷9,6÷7,6÷9,7÷7],[6÷8,6÷8,2÷5,3÷9],[1÷5,8÷1,9÷3,9÷2],[8÷5,7÷9,9÷8,1÷8]],"
+                                                     "[[9÷9,8÷8,9÷6,2÷1],[8÷5,7÷2,7÷9,1÷4],[3÷2,8÷8,7÷2,2÷3],[8÷8,4÷8,7÷1,3÷3]])"),
+                       ("mat53 line inverse wide", f"INVERSE({i9})"), ("mat53 line rref wide", f"RREF({i9})"),
+                       ("mat53 lawful too long", "INVERSE([[3037000507,0],[0,3037000537]])"),
+                       ("mat53 marked too long", "INVERSE([[63.5,29,60,93],[16,19,78,22],[56,84,17,74],[37,14,21,65]])")]:
+        rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

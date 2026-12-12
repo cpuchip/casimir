@@ -939,27 +939,42 @@ NO_CLOSED_FORM (13): no closed form here, as for Σ 1÷K (harmonic numbers) and 
 | `casim sum "X^K" K 0 ∞ RAD` | `-1÷(X-1); ABS(X)<1` |
 | `casim sum "X^K÷Y^K" K 1 N RAD` | `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1` |
 
-### matrix: matrices of numbers (CAS 052)
+### matrix: matrices of numbers (CAS 052, CAS 053)
 
 `casim_matrix(text, angle, out, cap, arena, arena_cap)`, or `CASIM_MATRIX` in a request; the command line's
 `casim matrix "<text>" RAD|DEG|GRAD`. A matrix is written as rows, `[[1,2],[3,4]]`, each entry any text simplify
 folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text combines matrices and numbers with `+`,
-`-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)` and `DET(A)`, and groups as any other text does. A text
-with no matrix in it prints what simplify prints.
+`-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)`, `DET(A)`, and CAS 053's `INVERSE(A)`, `RANK(A)`,
+`RREF(A)` and `LINSOLVE(A,B)`, and groups as any other text does. A text with no matrix in it prints what simplify
+prints.
+- **The inverse, the rank, RREF and A×X=B (CAS 053).** INVERSE( takes a square matrix; RANK( is a number, as DET( is;
+  RREF( is the reduced row echelon form; LINSOLVE(A,B) is the X with A×X=B, B with A's rows and 1 to 4 columns. Each
+  is one fraction-free Gauss-Jordan reduction in wide integers, and before INVERSE or LINSOLVE prints, A×X is worked
+  again exactly and must equal B (the identity for the inverse); a miss would be UNDECIDED, and can't happen on a right
+  build. When INVERSE or LINSOLVE is the text's last operation its answer prints as integers over one positive
+  number, the lcm of the denominators, with no ÷1: `[[-4,2],[3,-1]]÷2`. Composed with another operation, as in
+  INVERSE(A)×2 or TRANSPOSE(INVERSE(A)), it is a matrix like any other, printed entry by entry. That
+  number counts under the rule below, so an inverse whose lcm passes 2^62 while each entry fits is printed again by
+  →DEC's rule, entry by entry, through casim_run (and is TOO_LONG through casim_matrix). A typed decimal anywhere in A
+  (or B) marks every entry of the answer but 0 and 1, and the answer prints entry by entry; under →DEC it does too.
+  The names are read only in matrix; elsewhere they are SYNTAX, as DET( is.
 - **Exact, and printed under one rule.** The work is in wide integers, so nothing is lost on the way; the answer
   prints when every number in it, and in each value made on the way as the text groups ((A×B)×C) that holds a matrix
   or a name, is below 2^62. A part with no matrix or name in it is one number, folded whole by simplify as an entry
   is, so a product inside it may pass 2^62 on the way (the table's last two rows). Past that it is TOO_LONG, or
   NO_ROOM where the arena runs out first. A zero determinant prints 0.
 - **Nesting:** a matrix nested in parentheses that each carry an operation (a + or × with another operand, or
-  TRANSPOSE( around them) answers to 42 deep and is NO_ROOM from 43; a minus sign and plain parentheses aren't
-  levels (95 answer). A part with no matrix nests as simplify's does, to 22, and inside an entry to 21.
+  TRANSPOSE(, INVERSE( or another name around them) answers to 42 deep and is NO_ROOM from 43; a minus sign and plain
+  parentheses aren't levels (95 answer). A part with no matrix nests as simplify's does, to 22, and inside an
+  entry to 21.
 - **Typed decimals** keep CAS 019's mark entry by entry: a product of numbers is marked when any factor is and its
   value isn't 0 or 1, a sum when any term is and it isn't 0, and -A, TRANSPOSE( and a 1×1's DET( keep each entry's.
-- **The statuses:** SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( of a matrix that isn't
-  square or of a number, rows of different lengths, more than 4), UNDEFINED for ÷ 0, NOT_NUMERIC for an entry that
-  isn't a number, and NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`, `÷` by a matrix, `=`, another
-  function, a bare row `[1,2,3]`).
+- **The statuses:** SINGULAR for the inverse of a singular matrix, INCONSISTENT for a system with no solution (any
+  pivot in B's columns, whether or not a column of A is free), MANY_SOLUTIONS for a consistent system with a free
+  column; SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( or INVERSE( of a matrix that isn't square,
+  any of the names on a number, B's rows not A's, rows of different lengths, more than 4), UNDEFINED for ÷ 0,
+  NOT_NUMERIC for an entry that isn't a number, and NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`,
+  `÷` by a matrix, `=`, another function, a bare row `[1,2,3]`).
 
 | Command | Prints |
 |---|---|
@@ -971,6 +986,13 @@ with no matrix in it prints what simplify prints.
 | `casim matrix "[[1,2],[3,4]]^2" RAD` | `NOT_DIFFERENTIABLE ^` |
 | `casim matrix "[[1]]×(2^40×2^40÷2^30)" RAD` | `[[1125899906842624]]` |
 | `casim matrix "[[1]]×2^40×2^40÷2^30" RAD` | `TOO_LONG` |
+| `casim matrix "INVERSE([[1,2],[3,4]])" RAD` | `[[-4,2],[3,-1]]÷2` |
+| `casim matrix "INVERSE([[1,2],[3,4]])×2" RAD` | `[[-4,2],[3,-1]]` |
+| `casim matrix "RANK([[1,2,3],[4,5,6],[7,8,9]])" RAD` | `2` |
+| `casim matrix "RREF([[1,2,3],[4,5,6]])" RAD` | `[[1,0,-1],[0,1,2]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[5],[6]])" RAD` | `[[-8],[9]]÷2` |
+| `casim matrix "LINSOLVE([[1,2],[2,4]],[[1],[2]])" RAD` | `MANY_SOLUTIONS` |
+| `casim matrix "INVERSE([[1,2],[3,4.0]])" RAD` | `[[-2,1],[1.5,-0.5]]` |
 
 ### Fractions and →DEC (CAS 019)
 
@@ -1022,10 +1044,13 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 | 9 | PARTIAL | factor: a correct factorization with one factor unproven | the factorization |
 | 10 | UNDEFINED | an exact 0 under a negative power, a division by 0, a pole (TAN(π÷2), LN(0)), a bound with no value | "", or limit's condition rows (CAS 023) |
 | 11 | IMPROPER | defint: a pole or domain edge on the interval | "" |
-| 12 | UNDECIDED | limit: the walk couldn't decide (past 12 L'Hôpital steps, a damped oscillation, a form not covered), nor the series route; never "no limit". taylor: an SGN(0) it can't decide, nor the series route a sign. taylor, limit and sum: a constant whose sign or zero the error bound can't decide, or whose value is past the range (CAS 022) | "" |
+| 12 | UNDECIDED | limit: the walk couldn't decide (past 12 L'Hôpital steps, a damped oscillation, a form not covered), nor the series route; never "no limit". taylor: an SGN(0) it can't decide, nor the series route a sign. taylor, limit and sum: a constant whose sign or zero the error bound can't decide, or whose value is past the range (CAS 022). matrix: INVERSE's or LINSOLVE's answer failed its read-back (CAS 053; not seen on a right build) | "" |
 | 13 | NO_CLOSED_FORM | sum: no closed form found (Σ 1÷K, Σ SIN(K)), and the bounds aren't whole numbers at most 64 apart | "" |
 | 14 | DECIMAL_FORM | casim_run: the answer, in →DEC's form, because its fractions passed cap or the arena, and it holds a decimal (CAS 019) | the answer |
 | 15 | SIZE_MISMATCH | matrix: sizes that don't fit the operation, rows of different lengths, or more than 4 rows or columns (CAS 052) | "" |
+| 16 | SINGULAR | matrix: INVERSE( of a singular matrix (CAS 053) | "" |
+| 17 | INCONSISTENT | matrix: LINSOLVE( of a system with no solution (CAS 053) | "" |
+| 18 | MANY_SOLUTIONS | matrix: LINSOLVE( of a consistent system with more than one solution (CAS 053) | "" |
 
 ## The bounds
 

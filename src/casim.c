@@ -45,6 +45,7 @@ enum {
     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
     F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
     F_MDET = 100, F_MTP,         /* CAS 052: the matrix call's names, read only there */
+    F_MINV, F_MRANK, F_MRREF, F_MLSOLVE,    /* CAS 053 (ask A227) */
     F_MNEG                      /* and its negation, as mat_un's op */
 };
 
@@ -106,6 +107,10 @@ static const name_t NAMES[] = {
 #define DIVIDE "\xc3\xb7"
 #define MAT_DET "DET"             /* CAS 052: the names the matrix call reads (ask A225) */
 #define MAT_TP "TRANSPOSE"
+#define MAT_INV "INVERSE"           /* CAS 053 (ask A227) */
+#define MAT_RANK "RANK"
+#define MAT_RREF "RREF"
+#define MAT_LSOLVE "LINSOLVE"
 
 /* The constants the rules use, one node each per call. */
 enum { C_M1, C_0, C_1, C_2, C_10, C_180, C_200, C_HALF, C_MHALF, C_M2, SMALL };
@@ -1968,11 +1973,13 @@ static bool any_opener(const pstack *p)
     return false;
 }
 
-/* CAS 052: the bytes of a matrix name and its "(" at t, or 0 */
+/* CAS 052: the bytes of a matrix name and its "(" at t, or 0; CAS 053: its F_M id << 8 beside them */
 static __attribute__((noinline)) int mat_name(const char *t)
 {
-    return strncmp(t, MAT_DET "(", sizeof MAT_DET) == 0 ? (int)sizeof MAT_DET
-         : strncmp(t, MAT_TP "(", sizeof MAT_TP) == 0 ? (int)sizeof MAT_TP : 0;
+#define MN(s, f) strncmp(t, s "(", sizeof s) == 0 ? (int)sizeof s | (f) << 8
+    return MN(MAT_DET, F_MDET) : MN(MAT_TP, F_MTP) : MN(MAT_INV, F_MINV) : MN(MAT_RANK, F_MRANK) : MN(MAT_RREF, F_MRREF)
+         : MN(MAT_LSOLVE, F_MLSOLVE) : 0;
+#undef MN
 }
 
 /* CAS 052: a row as parsed, its n operands (out of line: parse's frame stays as it was) */
@@ -2044,9 +2051,9 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
         const name_t *best = NULL;
         size_t bl = 0;
         if (c->mat && (n = mat_name(t)) != 0) {
-            p->ops[p->no++] = (opent){M_FN, (uint8_t)(n == (int)sizeof MAT_DET ? F_MDET : F_MTP), 1, 1};
+            p->ops[p->no++] = (opent){M_FN, (uint8_t)(n >> 8), 1, (uint8_t)((n >> 8) == F_MLSOLVE ? 2 : 1)};
             *done = false;
-            return n;
+            return n & 255;
         }
         for (size_t k = 0; k < sizeof NAMES / sizeof NAMES[0]; k++) {
             size_t m;
@@ -2148,9 +2155,9 @@ static bool closer(ctx *c, pstack *p, int *i)
             return true;
         }
         if (o->need == 2) p->nv--;
-        if (o->need == 2 || o->fn == F_REFUSED) p->val[p->nv - 1] = leaf(c, K_BAD, 0);
-        else {
-            ref r = mk(c, K_RFN, p->val[p->nv - 1], 0);
+        if ((o->need == 2 && o->fn != F_MLSOLVE) || o->fn == F_REFUSED) p->val[p->nv - 1] = leaf(c, K_BAD, 0);
+        else {                              /* CAS 053: LINSOLVE, the matrix call's one name with two, keeps B */
+            ref r = mk(c, K_RFN, p->val[p->nv - 1], o->need == 2 ? p->val[p->nv] : 0);
             if (r != SPARE) nd(c, r)->id = o->fn;
             p->val[p->nv - 1] = r;
         }
@@ -16887,7 +16894,7 @@ static ref wz_gcd(ctx *c, ref ra, ref rb)
 typedef struct {
     uint8_t r, cc;
     uint16_t mk;
-    uint32_t pad_;
+    uint32_t one;               /* CAS 053: print as integers over one positive number (INVERSE, LINSOLVE) */
     rat e[];
 } mt;
 
@@ -17129,6 +17136,111 @@ static __attribute__((noinline)) ref mat_bin(ctx *c, int kind, ref xa, ref xb)
     return v;
 }
 
+/* CAS 053: [A|B] (B r×k, or none) by fraction-free Gauss-Jordan, in integers: each row scaled to integers first.
+   After it, row i below the rank has v[r*w] (D) in its pivot column pc[i] and 0 in the other pivot columns, and the
+   reduced row is the row ÷ D; the rows past the rank are 0. Every division is exact. Returns the rank, -1 on a fault. */
+static __attribute__((noinline)) int mat_gj(ctx *c, ref xa, ref xb, ref *v, int *pc)
+{
+    const mt *a = mtp(c, xa), *b = xb ? mtp(c, xb) : NULL;
+    int r = a->r, n = a->cc, w = n + (b ? b->cc : 0), nv = r * w + 2, rank = 0;
+    size_t base = c->used;
+    ref *e = v, *pv = &v[r * w];
+    pv[0] = wz_int(c, 1);
+    for (int i = 0; i < r && c->st == CASIM_OK; i++) {
+        pv[1] = wz_int(c, 1);
+        for (int j = 0; j < w; j++) {
+            ref q = wz_int(c, (j < n ? &a->e[i * n + j] : &b->e[i * b->cc + j - n])->q);
+            pv[1] = wz_mul(c, pv[1], wz_div(c, q, wz_gcd(c, pv[1], q)));
+        }
+        for (int j = 0; j < w; j++) {
+            const rat *x = j < n ? &a->e[i * n + j] : &b->e[i * b->cc + j - n];
+            e[i * w + j] = wz_mul(c, wz_int(c, x->p), wz_div(c, pv[1], wz_int(c, x->q)));
+        }
+        pv[1] = 0;
+        wz_pack(c, base, v, nv);
+    }
+    for (int col = 0; col < w && rank < r && c->st == CASIM_OK; col++) {
+        int i = rank;
+        while (i < r && !wzp(c, e[i * w + col])->n) i++;
+        if (i == r) continue;
+        for (int j = 0; j < w; j++) {
+            ref t = e[rank * w + j];
+            e[rank * w + j] = e[i * w + j], e[i * w + j] = t;
+        }
+        for (i = 0; i < r && c->st == CASIM_OK; i++) {
+            if (i == rank) continue;
+            pv[1] = e[i * w + col];
+            for (int j = 0; j < w; j++)
+                e[i * w + j] = wz_div(c, wz_add(c, wz_mul(c, e[rank * w + col], e[i * w + j]),
+                                                 wz_mul(c, pv[1], e[rank * w + j]), true), pv[0]);
+            pv[1] = 0;
+            wz_pack(c, base, v, nv);
+        }
+        pv[0] = e[rank * w + col];
+        pc[rank++] = col;
+    }
+    return c->st == CASIM_OK ? rank : -1;
+}
+
+/* CAS 053: INVERSE(A), RANK(A), RREF(A) and LINSOLVE(A,B), from one reduction of A, [A|I] or [A|B] */
+static __attribute__((noinline)) ref mat_red(ctx *c, int fn, ref xa, ref xb)
+{
+    const mt *a = mtp(c, xa), *b;
+    int r = a->r, n = a->cc, k, w, rank, pc[4], or_, oc, off;
+    size_t mark = c->used;
+    ref lv, *v, o;
+    mt *m;
+    if (!a->r) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    if (fn == F_MINV) {
+        if (r != n) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+        if (!(xb = mt_new(c, n, n))) return 0;
+        for (int i = 0; i < n; i++) mtp(c, xb)->e[i * n + i] = (rat){1, 1};
+        for (int i = 0; i < n * n; i++) mtp(c, xb)->e[i].q = 1;
+    } else if (fn == F_MLSOLVE && (!mtp(c, xb)->r || mtp(c, xb)->r != r))
+        return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    b = xb ? mtp(c, xb) : NULL, a = mtp(c, xa);
+    k = b ? b->cc : 0, w = n + k;
+    if (!(lv = grab(c, (size_t)(r * w + 2) * sizeof(ref)))) return 0;
+    v = list(c, lv);
+    if ((rank = mat_gj(c, xa, xb, v, pc)) < 0) return 0;
+    if (fn == F_MRANK) {
+        rat x = {rank, 1};
+        c->used = mark;
+        if ((o = mt_new(c, 0, 0))) mtp(c, o)->e[0] = x;
+        return o;
+    }
+    if (fn == F_MINV && pc[n - 1] != n - 1) return mat_fail(c, CASIM_SINGULAR, NULL);
+    if (fn == F_MLSOLVE) {
+        if (rank && pc[rank - 1] >= n) return mat_fail(c, CASIM_INCONSISTENT, NULL);
+        if (rank < n) return mat_fail(c, CASIM_MANY_SOLUTIONS, NULL);
+    }
+    or_ = fn == F_MRREF ? r : n, oc = fn == F_MRREF ? n : k, off = fn == F_MRREF ? 0 : n;
+    if (!(o = mt_new(c, or_, oc))) return 0;
+    m = mtp(c, o);
+    for (int i = 0; i < or_; i++)
+        for (int j = 0; j < oc; j++) {
+            rat *x = &mtp(c, o)->e[i * oc + j];
+            if (i >= rank) *x = (rat){0, 1};
+            else if (!wz_rat(c, v[i * w + off + j], v[r * w], x)) return 0;
+        }
+    if (fn != F_MRREF) {                    /* read back: A×X is B, A×A^-1 is I, exactly, before it prints */
+        size_t at = c->used;
+        ref p = mat_prod(c, xa, o);
+        const mt *pm = p ? mtp(c, p) : NULL, *bm = mtp(c, xb);
+        if (!pm) return 0;
+        for (int i = 0; i < r * k; i++)
+            if (pm->e[i].p != bm->e[i].p || pm->e[i].q != bm->e[i].q) return mat_fail(c, CASIM_UNDECIDED, NULL);
+        c->used = at;
+    }
+    m = mtp(c, o);
+    m->one = fn != F_MRREF;
+    a = mtp(c, xa);
+    if (a->mk || (b && fn == F_MLSOLVE && b->mk))       /* CAS 019's mark: any typed decimal in, on each entry not 0 or 1 */
+        for (int i = 0; i < or_ * oc; i++)
+            if (mk_prod(&m->e[i], true)) m->mk |= (uint16_t)(1u << i);
+    return o;
+}
+
 /* -A, TRANSPOSE(A) and DET(A) (§3) */
 static __attribute__((noinline)) ref mat_un(ctx *c, int fn, ref xa)
 {
@@ -17318,7 +17430,12 @@ static ref mat_ev_(ctx *c, ref r)
     case K_NEG: case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: return mat_chain(c, r);
     case K_RFN:
         if (x->id < F_MDET) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, FNAME[x->id]);
-        return (a = mat_ev(c, x->a)) ? mat_un(c, x->id, a) : 0;
+        if (!(a = mat_ev(c, x->a))) return 0;
+        if (x->id == F_MLSOLVE) {
+            ref b = mat_ev(c, nd(c, r)->b);
+            return b ? mat_red(c, F_MLSOLVE, a, b) : 0;
+        }
+        return x->id >= F_MINV ? mat_red(c, x->id, a, 0) : mat_un(c, x->id, a);
     case K_BPOW: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "^");
     case K_ROFN: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, x->id == ID_FACT ? "!" : NAMES[x->id].name);
     default: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "[");
@@ -17364,6 +17481,49 @@ static __attribute__((noinline)) casim_status mat_print(ctx *c, ref v, char *out
     return c->st;
 }
 
+/* CAS 053 (§8): INVERSE's and LINSOLVE's answer, when theirs is the last operation, unmarked and not under →DEC, as
+   integers over one positive number D, the lcm of the denominators (no ÷1): the integers printed by mat_print, then
+   ÷D. D counts under the rule (§5): past 2^62 it is TOO_LONG. Every other value goes to mat_print as it is. */
+static __attribute__((noinline)) casim_status mat_over(ctx *c, ref v, char *out, size_t cap)
+{
+    const mt *m = mtp(c, v);
+    int n = m->r * m->cc;
+    size_t mark = c->used;
+    rat dv = {1, 1};
+    out_t w;
+    if (m->r && m->one && !m->mk && !(c->nm & NM_DEC)) {
+        /* D grows with each denominator, so it is checked against 2^62 at each and the arena given back (the work
+           stays as small as mat_print's, so an arena that prints the answer by →DEC prints it this way too) */
+        for (int f = 0; f < n && c->st == CASIM_OK; f++) {
+            ref d = wz_int(c, dv.p), q = wz_int(c, mtp(c, v)->e[f].q);
+            wz_rat(c, wz_mul(c, d, wz_div(c, q, wz_gcd(c, d, q))), wz_int(c, 1), &dv);
+            c->used = mark;
+        }
+        for (int f = 0; f < n && c->st == CASIM_OK; f++) {          /* each entry × D, in place: v is printed next */
+            rat *x = &mtp(c, v)->e[f];
+            wz_rat(c, wz_mul(c, wz_int(c, x->p), wz_int(c, dv.p / x->q)), wz_int(c, 1), x);
+            c->used = mark;
+        }
+        if (c->st != CASIM_OK) {
+            if (cap) out[0] = '\0';
+            return c->st;
+        }
+    }
+    if (mat_print(c, v, out, cap) != CASIM_OK || dv.p == 1) return c->st;
+    w = (out_t){out, cap < SLOT ? cap : SLOT, strlen(out), false};
+    {
+        char b[22] = DIVIDE;            /* ÷ and D's digits: D is a whole number, 1 < D < 2^62 */
+        int k = 21;
+        uint64_t x = (uint64_t)dv.p;
+        b[k] = '\0';
+        do b[--k] = (char)('0' + x % 10u); while (x /= 10u);
+        memmove(b + 2, b + k, (size_t)(22 - k));
+        puts_(&w, b);
+    }
+    if (w.full) c->st = CASIM_TOO_LONG, out[0] = '\0';
+    return c->st;
+}
+
 static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena,
                                                          size_t arena_cap, bool rtl)
 {
@@ -17388,7 +17548,7 @@ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int ang
     if (c.st == CASIM_OK) v = mat_ev(&c, n);
     if (c.st == CASIM_OK && !v) c.st = CASIM_NO_ROOM;
     if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);
-    return mat_print(&c, v, out, cap);
+    return mat_over(&c, v, out, cap);
 }
 
 casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap)

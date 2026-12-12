@@ -87,7 +87,8 @@ int main(void)
 {
     static const char *const STATUSES[] = {"OK", "SYNTAX", "NOT_DIFFERENTIABLE", "TOO_LONG", "BAD_ARG", "NO_ROOM",
                                            "NOT_POLYNOMIAL", "NOT_NUMERIC", "NOT_INTEGRABLE", "PARTIAL", "UNDEFINED",
-                                           "IMPROPER", "UNDECIDED", "NO_CLOSED_FORM", "DECIMAL_FORM", "SIZE_MISMATCH"};
+                                           "IMPROPER", "UNDECIDED", "NO_CLOSED_FORM", "DECIMAL_FORM", "SIZE_MISMATCH",
+                                           "SINGULAR", "INCONSISTENT", "MANY_SOLUTIONS"};
     static char line[LINE];
     long text[2] = {0}, value[2] = {0}, only[2] = {0}, refused[2] = {0}, lines[2] = {0};
     FILE *f = fopen("tests/golden/corpus.txt", "r");

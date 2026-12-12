@@ -30,15 +30,15 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | taylor | a Taylor polynomial to order 12 about a point, exact (`LN(X)` about 1 to 3 is `(X-1)-(X-1)^2÷2+(X-1)^3÷3`) |
 | limit | a limit at a point from either side or both, or at ∞ and -∞, exact (`(1+3÷X)^X` at ∞ is `EXP(3)`) |
 | sum | a sum in closed form, to N or to ∞ (`K×2^K` from 1 to N is `-2^(N+1)+N×2^(N+1)+2`, `1÷(K×(K+1))` from 1 to ∞ is `1`), or exactly, term by term, between whole bounds |
-| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE( and DET(, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`) |
+| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`) |
 | steps | the working of derive, integrate (a rational function through its partial fractions too), solve and partfrac, a step a page, as a student walks it, each ending on the op's answer (`casim_step`) |
 
 docs/language.md is the input language, with every operation's statuses and examples.
 docs/how-this-was-built.md says who built Casimir, a team of AI agents with Michael, and how each unit ran.
 
 **What it doesn't do (yet):** complex roots beyond a quadratic's (solve's `--complex` gives those), a sum with no
-closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), a matrix's inverse,
-rank or letters, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
+closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), matrices with
+letters, eigenvalues, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
 upper-case names) and doesn't read implied products (`2X`).
 
 ## The guarantee
@@ -125,6 +125,12 @@ gzipped), most of it the decimal library's tables.
   (2,704 bytes), a 1×1 whose entry is 31 of -1÷3 summed (5,952), and 32 of -1÷3 summed with no matrix (6,080, what
   simplify needs for them). Below 8,800, NO_ROOM may come first. A longer text (the library takes any) that prints got
   its answer at 8,800 too; a refusal past 2^62 can come as NO_ROOM there.
+- INVERSE(, RANK(, RREF( and LINSOLVE( (CAS 053) work by the same rule, the one number under INVERSE's and
+  LINSOLVE's integers counted as one of the answer's numbers, so `INVERSE([[3037000507,0],[0,3037000537]])` (that
+  number is their product, past 2^62) is printed again by →DEC's rule, entry by entry, through casim_run, and is
+  TOO_LONG through casim_matrix. At 8,800 bytes each of the 4,869 calculator lines scripts/matrix-solve.py makes
+  for the four gave what it gives at 16,384; the most any needed was 3,616 bytes, a 4×4 LINSOLVE( with a 4×4 B, all
+  fractions, and 974 need more than 2,048. A measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.

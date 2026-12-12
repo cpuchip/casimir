@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # CAS 052's ASan run (abacus #22228): golden_check built with AddressSanitizer and 8 poisoned bytes after each wide
-# integer (CASIM_WZ_REDZONE), then scripts/matrix-values.py through it at 16,384 B (the redzones move the arena's
-# figures, so its other arenas aren't judged here). The real build must be clean and right. Its control first: the
-# room check made a no-op and each value one limb short must be stopped by ASan, or ASan sees nothing.
+# integer (CASIM_WZ_REDZONE), then scripts/matrix-values.py and CAS 053's scripts/matrix-solve.py through it at
+# 16,384 B (the redzones move the arena's figures, so its other arenas aren't judged here). The real build must be
+# clean and right. Its control first: the room check made a no-op and each value one limb short must be stopped by
+# ASan, or ASan sees nothing.
 #
 #   scripts/matrix-asan.sh [MUTANT ...]   mutants named in scripts/mutants.py, applied to the real build's copy only
 #
@@ -50,3 +51,4 @@ open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
 build
 python3 scripts/matrix-values.py "$D/golden_check"
+python3 scripts/matrix-solve.py "$D/golden_check"

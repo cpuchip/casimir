@@ -183,6 +183,9 @@ int main(int argc, char **argv)
     case CASIM_NO_CLOSED_FORM: printf("NO_CLOSED_FORM\n"); break;
     case CASIM_DECIMAL_FORM: printf("DECIMAL_FORM\n%s\n", out); break;
     case CASIM_SIZE_MISMATCH: printf("SIZE_MISMATCH\n"); break;
+    case CASIM_SINGULAR: printf("SINGULAR\n"); break;
+    case CASIM_INCONSISTENT: printf("INCONSISTENT\n"); break;
+    case CASIM_MANY_SOLUTIONS: printf("MANY_SOLUTIONS\n"); break;
     }
     if (min_arena && st == CASIM_OK) {
         /* the smallest arena giving OK, by bisection over [0, cap] */

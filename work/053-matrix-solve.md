@@ -1,14 +1,14 @@
 # CAS 053: the inverse, rank, RREF and A×X=B, with numbers
 
-Status: BLUEPRINT with its prototype (§9), §14 ruled by abacus (#22532); the build waits on A227. Named by abacus #22521 (2026-12-12) on casim's proposal #22520: phase 4's
+Status: BUILT (§15), off b9c04c1; §14 ruled by abacus (#22532); A227 answered by Michael. Named by abacus #22521 (2026-12-12) on casim's proposal #22520: phase 4's
 second unit in work/roadmap.md, numbers only, up to 4×4, in the library and on the command line, through the matrix
 call CAS 052 made. Letters get a ruling of their own; the calculator's entry and display screens are a firmware unit
 after. casim writes the unit; abacus writes the hidden set (h053, SymPy as the oracle and a second path, casim gets
 only its hash) and the Accepted section. The prototype is off a95842c, whose src is 1.18.0's (40d4841).
 
-**Michael's (ask A227 on T99, verified and promoted by abacus, T99 seq 170), open:** the names (§2), three statuses
-(§4), the printed form of the inverse and of LINSOLVE's answer with its sub-choice (§8), and whether everything stays
-at most 4×4 (§2). Each is written below as recommended, and moves with his answer. Item 1 of that ask was a fact, not
+**Michael's (ask A227 on T99, verified and promoted by abacus, T99 seq 170), answered "All four as recommended":**
+the names (§2), three statuses (§4), the printed form of the inverse and of LINSOLVE's answer with its sub-choice
+(§8), and everything at most 4×4 (§2), each as written below. Item 1 of that ask was a fact, not
 a question: all four cost 2,754 B of S3 code and leave 2,203 B under decision 105's line (§13), so the line stays.
 
 **abacus's (#22521, #22526), for this file:** (1) the inverse is read back as A×N = D×I and LINSOLVE's answer as
@@ -33,12 +33,12 @@ and never prints (§5); h053 counts any refusal of an answer under the rule as W
 | `LINSOLVE([[1,2],[2,4]],[[1],[2]])` | `MANY_SOLUTIONS` |
 | `INVERSE([[1,2],[3,4]])×[[1,2],[3,4]]` | `[[1,0],[0,1]]` |
 
-The LINSOLVE row is §8's form for LINSOLVE; the prototype printed it entry by entry (`[[-4],[9÷2]]`), since it gave
-the form to INVERSE alone. Each row is the prototype's, worked again in Python's fractions.
+The LINSOLVE row is §8's form for LINSOLVE; the prototype printed it entry by entry, since it gave the form to INVERSE
+alone; the build prints this row's form. Each row is the prototype's, worked again in Python's fractions.
 
 ## 2. The text
 
-- **The names** (placeholders until A227): `INVERSE(A)`, `RANK(A)`, `RREF(A)` and `LINSOLVE(A,B)`, read only in the
+- **The names** (A227): `INVERSE(A)`, `RANK(A)`, `RREF(A)` and `LINSOLVE(A,B)`, read only in the
   matrix call, as 052's `DET(` and `TRANSPOSE(` are. Every other operation reads them as now: `RANK(2)`, `INVERSE(X)`, `LINSOLVE(1,2)` and `RREF(X)+1` are SYNTAX 1 in
   simplify and derive on the prototype and on 1.18.0 alike.
   LINSOLVE is the matrix call's one name with two arguments, separated by a comma outside any row.
@@ -51,7 +51,7 @@ the form to INVERSE alone. Each row is the prototype's, worked again in Python's
   and 32 for the two texts in §9's notes).
 - **Nesting:** each name is a level, as `TRANSPOSE(` is: `INVERSE(` nested 42 deep around a matrix answers and 43 is
   NO_ROOM, the same as `TRANSPOSE(` (measured on the prototype). A LINSOLVE nested 42 deep through its B answers.
-- **4×5 (A227 item 4):** recommended, everything stays at most 4×4. A system of 4 unknowns with many solutions says
+- **4×5 (A227):** everything stays at most 4×4. A system of 4 unknowns with many solutions says
   MANY_SOLUTIONS, and seeing its solutions through `RREF(` works up to 3 unknowns, since [A|B] for 4 unknowns is 4 rows
   by 5 columns. The other way is RREF taking up to 4 rows by 5 columns.
 
@@ -94,7 +94,7 @@ disagree, every pivot entry D (c53/ffgj.py, seed 53).
 | an answer with a number past 2^62, or past the line | TOO_LONG, as 052 |
 | a read-back miss | UNDECIDED (§5) |
 
-SINGULAR, INCONSISTENT and MANY_SOLUTIONS are A227 item 3, recommended as three statuses by name, 16 to 18 after
+SINGULAR, INCONSISTENT and MANY_SOLUTIONS are A227's three statuses by name, 16 to 18 after
 SIZE_MISMATCH's 15; the CLI prints each alone, as SIZE_MISMATCH. MANY_SOLUTIONS needs a consistent system, so a
 free column with a pivot in B's columns says INCONSISTENT (abacus #22532 (5)). SYNTAX comes first, as in 052; the
 order among the rest is unspecified, as 052's §4.
@@ -112,6 +112,13 @@ entry alone is below it. With p = 3037000507 and q = 3037000537, primes near 2^3
 TOO_LONG (D = p×q is 64 bits), while `INVERSE([[p,0],[0,q]])×1` prints `[[1÷3037000507,0],[0,1÷3037000537]]` entry
 by entry (both measured on the prototype). That is the rule working, h053 builds the case, and the notes list it
 under Not yet.
+
+**On the build, through casim_run** (the command line and the calculator), the same text prints
+`[[1÷3037000507,0],[0,1÷3037000537]]` with OK, and casim_matrix still says TOO_LONG. casim_run runs a TOO_LONG or
+NO_ROOM answer again under →DEC (CAS 019 rule 5), and under →DEC the inverse prints entry by entry (§8, abacus
+#22532 (3)); its entries don't end as decimals, so it prints as fractions, OK rather than DECIMAL_FORM. The prototype
+gave TOO_LONG both ways, since its →DEC kept the one-number form. Any answer whose one-number form fails while its
+entries fit goes the same way. scripts/matrix-solve.py judges it so, on this case and 120 built ones (§15).
 
 **A read-back miss** (abacus (6)) is a fault, never an answer: it says UNDECIDED, whose meaning everywhere is "Casimir
 couldn't settle this", and prints nothing (ruled by abacus #22532 (1): it adds no new text and can't occur on a right
@@ -147,10 +154,10 @@ as 052's ruling (6).
 - **RANK:** the number.
 - **RREF:** entry by entry, each as numbers print (CAS 019), as 052's matrices. Both forms fit the line in every
   sampled case (§9), and the 1s of the pivots read plainly.
-- **INVERSE and LINSOLVE (A227 item 3):** integers over one positive number, `[[n11,…],…]÷D`, in this normal form:
+- **INVERSE and LINSOLVE (A227):** integers over one positive number, `[[n11,…],…]÷D`, in this normal form:
   D > 0; gcd(every n, D) = 1; no `÷1` (an integer answer prints as 052's); each n and D as an integer prints. D is the
   lcm of the entries' denominators, which is the same D. h053 can judge it byte for byte.
-- **The sub-choice (A227 item 3):** recommended, the form applies when INVERSE or LINSOLVE is the text's last
+- **The sub-choice (A227):** the form applies when INVERSE or LINSOLVE is the text's last
   operation. `INVERSE(A)×2` prints entry by entry, and `INVERSE(A)×B` can pass the line where `LINSOLVE(A,B)` fits.
   The other way, every matrix answer with a fraction prints over one number, changes 1.18.0's answers:
   `[[1,2],[3,4]]÷2` prints `[[1÷2,1],[3÷2,2]]` there and would print `[[1,2],[3,4]]÷2`.
@@ -168,7 +175,7 @@ as 052's ruling (6).
   while the same matrix with `127÷2` for 63.5 prints over 5434115 in 126 B (measured on the prototype).
 - **→DEC (CAS 019 rule 6; ruled by abacus #22532 (3)):** every number by CAS 002's rule, so the inverse and LINSOLVE
   print entry by entry under it, as decimals where they end. The prototype printed the integers-over-D form under
-  →DEC; the build changes that.
+  →DEC; the build doesn't (§15 for what that does to §5's lawful TOO_LONG through casim_run).
 
 ## 9. The prototype (p1, throwaway, off a95842c; work/053-proto.diff)
 
@@ -259,4 +266,50 @@ abacus worked §1's nine rows again by hand, checked §3's scaling for [A|I] ((S
    NO_ROOM at 2,048 is lawful, and NO_ROOM at 8,800 or 16,384 counts WRONG.
 5. INCONSISTENT when B's columns hold a pivot, with or without a free column (§4); the mutant stays.
 
-h053 waits on A227; the build waits on A227 and nothing else from abacus.
+A227 is answered; the build is §15.
+
+## 15. The build
+
+Off b9c04c1 (1.18.0's src), Michael's A227 as recommended and abacus's five rulings (§14) applied to p1's code:
+
+- **What changed from p1:** the mask is gone; a read-back miss says UNDECIDED; LINSOLVE gets the one-number form;
+  a marked answer and every answer under →DEC print entry by entry. The one-number form is its own function
+  (mat_over, after the matrix work): it finds D one denominator at a time, checking 2^62 at each and giving the arena
+  back, then prints the integers through 052's mat_print, then ÷D. The first build kept D's wide integers live and at
+  2,048 B ran out where →DEC's entry-by-entry retry didn't, so 19 answers there came back in the other form (caught by
+  scripts/matrix-solve.py; abacus's ruling (4) allows only the same answer or NO_ROOM there).
+- **Frames:** no recorded frame moved, on the host (573 as recorded, 4 new: mat_gj 192, mat_over 176, mat_red 176,
+  mt_new 64) or on the S3 (572 as 1.18.0's, rebuilt from its src for the comparison; 4 new: mat_gj 112, mat_red 112,
+  mat_over 112, mt_new 32). Getting there: mat_name returns the name's id beside its length (no out-parameter in
+  parse's frame), and LINSOLVE's second argument rides closer's one-argument mk call; a separate branch there moved
+  mat_print's host frame 144 to 160 through gcc's inlining elsewhere, found by applying p1's hunks one at a time.
+- **§5's lawful TOO_LONG through casim_run** prints entry by entry, OK (§5); casim_matrix still says TOO_LONG. This
+  follows from abacus's →DEC ruling and CAS 019 rule 5, and is new against §5 as abacus read it. For abacus to rule.
+- **scripts/matrix-solve.py** (make check), in place of §12's "matrix-values.py gains the four": 5,082 seeded cases
+  through golden_check (casim_run) at 16,384, 8,800 and 2,048 B, worked in Python's fractions, judged byte for byte:
+  random 4×4 at -99..99 and -9..9, rank-deficient built ones, fractions, typed decimals, entries near 2^62, sizes
+  refused (3,270 in all), the four composed with 052's operations (1,350), 288 lines filled to 191 bytes, 120 built
+  where D passes 2^62 while the entries fit (§5), and 54 fixed rows (§1, §4, the marks, nesting 42 and 43, SYNTAX
+  offsets). 0 wrong; 6,019 controls caught. Forms judged: over one number 1,261, entry by entry 717, marked 321,
+  again by →DEC 120,
+  past the line 84, RANK's count 392. 2,048 B gave NO_ROOM for 1,290, each lawful (ruling (4)); 8,800 B equal to
+  16,384 B for all.
+- **scripts/readback-check.sh** (make check): +1 planted on the first entry before the read-back; INVERSE and
+  LINSOLVE say UNDECIDED, RREF prints the planted value.
+- **Mutants:** 19, mat053-*: both read-backs off, the pivot search from 0, no swap, ÷1 for the previous pivot, the
+  rank not counted, the rows unscaled, the status order, SINGULAR off, the identity's 1s, LINSOLVE's size check, its
+  rows, D as the denominators' product, the form on RREF, the form not on the last operation only, the form under
+  →DEC, the mark off, B's mark, the pack off. All 19 caught (in 4 runs); the two read-back ones by
+  readback-check.sh, after its plant first sat on the line those two edit (it stopped them with no FAIL, so they
+  weren't counted until the plant moved to the line before the read-back's comment).
+- **Examples:** work/053-examples.txt, 35 rows, each value worked in Python's fractions or by hand (the composed and
+  decimal rows); docs/language.md gains 7 rows and the statuses 16 to 18.
+- **ASan** (scripts/matrix-asan.sh, now running matrix-solve.py too): clean, 0 wrong, its control stopped.
+- **Size:** S3 text 329,822 B, +3,003 over 1.18.0 (the prototype's four were +2,754), 1,954 B under decision 105's
+  331,776 B. No raise.
+- **Arena:** the most any of the 4,869 calculator lines needed, by the CLI's --min-arena, was 3,616 B (§7 said 3,600
+  for p1's 960); 974 need more than 2,048.
+- **Device bench (an ESP32-S3, DEVICE PASS):** 11 rows, each the host's answer. Stack at most 4,624 B (INVERSE( and
+  LINSOLVE( nested 42 deep), below 052's 5,360; the budget is unchanged, 11,744 of 12,288. Slowest 23.8 ms (a 4×4
+  LINSOLVE( of fractions by a 4×4 of integers); the 3,616 B line 10.6 ms.
+- **Older sets:** make test green; the golden corpus and every older check unmoved.

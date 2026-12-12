@@ -64,6 +64,8 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/ineq-values.py
 	scripts/bq-values.py
 	scripts/matrix-values.py
+	scripts/matrix-solve.py
+	scripts/readback-check.sh
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors

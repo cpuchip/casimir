@@ -1,0 +1,61 @@
+# CAS 053's examples (work/053-matrix-solve.md; abacus #22521, #22526 and #22532; Michael's A227): INVERSE(, RANK(,
+# RREF( and LINSOLVE(A,B) on matrices of numbers up to 4×4, through `casim matrix`. Every answer's value was worked
+# again in Python's fractions (Gauss-Jordan over Fraction), apart from casim. INVERSE and LINSOLVE print as integers
+# over one positive number when theirs is the text's last operation (§8); a typed decimal in A or B prints the answer
+# entry by entry, each entry but 0 and 1 marked. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again
+# with the series route compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: the four
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "INVERSE([[1,2],[3,4]])" RAD` | `[[-4,2],[3,-1]]÷2` |
+| `casim matrix "INVERSE([[1÷2,1÷3],[1÷4,1÷5]])" RAD` | `[[12,-20],[-15,30]]` |
+| `casim matrix "INVERSE([[2,0,1],[1,3,0],[0,1,4]])" RAD` | `[[12,1,-3],[-4,8,1],[1,-2,6]]÷25` |
+| `casim matrix "INVERSE([[5]])" RAD` | `[[1]]÷5` |
+| `casim matrix "RANK([[1,2],[2,4]])" RAD` | `1` |
+| `casim matrix "RANK([[1,2,3],[4,5,6],[7,8,9]])" RAD` | `2` |
+| `casim matrix "RREF([[1,2,3],[4,5,6]])" RAD` | `[[1,0,-1],[0,1,2]]` |
+| `casim matrix "RREF([[1,2,3],[4,5,6],[7,8,10]])" RAD` | `[[1,0,0],[0,1,0],[0,0,1]]` |
+| `casim matrix "RREF([[2,4,1],[1,2,3]])" RAD` | `[[1,2,0],[0,0,1]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[5],[6]])" RAD` | `[[-8],[9]]÷2` |
+| `casim matrix "LINSOLVE([[2,1,-1],[-3,-1,2],[-2,1,2]],[[8],[-11],[-3]])" RAD` | `[[2],[3],[-1]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[1,0],[0,1]])" RAD` | `[[-4,2],[3,-1]]÷2` |
+| `casim matrix "LINSOLVE([[1],[2]],[[3],[6]])" RAD` | `[[3]]` |
+
+# - Part 2: the statuses
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "INVERSE([[1,2],[2,4]])" RAD` | `SINGULAR` |
+| `casim matrix "LINSOLVE([[1,2],[2,4]],[[1],[3]])" RAD` | `INCONSISTENT` |
+| `casim matrix "LINSOLVE([[1,2],[2,4]],[[1],[2]])" RAD` | `MANY_SOLUTIONS` |
+| `casim matrix "LINSOLVE([[0,0],[0,0]],[[0],[1]])" RAD` | `INCONSISTENT` |
+| `casim matrix "INVERSE([[1,2,3],[4,5,6]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[1]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "RANK(2)" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]])" RAD` | `SYNTAX 22` |
+| `casim matrix "[[1,2],[3,4]]^-1" RAD` | `NOT_DIFFERENTIABLE ^` |
+
+# - Part 3: composed, each 052 operation printing entry by entry
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "INVERSE([[1,2],[3,4]])×[[1,2],[3,4]]" RAD` | `[[1,0],[0,1]]` |
+| `casim matrix "INVERSE([[1,2],[3,4]])×[[5],[6]]" RAD` | `[[-4],[9÷2]]` |
+| `casim matrix "TRANSPOSE(INVERSE([[1,2],[3,4]]))" RAD` | `[[-2,3÷2],[1,-1÷2]]` |
+| `casim matrix "DET(INVERSE([[1,2],[3,4]]))" RAD` | `-1÷2` |
+| `casim matrix "RANK([[1,2],[3,4]])+1" RAD` | `3` |
+| `casim matrix "INVERSE(INVERSE([[1,2],[3,4]]))" RAD` | `[[1,2],[3,4]]` |
+| `casim matrix "INVERSE(2×[[1,2],[3,4]])" RAD` | `[[-4,2],[3,-1]]÷4` |
+
+# - Part 4: decimals, →DEC and the rule
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "INVERSE([[1,2],[3,4.0]])" RAD` | `[[-2,1],[1.5,-0.5]]` |
+| `casim matrix "INVERSE([[0.5,0],[0,2]])" RAD` | `[[2,0],[0,0.5]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[5.0],[6]])" RAD` | `[[-4],[4.5]]` |
+| `casim matrix "INVERSE([[3.0]])" RAD` | `[[1÷3]]` |
+| `casim --decimal matrix "INVERSE([[1,2],[3,4]])" RAD` | `[[-2,1],[1.5,-0.5]]` |
+| `casim matrix "INVERSE([[3037000507,0],[0,3037000537]])" RAD` | `[[1÷3037000507,0],[0,1÷3037000537]]` |

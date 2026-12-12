@@ -66,9 +66,12 @@ typedef enum {
                                    fractions passed cap or the arena, and holding a decimal (casim_run only; with
                                    none it is OK, and when that run fails too its status is the answer's); out
                                    holds it */
-    CASIM_SIZE_MISMATCH         /* CAS 052, matrix: sizes the operation can't take (A+B of two sizes, A×B with A's
+    CASIM_SIZE_MISMATCH,        /* CAS 052, matrix: sizes the operation can't take (A+B of two sizes, A×B with A's
                                    columns not B's rows, a number plus a matrix, DET of a matrix not square, DET or
                                    TRANSPOSE of a number), rows of two lengths, or past 4 rows or 4 entries; out is "" */
+    CASIM_SINGULAR,             /* CAS 053: INVERSE of a singular matrix; out is "" */
+    CASIM_INCONSISTENT,         /* CAS 053: LINSOLVE with no solution; out is "" */
+    CASIM_MANY_SOLUTIONS        /* CAS 053: LINSOLVE with more than one solution; out is "" */
 } casim_status;
 
 /* The angle modes, numbered as the core's ab_angle (AB_ANGLE_DEG, _RAD, _GRAD). */
@@ -223,7 +226,12 @@ const char *casim_rule_name(int rule);
    NOT_DIFFERENTIABLE, out the construct, for one this unit doesn't read (^ of a matrix, ÷ by a matrix, =, another
    function of a matrix, a bare row or a deeper nesting: "["); NO_ROOM when the arena can't hold the work (the README
    states the least arenas). The decimal mark is CAS 019's, entry by entry; CASIM_PRINT_DECIMAL prints every number by
-   CAS 002's rule. Also through casim_run as CASIM_MATRIX, the text read as its model. */
+   CAS 002's rule. Also through casim_run as CASIM_MATRIX, the text read as its model.
+   CAS 053 (work/053-matrix-solve.md): INVERSE(m), RANK(m), RREF(m) and LINSOLVE(a,b) (the X with a×X=b) by one
+   fraction-free Gauss-Jordan reduction; INVERSE and LINSOLVE are read back (a×X worked again, equal to b or I) before
+   they print, and print as integers over one positive number, [[-4,2],[3,-1]]÷2, when theirs is the last operation,
+   no entry is typed with a decimal and CASIM_PRINT_DECIMAL is off (that number counts under the rule). SINGULAR,
+   INCONSISTENT, MANY_SOLUTIONS; UNDECIDED for a read-back that fails, which a right build never gives. */
 casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap);
 
 /* Unit CAS 005: the real roots of eqn (L=R as L-R=0, an expression as expr=0), a polynomial in var (0-25)
