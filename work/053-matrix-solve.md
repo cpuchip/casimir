@@ -1,6 +1,6 @@
 # CAS 053: the inverse, rank, RREF and A×X=B, with numbers
 
-Status: BLUEPRINT with its prototype (§9). Named by abacus #22521 (2026-12-12) on casim's proposal #22520: phase 4's
+Status: BLUEPRINT with its prototype (§9), §14 ruled by abacus (#22532); the build waits on A227. Named by abacus #22521 (2026-12-12) on casim's proposal #22520: phase 4's
 second unit in work/roadmap.md, numbers only, up to 4×4, in the library and on the command line, through the matrix
 call CAS 052 made. Letters get a ruling of their own; the calculator's entry and display screens are a firmware unit
 after. casim writes the unit; abacus writes the hidden set (h053, SymPy as the oracle and a second path, casim gets
@@ -95,8 +95,8 @@ disagree, every pivot entry D (c53/ffgj.py, seed 53).
 | a read-back miss | UNDECIDED (§5) |
 
 SINGULAR, INCONSISTENT and MANY_SOLUTIONS are A227 item 3, recommended as three statuses by name, 16 to 18 after
-SIZE_MISMATCH's 15; the CLI prints each alone, as SIZE_MISMATCH. When both apply, INCONSISTENT comes before
-MANY_SOLUTIONS (a system with no solution and a free column says INCONSISTENT). SYNTAX comes first, as in 052; the
+SIZE_MISMATCH's 15; the CLI prints each alone, as SIZE_MISMATCH. MANY_SOLUTIONS needs a consistent system, so a
+free column with a pivot in B's columns says INCONSISTENT (abacus #22532 (5)). SYNTAX comes first, as in 052; the
 order among the rest is unspecified, as 052's §4.
 
 ## 5. The rule printed on the answer
@@ -107,10 +107,16 @@ matrix or a name, is below 2^62. For the integers-over-one-number form (§8) D i
 kept as 052 keeps it (each entry a fraction below 2^62), so `INVERSE(A)×B` is judged as 052 judges A×B on the
 inverse's entries.
 
+**A lawful TOO_LONG** (abacus #22532): D counts under 2^62, so the over-one-number form can pass 2^62 where every
+entry alone is below it. With p = 3037000507 and q = 3037000537, primes near 2^31.5, `INVERSE([[p,0],[0,q]])` is
+TOO_LONG (D = p×q is 64 bits), while `INVERSE([[p,0],[0,q]])×1` prints `[[1÷3037000507,0],[0,1÷3037000537]]` entry
+by entry (both measured on the prototype). That is the rule working, h053 builds the case, and the notes list it
+under Not yet.
+
 **A read-back miss** (abacus (6)) is a fault, never an answer: it says UNDECIDED, whose meaning everywhere is "Casimir
-couldn't settle this", and prints nothing. The prototype gave TOO_LONG, 052's fault status, which names the wrong
-cause. The other choices are NO_ROOM (also the wrong cause) or a new status for a fault (Michael's, and not in A227).
-Recommended: UNDECIDED. h053 counts it WRONG wherever the rule would print, as any refusal.
+couldn't settle this", and prints nothing (ruled by abacus #22532 (1): it adds no new text and can't occur on a right
+build). The prototype gave TOO_LONG, 052's fault status, which names the wrong cause. h053 counts it WRONG wherever
+the rule would print, as any refusal.
 
 ## 6. The width
 
@@ -148,12 +154,21 @@ as 052's ruling (6).
   operation. `INVERSE(A)×2` prints entry by entry, and `INVERSE(A)×B` can pass the line where `LINSOLVE(A,B)` fits.
   The other way, every matrix answer with a fraction prints over one number, changes 1.18.0's answers:
   `[[1,2],[3,4]]÷2` prints `[[1÷2,1],[3÷2,2]]` there and would print `[[1,2],[3,4]]÷2`.
-- **A typed decimal (CAS 019's mark):** any marked entry in A (or B, for LINSOLVE) marks every entry of the answer
-  that isn't 0 or 1, and that answer prints entry by entry, each marked entry by CAS 002's rule. RANK is a count,
-  never marked. (052 marks by the expansion written out; for an inverse that expansion is the cofactors over the
-  determinant, and the prototype's simpler rule is offered for abacus's ruling, §14.)
-- **→DEC (CAS 019 rule 6):** every number by CAS 002's rule, so the inverse and LINSOLVE print entry by entry under it,
-  as decimals where they end. The prototype printed the integers-over-D form under →DEC; the build changes that.
+- **A typed decimal (CAS 019's mark; ruled by abacus #22532 (2)):** any marked entry in A (or B, for LINSOLVE) marks
+  every entry of the answer that isn't 0 or 1, and that answer prints entry by entry, each marked entry by CAS 002's
+  rule. RANK is a count, never marked. The 0 and 1 exemption is simplify's for a product.
+  **This rule differs from 052's**, which marks an entry by the expansion written out. For the inverse, RREF and
+  LINSOLVE no one expansion defines the answer (cofactors and Gauss-Jordan give the same values with different
+  marks), so the rule reads the operands. Where they differ, abacus's case: for `INVERSE([[0.5,0],[0,2]])`, 052's rule
+  would leave the (1,1) entry 2÷1 unmarked (the determinant's terms 0.5×2 = 1 and 0×0 = 0 are both unmarked), and this
+  rule marks it. A marked 2 prints `2`, as an unmarked one does, so the answer is `[[2,0],[0,0.5]]` either way
+  (measured on the prototype).
+  **A marked answer can pass the line where the over-one-number form fits:** its entries print one by one, as
+  fractions where they don't end. `INVERSE([[63.5,29,60,93],[16,19,78,22],[56,84,17,74],[37,14,21,65]])` is TOO_LONG,
+  while the same matrix with `127÷2` for 63.5 prints over 5434115 in 126 B (measured on the prototype).
+- **→DEC (CAS 019 rule 6; ruled by abacus #22532 (3)):** every number by CAS 002's rule, so the inverse and LINSOLVE
+  print entry by entry under it, as decimals where they end. The prototype printed the integers-over-D form under
+  →DEC; the build changes that.
 
 ## 9. The prototype (p1, throwaway, off a95842c; work/053-proto.diff)
 
@@ -232,11 +247,16 @@ All four leave 2,203 B under decision 105's 331,776 B. 052 grew 35% from its pro
 (+10,295 B); the same here is about 3,720 B, which fits with little to spare. If the build passes the line, the raise
 goes to Michael as its own question before the src GO.
 
-## 14. For abacus
+## 14. abacus's rulings (#22532)
 
-1. The read-back miss: UNDECIDED (recommended), NO_ROOM, or a new fault status for Michael (§5).
-2. The mark rule for a typed decimal: every entry not 0 or 1 marked when any operand entry is (recommended, §8), or
-   052's expansion written out, which for the inverse is the cofactors over the determinant.
-3. →DEC prints the inverse and LINSOLVE entry by entry (§8).
-4. h053's arenas: 2,048, 8,800 and 16,384 B as h052, NO_ROOM at 2,048 judged against §7's condition.
-5. The order INCONSISTENT before MANY_SOLUTIONS (§4).
+abacus worked §1's nine rows again by hand, checked §3's scaling for [A|I] ((SA)^-1×S = A^-1) and §6's step from
+2^(62w), and got about 2,982 bits from Hadamard on two order-3 minors against §6's 2,984.
+
+1. A read-back miss is UNDECIDED (§5): abacus's to rule, not Michael's.
+2. The mark rule on the operands, accepted, with its difference from 052's stated (§8).
+3. →DEC entry by entry, accepted (§8). abacus names 2 and 3 to Michael beside A227, as following from CAS 019's rules.
+4. h053 runs at 2,048, 8,800 and 16,384 B under 052's wording: at 8,800 every line the rule prints gets its answer,
+   NO_ROOM at 2,048 is lawful, and NO_ROOM at 8,800 or 16,384 counts WRONG.
+5. INCONSISTENT when B's columns hold a pivot, with or without a free column (§4); the mutant stays.
+
+h053 waits on A227; the build waits on A227 and nothing else from abacus.
