@@ -36,8 +36,8 @@
 #     by work/052-examples.txt's rows with work/053-examples.txt's: -one-not-last (052's :17, :18 and :45, 053's :45 and
 #       :46).
 #   h053 catches 17 of the 19 (abacus #22661). The two it passes are the read-back mutants: each turns off, for one of
-#     INVERSE and LINSOLVE, the check that refuses an answer when A×X isn't B, and no row of h053 reaches a refusal, so a set of right answers passes
-#     with the check gone. scripts/readback-check.sh plants a fault before the read-back (+1 on the first entry of every
+#     INVERSE and LINSOLVE, the check that refuses an answer when A×X isn't B, and no row of h053 makes the read-back
+#     miss, so a set of right answers passes with the check gone. scripts/readback-check.sh plants a fault before the read-back (+1 on the first entry of every
 #     answer) and requires INVERSE and LINSOLVE to say UNDECIDED, and a build with either mutant fails it.
 #
 # Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
