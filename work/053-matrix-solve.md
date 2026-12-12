@@ -313,3 +313,27 @@ Off b9c04c1 (1.18.0's src), Michael's A227 as recommended and abacus's five ruli
   LINSOLVE( nested 42 deep), below 052's 5,360; the budget is unchanged, 11,744 of 12,288. Slowest 23.8 ms (a 4×4
   LINSOLVE( of fractions by a 4×4 of integers); the 3,616 B line 10.6 ms.
 - **Older sets:** make test green; the golden corpus and every older check unmoved.
+
+## 16. Pinned for h053 (abacus #22654), each measured at 838f933 through the command line (casim_run)
+
+1. **Plain parentheses aren't an operation**, as in 052's nesting: `(INVERSE([[1,2],[3,4]]))` prints
+   `[[-4,2],[3,-1]]÷2`, and `((LINSOLVE([[1,2],[3,4]],[[5],[6]])))` prints `[[-8],[9]]÷2`.
+2. **An inner status is the text's status:** `INVERSE([[1,2],[2,4]])×[[1],[1]]` and `RANK(INVERSE([[1,2],[2,4]]))`
+   are SINGULAR, `LINSOLVE([[1,2],[2,4]],[[1],[3]])+[[1]]` is INCONSISTENT, `LINSOLVE([[1,2],[2,4]],[[1],[2]])×2` is
+   MANY_SOLUTIONS. The first refusal stops the work, as in 052.
+3. **SIZE_MISMATCH comes before the other three:** the sizes are checked before the reduction, so INVERSE of a
+   matrix that isn't square is SIZE_MISMATCH whatever its rank (`INVERSE([[1,2,3],[2,4,6]])`), and so is LINSOLVE
+   with B's rows not A's, whatever A is (`LINSOLVE([[1,2],[2,4]],[[1],[3],[4]])`). This narrows §4's "unspecified"
+   for these four statuses.
+4. **1×1:** `INVERSE([[0]])` SINGULAR, `LINSOLVE([[0]],[[0]])` MANY_SOLUTIONS, `LINSOLVE([[0]],[[1]])` INCONSISTENT,
+   `INVERSE([[2]])` `[[1]]÷2`.
+5. **Rule 5's rerun with an entry that ends:** when the one-number form fails and an entry ends as a decimal, the
+   rerun's answer holds a decimal, so it is DECIMAL_FORM (the command line prints the status alone on a line, then
+   the answer): `INVERSE([[2,0,0],[0,3037000507,0],[0,0,3037000537]])` (D = 2×p×q, past 2^62) prints DECIMAL_FORM, then
+   `[[0.5,0,0],[0,1÷3037000507,0],[0,0,1÷3037000537]]`; the same for `LINSOLVE` of that matrix with B all 1s. When
+   the entry-by-entry line passes 191 bytes too, it is TOO_LONG (84 of scripts/matrix-solve.py's answers).
+6. **RANK is a count, never marked** (§8), in a composition too: `RANK([[0.5,1],[1,3]])÷4` prints `1÷2`, not 0.5.
+7. **Not square:** RREF of 4×2 and 2×4 answers (`RREF([[1,2,3,4],[2,4,6,9]])` is `[[1,2,3,0],[0,0,0,1]]`), and
+   LINSOLVE with A 4×2 and a consistent B answers X, 2×k, over one number
+   (`LINSOLVE([[1,1],[1,-1],[2,0],[0,2]],[[1,0],[0,1],[1,1],[1,-1]])` is `[[1,1],[1,-1]]÷2`); inconsistent, it is
+   INCONSISTENT (§3).
