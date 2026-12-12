@@ -1,0 +1,242 @@
+# CAS 053: the inverse, rank, RREF and A×X=B, with numbers
+
+Status: BLUEPRINT with its prototype (§9). Named by abacus #22521 (2026-12-12) on casim's proposal #22520: phase 4's
+second unit in work/roadmap.md, numbers only, up to 4×4, in the library and on the command line, through the matrix
+call CAS 052 made. Letters get a ruling of their own; the calculator's entry and display screens are a firmware unit
+after. casim writes the unit; abacus writes the hidden set (h053, SymPy as the oracle and a second path, casim gets
+only its hash) and the Accepted section. The prototype is off a95842c, whose src is 1.18.0's (40d4841).
+
+**Michael's (ask A227 on T99, verified and promoted by abacus, T99 seq 170), open:** the names (§2), three statuses
+(§4), the printed form of the inverse and of LINSOLVE's answer with its sub-choice (§8), and whether everything stays
+at most 4×4 (§2). Each is written below as recommended, and moves with his answer. Item 1 of that ask was a fact, not
+a question: all four cost 2,754 B of S3 code and leave 2,203 B under decision 105's line (§13), so the line stays.
+
+**abacus's (#22521, #22526), for this file:** (1) the inverse is read back as A×N = D×I and LINSOLVE's answer as
+A×X = B, in integers, before either prints; RREF and RANK are unique, so h053 judges them by equality; each check gets
+a mutant that is red when the check is off (§12); (2) 052's rule carries over, D counted as one of the answer's
+numbers, the promise at every arena with the least stated (§5, §7); (3) the normal form stated so h053 can judge it
+byte for byte (§8); (4) the room measured per operation and for the unit (§13); (5) the lines measured on random and
+built cases, rank-deficient ones and fractions entry by entry included (§9); (6) a read-back miss gets a named status
+and never prints (§5); h053 counts any refusal of an answer under the rule as WRONG, whatever its status.
+
+## 1. What a student gets
+
+| text | answer |
+|---|---|
+| `INVERSE([[1,2],[3,4]])` | `[[-4,2],[3,-1]]÷2` |
+| `INVERSE([[1÷2,1÷3],[1÷4,1÷5]])` | `[[12,-20],[-15,30]]` |
+| `INVERSE([[1,2],[2,4]])` | `SINGULAR` |
+| `RANK([[1,2],[2,4]])` | `1` |
+| `RREF([[1,2,3],[4,5,6]])` | `[[1,0,-1],[0,1,2]]` |
+| `LINSOLVE([[1,2],[3,4]],[[5],[6]])` | `[[-8],[9]]÷2` |
+| `LINSOLVE([[1,2],[2,4]],[[1],[3]])` | `INCONSISTENT` |
+| `LINSOLVE([[1,2],[2,4]],[[1],[2]])` | `MANY_SOLUTIONS` |
+| `INVERSE([[1,2],[3,4]])×[[1,2],[3,4]]` | `[[1,0],[0,1]]` |
+
+The LINSOLVE row is §8's form for LINSOLVE; the prototype printed it entry by entry (`[[-4],[9÷2]]`), since it gave
+the form to INVERSE alone. Each row is the prototype's, worked again in Python's fractions.
+
+## 2. The text
+
+- **The names** (placeholders until A227): `INVERSE(A)`, `RANK(A)`, `RREF(A)` and `LINSOLVE(A,B)`, read only in the
+  matrix call, as 052's `DET(` and `TRANSPOSE(` are. Every other operation reads them as now: `RANK(2)`, `INVERSE(X)`, `LINSOLVE(1,2)` and `RREF(X)+1` are SYNTAX 1 in
+  simplify and derive on the prototype and on 1.18.0 alike.
+  LINSOLVE is the matrix call's one name with two arguments, separated by a comma outside any row.
+- **What each takes:** a matrix of 1 to 4 rows of 1 to 4 entries, as 052. LINSOLVE's B has A's rows and 1 to 4
+  columns; the work is on [A|B], up to 4 rows by 8 columns, inside. Nothing typed or printed is past 4×4.
+- **They compose** as 052's names do: `INVERSE(A)×B`, `RANK(A)+1`, `TRANSPOSE(INVERSE(A))`, `DET(INVERSE(A))`. RANK
+  is a number, as DET is.
+- **Still refused:** `A^-1` and `÷` by a matrix (NOT_DIFFERENTIABLE `^` and `÷`, as now), a matrix to a power, a
+  matrix inside another function. `LINSOLVE(A)` and a third argument are SYNTAX at the offset (measured: SYNTAX 22
+  and 32 for the two texts in §9's notes).
+- **Nesting:** each name is a level, as `TRANSPOSE(` is: `INVERSE(` nested 42 deep around a matrix answers and 43 is
+  NO_ROOM, the same as `TRANSPOSE(` (measured on the prototype). A LINSOLVE nested 42 deep through its B answers.
+- **4×5 (A227 item 4):** recommended, everything stays at most 4×4. A system of 4 unknowns with many solutions says
+  MANY_SOLUTIONS, and seeing its solutions through `RREF(` works up to 3 unknowns, since [A|B] for 4 unknowns is 4 rows
+  by 5 columns. The other way is RREF taking up to 4 rows by 5 columns.
+
+## 3. What each operation does
+
+One routine reduces [A|B] (B none for RANK and RREF, the identity for INVERSE) by fraction-free Gauss-Jordan in 052's
+wide integers:
+
+1. Each row is scaled to integers by the lcm of its denominators (row scaling doesn't change the reduced form).
+2. For each column in turn, the first row at or below the current rank with a nonzero entry there is swapped up; it is
+   the pivot row, its entry p the pivot. Every other row i becomes (p×row_i − a_i×row_pivot) ÷ d, with d the previous
+   pivot (1 at the start); every division is exact. Then d = p and the rank grows by one.
+3. At the end each pivot row holds D (the last pivot) in its own pivot column and 0 in the others', and the reduced
+   row is the row ÷ D; the rows past the rank are 0.
+
+Exact division was checked apart from casim: 20,000 random [A|B] of 1 to 4 rows and 1 to 8 columns, 6,102 of them
+rank-deficient, reduced this way in Python's integers and by Gauss-Jordan over Fraction: every division exact, 0
+disagree, every pivot entry D (c53/ffgj.py, seed 53).
+
+- **RANK(A):** the rank, a number.
+- **RREF(A):** each pivot row ÷ D, the rest 0, as rationals.
+- **INVERSE(A):** A square, else SIZE_MISMATCH. Reduce [A|I]. If a pivot lies in I's columns, A is singular: SINGULAR.
+  Else the inverse is I's columns ÷ D.
+- **LINSOLVE(A,B):** B's rows A's, else SIZE_MISMATCH. Reduce [A|B]. A pivot in B's columns: INCONSISTENT (no
+  solution). Else a rank below A's columns: MANY_SOLUTIONS. Else X is B's columns of the first n rows ÷ D (n is A's
+  columns; a consistent system with more rows than unknowns answers).
+- **The read-back** (abacus (1)): before INVERSE or LINSOLVE prints, A×X is worked by 052's exact product and must
+  equal B (I for the inverse), entry by entry. RREF and RANK have none: h053 judges them by equality.
+
+## 4. Refusals and statuses
+
+| case | status |
+|---|---|
+| any of the four on a number (`RANK(2)`) | SIZE_MISMATCH, as DET of a number |
+| INVERSE of a matrix that isn't square | SIZE_MISMATCH |
+| LINSOLVE with B's rows not A's, or B a number | SIZE_MISMATCH |
+| INVERSE of a singular matrix | SINGULAR (16) |
+| LINSOLVE with no solution | INCONSISTENT (17) |
+| LINSOLVE with more than one solution | MANY_SOLUTIONS (18) |
+| an answer with a number past 2^62, or past the line | TOO_LONG, as 052 |
+| a read-back miss | UNDECIDED (§5) |
+
+SINGULAR, INCONSISTENT and MANY_SOLUTIONS are A227 item 3, recommended as three statuses by name, 16 to 18 after
+SIZE_MISMATCH's 15; the CLI prints each alone, as SIZE_MISMATCH. When both apply, INCONSISTENT comes before
+MANY_SOLUTIONS (a system with no solution and a free column says INCONSISTENT). SYNTAX comes first, as in 052; the
+order among the rest is unspecified, as 052's §4.
+
+## 5. The rule printed on the answer
+
+052's rule holds unchanged: an answer prints when every number in it, and in each value made on the way that holds a
+matrix or a name, is below 2^62. For the integers-over-one-number form (§8) D is one of the answer's numbers, so
+`[[n11,…]]÷D` prints when every n and D are below 2^62 and the line fits 191 bytes. A value that holds a matrix is
+kept as 052 keeps it (each entry a fraction below 2^62), so `INVERSE(A)×B` is judged as 052 judges A×B on the
+inverse's entries.
+
+**A read-back miss** (abacus (6)) is a fault, never an answer: it says UNDECIDED, whose meaning everywhere is "Casimir
+couldn't settle this", and prints nothing. The prototype gave TOO_LONG, 052's fault status, which names the wrong
+cause. The other choices are NO_ROOM (also the wrong cause) or a new status for a fault (Michael's, and not in A227).
+Recommended: UNDECIDED. h053 counts it WRONG wherever the rule would print, as any refusal.
+
+## 6. The width
+
+The wide integers are sized per operation from the operands' bit lengths, as in 052 (§7 there), so there is no fixed
+width to derive; the bound only says how far the work can reach. A typed entry is p÷q with |p| and q below 2^62. A
+row of [A|B] has w ≤ 8 entries, and its scale (the lcm of its denominators) times an entry is below 2^(62×w) ≤ 2^496.
+Each step multiplies two entries before the exact division, so the reach grows with the rank. Measured on extreme
+inputs (300 cases of 4 rows by 4, 5 or 8 columns, numerators near 2^62 over distinct primes near 2^62, in Python's
+integers): the largest value any step made was 2,911 bits. My estimate of the reach is about 2,984 bits, two
+products of order-3 minors of 496-bit entries; it leans on the textbook property that fraction-free elimination's
+entries are minors, which isn't checked here, so it is an estimate, not a derivation. wz's 65,535-bit limit is never near. Such a matrix can't be typed in a calculator line (§7).
+
+## 7. The work area and the arena
+
+The work area is a list of the r×w entries, the last pivot and a row's scale, with the live values packed down after
+each row (052's wz_pack), as mat_det does. The read-back's product is made above the answer and given back.
+
+**The arena condition, measured:** at the calculator's 8,800 B every calculator line the rule prints got its answer
+in every case measured:
+- 4,800 random and built texts (§9) needed at most 3,240 B;
+- 960 filled lines of at most 191 bytes, the widest entries that fit (integers, 1÷p, p÷q) for each operation and
+  size, needed at most 3,600 B, a LINSOLVE of 4×4 by 4×4 with 1÷p entries.
+The least arena is above 2,048 B for some lines, so h053's run at 2,048 B judges NO_ROOM there against this condition,
+as 052's ruling (6).
+
+## 8. How the answer prints
+
+- **RANK:** the number.
+- **RREF:** entry by entry, each as numbers print (CAS 019), as 052's matrices. Both forms fit the line in every
+  sampled case (§9), and the 1s of the pivots read plainly.
+- **INVERSE and LINSOLVE (A227 item 3):** integers over one positive number, `[[n11,…],…]÷D`, in this normal form:
+  D > 0; gcd(every n, D) = 1; no `÷1` (an integer answer prints as 052's); each n and D as an integer prints. D is the
+  lcm of the entries' denominators, which is the same D. h053 can judge it byte for byte.
+- **The sub-choice (A227 item 3):** recommended, the form applies when INVERSE or LINSOLVE is the text's last
+  operation. `INVERSE(A)×2` prints entry by entry, and `INVERSE(A)×B` can pass the line where `LINSOLVE(A,B)` fits.
+  The other way, every matrix answer with a fraction prints over one number, changes 1.18.0's answers:
+  `[[1,2],[3,4]]÷2` prints `[[1÷2,1],[3÷2,2]]` there and would print `[[1,2],[3,4]]÷2`.
+- **A typed decimal (CAS 019's mark):** any marked entry in A (or B, for LINSOLVE) marks every entry of the answer
+  that isn't 0 or 1, and that answer prints entry by entry, each marked entry by CAS 002's rule. RANK is a count,
+  never marked. (052 marks by the expansion written out; for an inverse that expansion is the cofactors over the
+  determinant, and the prototype's simpler rule is offered for abacus's ruling, §14.)
+- **→DEC (CAS 019 rule 6):** every number by CAS 002's rule, so the inverse and LINSOLVE print entry by entry under it,
+  as decimals where they end. The prototype printed the integers-over-D form under →DEC; the build changes that.
+
+## 9. The prototype (p1, throwaway, off a95842c; work/053-proto.diff)
+
+168 lines added and 11 taken out in src/casim.c, src/casim.h and cli/casim_cli.c, including a compile-time mask
+(CAS053_OPS) that builds any subset of the four for §13's per-operation figures; the build has no mask.
+
+- **Values:** the CLI against Python's fractions (c53/sample.py, seed 53), 4,800 cases: 4×4 at 10..99, -99..99 and
+  -9..9 (INVERSE, RREF, LINSOLVE with a column), 1×1 to 4×4 matrices built as combinations of 0 to 3 rows, so mostly rank-deficient (RANK, RREF, LINSOLVE),
+  fractions p÷q with |p| ≤ 9 and q ≤ 9 (INVERSE 4×4, RREF 3×4, LINSOLVE 4×4 with a column), and LINSOLVE with a 4×4 B:
+  0 wrong. 15 of the 300 with a 4×4 B said TOO_LONG, each past the line; no INVERSE did.
+- **Filled lines:** 960 (c53/fill.py and fill-judge.py, seed 5353), 0 wrong; 240 INVERSE and 464 LINSOLVE answers
+  are past the line or 2^62 and say TOO_LONG, each one judged so by the reference.
+- **The read-back, falsified:** with a planted +1 on the first entry of the answer, INVERSE and LINSOLVE both refused
+  and RREF printed the wrong `[[2,0],[0,1]]`, as it has no read-back; restored, all three right again.
+- **052 unmoved:** doc-examples.py 3,691 of 3,691, and matrix-values.py's 2,663 cases at 16,384 and 8,800 B, 0
+  wrong, every control caught.
+- **Line lengths** (c53/forms.py, seed 530, 2,000 answers a set, worked in Python):
+
+| set | entry by entry past 191 B | over one number past 191 B | longest over one number |
+|---|---|---|---|
+| INVERSE 4×4, 10..99 | 1,980 | 0 | 139 |
+| INVERSE 4×4, -99..99 | 1,999 | 0 | 152 |
+| INVERSE 4×4, fractions | 1,795 | 0 | 191 |
+| LINSOLVE 4×4 and 4×1, -99..99 | 0 | 0 | 62 |
+| LINSOLVE 4×4 and 4×4, -9..9 | 97 | 0 | 113 |
+| LINSOLVE 4×4 and 4×4, -99..99 | 2,000 | 0 | 185 |
+| LINSOLVE 4×4 and 4×1, fractions | 0 | 0 | 75 |
+| RREF, four sets (rank 2 and 3, fractions) | 0 | 0 | 90 |
+
+abacus's own sample (SymPy, seed 53, #22521) had 1,979 and 2,000 entry by entry past the line for the first two rows,
+0 over one number, longest 139 and 154 B.
+
+One fault in my own instrument, owned: the first runs of sample.py, forms.py and ffgj.py drew a fresh coefficient
+for every entry of a "rank-deficient" matrix, so few were rank-deficient. Caught by a rank-3 RREF printing the
+identity; fixed, and every figure above is from the fixed runs.
+
+## 10. Stack and time on the S3
+
+The frames (S3, -fstack-usage): mat_gj 112 B and mat_red 112 B, below mat_det's 176 B; each is called after its
+operands are worked, so neither is on the stack during the recursion. The build's device bench adds the four
+operations' worst calculator lines and measures stack and time; not yet measured on the chip.
+
+## 11. The older sets
+
+abacus's grep (#22526): `INVERSE(`, `RANK(`, `RREF(` and `LINSOLVE(` appear in no hidden set's inputs (0 hits over
+every .tsv, .jsonl and .gz in 56 hidden-set folders; `DET(` counts 141 and `SQRT(` 6,794 in the same .tsv files).
+Predicted: 0 moves, measured at acceptance. The names are read only in the matrix call.
+
+## 12. The checks the build adds
+
+- **matrix-values.py** gains the four operations: the built, random and filled cases of §9, judged against Python's
+  fractions at h052's arenas, with the normal form of §8 byte for byte and controls that must fail.
+- **Example rows** (work/053-examples.txt) for every row of §1 and §4, run by doc-examples.py.
+- **Mutants** (scripts/mutants.py), each required red: the read-back off for INVERSE and for LINSOLVE (abacus (1)),
+  the pivot search starting at 0, the swap left out, the exact division by the previous pivot replaced by 1, the
+  rank not counted, INCONSISTENT and MANY_SOLUTIONS swapped in order, the identity's 1s left out, D's sign or gcd not
+  normalized, and the mark rule off.
+- **ASan:** scripts/matrix-asan.sh over the new cases.
+- **Size:** scripts/size-s3.sh against decision 105's line (§13).
+
+## 13. Size
+
+S3 text by scripts/size-s3.sh (the IDF container), a95842c measured at 326,819 B; each subset built through the
+prototype's mask:
+
+| built | S3 text | cost |
+|---|---|---|
+| INVERSE alone | 329,283 | +2,464 |
+| RANK alone | 328,503 | +1,684 |
+| RREF alone | 328,367 | +1,548 |
+| LINSOLVE alone | 328,752 | +1,933 |
+| RANK and RREF | 328,569 | +1,750 |
+| all four | 329,573 | +2,754 |
+
+All four leave 2,203 B under decision 105's 331,776 B. 052 grew 35% from its prototype (+7,616 B) to its release
+(+10,295 B); the same here is about 3,720 B, which fits with little to spare. If the build passes the line, the raise
+goes to Michael as its own question before the src GO.
+
+## 14. For abacus
+
+1. The read-back miss: UNDECIDED (recommended), NO_ROOM, or a new fault status for Michael (§5).
+2. The mark rule for a typed decimal: every entry not 0 or 1 marked when any operand entry is (recommended, §8), or
+   052's expansion written out, which for the inverse is the cofactors over the determinant.
+3. →DEC prints the inverse and LINSOLVE entry by entry (§8).
+4. h053's arenas: 2,048, 8,800 and 16,384 B as h052, NO_ROOM at 2,048 judged against §7's condition.
+5. The order INCONSISTENT before MANY_SOLUTIONS (§4).
