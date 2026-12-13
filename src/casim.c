@@ -45,7 +45,7 @@ enum {
     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
     F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
     F_MDET = 100, F_MTP,         /* CAS 052: the matrix call's names, read only there */
-    F_MINV, F_MRANK, F_MRREF, F_MNORM,      /* CAS 053 (ask A227); CAS 054's NORM (ask A233) */
+    F_MINV, F_MRANK, F_MRREF, F_MNORM, F_MEIG,      /* CAS 053 (ask A227); CAS 054's NORM (ask A233); CAS 055's (A236) */
     F_MLSOLVE, F_MDOT, F_MCROSS, F_MPROJ,   /* the names with two: LINSOLVE, and CAS 054's */
     F_MNEG                      /* and its negation, as mat_un's op */
 };
@@ -116,6 +116,7 @@ static const name_t NAMES[] = {
 #define MAT_CROSS "CROSS"
 #define MAT_NORM "NORM"
 #define MAT_PROJ "PROJ"
+#define MAT_EIG "EIGENVALUES"     /* CAS 055 (ask A236) */
 
 /* The constants the rules use, one node each per call. */
 enum { C_M1, C_0, C_1, C_2, C_10, C_180, C_200, C_HALF, C_MHALF, C_M2, SMALL };
@@ -145,7 +146,12 @@ typedef struct {
                                    read was marked (rule 3: one mark for the list); NM_FOLD, fold folded a marked one */
     int rand_id, seed_id;       /* their NAMES indexes */
     const char *s2;             /* subst's replacement text (its literals have id 1) */
-    int sub_var, sub_count;     /* subst: the variable replaced, and how often */
+    int sub_var;                /* subst: the variable replaced, */
+    union {
+        int sub_count;          /* and how often; */
+        int mat_angle;          /* CAS 055: the matrix call (no subst) keeps its whole angle here for EIGENVALUES' solve:
+                                   an argument moved do_matrix's frame, and a new field grows ctx on the S3 */
+    };
     ref sub_val;                /* its canonical replacement */
     ref small[SMALL], pi;
     bool mat;                   /* CAS 052: the matrix call: [..] is a row, DET( and TRANSPOSE( are names (here, in
@@ -1984,7 +1990,7 @@ static __attribute__((noinline)) int mat_name(const char *t)
 #define MN(s, f) strncmp(t, s "(", sizeof s) == 0 ? (int)sizeof s | (f) << 8
     return MN(MAT_DET, F_MDET) : MN(MAT_TP, F_MTP) : MN(MAT_INV, F_MINV) : MN(MAT_RANK, F_MRANK) : MN(MAT_RREF, F_MRREF)
          : MN(MAT_LSOLVE, F_MLSOLVE) : MN(MAT_DOT, F_MDOT) : MN(MAT_CROSS, F_MCROSS) : MN(MAT_NORM, F_MNORM)
-         : MN(MAT_PROJ, F_MPROJ) : 0;
+         : MN(MAT_PROJ, F_MPROJ) : MN(MAT_EIG, F_MEIG) : 0;
 #undef MN
 }
 
@@ -4193,7 +4199,8 @@ static inline __attribute__((always_inline)) casim_status run_(const casim_req *
         }
         return taylor_(rq->eqn, rq->var, rq->repl, n, rq->model, angle, out, cap, arena, arena_cap);
     }
-    case CASIM_MATRIX: return do_matrix(rq->eqn, angle, out, cap, arena, arena_cap, rtl);
+    case CASIM_MATRIX:      /* CAS 055: EIGENVALUES reads the complex bit as solve does: none in model 33 */
+        return do_matrix(rq->eqn, rq->model == CASIM_MODEL_33 ? angle & ~ANGLE_CX : angle, out, cap, arena, arena_cap, rtl);
     case CASIM_SUM:
         return sum_(rq->eqn, rq->var, rq->repl, rq->repl2, rq->model, angle, out, cap, arena, arena_cap);
     case CASIM_LIMIT:
@@ -17610,6 +17617,7 @@ static ref mat_ev_(ctx *c, ref r)
     case K_NEG: case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: return mat_chain(c, r);
     case K_RFN:
         if (x->id < F_MDET) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, FNAME[x->id]);
+        if (x->id == F_MEIG) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, MAT_EIG);   /* the text's one operation (#23451) */
         if (!(a = mat_ev(c, x->a))) return 0;
         if (x->id >= F_MLSOLVE) {
             ref b = mat_ev(c, nd(c, r)->b);
@@ -17738,6 +17746,79 @@ static __attribute__((noinline)) casim_status mat_out(ctx *c, ref v, char *out, 
     return c->st;
 }
 
+
+
+/* CAS 055: A's characteristic polynomial det(X·I-A), its coefficients co[1..d] after X^d's 1, by Faddeev-LeVerrier in
+   rationals: M_k = A·M_(k-1) + co[k-1]·I, co[k] = -trace(A·M_k)÷k (M_0 = 0). M and A·M are the arena's (32 rationals). */
+static __attribute__((noinline)) bool mat_charpoly(ctx *c, const mt *a, rat *co)
+{
+    ref r = grab(c, 32 * sizeof(rat));
+    rat *M, *AM, s, x;
+    int d = a->r;
+    int64_t q;
+    if (!r) return false;
+    M = (rat *)(void *)(c->mem + (size_t)r * 8u), AM = M + 16;
+    rat_int(&co[0], 1);
+    for (int k = 1; k <= d; k++) {
+        for (int l = 0; l < 2; l++) {
+            for (int i = 0; i < d * d; i++) {
+                rat_int(&s, 0);
+                for (int t = 0; t < d; t++)
+                    if (!rat_mul(&x, &a->e[i / d * d + t], &M[t * d + i % d]) || !rat_add(&s, &s, &x)) return false;
+                AM[i] = s;
+            }
+            for (int i = 0; l == 0 && i < d * d; i++)
+                if (M[i] = AM[i], i % (d + 1) == 0 && !rat_add(&M[i], &M[i], &co[k - 1])) return false;
+        }
+        rat_int(&s, 0);
+        for (int i = 0; i < d * d; i += d + 1)
+            if (!rat_add(&s, &s, &AM[i])) return false;
+        if (!mul64(&q, s.q, k) || !rat_make(&co[k], -s.p, q)) return false;
+    }
+    return true;
+}
+
+/* CAS 055 (ask A236): EIGENVALUES(A), the text's one operation, is solve's line for det(X·I-A) in X; where solve leaves
+   a factor of degree 3 or more (PARTIAL), the polynomial follows as an equation the calculator's numeric SOLVE can
+   take, if the line with it fits in 191 bytes (as solve's own note gives way, CAS 005). */
+static __attribute__((noinline)) casim_status mat_eig(ctx *c, ref n, char *out, size_t cap)
+{
+    char t[240];
+    rat co[5];
+    const mt *a;
+    ref v = mat_ev(c, nd(c, n)->a);
+    int d, len = 1, angle = c->mat_angle;
+    casim_status st;
+    size_t o;
+    if (c->st == CASIM_OK && !v) c->st = CASIM_NO_ROOM;
+    if (c->st != CASIM_OK) return finish(c, SPARE, out, cap);
+    a = mtp(c, v);
+    d = a->r;
+    if (!d || d != a->cc) mat_fail(c, CASIM_SIZE_MISMATCH, NULL);     /* a number, or not square: as DET */
+    else if (a->rad) mat_fail(c, CASIM_NOT_NUMERIC, NULL);             /* a root on every entry (abacus #23451) */
+    else if (!mat_charpoly(c, a, co) && c->st == CASIM_OK) mat_fail(c, CASIM_TOO_LONG, NULL);
+    if (c->st != CASIM_OK) return finish(c, SPARE, out, cap);
+    t[0] = 'X';
+    if (d > 1) t[len++] = '^', t[len++] = (char)('0' + d);
+    for (int k = 1; k <= d; k++) {
+        if (!co[k].p) continue;
+        t[len++] = co[k].p < 0 ? '-' : '+';
+        if (co[k].q != 1 || (co[k].p != 1 && co[k].p != -1) || k == d) {
+            len += i64_text(t + len, co[k].p < 0 ? -co[k].p : co[k].p);
+            if (co[k].q != 1) memcpy(t + len, DIVIDE, 2), len += 2, len += i64_text(t + len, co[k].q);
+            if (k < d) memcpy(t + len, TIMES, 2), len += 2;
+        }
+        if (k < d) t[len++] = 'X';
+        if (d - k > 1) t[len++] = '^', t[len++] = (char)('0' + d - k);
+    }
+    t[len] = '\0';
+    st = do_solve(t, 'X' - 'A', angle, out, cap, c->mem, c->cap, (c->rtl ? SF_RTL : 0) | (angle & ANGLE_CX ? SF_CX : 0));
+    o = st == CASIM_OK && strncmp(out, "PARTIAL", 7) == 0 ? strlen(out) : 0;
+    if (o && o + (size_t)len + 4 <= 191 && o + (size_t)len + 4 < cap)
+        memcpy(out + o, "; ", 2), memcpy(out + o + 2, t, (size_t)len), memcpy(out + o + 2 + len, "=0", 3);
+    return st;
+}
+
 static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena,
                                                          size_t arena_cap, bool rtl)
 {
@@ -17750,6 +17831,7 @@ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int ang
     c.rtl = rtl;
     c.opaque = true;
     c.mat = true;
+    c.mat_angle = angle;
     if (c.st == CASIM_OK) n = parse(&c);
     if (c.st == CASIM_OK && nd(&c, n)->kind != K_REQ && !mat_has(&c, n)) {
         /* no matrix: simplify's answer for a number (abacus #22226 (3)) */
@@ -17759,6 +17841,8 @@ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int ang
             mat_fail(&c, c.apart || mat_big(&c, n) ? CASIM_TOO_LONG : CASIM_NOT_NUMERIC, NULL);
         return finish(&c, n, out, cap);
     }
+    if (c.st == CASIM_OK && nd(&c, n)->kind == K_RFN && nd(&c, n)->id == F_MEIG)
+        return mat_eig(&c, n, out, cap);
     if (c.st == CASIM_OK) v = mat_ev(&c, n);
     if (c.st == CASIM_OK && !v) c.st = CASIM_NO_ROOM;
     if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);

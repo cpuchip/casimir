@@ -1829,6 +1829,29 @@ MUTANTS = {
     "mat054-zero-operand": [("src/casim.c", "        if (ka != kb && mat_zero(c, xb)) kb = ka;\n        if (ka != kb && mat_zero(c, xa)) ka = kb;\n", "")],   # (2)
     "mat054-term-root": [("src/casim.c", "    return mul2(c, numm(c, &m->e[f], (m->mk >> f) & 1u), power(c, num(c, &k), small(c, C_HALF)));",
                           "    (void)k;\n    return numm(c, &m->e[f], (m->mk >> f) & 1u);")],
+    # CAS 055's EIGENVALUES (work/055-eigenvalues.md §11): the polynomial, its text, the refusals, the angle, (c)
+    "eig055-co-sign": [("src/casim.c", "!rat_make(&co[k], -s.p, q)) return false;", "!rat_make(&co[k], s.p, q)) return false;")],
+    "eig055-co-div": [("src/casim.c", "if (!mul64(&q, s.q, k) ||", "if (!mul64(&q, s.q, 1) ||")],
+    "eig055-trace": [("src/casim.c", "        for (int i = 0; i < d * d; i += d + 1)\n            if (!rat_add(&s, &s, &AM[i])) return false;",
+                      "        for (int i = 0; i < d * d; i += d)\n            if (!rat_add(&s, &s, &AM[i])) return false;")],
+    "eig055-shift": [("src/casim.c", "i % (d + 1) == 0 && !rat_add(&M[i], &M[i], &co[k - 1])", "i % (d + 1) == 1 && !rat_add(&M[i], &M[i], &co[k - 1])")],
+    "eig055-product": [("src/casim.c", "&a->e[i / d * d + t], &M[t * d + i % d]", "&a->e[t * d + i / d], &M[t * d + i % d]")],
+    "eig055-text-drop": [("src/casim.c", "        if (!co[k].p) continue;\n        t[len++] = co[k].p < 0 ? '-' : '+';",
+                          "        if (!co[k].p || k == 2) continue;\n        t[len++] = co[k].p < 0 ? '-' : '+';")],
+    "eig055-text-sign": [("src/casim.c", "        t[len++] = co[k].p < 0 ? '-' : '+';", "        t[len++] = co[k].p < 0 && k < d ? '-' : '+';")],
+    "eig055-text-den": [("src/casim.c", "            if (co[k].q != 1) memcpy(t + len, DIVIDE, 2),", "            if (0) memcpy(t + len, DIVIDE, 2),")],
+    "eig055-text-one": [("src/casim.c", "(co[k].p != 1 && co[k].p != -1) || k == d)", "(co[k].p != 1 && co[k].p != -1))")],
+    "eig055-not-square": [("src/casim.c", "    if (!d || d != a->cc) mat_fail(c, CASIM_SIZE_MISMATCH, NULL);", "    if (!d) mat_fail(c, CASIM_SIZE_MISMATCH, NULL);")],
+    "eig055-rooted": [("src/casim.c", "    else if (a->rad) mat_fail(c, CASIM_NOT_NUMERIC, NULL);", "    else if (0) mat_fail(c, CASIM_NOT_NUMERIC, NULL);")],
+    "eig055-around": [("src/casim.c", "if (x->id == F_MEIG) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, MAT_EIG);", "if (x->id == F_MEIG) return mat_fail(c, CASIM_SYNTAX, NULL);")],
+    "eig055-overflow": [("src/casim.c", "else if (!mat_charpoly(c, a, co) && c->st == CASIM_OK) mat_fail(c, CASIM_TOO_LONG, NULL);",
+                         "else if (!mat_charpoly(c, a, co) && c->st == CASIM_OK) mat_fail(c, CASIM_NO_ROOM, NULL);")],
+    "eig055-cx": [("src/casim.c", "(c->rtl ? SF_RTL : 0) | (angle & ANGLE_CX ? SF_CX : 0));\n    o = st", "(c->rtl ? SF_RTL : 0));\n    o = st")],
+    "eig055-angle": [("src/casim.c", "    c.mat_angle = angle;\n", "    c.mat_angle = angle & ~ANGLE_BITS;\n")],
+    "eig055-model33": [("src/casim.c", "rq->model == CASIM_MODEL_33 ? angle & ~ANGLE_CX : angle,", "angle,")],
+    "eig055-c-off": [("src/casim.c", "    if (o && o + (size_t)len + 4 <= 191 &&", "    if (0 && o + (size_t)len + 4 <= 191 &&")],
+    "eig055-c-cap": [("src/casim.c", " <= 191 && o + (size_t)len + 4 < cap)", " <= 191)")],
+    "eig055-c-solved": [("src/casim.c", "    o = st == CASIM_OK && strncmp(out, \"PARTIAL\", 7) == 0 ? strlen(out) : 0;", "    o = st == CASIM_OK ? strlen(out) : 0;")],
 }
 
 

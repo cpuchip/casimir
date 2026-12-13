@@ -939,14 +939,29 @@ NO_CLOSED_FORM (13): no closed form here, as for Σ 1÷K (harmonic numbers) and 
 | `casim sum "X^K" K 0 ∞ RAD` | `-1÷(X-1); ABS(X)<1` |
 | `casim sum "X^K÷Y^K" K 1 N RAD` | `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1` |
 
-### matrix: matrices and vectors of numbers (CAS 052, CAS 053, CAS 054)
+### matrix: matrices and vectors of numbers (CAS 052, CAS 053, CAS 054, CAS 055)
 
 `casim_matrix(text, angle, out, cap, arena, arena_cap)`, or `CASIM_MATRIX` in a request; the command line's
 `casim matrix "<text>" RAD|DEG|GRAD`. A matrix is written as rows, `[[1,2],[3,4]]`, each entry any text simplify
 folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text combines matrices and numbers with `+`,
 `-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)`, `DET(A)`, and CAS 053's `INVERSE(A)`, `RANK(A)`,
 `RREF(A)` and `LINSOLVE(A,B)`, CAS 054's `DOT(u,v)`, `CROSS(u,v)`, `NORM(u)` and `PROJ(u,v)`, and groups as any other
-text does. A text with no matrix in it prints what simplify prints.
+text does; CAS 055's `EIGENVALUES(A)` is a text of its own (below). A text with no matrix in it prints what simplify
+prints.
+- **Eigenvalues (CAS 055).** `EIGENVALUES(A)`, A square (1×1 to 4×4) and any matrix text, is the whole text, or the
+  whole text in parentheses. Its answer is the line solve prints for A's characteristic polynomial det(X·I-A) in X:
+  `EIGENVALUES([[2,1],[1,2]])` is `SOLVED: X=1; X=3`, with solve's roots (rational ones, square roots, a biquadratic's
+  nested ones by CAS 051, `(MULT k)` for a repeated one). Where solve leaves a factor of degree 3 or more the line is
+  PARTIAL, and the polynomial follows as an equation the calculator's numeric solver takes:
+  `EIGENVALUES([[1,2,3],[4,5,6],[7,8,10]])` is `PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0`. The polynomial is left off
+  a line it would take past 191 bytes, or past the caller's cap, as solve's note is. Complex eigenvalues print under
+  CASIM_COMPLEX only, as solve's do, and not in model 33: `EIGENVALUES([[0,-1],[1,0]])` is `NO REAL ROOTS`, and with
+  the complex setting `SOLVED: X=-0i1; X=0i1`; without it, a line with real roots counts them (`SOLVED, 2 CPLX: X=1`).
+  Typed decimals give solve's line, unmarked (`EIGENVALUES([[1.5,0],[0,2]])` is `SOLVED: X=3÷2; X=2`), and under →DEC
+  it is solve's under →DEC. The polynomial is worked in rationals (Faddeev-LeVerrier), and a value on the way past 2^62
+  is TOO_LONG, even where the polynomial's own coefficients would fit (`EIGENVALUES([[2147483647,1],[1,2147483647]])`);
+  solve's own limit, coefficients past 10^7 once cleared to integers, is NO_ROOM, as solve's is. It needs 4,360 B of
+  arena, solve's floor, so at 2,048 B every EIGENVALUES text is NO_ROOM.
 - **Vectors (CAS 054).** A vector is a matrix of one row or one column, 1 to 4 entries; the four take either shape, and
   mix them. DOT(u,v) is u·v, a number; CROSS(u,v), 3 entries each, is the cross product shaped as u; NORM(u) is the
   length, a number; PROJ(u,v) is the projection of u onto v, (u·v÷v·v)×v, shaped as v. u and v have as many entries;
@@ -987,8 +1002,9 @@ text does. A text with no matrix in it prints what simplify prints.
   any of the names on a number, B's rows not A's, rows of different lengths, more than 4, DOT( or PROJ( of unequal
   lengths, CROSS( not at 3, a vector name on a matrix that isn't one), UNDEFINED for ÷ 0 (PROJ( onto zero too),
   UNLIKE_RADICALS for a sum of unlike square roots,
-  NOT_NUMERIC for an entry that isn't a number, and NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`,
-  `÷` by a matrix, `=`, another function, a bare row `[1,2,3]`).
+  NOT_NUMERIC for an entry that isn't a number (and EIGENVALUES( of a matrix carrying a square root), and
+  NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`, `÷` by a matrix, `=`, another function, a bare row
+  `[1,2,3]`, EIGENVALUES( inside anything else).
 
 | Command | Prints |
 |---|---|

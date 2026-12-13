@@ -279,9 +279,11 @@ ls_unit	80
 ls_zero	160
 mat_big	48
 mat_bin	144
+mat_charpoly	192
 mat_det	336
 mat_dot.constprop	128
 mat_dup	64
+mat_eig	464
 mat_ev	112
 mat_gj	192
 mat_has.part.0	48

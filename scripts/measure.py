@@ -688,6 +688,19 @@ def all_cases():
                        ("mat54 rooted too long", "INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))"),
                        ("mat54 unlike", "NORM([[1,1]])+1")]:
         rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
+    # CAS 055 (work/055-eigenvalues.md): EIGENVALUES( over TRANSPOSE( nested 42 deep, each kind of answer at 4×4 (a quartic
+    # left whole, a root beside a cubic, a built matrix of fractions, complex pairs and a biquadratic's under the bit), the
+    # fraction 4×4 whose polynomial passes 2^62 on the way (TOO_LONG), and the two refusals
+    for name, expr, angle in [("eig55 nest transpose 42", "EIGENVALUES(" + "TRANSPOSE(" * 42 + "[[2,1],[1,2]]" + ")" * 43, "RAD"),
+                              ("eig55 4x4 quartic left", "EIGENVALUES([[9,9,-7,2],[4,9,8,6],[-4,-6,-1,5],[6,-9,-1,1]])", "RAD"),
+                              ("eig55 4x4 root and cubic", f"EIGENVALUES({m4})", "RAD"),
+                              ("eig55 4x4 built", "EIGENVALUES([[-176,-10,-185÷2,41],[-85,-6,-45,20],[345,20,363÷2,-81],[-10,0,-5,1]])", "RAD"),
+                              ("eig55 4x4 complex", "EIGENVALUES([[-1,-4,0,0],[1,3,0,0],[0,0,0,-4],[0,0,1,2]])", "RAD+C"),
+                              ("eig55 4x4 biquadratic", "EIGENVALUES([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])", "RAD+C"),
+                              ("eig55 4x4 too long", f"EIGENVALUES({f4})", "RAD"),
+                              ("eig55 around", "EIGENVALUES([[1,2],[3,4]])+1", "RAD"),
+                              ("eig55 rooted", "EIGENVALUES([[1,1],[1,1]]×NORM([[1,1]]))", "RAD")]:
+        rows.append((name, expr, "X", angle, "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

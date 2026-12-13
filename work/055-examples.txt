@@ -1,0 +1,75 @@
+# CAS 055's examples (work/055-eigenvalues.md; abacus #23451; Michael's A236): EIGENVALUES( on a square matrix of numbers
+# (1 to 4 rows, any matrix expression of 052's to 054's operations), through `casim matrix`. The answer is solve's line
+# for the characteristic polynomial det(X·I-A) in X; where solve leaves a factor of degree 3 or more, the polynomial
+# follows as "; <polynomial>=0" when the line with it fits 191 bytes. For each matrix written out in whole numbers or
+# fractions, every root printed was checked to 40 digits as a root of that polynomial, worked by cofactor expansion in
+# Python's fractions (scripts/eigen-check.py's model), apart from casim; Part 4's five other arguments were worked by
+# hand. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again with the series route
+# compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: what the answers can be (§1, §3)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVALUES([[2]])" RAD` | `SOLVED: X=2` |
+| `casim matrix "EIGENVALUES([[-3]])" RAD` | `SOLVED: X=-3` |
+| `casim matrix "EIGENVALUES([[0]])" RAD` | `SOLVED: X=0` |
+| `casim matrix "EIGENVALUES([[2,1],[1,2]])" RAD` | `SOLVED: X=1; X=3` |
+| `casim matrix "EIGENVALUES([[1,2],[3,4]])" RAD` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2` |
+| `casim matrix "EIGENVALUES([[2,1],[0,2]])" RAD` | `SOLVED: X=2 (MULT 2)` |
+| `casim matrix "EIGENVALUES([[0,0],[0,0]])" RAD` | `SOLVED: X=0 (MULT 2)` |
+| `casim matrix "EIGENVALUES([[4,-2],[1,1]])" RAD` | `SOLVED: X=2; X=3` |
+| `casim matrix "EIGENVALUES([[1÷2,1÷3],[1÷5,1÷7]])" RAD` | `SOLVED: X=(135-SQRT(17385))÷420; X=(135+SQRT(17385))÷420` |
+| `casim matrix "EIGENVALUES([[2,0,0],[1,3,0],[4,5,6]])" RAD` | `SOLVED: X=2; X=3; X=6` |
+| `casim matrix "EIGENVALUES([[1,1,0],[1,1,0],[0,0,3]])" RAD` | `SOLVED: X=0; X=2; X=3` |
+| `casim matrix "EIGENVALUES([[3,1,0],[0,3,1],[0,0,3]])" RAD` | `SOLVED: X=3 (MULT 3)` |
+| `casim matrix "EIGENVALUES([[1,0,0],[0,0,-3],[0,1,0]])" RAD` | `SOLVED, 2 CPLX: X=1` |
+| `casim matrix "EIGENVALUES([[4,1,0,0],[1,4,0,0],[0,0,2,0],[0,0,0,3]])" RAD` | `SOLVED: X=2; X=3 (MULT 2); X=5` |
+| `casim matrix "EIGENVALUES([[1,2,0,0],[2,1,0,0],[0,0,1,3],[0,0,3,1]])" RAD` | `SOLVED: X=-2; X=-1; X=3; X=4` |
+| `casim matrix "EIGENVALUES([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])" RAD` | `SOLVED, 2 CPLX: X=-SQRT(5+SQRT(26)); X=SQRT(5+SQRT(26))` |
+| `casim matrix "EIGENVALUES([[0,0,0,2],[1,0,0,0],[0,1,0,0],[0,0,1,0]])" RAD` | `SOLVED, 2 CPLX: X=-2^(1÷4); X=2^(1÷4)` |
+
+# - Part 2: complex eigenvalues (A236 item 4)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVALUES([[0,-1],[1,0]])" RAD` | `NO REAL ROOTS` |
+| `casim --complex matrix "EIGENVALUES([[0,-1],[1,0]])" RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex matrix "EIGENVALUES([[1,-2],[2,1]])" RAD` | `SOLVED: X=1-2×0i1; X=1+2×0i1` |
+| `casim --complex matrix "EIGENVALUES([[1,0,0],[0,0,-1],[0,1,0]])" RAD` | `SOLVED: X=1; X=-0i1; X=0i1` |
+| `casim --model 33 --complex matrix "EIGENVALUES([[0,-1],[1,0]])" RAD` | `NO REAL ROOTS` |
+| `casim --complex matrix "EIGENVALUES([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])" RAD` | `SOLVED: X=-SQRT(5+SQRT(26)); X=SQRT(5+SQRT(26)); X=-SQRT(-5+SQRT(26))×0i1; X=SQRT(-5+SQRT(26))×0i1` |
+
+# - Part 3: a polynomial that doesn't factor (A236 item 3, (c))
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVALUES([[1,2,3],[4,5,6],[7,8,10]])" RAD` | `PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0` |
+| `casim matrix "EIGENVALUES([[2,1,1],[1,3,1],[1,1,4]])" RAD` | `PARTIAL, DEGREE 3 LEFT; X^3-9×X^2+23×X-17=0` |
+| `casim matrix "EIGENVALUES([[1,0,0,0],[0,1,2,3],[0,4,5,6],[0,7,8,10]])" RAD` | `PARTIAL, DEGREE 3 LEFT: X=1; X^4-17×X^3+4×X^2+15×X-3=0` |
+| `casim matrix "EIGENVALUES([[1,2,0,0],[3,4,1,0],[0,1,5,2],[0,0,2,6]])" RAD` | `PARTIAL, DEGREE 4 LEFT; X^4-16×X^3+78×X^2-101×X-58=0` |
+| `casim --complex matrix "EIGENVALUES([[0,0,5],[1,0,-2],[0,1,0]])" RAD` | `PARTIAL, DEGREE 3 LEFT; X^3+2×X-5=0` |
+
+# - Part 4: composed inside, and the argument any matrix expression
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVALUES(INVERSE([[2,1],[1,2]]))" RAD` | `SOLVED: X=1÷3; X=1` |
+| `casim matrix "EIGENVALUES([[1,2],[3,4]]×[[0,1],[1,0]])" RAD` | `SOLVED: X=(5-SQRT(17))÷2; X=(5+SQRT(17))÷2` |
+| `casim matrix "EIGENVALUES(TRANSPOSE([[1,2],[3,4]]))" RAD` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2` |
+| `casim matrix "EIGENVALUES([[2,1],[1,2]]-[[3,0],[0,3]])" RAD` | `SOLVED: X=-2; X=0` |
+| `casim matrix "(EIGENVALUES([[2,1],[1,2]]))" RAD` | `SOLVED: X=1; X=3` |
+| `casim matrix "EIGENVALUES([[1.5,0],[0,2]])" RAD` | `SOLVED: X=3÷2; X=2` |
+
+# - Part 5: refusals (abacus #23451) and limits
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVALUES([[1,2],[3,4]])+1" RAD` | `NOT_DIFFERENTIABLE EIGENVALUES` |
+| `casim matrix "2×EIGENVALUES([[1,2],[3,4]])" RAD` | `NOT_DIFFERENTIABLE EIGENVALUES` |
+| `casim matrix "DET(EIGENVALUES([[1]]))" RAD` | `NOT_DIFFERENTIABLE EIGENVALUES` |
+| `casim matrix "EIGENVALUES([[1,1],[1,1]]×NORM([[1,1]]))" RAD` | `NOT_NUMERIC` |
+| `casim matrix "EIGENVALUES([[1,2,3]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "EIGENVALUES(2)" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "EIGENVALUES([[2147483647,1],[1,2147483647]])" RAD` | `TOO_LONG` |
+| `casim matrix "EIGENVALUES([[3037000499,0],[0,1]])" RAD` | `NO_ROOM` |
