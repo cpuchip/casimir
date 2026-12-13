@@ -1,7 +1,8 @@
 # CAS 054: vectors of numbers (DOT, CROSS, NORM, PROJ)
 
-Status: BLUEPRINT, read by abacus at 12cba22 (#22779): §13's items 2, 4 and 6 ruled, items 1, 3 and 5 and §3's bare row
-go to Michael in one ask on T99; no src until he answers. Named by abacus #22704 (2026-12-12), "CAS 054 =
+Status: BLUEPRINT, read by abacus at 12cba22 (#22779): §13's items 2, 4 and 6 ruled by abacus; items 1, 3 and 5 and §3's
+bare row decided by Michael, "All four as recommended" (A233 on T99, verified and promoted by abacus, T99 seq 200).
+No src until abacus's GO. Named by abacus #22704 (2026-12-12), "CAS 054 =
 (a), vectors of numbers in the matrix call", following A63's order on T99 ("vectors with phase 4", roadmap :96). casim
 writes the unit; abacus writes the hidden set (h054, SymPy as the oracle, casim gets only its hash) and the Accepted
 section. The prototype is off 2f14d23, whose src is 1.19.0's (e2ba73f); its diff is work/054-proto.diff.
@@ -43,7 +44,7 @@ abacus checked rows 5, 10, 13 and 14 in SymPy, and row 11's length before the ÷
 
 ## 2. The names
 
-- **Proposed:** `DOT(u,v)`, `CROSS(u,v)`, `NORM(u)` and `PROJ(u,v)` (the projection of u onto v). Read only in the
+- **The names** (A233): `DOT(u,v)`, `CROSS(u,v)`, `NORM(u)` and `PROJ(u,v)` (the projection of u onto v). Read only in the
   matrix call, as CAS 053's four are: in simplify and derive `NORM(2)`, `DOT(1,2)`, `CROSS(X)` and `PROJ(1,2)+1` say
   SYNTAX 1, on the prototype and on 1.19.0 alike. DOT, CROSS and PROJ take two arguments, separated by a comma outside
   any row, as LINSOLVE does; NORM takes one. A missing or extra argument is SYNTAX at the offset (`DOT([[1,1]])` is
@@ -155,7 +156,7 @@ that same `power()` on DOT(u,u), so:
 |---|---|
 | any size §3 refuses | SIZE_MISMATCH (before any work) |
 | PROJ onto the zero vector, or ÷ a zero NORM | UNDEFINED |
-| a sum or difference of values with unlike roots | UNLIKE_RADICALS (19), proposed |
+| a sum or difference of values with unlike roots | UNLIKE_RADICALS (19, A233) |
 | an entry not a number (`NORM([[X,1]])`, `NORM([[SQRT(2),1]])`) | NOT_NUMERIC, as 052 |
 | a number past 2^62 or an answer past the line | TOO_LONG, as 052 |
 | `NORM(u)^2` | NOT_DIFFERENTIABLE `^`: a ^ on any value the matrix call works refuses (052; `DET([[1,2],[3,4]])^2` too), while a typed number folds (`[[1,2]]×2^2` is `[[4,8]]`) |
@@ -171,8 +172,8 @@ would name the same fact twice.
 in the matrix call is "an entry not a number"; these entries are numbers, so that stretches it, and TOO_LONG and
 UNDECIDED name other causes (in the matrix call UNDECIDED is CAS 053's read-back miss, which a right build never
 gives). The refusal is a limit of the
-representation (one root per value, §4), not of the input. I propose **UNLIKE_RADICALS** (19, after MANY_SOLUTIONS'
-18), the phrase algebra texts use for terms with different radicals that don't combine; 1 + SQRT(2) is the same case,
+representation (one root per value, §4), not of the input. Michael's choice (A233) is **UNLIKE_RADICALS** (19, after
+MANY_SOLUTIONS' 18), the phrase algebra texts use for terms with different radicals that don't combine; 1 + SQRT(2) is the same case,
 since 1 is 1×SQRT(1). It names what the student typed, and a student can do something with it (work the sum by hand,
 or in simplify, where `1+SQRT(14)` prints as `SQRT(14)+1`). "Roots" alone would collide with solve's roots of an equation.
 
