@@ -1820,11 +1820,13 @@ MUTANTS = {
     "mat054-inverse-k": [("src/casim.c", "!mat_root(c, v, (rat){g, ka + !ka}, k)) return 0;", "!mat_root(c, v, (rat){g, 1}, k)) return 0;")],
     "mat054-lsolve-b-root": [("src/casim.c", "kb = fn == F_MLSOLVE ? mtp(c, xb)->rad : 0, g, k;", "kb = 0, g, k;")],
     "mat054-rred-mark": [("src/casim.c", "    if (mk)\n        for (int i = 0; i < m->r * m->cc; i++)", "    if (mk && 0)\n        for (int i = 0; i < m->r * m->cc; i++)")],
-    "mat054-zero-root": [("src/casim.c", "        if (m->e[i].p) return;\n    m->rad = 0;", "        if (m->e[i].p) return;\n    (void)m;")],
+    "mat054-zero-root": [("src/casim.c", "    if (mat_zero(c, v)) mtp(c, v)->rad = 0;", "    (void)mat_zero(c, v);")],
     "mat054-unlike-as-like": [("src/casim.c", "        if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n", "")],
     "mat054-like-refused": [("src/casim.c", "        if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n", "        return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n")],
     "mat054-unary-root": [("src/casim.c", "    if (fn != F_MDET) return mtp(c, v)->rad = k, v;", "    if (fn != F_MDET) return v;")],
     "mat054-norm-mark": [("src/casim.c", "        m->e[0] = co, m->mk = mk;", "        m->e[0] = co, m->mk = mk && 0;")],
+    "mat054-rred-one": [("src/casim.c", "    if (m->rad) m->one = 0;", "    m->one = 0;")],    # abacus #22920 (1)
+    "mat054-zero-operand": [("src/casim.c", "        if (ka != kb && mat_zero(c, xb)) kb = ka;\n        if (ka != kb && mat_zero(c, xa)) ka = kb;\n", "")],   # (2)
     "mat054-term-root": [("src/casim.c", "    return mul2(c, numm(c, &m->e[f], (m->mk >> f) & 1u), power(c, num(c, &k), small(c, C_HALF)));",
                           "    (void)k;\n    return numm(c, &m->e[f], (m->mk >> f) & 1u);")],
 }

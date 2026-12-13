@@ -70,6 +70,8 @@
 | `casim matrix "NORM([[1,1]])+NORM([[2,2]])" RAD` | `3×SQRT(2)` |
 | `casim matrix "NORM([[1,1]])-NORM([[1,1]])" RAD` | `0` |
 | `casim matrix "0×NORM([[1,1]])+1" RAD` | `1` |
+| `casim matrix "0×NORM([[2147483647,1]])×NORM([[1,1,1]])" RAD` | `0` |
+| `casim matrix "NORM([[2147483647,1]])×NORM([[1,1,1]])" RAD` | `TOO_LONG` |
 | `casim matrix "CROSS([[1,1,1]],[[1,1,1]]×NORM([[1,1]]))+[[1,1,1]]" RAD` | `[[1,1,1]]` |
 | `casim matrix "DET([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `-4` |
 | `casim matrix "DET([[1,2,0],[3,4,0],[0,0,1]]×NORM([[1,1]]))" RAD` | `-4×SQRT(2)` |
@@ -83,6 +85,12 @@
 | `casim matrix "DOT([[1,1]]×NORM([[1,1]]),[[1,1]])" RAD` | `2×SQRT(2)` |
 | `casim matrix "NORM([[1,2]]×NORM([[1,1]]))" RAD` | `SQRT(10)` |
 | `casim matrix "CROSS([[1,0,0]]×NORM([[1,1]]),[[0,1,0]])" RAD` | `[[0,0,SQRT(2)]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]]×NORM([[1,1]]),[[1],[2]]×NORM([[1,1]]))" RAD` | `[[0],[1]]÷2` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]]×NORM([[1,1]]),[[5],[6]]×NORM([[2,2]]))" RAD` | `[[-8],[9]]` |
+| `casim matrix "NORM([[-4,2,3]])-0" RAD` | `SQRT(29)` |
+| `casim matrix "0-NORM([[1,1]])" RAD` | `-SQRT(2)` |
+| `casim matrix "NORM([[1,1]])+0×NORM([[1,2]])" RAD` | `SQRT(2)` |
+| `casim matrix "[[1,0]]×NORM([[1,1]])+[[0,0]]×NORM([[1,2]])" RAD` | `[[SQRT(2),0]]` |
 | `casim matrix "PROJ([[1,2,3,4]],[[5,6,7,8]]×NORM([[1,1]]))" RAD` | `[[175÷87,70÷29,245÷87,280÷87]]` |
 | `casim matrix "INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))" RAD` | `TOO_LONG` |
 

@@ -108,9 +108,9 @@ multiplies or divides roots:
   NORM carries the root: `NORM([[1,1]])×[[1,2]]` is `[[SQRT(2),2×SQRT(2)]]`.
 - **÷:** x ÷ (y×SQRT(k)) = x×SQRT(k) ÷ (y×k), so a root never stays under a ÷: `1÷NORM([[1,1]])` is `SQRT(2)÷2`, CAS
   048's rationalized form (Michael's A128).
-- **+ and -:** only values with the same root add. A value that is all zeros has no root
-  (`NORM([[1,1]])-NORM([[1,1]])` is `0`, and `NORM([[1,1]])+NORM([[2,2]])` is `3×SQRT(2)`). A sum of unlike roots is
-  refused (§6).
+- **+ and -:** only values with the same root add. A value that is all zeros has no root, and in a sum it takes the
+  other's (`NORM([[1,1]])-NORM([[1,1]])` is `0`, `NORM([[-4,2,3]])-0` is `SQRT(29)`, and `NORM([[1,1]])+NORM([[2,2]])`
+  is `3×SQRT(2)`). A sum of unlike roots is refused (§6).
 - **DET** of an n×n matrix with root k is DET(E)×SQRT(k)^n: `DET([[1,2],[3,4]]×NORM([[1,1]]))` is `-4`,
   `DET([[1,2,0],[3,4,0],[0,0,1]]×NORM([[1,1]]))` is `-4×SQRT(2)`, a 4×4 times NORM([[1,2]]) is 72×25 = `1800`.
 - **INVERSE** of E×SQRT(k) is E^-1×SQRT(k)÷k. **LINSOLVE(A,B)** with roots a and b solves with the entries and then
@@ -193,7 +193,8 @@ SYNTAX comes first, as in 052; the order among the rest is unspecified, as 052's
 052's rule holds unchanged: an answer prints when every number in it, and in each value made on the way, is below 2^62
 and the line fits 191 bytes. A rooted value's numbers are its entries and k (§5). The over-one-number form of CAS 053
 (§8 there) is kept for unrooted answers only; a rooted INVERSE or LINSOLVE prints entry by entry, so one form carries
-the root. The cost: `INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))` is TOO_LONG on the prototype,
+the root. A LINSOLVE whose roots cancel holds none and takes 053's form:
+`LINSOLVE([[1,2],[3,4]]×NORM([[1,1]]),[[1],[2]]×NORM([[1,1]]))` is `[[0],[1]]÷2` (abacus #22920 (1)). The cost: `INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))` is TOO_LONG on the prototype,
 its entry by entry line being 222 bytes (worked in Python), where 053's one-number form of the same inverse without
 the root prints. A form `[[n…]]×SQRT(k)÷D` would print it; I'd list it under Not yet rather than add a third form.
 
@@ -332,6 +333,29 @@ Off 3a10c06, on abacus's src GO (#22825); the prototype's four operations, with 
 - **Device bench (an ESP32-S3, DEVICE PASS):** 1,599 cases, each the host's answer, 13 of them CAS 054's (scripts/measure.py):
   the deepest stack CROSS( or PROJ( nested 42 deep, 5,440 B; the slowest the same, 26.8 ms; the most arena the rooted
   4×4 LINSOLVE(, 1,984 B. The worst stack is unchanged, 11,360 B masked.
+
+## 15. Acceptance, first run: NOT YET (abacus #22920, H184 at f185a95)
+
+h054 (581 rows, 1,743 records): 1,713 ok, 12 lawful NO_ROOM at 2,048 B, 18 WRONG on six rows; the older sets, 45,135
+records, 0 moved; all 17 mat054-* red on h054. abacus's rulings, inside A227 and A233:
+
+1. **A LINSOLVE whose roots cancel** printed entry by entry (`[[0],[1÷2]]`); its answer holds no root, so 053's form
+   applies (`[[0],[1]]÷2`). mat_rred cleared `one` whenever A or B had a root; it now clears it only when the answer
+   has one.
+2. **A root plus or minus zero** said UNLIKE_RADICALS (`NORM([[-4,2,3]])-0`, `NORM([[1,1]])+0×NORM([[1,2]])`,
+   `[[1,0]]×NORM([[1,1]])+[[0,0]]×NORM([[1,2]])`); a value of zeros takes the other's root (§4), and mat_rbin now
+   tests for it before the refusal.
+
+For each: a mutant that reverts it (mat054-rred-one, mat054-zero-operand), six example rows, and vector-check.py lines
+its generator never made (a LINSOLVE with B's root A's, and five sums with a zero operand, 1,800 lines). Measured at
+f185a95, the new lines go red: 1,402 of the 1,929 zero-operand lines and 308 of the 375 cancelling LINSOLVEs wrong
+(the rest print alike either way); on the fix, 9,029 lines, 0 wrong, 19,107 controls caught. mat054-zero-root was
+re-anchored on the refactored mat_zrad, and with a zero operand now taking the other's root it survived every row:
+a root kept on a value of zeros changes no sum any more. It still shows where the root is multiplied: with it kept,
+`0×NORM([[2147483647,1]])×NORM([[1,1,1]])` multiplies two roots past int64 and says TOO_LONG, where the answer is `0`
+(that row and its TOO_LONG twin are in work/054-examples.txt). On the fix: make check green; S3 text 334,078 B, +140
+over f185a95, +4,256 over 1.19.0, 28,418 B under decision 106's line; ASan 0 wrong on all three; mat054-rred-one,
+mat054-zero-operand and mat054-zero-root caught (the run's largest process 306 MiB).
 
 ## Not yet
 

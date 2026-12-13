@@ -17402,12 +17402,17 @@ static bool mat_link(const ctx *c, ref r)
 /* CAS 054 (work/054-vectors.md): a value is its entries times one square root, SQRT(rad) (§4). The routines above
    work on the entries alone; the four below carry the root around them: mat_rbin for + - × ÷, mat_run for DET,
    TRANSPOSE and a leading -, mat_rred for CAS 053's four. A value whose entries are all 0 has no root. */
+static bool mat_zero(const ctx *c, ref v)
+{
+    const mt *m = mtp(c, v);
+    for (int i = 0; i < (m->r ? m->r * m->cc : 1); i++)
+        if (m->e[i].p) return false;
+    return true;
+}
+
 static void mat_zrad(ctx *c, ref v)
 {
-    mt *m = mtp(c, v);
-    for (int i = 0; i < (m->r ? m->r * m->cc : 1); i++)
-        if (m->e[i].p) return;
-    m->rad = 0;
+    if (mat_zero(c, v)) mtp(c, v)->rad = 0;
 }
 
 /* SQRT(a)×SQRT(b), a and b square-free (0 for none), as g×SQRT(k) */
@@ -17442,7 +17447,7 @@ static ref mat_dup(ctx *c, ref x)
     return v;
 }
 
-/* x + - × ÷ y: like roots add (unlike ones are UNLIKE_RADICALS); roots multiply, g×SQRT(ab÷g²); and x ÷ (y×SQRT(k))
+/* x + - × ÷ y: like roots add, and a value of zeros takes the other's (unlike ones are UNLIKE_RADICALS); roots multiply, g×SQRT(ab÷g²); and x ÷ (y×SQRT(k))
    is x×SQRT(k) ÷ (y×k), so no root stays under a ÷ (CAS 048's rationalized form) */
 static __attribute__((noinline)) ref mat_rbin(ctx *c, int kind, ref xa, ref xb)
 {
@@ -17452,6 +17457,8 @@ static __attribute__((noinline)) ref mat_rbin(ctx *c, int kind, ref xa, ref xb)
     if ((!ka && !kb) || (kind == K_BDIV && b->r)) return mat_bin(c, kind, xa, xb);
     if (kind == K_BADD || kind == K_BSUB) {
         if (a->r != b->r || a->cc != b->cc) return mat_bin(c, kind, xa, xb);
+        if (ka != kb && mat_zero(c, xb)) kb = ka;
+        if (ka != kb && mat_zero(c, xa)) ka = kb;
         if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);
         if ((v = mat_bin(c, kind, xa, xb))) mtp(c, v)->rad = ka, mat_zrad(c, v);
         return v;
@@ -17492,7 +17499,7 @@ static __attribute__((noinline)) ref mat_rred(ctx *c, int fn, ref xa, ref xb)
     if (!v || fn == F_MRANK || fn == F_MRREF || (!ka && !kb)) return v;
     if (!root_mul(c, ka, kb, &g, &k) || !mat_root(c, v, (rat){g, ka + !ka}, k)) return 0;
     m = mtp(c, v);
-    m->one = 0;
+    if (m->rad) m->one = 0;                 /* roots that cancel leave CAS 053's form (abacus #22920) */
     if (mk)
         for (int i = 0; i < m->r * m->cc; i++)
             if (mk_prod(&m->e[i], true)) m->mk |= (uint16_t)(1u << i);

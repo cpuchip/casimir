@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 from fractions import Fraction as F
+from math import gcd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -95,9 +96,11 @@ def div(x, y):
 def add(x, y, s=1):
     if (x.r, x.c) != (y.r, y.c):
         raise Refuse("SIZE_MISMATCH")
-    if x.k != y.k:
+    zx, zy = all(v == 0 for v in flat(x) or [x.e[0][0]]), all(v == 0 for v in flat(y) or [y.e[0][0]])
+    k = y.k if zx else x.k
+    if x.k != y.k and not zx and not zy:
         raise Refuse("UNLIKE_RADICALS")
-    return V([[a + s * b for a, b in zip(ra, rb)] for ra, rb in zip(x.e, y.e)], x.r, x.c, x.k)
+    return V([[a + s * b for a, b in zip(ra, rb)] for ra, rb in zip(x.e, y.e)], x.r, x.c, k)
 
 
 def flat(v):
@@ -196,7 +199,9 @@ def linsolve(a, b):
     x = inv_(a.e)
     e = [[sum(x[i][t] * b.e[t][j] for t in range(a.r)) for j in range(b.c)] for i in range(a.r)]
     g, k = rootmul(a.k, b.k)
-    return V(e, a.r, b.c, 1).scale(F(g, a.k), k)
+    v = V(e, a.r, b.c, 1).scale(F(g, a.k), k)
+    v.one = v.k == 1                # its last operation, no root: integers over one number (CAS 053 §8)
+    return v
 
 
 def ftext(q):
@@ -214,6 +219,13 @@ def etext(x, k):
 def text(v):
     if not v.r:
         return etext(v.e[0][0], v.k)
+    if getattr(v, "one", False):
+        d = 1
+        for row in v.e:
+            for x in row:
+                d = d * x.denominator // gcd(d, x.denominator)
+        t = "[" + ",".join("[" + ",".join(str(int(x * d)) for x in row) + "]" for row in v.e) + "]"
+        return t + ("" if d == 1 else f"÷{d}")
     return "[" + ",".join("[" + ",".join(etext(x, v.k) for x in row) + "]" for row in v.e) + "]"
 
 
@@ -307,6 +319,16 @@ def build():
         ]
         tb2, b2 = vec(n, True)
         cases.append((f"LINSOLVE({tm}×{nt},{tb2}×{nt2})", safe(lambda: linsolve(mul(m, nv), mul(b2, nv2)))))
+        cases.append((f"LINSOLVE({tm}×{nt},{tb2}×{nt})", safe(lambda: linsolve(mul(m, nv), mul(b2, nv)))))
+        zt = "[" + ",".join("[" + ",".join("0" for _ in row) + "]" for row in a.e) + "]"
+        zv = V([[F(0)] * a.c for _ in range(a.r)], a.r, a.c)
+        cases += [
+            (f"NORM({ta})-0", safe(lambda: add(norm(a), num(0), -1))),
+            (f"0-{nt}", safe(lambda: add(num(0), nv, -1))),
+            (f"{nt}+0×{nt2}", safe(lambda: add(nv, mul(num(0), nv2)))),
+            (f"{ta}×{nt}+{zt}×{nt2}", safe(lambda: add(mul(a, nv), mul(zv, nv2)))),
+            (f"{zt}+{ta}×{nt}", safe(lambda: add(zv, mul(a, nv)))),
+        ]
         if rnd.random() < 0.3:
             (tc, cv), (td, dv) = rvec(3), rvec(3)
             cases.append((f"NORM(CROSS({tc},{td}))÷2", safe(lambda: div(norm(cross(cv, dv)), num(2)))))
