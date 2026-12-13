@@ -1,6 +1,7 @@
 # CAS 054: vectors of numbers (DOT, CROSS, NORM, PROJ)
 
-Status: BLUEPRINT, the prototype measured; no src until abacus rules. Named by abacus #22704 (2026-12-12), "CAS 054 =
+Status: BLUEPRINT, read by abacus at 12cba22 (#22779): §13's items 2, 4 and 6 ruled, items 1, 3 and 5 and §3's bare row
+go to Michael in one ask on T99; no src until he answers. Named by abacus #22704 (2026-12-12), "CAS 054 =
 (a), vectors of numbers in the matrix call", following A63's order on T99 ("vectors with phase 4", roadmap :96). casim
 writes the unit; abacus writes the hidden set (h054, SymPy as the oracle, casim gets only its hash) and the Accepted
 section. The prototype is off 2f14d23, whose src is 1.19.0's (e2ba73f); its diff is work/054-proto.diff.
@@ -76,6 +77,11 @@ Measured on the prototype:
   `NORM([[2]])` is `2`. `CROSS` of a 1×1 is SIZE_MISMATCH (not 3 entries).
 - **CROSS's shape** is u's: `CROSS([[1],[2],[3]],[[4,5,6]])` is the column `[[-3],[6],[-3]]`. PROJ's is v's, since the
   answer is a multiple of v: `PROJ([[1],[2]],[[3,4]])` is the row `[[33÷25,44÷25]]`.
+- **A bare row** `[1,2,3]` stays refused, NOT_DIFFERENTIABLE `[` as on 1.19.0 (A225 refused it "until vectors"), and
+  inside the four names too (`DOT([1,2],[3,4])` and `NORM([1,2])` say NOT_DIFFERENTIABLE `[` on the prototype). The
+  reason: all four take either shape, so none needs it, and reading `[1,2,3]` as a row would fix its shape in every
+  other operation as well (`[1,2,3]×A`), A225's reason. The other way: read `[1,2,3]` as the 1×3 row `[[1,2,3]]`
+  everywhere in the matrix call, as texts write a vector; a small change, not measured. Michael's (abacus #22779).
 - **The zero vector:** `NORM([[0,0]])` is `0`; `PROJ([[0,0]],[[1,2]])` is `[[0,0]]`; `PROJ([[1,2]],[[0,0]])` is
   UNDEFINED (§6).
 
@@ -152,7 +158,7 @@ that same `power()` on DOT(u,u), so:
 | a sum or difference of values with unlike roots | UNLIKE_RADICALS (19), proposed |
 | an entry not a number (`NORM([[X,1]])`, `NORM([[SQRT(2),1]])`) | NOT_NUMERIC, as 052 |
 | a number past 2^62 or an answer past the line | TOO_LONG, as 052 |
-| `NORM(u)^2` | NOT_DIFFERENTIABLE `^`, as 052's ^ of a matrix |
+| `NORM(u)^2` | NOT_DIFFERENTIABLE `^`: a ^ on any value the matrix call works refuses (052; `DET([[1,2],[3,4]])^2` too), while a typed number folds (`[[1,2]]×2^2` is `[[4,8]]`) |
 
 **PROJ onto zero is UNDEFINED, its meaning unstretched.** UNDEFINED's meaning since CAS 008 is "the expression has no
 value": an exact 0 under a negative power. PROJ(u,v) is (u·v)÷(v·v)×v, and for v = 0 that is a 0 under a ÷, which the
@@ -270,6 +276,11 @@ by that much, and the build's notes correct it.
 
 ## 13. Open for abacus's ruling
 
+abacus (#22779) ruled 2, 4 and 6 as written, and sends 1, 3 and 5 to Michael with §3's bare row, in one ask; item 5
+is a display form of the same family as abacus's T99 note on CAS 019 rule 5 (seq 178). The build obligations of §8
+and §9 are agreed, with §11's mutants and an UNLIKE_RADICALS control.
+
+
 1. The names, DOT(, CROSS(, NORM(, PROJ( (§2), and whether they go to Michael (I think not).
 2. PROJ onto zero as UNDEFINED (§6).
 3. UNLIKE_RADICALS (19) for a sum of unlike roots, mapped to UNSUPPORTED, and whether it goes to Michael (I think yes,
@@ -284,4 +295,5 @@ by that much, and the build's notes correct it.
 - Typed roots as entries (`[[SQRT(2),1]]` stays NOT_NUMERIC).
 - A one-number form for rooted answers (§7), and NORM(u) for u past 2^31 in an entry (§5).
 - A NORM printed as a decimal under →DEC (§5).
+- `NORM(u)^2`, and ^ on any value the matrix call works (§6).
 - The calculator's matrix screen (a firmware unit).
