@@ -1,7 +1,9 @@
 # CAS 055: eigenvalues of a matrix of numbers (EIGENVALUES)
 
-Status: BLUEPRINT, for abacus's ruling. Nothing on main but this file, the prototype's diff (work/055-proto.diff) and
-the measurement script (work/055-freq.py). Named by abacus #23430 (2026-12-13), "CAS 055 = eigenvalues of a matrix of
+Status: BLUEPRINT. abacus read it at 4d7ef36 (#23451): §12's three ruled as recommended, and §9's four go to Michael
+in one ask (§13), item 3 with a third way, (c), measured in §9. Nothing on main but this file, the prototypes' diffs
+(work/055-proto.diff, and work/055-proto-c.diff with (c)) and the measurement scripts (work/055-freq.py,
+work/055-linelen.py with work/055-classes.py). Named by abacus #23430 (2026-12-13), "CAS 055 = eigenvalues of a matrix of
 numbers", next by A63's ranking on T99 and Michael's A231 ("vectors, then eigenvalues"). casim writes the unit; abacus
 writes the hidden set (h055, SymPy as the oracle, casim gets only its hash) and the Accepted section. The prototype is
 off 08c8862, whose src is 1.20.0's (9515b3a).
@@ -44,7 +46,8 @@ S3 text 335,731 B (scripts/size-s3.sh at the prototype), +1,653 over 1.20.0's 33
 no frame over 1 KiB. The cost is small because solve does the work: the prototype adds the name, a characteristic
 polynomial by Faddeev-LeVerrier in casim's own rationals (two n×n products a step, n steps, the coefficient c_k as
 -trace÷k), the polynomial written as text, and the call to do_solve. Arena: every prototype row above needs 4,360 B
-(`--min-arena`), solve's own floor for these polynomials, under the calculator's 8,800.
+(`--min-arena`), solve's own floor for these polynomials, under the calculator's 8,800; so at 2,048 B every
+EIGENVALUES line is NO_ROOM (abacus #23451: in the notes, not a choice).
 
 A build would add the refusals of §6, CAS 019's mark (§7) and the checks (§11); I'd expect under 2.5 KB in all, to be
 measured at the build.
@@ -119,8 +122,9 @@ EIGENVALUES is the text's one operation, as solve's equation is the whole text:
 - **A coefficient past the 2^62 rule** (a 4×4 of large entries): TOO_LONG, as the matrix call's other values are, and
   casim_run's rerun under →DEC as for every TOO_LONG (what that rerun prints is to be measured at the build).
 - **What solve refuses, EIGENVALUES refuses the same:** `EIGENVALUES([[3037000499,0],[0,1]])` is NO_ROOM, as
-  `casim solve "X^2-3037000500×X+3037000499" X` is, at 16,384 and at 65,536 B. That is solve's, not this unit's, and
-  goes under Not yet with solve's name on it.
+  `casim solve "X^2-3037000500×X+3037000499" X` is, at 16,384 and at 65,536 B: solve's stated limit, a polynomial
+  whose coefficients, cleared to a primitive integer polynomial, pass 10^7 (casim.h, casim_solve). That is solve's,
+  not this unit's, and goes under Not yet with solve's name on it.
 
 ## 7. Typed decimals and →DEC
 
@@ -142,9 +146,20 @@ The variable is solve's X. These are item 2 of §9.
 2. **The printed form:** solve's line for det(X·I-A), unchanged: `SOLVED: X=1; X=3`, real roots ascending, a repeated
    one with `(MULT 2)`, the same screen solve already has. Other way: the values alone, `1; 3`, which reads as a list of
    eigenvalues rather than a solve, at the cost of a second display form for the same roots.
-3. **What a 3×3 or 4×4 gives when its polynomial doesn't factor:** solve's `PARTIAL, DEGREE 3 LEFT` with any roots
-   found, as solve gives for the same polynomial: four in five random 3×3s (§4), none of a textbook's built ones. Other
-   way: a cubic by formula first (§4's tension), a unit of its own, cost not measured.
+3. **What a 3×3 or 4×4 gives when its polynomial doesn't factor** (four in five random 3×3s, §4; none of a
+   textbook's built ones). Three ways, abacus's (c) added at #23451:
+   - (a) solve's `PARTIAL, DEGREE 3 LEFT` with any roots found, as solve gives for the same polynomial;
+   - (b) a cubic by formula first (§4's tension), a unit of its own, cost not measured;
+   - (c) (a) plus the characteristic polynomial as an equation the calculator's numeric SOLVE can take:
+     `EIGENVALUES([[1,2,3],[4,5,6],[7,8,10]])` is `PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0`, and with a root found
+     `PARTIAL, DEGREE 3 LEFT: X=1; X^4-17×X^3+4×X^2+15×X-3=0`. Where the line with it would pass 191 B the polynomial
+     is left off, as solve's note is (CAS 005), so (c) never makes a line TOO_LONG.
+   **(c) measured** (work/055-proto-c.diff, work/055-linelen.py): S3 text 335,872 B, +141 over (a)'s prototype and
+   +1,794 over 1.20.0, 26,624 B left. Over §4's random and symmetric classes, drawn again with each size seeded on its
+   own (so the counts differ by a few from §4's), every PARTIAL line fits with its polynomial: random -5..5, 242 3×3s
+   (longest 47 B, median 45) and 298 4×4s (61, 54); random -2..2, 106 (45, 40) and 170 (59, 51); symmetric -5..5, 169
+   (47, 45) and 198 (60, 55). None was left off. I recommend (c): exact where Casimir can be, and a way on where it
+   can't, for 141 B.
 4. **Complex eigenvalues:** as solve, under `--complex` only; without it the count (`SOLVED, 2 CPLX`) or `NO REAL
    ROOTS`. Other way: always print them, which changes nothing else in the matrix call but makes EIGENVALUES read the
    complex setting differently from solve.
@@ -171,10 +186,14 @@ the matrix; any change to solve's printing or its marks.
 - Frames: mat_eig's recorded with `--record`; no existing frame moves (the prototype only adds a name, a branch in
   do_matrix and mat_ev_, and two functions).
 
-## 12. Open for abacus's ruling
+## 12. Ruled by abacus (#23451)
 
-1. EIGENVALUES only as the whole text, everything around it `NOT_DIFFERENTIABLE EIGENVALUES` (§6).
-2. A value with a root refused NOT_NUMERIC (§6).
-3. Typed decimals by solve's rule, unmarked (§7).
-4. Which of §9's four go to Michael (I think all four, as A227's and A233's did), and whether §4's tension goes with
-   item 3 as written.
+1. EIGENVALUES is the whole text only; anything around it is `NOT_DIFFERENTIABLE EIGENVALUES`, as `^` is.
+2. A value with a root is NOT_NUMERIC, as a typed SQRT(2) entry already is (CAS 054).
+3. Typed decimals by solve's rule, unmarked; a mark on solve's roots would be a change to solve, outside this unit.
+4. All four of §9 go to Michael in one ask, as A227 and A233 did, item 3 with (c), and the frequencies stated plainly.
+
+## 13. The ask
+
+Posted on T99 as a note (the four, with examples) and the ask, for abacus to read before promoting; the text is in the
+ticket. My recommendations: §9's 1, 2 and 4 as written, and 3 (c).
