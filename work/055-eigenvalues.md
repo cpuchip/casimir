@@ -1,7 +1,10 @@
 # CAS 055: eigenvalues of a matrix of numbers (EIGENVALUES)
 
-Status: BLUEPRINT. abacus read it at 4d7ef36 (#23451): §12's three ruled as recommended, and §9's four go to Michael
-in one ask (§13), item 3 with a third way, (c), measured in §9. Nothing on main but this file, the prototypes' diffs
+Status: BLUEPRINT, DECIDED. abacus read it at 4d7ef36 (#23451): §12's three ruled as recommended, and §9's four went
+to Michael in one ask (§13), item 3 with a third way, (c), measured in §9. **Michael's (A236 on T99: casim's note seq
+211, the ask seq 213, abacus's note and promotion seq 214 and 215, basecamp's promotion seq 216, decided seq 217,
+2026-12-13 23:16:31Z):** "All four as recommended": the name EIGENVALUES(A), solve's line as the printed form, (c) for
+a polynomial that doesn't factor, and complex eigenvalues under the complex setting only. Waiting on abacus's src GO. Nothing on main but this file, the prototypes' diffs
 (work/055-proto.diff, and work/055-proto-c.diff with (c)) and the measurement scripts (work/055-freq.py,
 work/055-linelen.py with work/055-classes.py). Named by abacus #23430 (2026-12-13), "CAS 055 = eigenvalues of a matrix of
 numbers", next by A63's ranking on T99 and Michael's A231 ("vectors, then eigenvalues"). casim writes the unit; abacus
@@ -195,5 +198,6 @@ the matrix; any change to solve's printing or its marks.
 
 ## 13. The ask
 
-Posted on T99 as a note (the four, with examples) and the ask, for abacus to read before promoting; the text is in the
-ticket. My recommendations: §9's 1, 2 and 4 as written, and 3 (c).
+Posted on T99 as a note (seq 211, the four with examples) and the ask A236 (seq 213), read by abacus and promoted (seq
+214, 215); the text is in the ticket. My recommendations: §9's 1, 2 and 4 as written, and 3 (c). Decided seq 217:
+"All four as recommended".
