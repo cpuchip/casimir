@@ -45,7 +45,8 @@ enum {
     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
     F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
     F_MDET = 100, F_MTP,         /* CAS 052: the matrix call's names, read only there */
-    F_MINV, F_MRANK, F_MRREF, F_MLSOLVE,    /* CAS 053 (ask A227) */
+    F_MINV, F_MRANK, F_MRREF, F_MNORM,      /* CAS 053 (ask A227); CAS 054's NORM (ask A233) */
+    F_MLSOLVE, F_MDOT, F_MCROSS, F_MPROJ,   /* the names with two: LINSOLVE, and CAS 054's */
     F_MNEG                      /* and its negation, as mat_un's op */
 };
 
@@ -111,6 +112,10 @@ static const name_t NAMES[] = {
 #define MAT_RANK "RANK"
 #define MAT_RREF "RREF"
 #define MAT_LSOLVE "LINSOLVE"
+#define MAT_DOT "DOT"             /* CAS 054 (ask A233) */
+#define MAT_CROSS "CROSS"
+#define MAT_NORM "NORM"
+#define MAT_PROJ "PROJ"
 
 /* The constants the rules use, one node each per call. */
 enum { C_M1, C_0, C_1, C_2, C_10, C_180, C_200, C_HALF, C_MHALF, C_M2, SMALL };
@@ -1978,7 +1983,8 @@ static __attribute__((noinline)) int mat_name(const char *t)
 {
 #define MN(s, f) strncmp(t, s "(", sizeof s) == 0 ? (int)sizeof s | (f) << 8
     return MN(MAT_DET, F_MDET) : MN(MAT_TP, F_MTP) : MN(MAT_INV, F_MINV) : MN(MAT_RANK, F_MRANK) : MN(MAT_RREF, F_MRREF)
-         : MN(MAT_LSOLVE, F_MLSOLVE) : 0;
+         : MN(MAT_LSOLVE, F_MLSOLVE) : MN(MAT_DOT, F_MDOT) : MN(MAT_CROSS, F_MCROSS) : MN(MAT_NORM, F_MNORM)
+         : MN(MAT_PROJ, F_MPROJ) : 0;
 #undef MN
 }
 
@@ -2051,7 +2057,7 @@ static int operand(ctx *c, pstack *p, int i, bool parg, bool *done)
         const name_t *best = NULL;
         size_t bl = 0;
         if (c->mat && (n = mat_name(t)) != 0) {
-            p->ops[p->no++] = (opent){M_FN, (uint8_t)(n >> 8), 1, (uint8_t)((n >> 8) == F_MLSOLVE ? 2 : 1)};
+            p->ops[p->no++] = (opent){M_FN, (uint8_t)(n >> 8), 1, (uint8_t)((n >> 8) >= F_MLSOLVE ? 2 : 1)};
             *done = false;
             return n & 255;
         }
@@ -2155,8 +2161,8 @@ static bool closer(ctx *c, pstack *p, int *i)
             return true;
         }
         if (o->need == 2) p->nv--;
-        if ((o->need == 2 && o->fn != F_MLSOLVE) || o->fn == F_REFUSED) p->val[p->nv - 1] = leaf(c, K_BAD, 0);
-        else {                              /* CAS 053: LINSOLVE, the matrix call's one name with two, keeps B */
+        if ((o->need == 2 && o->fn < F_MLSOLVE) || o->fn == F_REFUSED) p->val[p->nv - 1] = leaf(c, K_BAD, 0);
+        else {                              /* CAS 053: LINSOLVE keeps B, as CAS 054's DOT, CROSS and PROJ keep v */
             ref r = mk(c, K_RFN, p->val[p->nv - 1], o->need == 2 ? p->val[p->nv] : 0);
             if (r != SPARE) nd(c, r)->id = o->fn;
             p->val[p->nv - 1] = r;
@@ -16895,6 +16901,7 @@ typedef struct {
     uint8_t r, cc;
     uint16_t mk;
     uint32_t one;               /* CAS 053: print as integers over one positive number (INVERSE, LINSOLVE) */
+    int64_t rad;                /* CAS 054: every entry times SQRT(rad), rad square-free and > 1; 0 for none */
     rat e[];
 } mt;
 
@@ -17392,6 +17399,172 @@ static bool mat_link(const ctx *c, ref r)
     return (k == K_NEG || k == K_BADD || k == K_BSUB || k == K_BMUL || k == K_BDIV) && mat_has(c, r);
 }
 
+/* CAS 054 (work/054-vectors.md): a value is its entries times one square root, SQRT(rad) (§4). The routines above
+   work on the entries alone; the four below carry the root around them: mat_rbin for + - × ÷, mat_run for DET,
+   TRANSPOSE and a leading -, mat_rred for CAS 053's four. A value whose entries are all 0 has no root. */
+static void mat_zrad(ctx *c, ref v)
+{
+    mt *m = mtp(c, v);
+    for (int i = 0; i < (m->r ? m->r * m->cc : 1); i++)
+        if (m->e[i].p) return;
+    m->rad = 0;
+}
+
+/* SQRT(a)×SQRT(b), a and b square-free (0 for none), as g×SQRT(k) */
+static bool root_mul(ctx *c, int64_t a, int64_t b, int64_t *g, int64_t *k)
+{
+    a += !a, b += !b;
+    *g = gcd64(a, b);
+    if (mul64(k, a / *g, b / *g)) return true;
+    mat_fail(c, CASIM_TOO_LONG, NULL);
+    return false;
+}
+
+/* v's entries × x, each with CAS 019's product mark, and its root SQRT(k) (k 1 for none) */
+static bool mat_root(ctx *c, ref v, rat x, int64_t k)
+{
+    mt *m = mtp(c, v);
+    for (int i = 0; i < (m->r ? m->r * m->cc : 1); i++) {
+        if (!rat_mul(&m->e[i], &m->e[i], &x)) return mat_fail(c, CASIM_TOO_LONG, NULL), false;
+        if (!mk_prod(&m->e[i], (m->mk >> i) & 1u)) m->mk &= (uint16_t)~(1u << i);
+    }
+    m->rad = k > 1 ? k : 0;
+    mat_zrad(c, v);
+    return true;
+}
+
+/* a copy of x */
+static ref mat_dup(ctx *c, ref x)
+{
+    const mt *m = mtp(c, x);
+    ref v = mt_new(c, m->r, m->cc);
+    if (v) memcpy(mtp(c, v), mtp(c, x), sizeof(mt) + (size_t)(m->r ? m->r * m->cc : 1) * sizeof(rat));
+    return v;
+}
+
+/* x + - × ÷ y: like roots add (unlike ones are UNLIKE_RADICALS); roots multiply, g×SQRT(ab÷g²); and x ÷ (y×SQRT(k))
+   is x×SQRT(k) ÷ (y×k), so no root stays under a ÷ (CAS 048's rationalized form) */
+static __attribute__((noinline)) ref mat_rbin(ctx *c, int kind, ref xa, ref xb)
+{
+    const mt *a = mtp(c, xa), *b = mtp(c, xb);
+    int64_t ka = a->rad, kb = b->rad, g, k;
+    ref v;
+    if ((!ka && !kb) || (kind == K_BDIV && b->r)) return mat_bin(c, kind, xa, xb);
+    if (kind == K_BADD || kind == K_BSUB) {
+        if (a->r != b->r || a->cc != b->cc) return mat_bin(c, kind, xa, xb);
+        if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);
+        if ((v = mat_bin(c, kind, xa, xb))) mtp(c, v)->rad = ka, mat_zrad(c, v);
+        return v;
+    }
+    if (kind == K_BDIV && kb) {
+        rat r = {kb, 1};
+        mt *m;
+        if (!(xb = mat_dup(c, xb))) return 0;
+        m = mtp(c, xb);
+        if (!rat_mul(&m->e[0], &m->e[0], &r)) return mat_fail(c, CASIM_TOO_LONG, NULL);
+    }
+    if (!(v = mat_bin(c, kind, xa, xb)) || !root_mul(c, ka, kb, &g, &k) || !mat_root(c, v, (rat){g, 1}, k)) return 0;
+    return v;
+}
+
+/* DET of E×SQRT(k), n×n, is DET(E)×SQRT(k)^n; TRANSPOSE and - keep the root */
+static __attribute__((noinline)) ref mat_run(ctx *c, int fn, ref xa)
+{
+    int64_t k = mtp(c, xa)->rad, g = 1;
+    int n = mtp(c, xa)->r;
+    ref v = mat_un(c, fn, xa);
+    if (!v || !k) return v;
+    if (fn != F_MDET) return mtp(c, v)->rad = k, v;
+    for (int i = 1; i < n; i += 2)
+        if (!mul64(&g, g, k)) return mat_fail(c, CASIM_TOO_LONG, NULL);
+    return mat_root(c, v, (rat){g, 1}, n & 1 ? k : 0) ? v : 0;
+}
+
+/* CAS 053's four on the entries (the read-back too), then the root: (E×SQRT(a))^-1 is E^-1×SQRT(a)÷a, and LINSOLVE's
+   X for B×SQRT(b) is the entries' X×SQRT(ab)÷a by root_mul; RANK and RREF have none. Printed entry by entry (§7), the
+   mark on each entry not 0 or 1 when any typed decimal went in, as mat_red marks */
+static __attribute__((noinline)) ref mat_rred(ctx *c, int fn, ref xa, ref xb)
+{
+    int64_t ka = mtp(c, xa)->rad, kb = fn == F_MLSOLVE ? mtp(c, xb)->rad : 0, g, k;
+    bool mk = mtp(c, xa)->mk || (fn == F_MLSOLVE && mtp(c, xb)->mk);
+    ref v = mat_red(c, fn, xa, xb);
+    mt *m;
+    if (!v || fn == F_MRANK || fn == F_MRREF || (!ka && !kb)) return v;
+    if (!root_mul(c, ka, kb, &g, &k) || !mat_root(c, v, (rat){g, ka + !ka}, k)) return 0;
+    m = mtp(c, v);
+    m->one = 0;
+    if (mk)
+        for (int i = 0; i < m->r * m->cc; i++)
+            if (mk_prod(&m->e[i], true)) m->mk |= (uint16_t)(1u << i);
+    return v;
+}
+
+/* u·v, u as a row and v as a column of n (each changed to that shape), the product as a number */
+static ref mat_vdot(ctx *c, ref xa, ref xb, int n)
+{
+    ref v;
+    if (!xa || !xb) return 0;
+    mtp(c, xa)->r = 1, mtp(c, xa)->cc = (uint8_t)n, mtp(c, xb)->r = (uint8_t)n, mtp(c, xb)->cc = 1;
+    if ((v = mat_rbin(c, K_BMUL, xa, xb))) mtp(c, v)->r = 0, mtp(c, v)->cc = 0;
+    return v;
+}
+
+/* DOT(u,v), CROSS(u,v), PROJ(u,v) and NORM(u) (§3, §4): u and v rows or columns of 1 to 4 numbers, as many in each,
+   CROSS's 3; sizes are checked before any work. CROSS is u's shape, PROJ v's, DOT and NORM a number. */
+static __attribute__((noinline)) ref mat_vec(ctx *c, int fn, ref xa, ref xb)
+{
+    const mt *a = mtp(c, xa), *b;
+    int n = a->r * a->cc;
+    ref v;
+    if (!n || (a->r > 1 && a->cc > 1)) return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    if (fn == F_MNORM && !(xb = mat_dup(c, xa))) return 0;
+    b = mtp(c, xb);
+    if (!b->r || (b->r > 1 && b->cc > 1) || b->r * b->cc != n || (fn == F_MCROSS && n != 3))
+        return mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
+    if (fn == F_MPROJ) {        /* (DOT(u,v)÷DOT(v,v))×v: v = 0 is a ÷0, UNDEFINED */
+        ref d1 = mat_vdot(c, mat_dup(c, xa), mat_dup(c, xb), n), d2 = d1 ? mat_vdot(c, mat_dup(c, xb), mat_dup(c, xb), n) : 0;
+        return d2 && (v = mat_rbin(c, K_BDIV, d1, d2)) ? mat_rbin(c, K_BMUL, v, xb) : 0;
+    }
+    if (fn == F_MCROSS) {       /* [u]× v, [u]× = [[0,-u3,u2],[u3,0,-u1],[-u2,u1,0]] */
+        static const int8_t AT[9] = {0, -3, 2, 3, 0, -1, -2, 1, 0};
+        bool row = a->r == 1;
+        mt *s;
+        if (!(v = mt_new(c, 3, 3))) return 0;
+        s = mtp(c, v), a = mtp(c, xa);
+        s->rad = a->rad;
+        for (int i = 0; i < 9; i++) {
+            int t = AT[i] < 0 ? -AT[i] : AT[i];
+            s->e[i] = t ? a->e[t - 1] : (rat){0, 1};
+            if (AT[i] < 0) s->e[i].p = -s->e[i].p;
+            if (t) s->mk |= (uint16_t)(((a->mk >> (t - 1)) & 1u) << i);
+        }
+        mtp(c, xb)->r = 3, mtp(c, xb)->cc = 1;
+        if ((v = mat_rbin(c, K_BMUL, v, xb)) && row) mtp(c, v)->r = 1, mtp(c, v)->cc = 3;
+        return v;
+    }
+    if (!(v = mat_vdot(c, xa, xb, n)) || fn == F_MDOT) return v;
+    {                           /* NORM: SQRT(u·u) by canon's power(), simplify's form (CAS 048), kept as e×SQRT(k) */
+        size_t mark = c->used;
+        mt *m = mtp(c, v);
+        ref r = power(c, numm(c, &m->e[0], m->mk & 1u), small(c, C_HALF)), f = r, k = 0;
+        const node *x = nd(c, r);
+        rat co = {1, 1};
+        bool mk = false;
+        if (c->st != CASIM_OK) return 0;
+        if (x->kind == K_MUL && x->n == 2 && nd(c, list(c, x->a)[0])->kind == K_NUM)    /* the mark is the node's id */
+            co = *val(c, list(c, x->a)[0]), mk = nd(c, list(c, x->a)[0])->id != 0, f = list(c, x->a)[1];
+        if (x->kind == K_NUM) co = *val(c, r), mk = x->id != 0, f = 0;
+        else if (nd(c, f)->kind != K_POW || nd(c, (k = nd(c, f)->a))->kind != K_NUM || val(c, k)->q != 1 ||
+                 nd(c, nd(c, f)->b)->kind != K_NUM || val(c, nd(c, f)->b)->p != 1 || val(c, nd(c, f)->b)->q != 2)
+            return mat_fail(c, CASIM_TOO_LONG, NULL);
+        m = mtp(c, v);
+        m->rad = f ? val(c, k)->p : 0;
+        m->e[0] = co, m->mk = mk;
+        mat_drop(c, mark);
+        return v;
+    }
+}
+
 /* r's chain down its left side (A+B+C+..., ---A), worked from the bottom up in the parser's grouping, each right
    operand a level and the chain itself one, as simplify's sums are: a flat chain passes no depth guard */
 static ref mat_chain(ctx *c, ref r)
@@ -17406,8 +17579,8 @@ static ref mat_chain(ctx *c, ref r)
         s = r;
         for (int k = 0; k < m; k++) s = nd(c, s)->a;
         x = nd(c, s);
-        if (x->kind == K_NEG) v = mat_un(c, F_MNEG, v);
-        else v = (s = mat_ev(c, x->b)) != 0 ? mat_bin(c, x->kind, v, s) : 0;
+        if (x->kind == K_NEG) v = mat_run(c, F_MNEG, v);
+        else v = (s = mat_ev(c, x->b)) != 0 ? mat_rbin(c, x->kind, v, s) : 0;
         v = mat_keep(c, base, v);
     }
     return v;
@@ -17431,11 +17604,11 @@ static ref mat_ev_(ctx *c, ref r)
     case K_RFN:
         if (x->id < F_MDET) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, FNAME[x->id]);
         if (!(a = mat_ev(c, x->a))) return 0;
-        if (x->id == F_MLSOLVE) {
+        if (x->id >= F_MLSOLVE) {
             ref b = mat_ev(c, nd(c, r)->b);
-            return b ? mat_red(c, F_MLSOLVE, a, b) : 0;
+            return !b ? 0 : x->id == F_MLSOLVE ? mat_rred(c, F_MLSOLVE, a, b) : mat_vec(c, x->id, a, b);
         }
-        return x->id >= F_MINV ? mat_red(c, x->id, a, 0) : mat_un(c, x->id, a);
+        return x->id == F_MNORM ? mat_vec(c, F_MNORM, a, 0) : x->id >= F_MINV ? mat_rred(c, x->id, a, 0) : mat_run(c, x->id, a);
     case K_BPOW: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "^");
     case K_ROFN: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, x->id == ID_FACT ? "!" : NAMES[x->id].name);
     default: return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, "[");
@@ -17524,6 +17697,40 @@ static __attribute__((noinline)) casim_status mat_over(ctx *c, ref v, char *out,
     return c->st;
 }
 
+/* CAS 054: a value with a root, each entry printed as its number times SQRT(rad) (mul2 and power, so as simplify
+   prints it); mat_print's rule otherwise. Every other value goes to mat_over. */
+static ref mat_term(ctx *c, ref v, int f)
+{
+    const mt *m = mtp(c, v);
+    rat k = {m->rad, 1};
+    return mul2(c, numm(c, &m->e[f], (m->mk >> f) & 1u), power(c, num(c, &k), small(c, C_HALF)));
+}
+
+static __attribute__((noinline)) casim_status mat_out(ctx *c, ref v, char *out, size_t cap)
+{
+    const mt *m = mtp(c, v);
+    out_t w = {out, cap < SLOT ? cap : SLOT, 0, false};
+    size_t mark = c->used;
+    if (!m->rad) return mat_over(c, v, out, cap);
+    if (!m->r) print(c, &w, mat_term(c, v, 0));
+    else {
+        pf_puts(&w, "[");
+        for (int i = 0; i < m->r; i++) {
+            pf_puts(&w, i ? ",[" : "[");
+            for (int j = 0; j < m->cc; j++) {
+                if (j) pf_puts(&w, ",");
+                print(c, &w, mat_term(c, v, i * m->cc + j));
+                mat_drop(c, mark);
+            }
+            pf_puts(&w, "]");
+        }
+        pf_puts(&w, "]");
+    }
+    if (c->st == CASIM_OK && w.full) c->st = CASIM_TOO_LONG;
+    if (c->st != CASIM_OK) out[0] = '\0';
+    return c->st;
+}
+
 static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena,
                                                          size_t arena_cap, bool rtl)
 {
@@ -17548,7 +17755,7 @@ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int ang
     if (c.st == CASIM_OK) v = mat_ev(&c, n);
     if (c.st == CASIM_OK && !v) c.st = CASIM_NO_ROOM;
     if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);
-    return mat_over(&c, v, out, cap);
+    return mat_out(&c, v, out, cap);
 }
 
 casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap)

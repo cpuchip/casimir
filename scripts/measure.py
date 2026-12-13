@@ -673,6 +673,21 @@ def all_cases():
                        ("mat53 lawful too long", "INVERSE([[3037000507,0],[0,3037000537]])"),
                        ("mat53 marked too long", "INVERSE([[63.5,29,60,93],[16,19,78,22],[56,84,17,74],[37,14,21,65]])")]:
         rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
+    # CAS 054 (work/054-vectors.md §8): CROSS( and PROJ( nested 42 deep, each of the four at 4 entries, and the heaviest
+    # lines found on the host: a rooted 4×4 LINSOLVE( (1,984 B, the most arena), a rooted 3×3 INVERSE( and 4×4 DET(,
+    # the unit vector, a root past 2^31 squared, and the rooted 4×4 inverse that is TOO_LONG (222 B)
+    for name, expr in [("mat54 nest cross 42", "CROSS(" * 42 + "[[1,2,3]]" + ",[[1,0,0]])" * 42),
+                       ("mat54 nest proj 42", "PROJ(" * 42 + "[[1,2,3]]" + ",[[1,0,0]])" * 42),
+                       ("mat54 dot", "DOT([[1,2,3,4]],[[5],[6],[7],[8]])"), ("mat54 cross", "CROSS([[1,2,3]],[[4,5,6]])"),
+                       ("mat54 norm", "NORM([[2,4,4,6]])"), ("mat54 proj", "PROJ([[1,2,3,4]],[[5,6,7,8]]×NORM([[1,1]]))"),
+                       ("mat54 line linsolve rooted", "LINSOLVE([[1,-1,-4,3],[2,5,1,-5],[-3,-3,-3,-3],[1,-1,-3,-1]]×NORM([[1,1]]),"
+                                                      "[[-9÷5],[7÷4],[-8],[-7]]×NORM([[1],[2],[2],[1]]))"),
+                       ("mat54 inverse rooted", "INVERSE([[1,2,3],[4,5,6],[7,8,10]]×NORM([[1,1]]))"),
+                       ("mat54 det rooted", "DET([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,2]]))"),
+                       ("mat54 unit vector", "[[1,2]]÷NORM([[1,2]])"), ("mat54 wide root", "NORM([[2147483647,1]])"),
+                       ("mat54 rooted too long", "INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))"),
+                       ("mat54 unlike", "NORM([[1,1]])+1")]:
+        rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

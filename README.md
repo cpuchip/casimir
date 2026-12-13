@@ -30,7 +30,7 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | taylor | a Taylor polynomial to order 12 about a point, exact (`LN(X)` about 1 to 3 is `(X-1)-(X-1)^2÷2+(X-1)^3÷3`) |
 | limit | a limit at a point from either side or both, or at ∞ and -∞, exact (`(1+3÷X)^X` at ∞ is `EXP(3)`) |
 | sum | a sum in closed form, to N or to ∞ (`K×2^K` from 1 to N is `-2^(N+1)+N×2^(N+1)+2`, `1÷(K×(K+1))` from 1 to ∞ is `1`), or exactly, term by term, between whole bounds |
-| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`) |
+| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, and on vectors DOT(, CROSS(, NORM( (the length) and PROJ(, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`, `NORM([[1,2,3]])` is `SQRT(14)`) |
 | steps | the working of derive, integrate (a rational function through its partial fractions too), solve and partfrac, a step a page, as a student walks it, each ending on the op's answer (`casim_step`) |
 
 docs/language.md is the input language, with every operation's statuses and examples.
@@ -131,6 +131,12 @@ gzipped), most of it the decimal library's tables.
   TOO_LONG through casim_matrix. At 8,800 bytes each of the 4,869 calculator lines scripts/matrix-solve.py makes
   for the four gave what it gives at 16,384; the most any needed was 3,616 bytes, a 4×4 LINSOLVE( with a 4×4 B, all
   fractions, and 974 need more than 2,048. A measurement, as above, not a proven bound.
+- DOT(, CROSS(, NORM( and PROJ( (CAS 054) work by the same rule, a length's sum of squares counted as one of its
+  numbers, so `NORM([[2147483648]])` is TOO_LONG as that entry squared is. At 8,800 bytes each of the 7,229 lines
+  scripts/vector-check.py makes (the four, and square roots carried through 052's and 053's operations) gave what it
+  gives at 16,384; of its 5,543 answers the most any needed was 1,984 bytes, a rooted 4×4 LINSOLVE(, and none needed
+  more than 2,048. A
+  measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.

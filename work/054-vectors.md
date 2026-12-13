@@ -1,13 +1,13 @@
 # CAS 054: vectors of numbers (DOT, CROSS, NORM, PROJ)
 
-Status: BLUEPRINT, read by abacus at 12cba22 (#22779): §13's items 2, 4 and 6 ruled by abacus; items 1, 3 and 5 and §3's
-bare row decided by Michael, "All four as recommended" (A233 on T99, verified and promoted by abacus, T99 seq 200).
-No src until abacus's GO. Named by abacus #22704 (2026-12-12), "CAS 054 =
+Status: BUILT (§14), off 3a10c06 on abacus's src GO (#22825). Blueprint read by abacus at 12cba22 (#22779): §13's items 2, 4 and 6 ruled by abacus; items 1, 3 and 5 and §3's
+bare row decided by Michael, "All four as recommended" (A233 on T99: abacus's note seq 197 and promotion seq 198, decided seq 200).
+Named by abacus #22704 (2026-12-12), "CAS 054 =
 (a), vectors of numbers in the matrix call", following A63's order on T99 ("vectors with phase 4", roadmap :96). casim
 writes the unit; abacus writes the hidden set (h054, SymPy as the oracle, casim gets only its hash) and the Accepted
 section. The prototype is off 2f14d23, whose src is 1.19.0's (e2ba73f); its diff is work/054-proto.diff.
 
-**Michael's (A231 on T99, verified and promoted by abacus, T99 seq 192):** "Raise the line 30 KiB (vectors, then
+**Michael's (A231 on T99: abacus's note seq 189 and promotion seq 190, decided seq 192):** "Raise the line 30 KiB (vectors, then
 eigenvalues)". Decision 106 (abacus 313ab94), committed to scripts/size-s3.sh at 63baf13: the line is 362,496 B. The
 ask came first because the prototype measured 1,537 B past decision 105's line (§12).
 
@@ -289,6 +289,49 @@ and §9 are agreed, with §11's mutants and an UNLIKE_RADICALS control.
 4. NORM's form under →DEC: the root stays, as simplify's does (§5).
 5. Rooted INVERSE and LINSOLVE print entry by entry; the 4×4 rooted inverse is a lawful TOO_LONG under Not yet (§7).
 6. The sum of squares counts under the 2^62 rule (§5).
+
+## 14. The build
+
+Off 3a10c06, on abacus's src GO (#22825); the prototype's four operations, with §8 and §9's obligations met.
+
+- **Where the root lives:** four new functions carry it around the unchanged ones: mat_rbin around mat_bin (+ - × ÷),
+  mat_run around mat_un (DET, TRANSPOSE, -), mat_rred around mat_red (CAS 053's four, whose read-back still runs on the
+  entries), and mat_out ahead of mat_over, printing a rooted value entry by entry. mat_zrad drops the root of a value
+  whose entries are all 0, wherever mat_root or a sum makes one. mat_vec and mat_vdot are the prototype's; mat_over's
+  one-number line is untouched, so mat053-one-not-last and mat053-one-under-dec keep their anchors.
+- **Frames:** none moved on the host (scripts/frame-table.py, 9 new recorded) or on the S3 (every existing frame
+  as at 1.19.0). On the host, NORM's use of `marked()` changed how it inlines into canon's `fn` (144 B to 160 B); the
+  build reads the number node's mark itself, and fn is back at 144. mat_out prints through pf_puts, so `put` stays a
+  function of its own.
+- **UNLIKE_RADICALS** is status 19 in casim.h, the CLI, golden_check, series_test and scripts/device_cases.py.
+- **scripts/vector-check.py** (make check): 7,229 seeded lines (the four on vectors of 1 to 4 entries, and roots
+  carried through ×, ÷, +, -, DET(, INVERSE(, LINSOLVE( and TRANSPOSE(), worked in Python's fractions with its own
+  square-free split, at 16,384, 8,800 and 2,048 B: 0 wrong, 14,086 controls caught; OK 5,543, SIZE_MISMATCH 1,034,
+  UNDEFINED 57, UNLIKE_RADICALS 595; 58 whose answer passes the line left out. Its 581 plain NORMs print as simplify
+  prints SQRT of the sum of squares, byte for byte. At 8,800 B every line gives what it gives at 16,384, and none needs
+  more than 2,048 B (the most, 1,984 B, a rooted 4×4 LINSOLVE().
+- **Examples:** work/054-examples.txt, 75 rows (§1, §3, §5 and §6, and a marked rooted inverse); docs/language.md's
+  section and 7 table rows. doc-examples.py: 3,947 checks, 0 failed.
+- **ASan** (scripts/matrix-asan.sh, which now runs vector-check.py too): clean, each of the three 0 wrong. A first run
+  stopped in the parser because vector-check.py ignored the script's MATRIX_ARENAS=16384 and ran at 2,048 B as well;
+  1.19.0's own matrix-solve.py stops the same way at 2,048 B under ASan (measured on 1.19.0's source). The parser's
+  stacks sit at the arena's top without RZ_OPEN, so a redzone left by an earlier row at a larger arena is written over;
+  only the ASan build has redzones, and the script judges 16,384 B alone for this reason. vector-check.py now honors
+  MATRIX_ARENAS.
+- **make check** green; **make test** green, 21 tests, 122,657 checks.
+- **Mutants:** 17 new (mat054-*, §11's list with like-refused as the UNLIKE_RADICALS control: CROSS's table sign and its
+  shape, PROJ's shape and DOT(u,u) for DOT(v,v), the size check's length test, root_mul's square factor, the ÷
+  unrationalized, DET's power, INVERSE's ÷k, LINSOLVE's B root, mat_rred's mark, the all-zero root kept, unlike roots
+  added as like, like roots refused, the unary root dropped, NORM's mark, the root not printed), each caught; and
+  mat052-chain-neg, re-anchored on mat_run where the chain's minus now goes, caught by 052's row :19 and 054's :82. Each
+  was caught first by example rows (work/054-examples.txt, docs/language.md). Two of the 17 first failed to build (an
+  unused variable under -Werror) and were rewritten to keep it in use. 18 of 18 caught; the run's largest process 306
+  MiB, the sampled peak of all of it 1.32 GiB.
+- **S3 text** 333,938 B, +4,116 over 1.19.0's 329,822 (the prototype was +3,491; +18%), 28,558 B under decision 106's
+  362,496.
+- **Device bench (an ESP32-S3, DEVICE PASS):** 1,599 cases, each the host's answer, 13 of them CAS 054's (scripts/measure.py):
+  the deepest stack CROSS( or PROJ( nested 42 deep, 5,440 B; the slowest the same, 26.8 ms; the most arena the rooted
+  4×4 LINSOLVE(, 1,984 B. The worst stack is unchanged, 11,360 B masked.
 
 ## Not yet
 

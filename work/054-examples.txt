@@ -1,0 +1,102 @@
+# CAS 054's examples (work/054-vectors.md; abacus #22704, #22719 and #22779; Michael's A233): DOT(, CROSS(, NORM( and
+# PROJ( on vectors of numbers (a row or a column of 1 to 4 entries), and values carrying NORM's square root through
+# 052's and 053's operations, through `casim matrix`. Every answer's value was worked again in Python's fractions with
+# its own square-free split (scripts/vector-check.py's model), apart from casim. A value is its entries times one
+# square root; an answer with one prints entry by entry; unlike roots added are UNLIKE_RADICALS. Each row is run by
+# scripts/doc-examples.py at the CLI's 8,800 B, again with the series route compiled out (CAS 021), and through the
+# value check's build.
+
+# - Part 1: the four
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "DOT([[1,2,3]],[[4],[5],[6]])" RAD` | `32` |
+| `casim matrix "DOT([[1,2]],[[3,4]])" RAD` | `11` |
+| `casim matrix "DOT([[1],[2]],[[3],[4]])" RAD` | `11` |
+| `casim matrix "DOT([[2]],[[3]])" RAD` | `6` |
+| `casim matrix "CROSS([[1,2,3]],[[4,5,6]])" RAD` | `[[-3,6,-3]]` |
+| `casim matrix "CROSS([[1],[2],[3]],[[4,5,6]])" RAD` | `[[-3],[6],[-3]]` |
+| `casim matrix "NORM([[3,4]])" RAD` | `5` |
+| `casim matrix "NORM([[1,2,3]])" RAD` | `SQRT(14)` |
+| `casim matrix "NORM([[1],[2],[3]])" RAD` | `SQRT(14)` |
+| `casim matrix "NORM([[2,4,4,6]])" RAD` | `6×SQRT(2)` |
+| `casim matrix "NORM([[1,1,1,1]])" RAD` | `2` |
+| `casim matrix "NORM([[1÷2,1÷3]])" RAD` | `SQRT(13)÷6` |
+| `casim matrix "NORM([[-5]])" RAD` | `5` |
+| `casim matrix "NORM([[0,0]])" RAD` | `0` |
+| `casim matrix "PROJ([[1,2]],[[3,4]])" RAD` | `[[33÷25,44÷25]]` |
+| `casim matrix "PROJ([[1],[2]],[[3,4]])" RAD` | `[[33÷25,44÷25]]` |
+| `casim matrix "PROJ([[0,0]],[[1,2]])" RAD` | `[[0,0]]` |
+
+# - Part 2: the statuses
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "PROJ([[1,2]],[[0,0]])" RAD` | `UNDEFINED` |
+| `casim matrix "[[1,2]]÷NORM([[0,0]])" RAD` | `UNDEFINED` |
+| `casim matrix "NORM([[1,1]])+1" RAD` | `UNLIKE_RADICALS` |
+| `casim matrix "NORM([[1,1]])+NORM([[1,2]])" RAD` | `UNLIKE_RADICALS` |
+| `casim matrix "[[1,2]]÷NORM([[1,2]])+[[1,0]]" RAD` | `UNLIKE_RADICALS` |
+| `casim matrix "NORM([[1,1]])+[[1]]" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "DOT([[1,2]],[[3,4,5]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "DOT([[1,2],[3,4]],[[1,2],[3,4]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "DOT(2,3)" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "CROSS([[1,2]],[[3,4]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "CROSS([[1,2,3,4]],[[1,2,3,4]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "NORM(5)" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "NORM(DOT([[1]],[[1]]))" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "NORM([[X,1]])" RAD` | `NOT_NUMERIC` |
+| `casim matrix "NORM([[SQRT(2),1]])" RAD` | `NOT_NUMERIC` |
+| `casim matrix "NORM([1,2])" RAD` | `NOT_DIFFERENTIABLE [` |
+| `casim matrix "DOT([1,2],[3,4])" RAD` | `NOT_DIFFERENTIABLE [` |
+| `casim matrix "DOT([[1,1]])" RAD` | `SYNTAX 11` |
+| `casim matrix "NORM([[1,1]],[[1,1]])" RAD` | `SYNTAX 12` |
+| `casim matrix "CROSS([[1,2,3]])" RAD` | `SYNTAX 15` |
+| `casim matrix "NORM([[1,1]])^2" RAD` | `NOT_DIFFERENTIABLE ^` |
+| `casim matrix "NORM([[2147483648]])" RAD` | `TOO_LONG` |
+
+# - Part 3: roots composed
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "[[1,2]]÷NORM([[1,2]])" RAD` | `[[SQRT(5)÷5,2×SQRT(5)÷5]]` |
+| `casim matrix "NORM(CROSS([[1,2,3]],[[4,5,6]]))÷2" RAD` | `3×SQRT(6)÷2` |
+| `casim matrix "DOT([[1,2]],[[3,4]])÷(NORM([[1,2]])×NORM([[3,4]]))" RAD` | `11×SQRT(5)÷25` |
+| `casim matrix "NORM([[1,1]])×NORM([[1,2]])" RAD` | `SQRT(10)` |
+| `casim matrix "NORM([[1,1]])×NORM([[1,1]])" RAD` | `2` |
+| `casim matrix "NORM([[1,2,3]])×NORM([[1,2,3]])×NORM([[1,2,3]])" RAD` | `14×SQRT(14)` |
+| `casim matrix "NORM([[1,1]])×[[1,2]]" RAD` | `[[SQRT(2),2×SQRT(2)]]` |
+| `casim matrix "1÷NORM([[1,1]])" RAD` | `SQRT(2)÷2` |
+| `casim matrix "NORM([[1,1]])+NORM([[2,2]])" RAD` | `3×SQRT(2)` |
+| `casim matrix "NORM([[1,1]])-NORM([[1,1]])" RAD` | `0` |
+| `casim matrix "0×NORM([[1,1]])+1" RAD` | `1` |
+| `casim matrix "CROSS([[1,1,1]],[[1,1,1]]×NORM([[1,1]]))+[[1,1,1]]" RAD` | `[[1,1,1]]` |
+| `casim matrix "DET([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `-4` |
+| `casim matrix "DET([[1,2,0],[3,4,0],[0,0,1]]×NORM([[1,1]]))" RAD` | `-4×SQRT(2)` |
+| `casim matrix "INVERSE([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `[[-SQRT(2),SQRT(2)÷2],[3×SQRT(2)÷4,-SQRT(2)÷4]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]]×NORM([[1,1]]),[[5],[6]]×NORM([[1,2]]))" RAD` | `[[-2×SQRT(10)],[9×SQRT(10)÷4]]` |
+| `casim matrix "LINSOLVE([[1,2],[3,4]],[[5],[6]]×NORM([[1,1]]))" RAD` | `[[-4×SQRT(2)],[9×SQRT(2)÷2]]` |
+| `casim matrix "RANK([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `2` |
+| `casim matrix "RREF([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `[[1,0],[0,1]]` |
+| `casim matrix "TRANSPOSE([[1,2]]×NORM([[1,1]]))" RAD` | `[[SQRT(2)],[2×SQRT(2)]]` |
+| `casim matrix "-NORM([[1,1]])" RAD` | `-SQRT(2)` |
+| `casim matrix "DOT([[1,1]]×NORM([[1,1]]),[[1,1]])" RAD` | `2×SQRT(2)` |
+| `casim matrix "NORM([[1,2]]×NORM([[1,1]]))" RAD` | `SQRT(10)` |
+| `casim matrix "CROSS([[1,0,0]]×NORM([[1,1]]),[[0,1,0]])" RAD` | `[[0,0,SQRT(2)]]` |
+| `casim matrix "PROJ([[1,2,3,4]],[[5,6,7,8]]×NORM([[1,1]]))" RAD` | `[[175÷87,70÷29,245÷87,280÷87]]` |
+| `casim matrix "INVERSE([[1,2,3,4],[5,6,7,8],[2,6,4,8],[3,1,1,2]]×NORM([[1,1]]))" RAD` | `TOO_LONG` |
+
+# - Part 4: decimals, →DEC and the rule
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "NORM([[0.5,1]])" RAD` | `0.5×SQRT(5)` |
+| `casim matrix "NORM([[1.5,2]])" RAD` | `2.5` |
+| `casim matrix "[[0.5,1]]÷NORM([[1,1]])" RAD` | `[[0.25×SQRT(2),SQRT(2)÷2]]` |
+| `casim matrix "INVERSE([[0.5,0],[0,1]]×NORM([[1,1]]))" RAD` | `[[SQRT(2),0],[0,0.5×SQRT(2)]]` |
+| `casim matrix "INVERSE([[0.5,2],[3,4]]×NORM([[1,1]]))" RAD` | `[[-0.5×SQRT(2),0.25×SQRT(2)],[0.375×SQRT(2),-0.0625×SQRT(2)]]` |
+| `casim --decimal matrix "NORM([[1,2,3]])" RAD` | `SQRT(14)` |
+| `casim --decimal matrix "INVERSE([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `[[-SQRT(2),0.5×SQRT(2)],[0.75×SQRT(2),-0.25×SQRT(2)]]` |
+| `casim --decimal matrix "PROJ([[1,2]],[[3,4]])" RAD` | `[[1.32,1.76]]` |
+| `casim matrix "NORM([[2147483647]])" RAD` | `2147483647` |
+| `casim matrix "NORM([[2147483647,1]])" RAD` | `SQRT(4611686014132420610)` |

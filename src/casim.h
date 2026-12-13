@@ -71,7 +71,10 @@ typedef enum {
                                    TRANSPOSE of a number), rows of two lengths, or past 4 rows or 4 entries; out is "" */
     CASIM_SINGULAR,             /* CAS 053: INVERSE of a singular matrix; out is "" */
     CASIM_INCONSISTENT,         /* CAS 053: LINSOLVE with no solution; out is "" */
-    CASIM_MANY_SOLUTIONS        /* CAS 053: LINSOLVE with more than one solution; out is "" */
+    CASIM_MANY_SOLUTIONS,       /* CAS 053: LINSOLVE with more than one solution; out is "" */
+    CASIM_UNLIKE_RADICALS       /* CAS 054 (ask A233): a sum or difference of two values with unlike square roots
+                                   (SQRT(2)+1, NORM([[1,1]])+NORM([[1,2]])), which the matrix call can't hold: each
+                                   value it holds carries one root; out is "" */
 } casim_status;
 
 /* The angle modes, numbered as the core's ab_angle (AB_ANGLE_DEG, _RAD, _GRAD). */
@@ -231,7 +234,12 @@ const char *casim_rule_name(int rule);
    fraction-free Gauss-Jordan reduction; INVERSE and LINSOLVE are read back (a×X worked again, equal to b or I) before
    they print, and print as integers over one positive number, [[-4,2],[3,-1]]÷2, when theirs is the last operation,
    no entry is typed with a decimal and CASIM_PRINT_DECIMAL is off (that number counts under the rule). SINGULAR,
-   INCONSISTENT, MANY_SOLUTIONS; UNDECIDED for a read-back that fails, which a right build never gives. */
+   INCONSISTENT, MANY_SOLUTIONS; UNDECIDED for a read-back that fails, which a right build never gives.
+   CAS 054 (work/054-vectors.md): DOT(u,v), CROSS(u,v), NORM(u) and PROJ(u,v) (u onto v) on vectors, a row or a column
+   of 1 to 4 numbers; DOT and NORM are numbers, CROSS (3 entries) is shaped as u, PROJ as v. A value is its entries
+   times one square root, SQRT(k) as simplify prints it (CAS 048): NORM's, carried through ×, ÷ (rationalized), DET,
+   INVERSE, LINSOLVE, TRANSPOSE and -, and printed entry by entry. UNLIKE_RADICALS for a sum of unlike roots; UNDEFINED
+   for PROJ onto the zero vector. */
 casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap);
 
 /* Unit CAS 005: the real roots of eqn (L=R as L-R=0, an expression as expr=0), a polynomial in var (0-25)

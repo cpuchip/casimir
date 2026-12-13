@@ -1776,7 +1776,7 @@ MUTANTS = {
     "mat052-mark-unary": [("src/casim.c", "            w->mk |= (uint16_t)(((a->mk >> f) & 1u) << t);\n", "")],
     "mat052-mark-det1": [("src/casim.c", "        *out = m->e[0], *mk = m->mk & 1u;", "        *out = m->e[0], *mk = false;")],
     "mat052-keep-off": [("src/casim.c", "    if (v && (size_t)v * 8u > mark) {\n        const mt *m = mtp(c, v);", "    if (v && (size_t)v * 8u > mark && 0) {\n        const mt *m = mtp(c, v);")],
-    "mat052-chain-neg": [("src/casim.c", "        if (x->kind == K_NEG) v = mat_un(c, F_MNEG, v);\n", "        if (x->kind == K_NEG) (void)0;\n")],
+    "mat052-chain-neg": [("src/casim.c", "        if (x->kind == K_NEG) v = mat_run(c, F_MNEG, v);\n", "        if (x->kind == K_NEG) (void)0;\n")],   # CAS 054: through mat_run
     "mat052-chain-order": [("src/casim.c", "        for (int k = 0; k < m; k++) s = nd(c, s)->a;\n", "        for (int k = 0; k < m && k < 1; k++) s = nd(c, s)->a;\n")],
     "mat052-has-right": [("src/casim.c", "            if (x->b && mat_has(c, x->b)) return true;\n", "")],
     "mat052-pack-off": [("src/casim.c", "        if ((ok = v[0] && v[1])) wz_pack(c, mark, v, 2);", "        ok = v[0] && v[1];")],
@@ -1807,6 +1807,26 @@ MUTANTS = {
     "mat053-mark-b": [("src/casim.c", "    if (a->mk || (b && fn == F_MLSOLVE && b->mk))", "    if (a->mk)")],
     "mat053-pack-off": [("src/casim.c", "            pv[1] = 0;\n            wz_pack(c, base, v, nv);\n        }\n        pv[0] = e[rank * w + col];",
                          "            pv[1] = 0;\n        }\n        pv[0] = e[rank * w + col];")],
+    # CAS 054 (work/054-vectors.md §11): DOT, CROSS, NORM, PROJ and the root a value carries
+    "mat054-cross-sign": [("src/casim.c", "AT[9] = {0, -3, 2, 3, 0, -1, -2, 1, 0};", "AT[9] = {0, -3, 2, 3, 0, -1, -2, -1, 0};")],
+    "mat054-cross-shape": [("src/casim.c", "        bool row = a->r == 1;\n        mt *s;", "        bool row = mtp(c, xb)->r == 1;\n        mt *s;")],
+    "mat054-proj-shape": [("src/casim.c", "d2 = d1 ? mat_vdot(c, mat_dup(c, xb), mat_dup(c, xb), n) : 0;", "d2 = d1 ? mat_vdot(c, mat_dup(c, xb), xb, n) : 0;")],
+    "mat054-proj-uu": [("src/casim.c", "d2 = d1 ? mat_vdot(c, mat_dup(c, xb), mat_dup(c, xb), n) : 0;", "d2 = d1 ? mat_vdot(c, mat_dup(c, xa), mat_dup(c, xa), n) : 0;")],
+    "mat054-vec-size": [("src/casim.c", "    if (!b->r || (b->r > 1 && b->cc > 1) || b->r * b->cc != n || (fn == F_MCROSS && n != 3))",
+                         "    if (!b->r || (b->r > 1 && b->cc > 1) || (fn == F_MCROSS && n != 3))")],
+    "mat054-rootmul-gcd": [("src/casim.c", "    *g = gcd64(a, b);\n    if (mul64(k, a / *g, b / *g)) return true;", "    *g = 1;\n    if (mul64(k, a / *g, b / *g)) return true;")],
+    "mat054-div-unrationalized": [("src/casim.c", "        rat r = {kb, 1};\n        mt *m;", "        rat r = {1, 1};\n        mt *m;")],
+    "mat054-det-power": [("src/casim.c", "    for (int i = 1; i < n; i += 2)\n        if (!mul64(&g, g, k))", "    for (int i = 0; i < n; i += 2)\n        if (!mul64(&g, g, k))")],
+    "mat054-inverse-k": [("src/casim.c", "!mat_root(c, v, (rat){g, ka + !ka}, k)) return 0;", "!mat_root(c, v, (rat){g, 1}, k)) return 0;")],
+    "mat054-lsolve-b-root": [("src/casim.c", "kb = fn == F_MLSOLVE ? mtp(c, xb)->rad : 0, g, k;", "kb = 0, g, k;")],
+    "mat054-rred-mark": [("src/casim.c", "    if (mk)\n        for (int i = 0; i < m->r * m->cc; i++)", "    if (mk && 0)\n        for (int i = 0; i < m->r * m->cc; i++)")],
+    "mat054-zero-root": [("src/casim.c", "        if (m->e[i].p) return;\n    m->rad = 0;", "        if (m->e[i].p) return;\n    (void)m;")],
+    "mat054-unlike-as-like": [("src/casim.c", "        if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n", "")],
+    "mat054-like-refused": [("src/casim.c", "        if (ka != kb) return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n", "        return mat_fail(c, CASIM_UNLIKE_RADICALS, NULL);\n")],
+    "mat054-unary-root": [("src/casim.c", "    if (fn != F_MDET) return mtp(c, v)->rad = k, v;", "    if (fn != F_MDET) return v;")],
+    "mat054-norm-mark": [("src/casim.c", "        m->e[0] = co, m->mk = mk;", "        m->e[0] = co, m->mk = mk && 0;")],
+    "mat054-term-root": [("src/casim.c", "    return mul2(c, numm(c, &m->e[f], (m->mk >> f) & 1u), power(c, num(c, &k), small(c, C_HALF)));",
+                          "    (void)k;\n    return numm(c, &m->e[f], (m->mk >> f) & 1u);")],
 }
 
 

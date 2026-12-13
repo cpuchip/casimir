@@ -939,14 +939,26 @@ NO_CLOSED_FORM (13): no closed form here, as for Σ 1÷K (harmonic numbers) and 
 | `casim sum "X^K" K 0 ∞ RAD` | `-1÷(X-1); ABS(X)<1` |
 | `casim sum "X^K÷Y^K" K 1 N RAD` | `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1` |
 
-### matrix: matrices of numbers (CAS 052, CAS 053)
+### matrix: matrices and vectors of numbers (CAS 052, CAS 053, CAS 054)
 
 `casim_matrix(text, angle, out, cap, arena, arena_cap)`, or `CASIM_MATRIX` in a request; the command line's
 `casim matrix "<text>" RAD|DEG|GRAD`. A matrix is written as rows, `[[1,2],[3,4]]`, each entry any text simplify
 folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text combines matrices and numbers with `+`,
 `-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)`, `DET(A)`, and CAS 053's `INVERSE(A)`, `RANK(A)`,
-`RREF(A)` and `LINSOLVE(A,B)`, and groups as any other text does. A text with no matrix in it prints what simplify
-prints.
+`RREF(A)` and `LINSOLVE(A,B)`, CAS 054's `DOT(u,v)`, `CROSS(u,v)`, `NORM(u)` and `PROJ(u,v)`, and groups as any other
+text does. A text with no matrix in it prints what simplify prints.
+- **Vectors (CAS 054).** A vector is a matrix of one row or one column, 1 to 4 entries; the four take either shape, and
+  mix them. DOT(u,v) is u·v, a number; CROSS(u,v), 3 entries each, is the cross product shaped as u; NORM(u) is the
+  length, a number; PROJ(u,v) is the projection of u onto v, (u·v÷v·v)×v, shaped as v. u and v have as many entries;
+  sizes are checked before any work. NORM's square root is simplify's (CAS 048): square factors pulled out and no root
+  under a ÷, so `NORM([[1,2,3]])` is `SQRT(14)` and `NORM([[2,4,4,6]])` is `6×SQRT(2)`. A value carries one square root
+  through every operation: products multiply roots, `NORM([[1,1]])×NORM([[1,2]])` is `SQRT(10)`; a ÷ rationalizes,
+  `1÷NORM([[1,1]])` is `SQRT(2)÷2`; DET( of an n×n multiplies by the root to the n; INVERSE(, LINSOLVE(, TRANSPOSE( and
+  a minus carry it, RANK( and RREF( drop it. Like roots add (`NORM([[1,1]])+NORM([[2,2]])` is `3×SQRT(2)`), and a value
+  of zeros has none; a sum of unlike roots, `NORM([[1,1]])+1`, is UNLIKE_RADICALS. An answer with a root prints entry
+  by entry; under →DEC its numbers print as decimals and the root stays, as simplify's do. The length's sum of squares
+  counts under the rule below, so `NORM([[2147483648]])` is TOO_LONG, as that entry squared is. PROJ onto the zero vector
+  is UNDEFINED, as ÷ 0 is; a bare `[1,2,3]` is refused here too.
 - **The inverse, the rank, RREF and A×X=B (CAS 053).** INVERSE( takes a square matrix; RANK( is a number, as DET( is;
   RREF( is the reduced row echelon form; LINSOLVE(A,B) is the X with A×X=B, B with A's rows and 1 to 4 columns. Each
   is one fraction-free Gauss-Jordan reduction in wide integers, and before INVERSE or LINSOLVE prints, A×X is worked
@@ -972,7 +984,9 @@ prints.
 - **The statuses:** SINGULAR for the inverse of a singular matrix, INCONSISTENT for a system with no solution (any
   pivot in B's columns, whether or not a column of A is free), MANY_SOLUTIONS for a consistent system with a free
   column; SIZE_MISMATCH for sizes that don't fit (`[[1,2]]+[[1],[2]]`, DET( or INVERSE( of a matrix that isn't square,
-  any of the names on a number, B's rows not A's, rows of different lengths, more than 4), UNDEFINED for ÷ 0,
+  any of the names on a number, B's rows not A's, rows of different lengths, more than 4, DOT( or PROJ( of unequal
+  lengths, CROSS( not at 3, a vector name on a matrix that isn't one), UNDEFINED for ÷ 0 (PROJ( onto zero too),
+  UNLIKE_RADICALS for a sum of unlike square roots,
   NOT_NUMERIC for an entry that isn't a number, and NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`,
   `÷` by a matrix, `=`, another function, a bare row `[1,2,3]`).
 
@@ -993,6 +1007,13 @@ prints.
 | `casim matrix "LINSOLVE([[1,2],[3,4]],[[5],[6]])" RAD` | `[[-8],[9]]÷2` |
 | `casim matrix "LINSOLVE([[1,2],[2,4]],[[1],[2]])" RAD` | `MANY_SOLUTIONS` |
 | `casim matrix "INVERSE([[1,2],[3,4.0]])" RAD` | `[[-2,1],[1.5,-0.5]]` |
+| `casim matrix "DOT([[1,2,3]],[[4],[5],[6]])" RAD` | `32` |
+| `casim matrix "CROSS([[1,2,3]],[[4,5,6]])" RAD` | `[[-3,6,-3]]` |
+| `casim matrix "NORM([[1,2,3]])" RAD` | `SQRT(14)` |
+| `casim matrix "PROJ([[1,2]],[[3,4]])" RAD` | `[[33÷25,44÷25]]` |
+| `casim matrix "[[1,2]]÷NORM([[1,2]])" RAD` | `[[SQRT(5)÷5,2×SQRT(5)÷5]]` |
+| `casim matrix "INVERSE([[1,2],[3,4]]×NORM([[1,1]]))" RAD` | `[[-SQRT(2),SQRT(2)÷2],[3×SQRT(2)÷4,-SQRT(2)÷4]]` |
+| `casim matrix "NORM([[1,1]])+1" RAD` | `UNLIKE_RADICALS` |
 
 ### Fractions and →DEC (CAS 019)
 
@@ -1051,6 +1072,7 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 | 16 | SINGULAR | matrix: INVERSE( of a singular matrix (CAS 053) | "" |
 | 17 | INCONSISTENT | matrix: LINSOLVE( of a system with no solution (CAS 053) | "" |
 | 18 | MANY_SOLUTIONS | matrix: LINSOLVE( of a consistent system with more than one solution (CAS 053) | "" |
+| 19 | UNLIKE_RADICALS | matrix: a sum or difference of values with unlike square roots, `NORM([[1,1]])+1` (CAS 054) | "" |
 
 ## The bounds
 
