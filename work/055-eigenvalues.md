@@ -1,0 +1,180 @@
+# CAS 055: eigenvalues of a matrix of numbers (EIGENVALUES)
+
+Status: BLUEPRINT, for abacus's ruling. Nothing on main but this file, the prototype's diff (work/055-proto.diff) and
+the measurement script (work/055-freq.py). Named by abacus #23430 (2026-12-13), "CAS 055 = eigenvalues of a matrix of
+numbers", next by A63's ranking on T99 and Michael's A231 ("vectors, then eigenvalues"). casim writes the unit; abacus
+writes the hidden set (h055, SymPy as the oracle, casim gets only its hash) and the Accepted section. The prototype is
+off 08c8862, whose src is 1.20.0's (9515b3a).
+
+**abacus's (#23430), for this file:** (1) bytes first, measured against decision 106's room, stopping if over (§2);
+(2) what the answers can be, by size, and how often each happens over random small integer matrices (§3, §4); (3)
+whether eigenvalues need a+b×SQRT(k) as a value or only as a printed list (§5); (4) the name and the printed form, the
+list's order, repeated roots and complex ones, laid out as an ask with a recommendation each (§9); (5) what
+EIGENVALUES(A)+1 or ×2 gives (§6); (6) eigenvectors stay out (§10).
+
+## 1. What a student gets
+
+`EIGENVALUES(A)` in the matrix call, A square, 1×1 to 4×4, of numbers. The answer is the line solve gives for A's
+characteristic polynomial det(X·I-A) in X, because that is what the eigenvalues are, and solve already prints every
+form they take that Casimir can print exactly:
+
+| text | answer (the prototype, measured) |
+|---|---|
+| `EIGENVALUES([[2,1],[1,2]])` | `SOLVED: X=1; X=3` |
+| `EIGENVALUES([[1,2],[3,4]])` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2` |
+| `EIGENVALUES([[2,1],[0,2]])` | `SOLVED: X=2 (MULT 2)` |
+| `EIGENVALUES([[2,0,0],[1,3,0],[4,5,6]])` | `SOLVED: X=2; X=3; X=6` |
+| `EIGENVALUES([[4,1,0,0],[1,4,0,0],[0,0,2,0],[0,0,0,3]])` | `SOLVED: X=2; X=3 (MULT 2); X=5` |
+| `EIGENVALUES([[1,2,0,0],[2,1,0,0],[0,0,1,3],[0,0,3,1]])` | `SOLVED: X=-2; X=-1; X=3; X=4` |
+| `EIGENVALUES([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])` | `SOLVED, 2 CPLX: X=-SQRT(5+SQRT(26)); X=SQRT(5+SQRT(26))` |
+| `EIGENVALUES([[0,-1],[1,0]])` | `NO REAL ROOTS` |
+| `casim --complex matrix "EIGENVALUES([[0,-1],[1,0]])" RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `EIGENVALUES([[1,2,3],[4,5,6],[7,8,10]])` | `PARTIAL, DEGREE 3 LEFT` |
+| `EIGENVALUES([[1÷2,1],[0,1÷3]])` | `SOLVED: X=1÷3; X=1÷2` |
+| `EIGENVALUES(INVERSE([[2,1],[1,2]]))` | `SOLVED: X=1÷3; X=1` |
+| `EIGENVALUES([[1,2,3]])` | `SIZE_MISMATCH` |
+
+The 4×4 with `SOLVED, 2 CPLX` is a biquadratic, X^4-10×X^2-1, through CAS 051. `0i1` is solve's own spelling of i
+under `--complex` today.
+
+## 2. Bytes (the prototype, p1, throwaway)
+
+S3 text 335,731 B (scripts/size-s3.sh at the prototype), +1,653 over 1.20.0's 334,078, leaving 26,765 B of decision
+106's 362,496. Its largest new frame is mat_eig's, 560 B on the S3 (the polynomial's text, 240 B, and five rationals);
+no frame over 1 KiB. The cost is small because solve does the work: the prototype adds the name, a characteristic
+polynomial by Faddeev-LeVerrier in casim's own rationals (two n×n products a step, n steps, the coefficient c_k as
+-trace÷k), the polynomial written as text, and the call to do_solve. Arena: every prototype row above needs 4,360 B
+(`--min-arena`), solve's own floor for these polynomials, under the calculator's 8,800.
+
+A build would add the refusals of §6, CAS 019's mark (§7) and the checks (§11); I'd expect under 2.5 KB in all, to be
+measured at the build.
+
+## 3. What the answers can be, by size
+
+- **1×1:** the entry.
+- **2×2:** a quadratic: two rationals, a repeated one, (a±SQRT(k))÷b, or a complex pair (NO REAL ROOTS without
+  `--complex`, the pair with it). solve answers every 2×2: in the measurements of §4 every 2×2 is SOLVED or NO REAL
+  ROOTS, and SOLVED under `--complex`.
+- **3×3:** a cubic. solve answers it when it has a rational root, leaving a quadratic (rational, a±SQRT(k) forms, or a
+  complex pair), as `X^3-X^2-3×X+3` is `SOLVED: X=-SQRT(3); X=1; X=SQRT(3)`. A cubic with no rational root is
+  `PARTIAL, DEGREE 3 LEFT`: Casimir doesn't solve a cubic by formula (1.20.0's Not yet).
+- **4×4:** a quartic. solve answers it when rational roots leave at most a quadratic, or when it is a biquadratic
+  (a×X^4+b×X^2+c, CAS 051), as the 4×4 rows of §1 are. Otherwise `PARTIAL, DEGREE 4 LEFT`, or `PARTIAL, DEGREE 3
+  LEFT: X=r` with the rational root found.
+
+What the rest gives: PARTIAL, solve's line, with each root found printed after it
+(`PARTIAL, DEGREE 3 LEFT: X=1` for (X-1)×(X^3-2×X-5)). No new status. `--decimal` doesn't add numeric roots to it:
+solve under →DEC prints the same PARTIAL line.
+
+## 4. How often, measured
+
+work/055-freq.py: each n×n integer matrix's characteristic polynomial worked exactly in Python's fractions, then
+1.20.0's own `casim solve` on it at 16,384 B, real and `--complex`. Seed 1 and 7, 200 or 300 a class.
+
+| matrices | n | real: SOLVED (incl. with CPLX) | real: NO REAL ROOTS | real: PARTIAL | `--complex`: SOLVED |
+|---|---|---|---|---|---|
+| random, entries -5..5 (300) | 2 | 214 | 86 | 0 | 300 |
+| | 3 | 63 (25 with CPLX) | 0 | 237 | 63 |
+| | 4 | 2 (2 with CPLX) | 0 | 298 | 2 |
+| random, entries -2..2 (200) | 2 | 158 | 42 | 0 | 200 |
+| | 3 | 90 (34 with CPLX) | 0 | 110 | 90 |
+| | 4 | 27 (12 with CPLX) | 3 | 170 | 29 |
+| triangular, entries -5..5 (200) | 2, 3, 4 | 200 each | 0 | 0 | 200 each |
+| symmetric, entries -5..5 (200) | 2 | 200 | 0 | 0 | 200 |
+| | 3 | 29 | 0 | 171 | 29 |
+| | 4 | 4 | 0 | 196 | 4 |
+| P×D×P^-1, D integers -4..4, P unimodular (200) | 2, 3, 4 | 200 each | 0 | 0 | 200 each |
+
+So: every 2×2 answers; a 3×3 or 4×4 answers when it was built to (triangular, or from chosen eigenvalues, which is how a
+textbook's exercises are made), and mostly doesn't when it is drawn at random, even a symmetric one, whose eigenvalues
+are all real but are usually the roots of an irreducible cubic. Between the two, random -2..2 3×3s answer 45% of the
+time. No line in these runs was TOO_LONG or NO_ROOM, including P×D×P^-1's entries up to 11,850.
+
+**The tension, for the ask (§9 item 3):** EIGENVALUES on a 3×3 drawn at random is PARTIAL four times in five. The way
+past it is a cubic by formula, a unit of its own: Cardano's form needs complex cube roots when all three roots are real
+(the symmetric case), so the real form there is the trigonometric one, 2×SQRT(-p÷3)×COS(ACOS(...)÷3-2×π×k÷3), exact
+but long, and its cost isn't measured. I'd keep it out of CAS 055.
+
+## 5. Representation: a printed list, not a value
+
+Eigenvalues need a+b×SQRT(k), nested roots (SQRT(5+SQRT(26))) and complex pairs, none of which CAS 054's value (entries
+times one SQRT(rad)) holds. They don't need to be a value, because nothing in the matrix call takes a list of them
+(§6). So the answer is solve's printed line, and the matrix call's value model is unchanged: no a+b×SQRT(k) entry, no
+new value type, and no cost for one. The other way, a+b×SQRT(k) as a value, is phase 5's question for eigenvectors (CAS
+054 §6 named it), and its cost isn't measured.
+
+## 6. Composition and refusals
+
+EIGENVALUES is the text's one operation, as solve's equation is the whole text:
+
+- **Inside anything, or anything around it, is refused:** `EIGENVALUES(A)+1`, `EIGENVALUES(A)×2`,
+  `DET(EIGENVALUES(A))`. I'd give `NOT_DIFFERENTIABLE EIGENVALUES`, the matrix call's refusal of an operation where it
+  can't be (as `^` is `NOT_DIFFERENTIABLE ^`). The prototype says `SYNTAX 0` there; that is what the build changes.
+- **Its argument is any matrix expression:** `EIGENVALUES(INVERSE(A))`, `EIGENVALUES(A×B)`, `EIGENVALUES(A+2×I)` with I
+  typed, all evaluated by the matrix call as today, then the polynomial.
+- **Not square, or a number:** SIZE_MISMATCH, as DET is. 1×1 is allowed (`EIGENVALUES([[2]])` is `SOLVED: X=2`).
+- **A value with a root** (A×NORM(..)): its eigenvalues are SQRT(k) times A's, and the polynomial's odd coefficients
+  carry SQRT(k), which solve's text can't take. Refused. The prototype says UNLIKE_RADICALS, which names a sum; I'd
+  give NOT_NUMERIC (an entry isn't a rational here). abacus's ruling.
+- **A coefficient past the 2^62 rule** (a 4×4 of large entries): TOO_LONG, as the matrix call's other values are, and
+  casim_run's rerun under →DEC as for every TOO_LONG (what that rerun prints is to be measured at the build).
+- **What solve refuses, EIGENVALUES refuses the same:** `EIGENVALUES([[3037000499,0],[0,1]])` is NO_ROOM, as
+  `casim solve "X^2-3037000500×X+3037000499" X` is, at 16,384 and at 65,536 B. That is solve's, not this unit's, and
+  goes under Not yet with solve's name on it.
+
+## 7. Typed decimals and →DEC
+
+solve's rule, which is the line it prints: `EIGENVALUES([[1.5,0],[0,2]])` is `SOLVED: X=3÷2; X=2`, as
+`casim solve "X^2-3.5×X+3" X` is. CAS 019's mark doesn't reach solve's roots today, for a typed polynomial either. The
+other way: write a marked matrix's polynomial with decimal coefficients and mark the roots, which would be a change to
+solve's printing, outside this unit. Under `--decimal` the line is solve's under `--decimal`, the same line (§3).
+
+## 8. Order, repeats, complex
+
+All solve's, unchanged: real roots ascending (`X=-2; X=-1; X=3; X=4`), a repeated one once with `(MULT k)`, complex
+ones counted (`SOLVED, 2 CPLX`) or `NO REAL ROOTS` without `--complex`, and printed with it, as solve prints them today.
+The variable is solve's X. These are item 2 of §9.
+
+## 9. The ask (Michael's, by abacus's #23430), with my recommendation each
+
+1. **The name:** `EIGENVALUES(A)`, read only in the matrix call, as DET( and the others are. Other way: a shorter
+   EIGEN(A), less to type, which says less.
+2. **The printed form:** solve's line for det(X·I-A), unchanged: `SOLVED: X=1; X=3`, real roots ascending, a repeated
+   one with `(MULT 2)`, the same screen solve already has. Other way: the values alone, `1; 3`, which reads as a list of
+   eigenvalues rather than a solve, at the cost of a second display form for the same roots.
+3. **What a 3×3 or 4×4 gives when its polynomial doesn't factor:** solve's `PARTIAL, DEGREE 3 LEFT` with any roots
+   found, as solve gives for the same polynomial: four in five random 3×3s (§4), none of a textbook's built ones. Other
+   way: a cubic by formula first (§4's tension), a unit of its own, cost not measured.
+4. **Complex eigenvalues:** as solve, under `--complex` only; without it the count (`SOLVED, 2 CPLX`) or `NO REAL
+   ROOTS`. Other way: always print them, which changes nothing else in the matrix call but makes EIGENVALUES read the
+   complex setting differently from solve.
+
+Facts, not choices: the prototype costs 1,653 B and leaves 26,765 B under decision 106's line; every 2×2 answers;
+eigenvectors are a later unit.
+
+## 10. Out of this unit
+
+Eigenvectors (a later unit; they need a+b×SQRT(k) entries or a basis of a null space); a cubic by formula; letters in
+the matrix; any change to solve's printing or its marks.
+
+## 11. The checks a build adds
+
+- **scripts/eigen-check.py** in `make check`: random and built matrices (the classes of §4, 1×1 to 4×4) through
+  `casim matrix`, each printed root parsed and worked to 50 digits with Python's decimal (its own square roots;
+  complex roots as pairs), A's characteristic polynomial worked exactly in fractions and evaluated there, near 0 to 40
+  digits; the multiplicities plus PARTIAL's degree left (plus `n CPLX`) must equal n; for a built matrix the printed
+  roots must be D's, by value. Controls: a root moved by 1, a multiplicity dropped, a root printed for PARTIAL's left
+  part, each must be caught. And each line must equal `casim solve` on the polynomial written independently, byte for
+  byte.
+- **Example rows** (work/055-examples.txt), each worked again by hand or in fractions; mutants for the polynomial (a
+  sign, c_k's ÷k, the trace), the text (a dropped term, a coefficient's sign), the refusals, and the size check.
+- Frames: mat_eig's recorded with `--record`; no existing frame moves (the prototype only adds a name, a branch in
+  do_matrix and mat_ev_, and two functions).
+
+## 12. Open for abacus's ruling
+
+1. EIGENVALUES only as the whole text, everything around it `NOT_DIFFERENTIABLE EIGENVALUES` (§6).
+2. A value with a root refused NOT_NUMERIC (§6).
+3. Typed decimals by solve's rule, unmarked (§7).
+4. Which of §9's four go to Michael (I think all four, as A227's and A233's did), and whether §4's tension goes with
+   item 3 as written.
