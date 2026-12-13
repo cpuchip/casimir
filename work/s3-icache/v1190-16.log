@@ -1,0 +1,45 @@
+BENCH BEGIN casim on ESP32-S3 at 240 MHz, 15 reps, arena 16384
+case                       op chars   us_min   us_med  arena  stack   out host
+D0012                       d    55     2760     2771   1280   1344    98 same
+SIN nest, DEG               d    96     8253     8295   4144   2000  1148 same
+(X+1)÷(X-1)×…           d    95     3326     3426   2632   1312    40 same
+equation, mixed             d    71     3494     3502   1800   1440   117 same
+mat nest 42                 x   341     2971     2996   4136   4624     6 same
+mat nest det2 41            x   346     3087     3098   4408   4624     6 same
+mat nest det4 40            x   370     4999     5032   4656   5360     8 same
+mat nest prod 41            x   683    11785    11849   8160   5360    17 same
+mat 4x4 ×                  x   131     8817     8848      0   2160    -3 same
+mat 4x4 +                   x   131     3577     3588   1712   2160   120 same
+mat 4x4 -                   x   131     3587     3599   1712   2160   126 same
+mat 4x4 k×                 x    92     2690     2699   1200   1472   123 same
+mat 4x4 ÷k                 x    90     2572     2585   1160   1456   132 same
+mat 4x4 neg                 x    86     1834     1844   1112   1456   117 same
+mat 4x4 T                   x    96     1833     1864   1176   1456   101 same
+mat 4x4 det                 x    90     3501     3512   1688   1456    28 same
+mat 4x4 det int             x    50     2691     2736   1448   2160     4 same
+mat line det                x   170     4932     4943   2080   1504     5 same
+mat line det refused        x   174     2871     2877      0   1344    -3 same
+mat line chain              x   191     2150     2159   2704   1344     6 same
+mat line (AB)(CD)           x   188     6566     6614   2256   2240   100 same
+mat53 nest inverse 42       x   383     3316     3359   2704   4624     5 same
+mat53 nest linsolve 42      x   677     4945     4990   6152   4624    20 same
+mat53 4x4 inverse           x    94    20305    20315      0   1456    -3 same
+mat53 4x4 rank              x    54     1240     1247   1272   1344     1 same
+mat53 4x4 rref              x    91     4637     4661   2112   2080    41 same
+mat53 4x4 linsolve          x   141    23804    23829      0   2160    -3 same
+mat53 line linsolve arena   x   157    10614    10665   3616   1456   173 same
+mat53 line inverse wide     x   183    12166    12184      0   1392    -3 same
+mat53 line rref wide        x   180     4727     4793   2072   2080    41 same
+mat53 lawful too long       x    40     3644     3673    936   2160    37 same
+mat53 marked too long       x    68    11851    11866      0   1344    -3 same
+STEPS case                 pages page_max last_med  stack last
+STEPS D0012                   16     3407     3077   1408 same
+STEPS SIN nest, DEG           37     8663     8578   2080 same
+STEPS (X+1)÷(X-1)×…       14     4148     3766   1376 same
+STEPS equation, mixed         19     4108     3705   1520 same
+steps: 4 derivatives, integrals, solves and partial fractions paged; the slowest page 8663 us (SIN nest, DEG), the deepest page stack 2080
+interrupts: unmasked readings exceed masked ones by up to 144 bytes (mat nest det4 40), 54 readings of 2 rows at 27 phases; one frame is 192
+stack budget: worst 5360 masked (mat nest det4 40) + interrupts 384 (2 frames, or the excess if larger) = 5744 of 12288, leaving 6544 (floor 256)
+stack: 59416 of 65536 bytes never touched by the bench task; an idle worker takes 528 (8 samples, 528 to 528); a case's stack is its worker's use less 528
+DEVICE PASS
+DEVICE DONE
