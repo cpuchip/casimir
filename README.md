@@ -132,10 +132,10 @@ gzipped), most of it the decimal library's tables.
   for the four gave what it gives at 16,384; the most any needed was 3,616 bytes, a 4×4 LINSOLVE( with a 4×4 B, all
   fractions, and 974 need more than 2,048. A measurement, as above, not a proven bound.
 - DOT(, CROSS(, NORM( and PROJ( (CAS 054) work by the same rule, a length's sum of squares counted as one of its
-  numbers, so `NORM([[2147483648]])` is TOO_LONG as that entry squared is. At 8,800 bytes each of the 7,229 lines
+  numbers, so `NORM([[2147483648]])` is TOO_LONG as that entry squared is. At 8,800 bytes each of the 9,029 lines
   scripts/vector-check.py makes (the four, and square roots carried through 052's and 053's operations) gave what it
-  gives at 16,384; of its 5,543 answers the most any needed was 1,984 bytes, a rooted 4×4 LINSOLVE(, and none needed
-  more than 2,048. A
+  gives at 16,384; of its 7,381 answers the most any needed was 2,024 bytes, a 4×4 LINSOLVE( whose roots cancel, and
+  none needed more than 2,048. A
   measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
