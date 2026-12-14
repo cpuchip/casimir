@@ -1835,7 +1835,8 @@ MUTANTS = {
     "eig055-trace": [("src/casim.c", "        for (int i = 0; i < d * d; i += d + 1)\n            if (!rat_add(&s, &s, &AM[i])) return false;",
                       "        for (int i = 0; i < d * d; i += d)\n            if (!rat_add(&s, &s, &AM[i])) return false;")],
     "eig055-shift": [("src/casim.c", "i % (d + 1) == 0 && !rat_add(&M[i], &M[i], &co[k - 1])", "i % (d + 1) == 1 && !rat_add(&M[i], &M[i], &co[k - 1])")],
-    "eig055-product": [("src/casim.c", "&a->e[i / d * d + t], &M[t * d + i % d]", "&a->e[t * d + i / d], &M[t * d + i % d]")],
+    # A's entries read transposed is no fault: the recurrence runs on A^T throughout, and det(X·I-A^T) is A's polynomial
+    "eig055-product": [("src/casim.c", "&a->e[i / d * d + t], &M[t * d + i % d]", "&a->e[i / d * d + t], &M[i % d * d + t]")],
     "eig055-text-drop": [("src/casim.c", "        if (!co[k].p) continue;\n        t[len++] = co[k].p < 0 ? '-' : '+';",
                           "        if (!co[k].p || k == 2) continue;\n        t[len++] = co[k].p < 0 ? '-' : '+';")],
     "eig055-text-sign": [("src/casim.c", "        t[len++] = co[k].p < 0 ? '-' : '+';", "        t[len++] = co[k].p < 0 && k < d ? '-' : '+';")],

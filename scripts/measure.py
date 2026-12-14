@@ -690,7 +690,8 @@ def all_cases():
         rows.append((name, expr, "X", "RAD", "matrix", None, "35"))
     # CAS 055 (work/055-eigenvalues.md): EIGENVALUES( over TRANSPOSE( nested 42 deep, each kind of answer at 4×4 (a quartic
     # left whole, a root beside a cubic, a built matrix of fractions, complex pairs and a biquadratic's under the bit), the
-    # fraction 4×4 whose polynomial passes 2^62 on the way (TOO_LONG), and the two refusals
+    # fraction 4×4 whose polynomial passes 2^62 on the way (TOO_LONG), and the rooted refusal (NOT_DIFFERENTIABLE
+    # EIGENVALUES isn't a status the bench carries, as T0035's NOT_DIFFERENTIABLE isn't)
     for name, expr, angle in [("eig55 nest transpose 42", "EIGENVALUES(" + "TRANSPOSE(" * 42 + "[[2,1],[1,2]]" + ")" * 43, "RAD"),
                               ("eig55 4x4 quartic left", "EIGENVALUES([[9,9,-7,2],[4,9,8,6],[-4,-6,-1,5],[6,-9,-1,1]])", "RAD"),
                               ("eig55 4x4 root and cubic", f"EIGENVALUES({m4})", "RAD"),
@@ -698,7 +699,6 @@ def all_cases():
                               ("eig55 4x4 complex", "EIGENVALUES([[-1,-4,0,0],[1,3,0,0],[0,0,0,-4],[0,0,1,2]])", "RAD+C"),
                               ("eig55 4x4 biquadratic", "EIGENVALUES([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])", "RAD+C"),
                               ("eig55 4x4 too long", f"EIGENVALUES({f4})", "RAD"),
-                              ("eig55 around", "EIGENVALUES([[1,2],[3,4]])+1", "RAD"),
                               ("eig55 rooted", "EIGENVALUES([[1,1],[1,1]]×NORM([[1,1]]))", "RAD")]:
         rows.append((name, expr, "X", angle, "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]

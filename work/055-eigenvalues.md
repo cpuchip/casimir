@@ -1,6 +1,6 @@
 # CAS 055: eigenvalues of a matrix of numbers (EIGENVALUES)
 
-Status: BLUEPRINT, DECIDED. abacus read it at 4d7ef36 (#23451): §12's three ruled as recommended, and §9's four went
+Status: BUILT (§14), off 329a204 on abacus's src GO (#23519); h055 frozen by abacus (#23541), not run here. Before: BLUEPRINT, DECIDED. abacus read it at 4d7ef36 (#23451): §12's three ruled as recommended, and §9's four went
 to Michael in one ask (§13), item 3 with a third way, (c), measured in §9. **Michael's (A236 on T99: casim's note seq
 211, the ask seq 213, abacus's note and promotion seq 214 and 215, basecamp's promotion seq 216, decided seq 217,
 2026-12-13 23:16:31Z):** "All four as recommended": the name EIGENVALUES(A), solve's line as the printed form, (c) for
@@ -201,3 +201,56 @@ the matrix; any change to solve's printing or its marks.
 Posted on T99 as a note (seq 211, the four with examples) and the ask A236 (seq 213), read by abacus and promoted (seq
 214, 215); the text is in the ticket. My recommendations: §9's 1, 2 and 4 as written, and 3 (c). Decided seq 217:
 "All four as recommended".
+
+## 14. The build
+
+Off 329a204, on abacus's src GO (#23519), to §11 with A236 and §12.
+
+- **The code:** mat_charpoly (Faddeev-LeVerrier in rationals; M and A·M in the arena, 32 rationals) and mat_eig (the
+  polynomial as text through i64_text, solve's line, (c)). do_matrix sends a text whose top is EIGENVALUES( to mat_eig;
+  mat_ev_ refuses it anywhere else, NOT_DIFFERENTIABLE EIGENVALUES (§12). A value with a root is NOT_NUMERIC; not
+  square, SIZE_MISMATCH, as DET( is. run_ clears the complex bit for model 33's matrix call, as solve_flags does for
+  its solve.
+- **The angle, and the frames:** mat_eig needs the call's whole angle (CX and →DEC) for solve. As an argument it moved
+  do_matrix's host frame (208 to 224 B); as a new field at ctx's end it sat in the tail padding on the host and grew ctx
+  on the S3, moving nine S3 frames. It shares storage with subst's count instead (an anonymous union; the matrix call
+  never runs subst). Host: none moved, two new recorded (mat_charpoly 192 B, mat_eig 464 B). S3: mat_charpoly 128 B,
+  mat_eig 400 B, and one accepted frame moved, **lm_sum 80 to 96 B**, for abacus's ruling: gcc inlines one more call of
+  `small` into it once the two functions are reachable. Bisected by applying this build's nine hunks to 329a204 one at
+  a time: lm_sum is 80 B through the eighth and 96 B with the ninth, the do_matrix branch that makes the two functions
+  live; lm_sum's code calls `num` directly in place of one `small` call. The device's worst stack is unchanged (below).
+- **scripts/eigen-check.py** (make check, and scripts/matrix-asan.sh): 1,532 seeded matrices (the classes of §4, 1×1
+  to 4×4), each in four settings (35 real, 35 complex, STU complex, 33 with the complex bit), at 16,384, 8,800 and
+  2,048 B: 0 wrong. Each line, less (c)'s part, equals `solve` on the polynomial worked by cofactor expansion in
+  fractions and written by the script; each printed root, parsed and worked to 60 digits (§11 said 50), is a root of
+  that polynomial to 40 digits, k-fold for (MULT k); each root once, real ones strictly ascending; built matrices give
+  D's values; (c)'s polynomial equals the script's, present exactly where the line fits. 1,509 controls caught (a root
+  moved by 1, a multiplicity dropped, a root added to PARTIAL, (c)'s coefficient changed). OK SOLVED 4,176, SOLVED
+  with CPLX 222, PARTIAL 3 left 836, 4 left 676, NO REAL ROOTS 218; (c) on 1,512 lines. Every line at 8,800 B is the
+  line at 16,384; at 2,048 B every line is NO_ROOM. 60 lines with (c) print whole at their length + 1 as cap and as
+  solve's line alone at their length. The ten refusals, and EIGENVALUES( as SYNTAX in simplify and derive.
+- **Arena:** solve's for the same polynomial: 4,360 B for every real line measured; under the complex bit up to
+  5,896 B (X^4+9, `[[0,0,0,-9],[1,0,0,0],[0,1,0,0],[0,0,1,0]]`), which is `casim solve`'s own figure for X^4+9.
+- **TOO_LONG** (§6): a value on the way past 2^62. `EIGENVALUES([[2147483647,1],[1,2147483647]])` is TOO_LONG while its
+  polynomial's coefficients would fit; casim_run's →DEC rerun prints TOO_LONG too (measured through golden_check).
+- **(c)'s 191 bytes:** not reached in any run; the longest (c) line seen is 87 B. Counting the widest coefficients
+  and roots solve's 10^7 limit lets through, a degree-4 line stays under it (counted, not measured), so the cap is the
+  half that works, and eig055-c-cap is its mutant.
+- **Examples:** work/055-examples.txt, 42 rows; docs/language.md's section (the matrix heading, an Eigenvalues bullet,
+  the statuses). doc-examples.py: 4,049 checks, 0 failed.
+- **ASan** (scripts/matrix-asan.sh): clean; matrix values, matrix solve, vector check and eigen check each 0 wrong.
+- **make check** green; **make test** green, 21 tests, 122,657 checks (the largest process 317 MB).
+- **Mutants:** 19 new (eig055-*: the polynomial's sign, ÷k, trace, shift and product; the text's dropped term, sign,
+  denominator and ±1; not square, rooted, around, overflow; the complex bit, the angle, model 33; (c) off, past the cap,
+  on a SOLVED line), 19 caught, 18 by example rows and eig055-c-cap by eigen-check's cap rows. The first eig055-product
+  (A's entries read transposed) survived: the recurrence then runs on A^T throughout, and det(X·I-A^T) is A's
+  polynomial, so it is no fault; it is now A·M^T, caught. Run in five shards beside the device bench; their summed
+  peak wasn't captured (the sampler matched its own command line and never stopped).
+- **S3 text** 335,557 B, +1,479 over 1.20.0's 334,078 (the prototype (c) was +1,794), 26,939 B under decision 106's
+  362,496.
+- **Device bench (an ESP32-S3, instruction cache 32 KB, CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE=0x8000 read back; DEVICE
+  PASS, 2026-12-13 23:49:46Z to 2026-12-14 00:07:46Z):** 1,607 cases, each the host's answer, 8 of them CAS 055's
+  (scripts/measure.py): the deepest stack EIGENVALUES( over TRANSPOSE( nested 42 deep, 5,024 B; the slowest the 4×4
+  biquadratic under the bit, 13.8 ms (median); the most arena 4,552 B, the two complex rows. The worst stack is
+  unchanged, 11,360 B masked. A ninth row, EIGENVALUES(A)+1, was skipped by the bench, as T0035's NOT_DIFFERENTIABLE is,
+  and is out of the list.

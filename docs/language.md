@@ -960,8 +960,9 @@ prints.
   Typed decimals give solve's line, unmarked (`EIGENVALUES([[1.5,0],[0,2]])` is `SOLVED: X=3÷2; X=2`), and under →DEC
   it is solve's under →DEC. The polynomial is worked in rationals (Faddeev-LeVerrier), and a value on the way past 2^62
   is TOO_LONG, even where the polynomial's own coefficients would fit (`EIGENVALUES([[2147483647,1],[1,2147483647]])`);
-  solve's own limit, coefficients past 10^7 once cleared to integers, is NO_ROOM, as solve's is. It needs 4,360 B of
-  arena, solve's floor, so at 2,048 B every EIGENVALUES text is NO_ROOM.
+  solve's own limit, coefficients past 10^7 once cleared to integers, is NO_ROOM, as solve's is. It needs the arena
+  solve needs for the same polynomial: 4,360 B at least, so at 2,048 B every EIGENVALUES text is NO_ROOM, and up to
+  5,896 B for four complex roots (`EIGENVALUES([[0,0,0,-9],[1,0,0,0],[0,1,0,0],[0,0,1,0]])`, X^4+9).
 - **Vectors (CAS 054).** A vector is a matrix of one row or one column, 1 to 4 entries; the four take either shape, and
   mix them. DOT(u,v) is u·v, a number; CROSS(u,v), 3 entries each, is the cross product shaped as u; NORM(u) is the
   length, a number; PROJ(u,v) is the projection of u onto v, (u·v÷v·v)×v, shaped as v. u and v have as many entries;
