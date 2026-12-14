@@ -30,7 +30,7 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | taylor | a Taylor polynomial to order 12 about a point, exact (`LN(X)` about 1 to 3 is `(X-1)-(X-1)^2÷2+(X-1)^3÷3`) |
 | limit | a limit at a point from either side or both, or at ∞ and -∞, exact (`(1+3÷X)^X` at ∞ is `EXP(3)`) |
 | sum | a sum in closed form, to N or to ∞ (`K×2^K` from 1 to N is `-2^(N+1)+N×2^(N+1)+2`, `1÷(K×(K+1))` from 1 to ∞ is `1`), or exactly, term by term, between whole bounds |
-| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, and on vectors DOT(, CROSS(, NORM( (the length) and PROJ(, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`, `NORM([[1,2,3]])` is `SQRT(14)`) |
+| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, on vectors DOT(, CROSS(, NORM( (the length) and PROJ(, and EIGENVALUES( as solve gives the roots of det(X·I-A), exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`, `NORM([[1,2,3]])` is `SQRT(14)`, `EIGENVALUES([[1,2],[3,4]])` is `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2`) |
 | steps | the working of derive, integrate (a rational function through its partial fractions too), solve and partfrac, a step a page, as a student walks it, each ending on the op's answer (`casim_step`) |
 
 docs/language.md is the input language, with every operation's statuses and examples.
@@ -38,7 +38,7 @@ docs/how-this-was-built.md says who built Casimir, a team of AI agents with Mich
 
 **What it doesn't do (yet):** complex roots beyond a quadratic's (solve's `--complex` gives those), a sum with no
 closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), matrices with
-letters, eigenvalues, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
+letters, eigenvectors, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
 upper-case names) and doesn't read implied products (`2X`).
 
 ## The guarantee
@@ -137,6 +137,11 @@ gzipped), most of it the decimal library's tables.
   gives at 16,384; of its 7,381 answers the most any needed was 2,024 bytes, a 4×4 LINSOLVE( whose roots cancel, and
   none needed more than 2,048. A
   measurement, as above, not a proven bound.
+- EIGENVALUES( (CAS 055) prints solve's line for det(X·I-A), so solve's limits hold (coefficients ≤ 10^7 once cleared
+  to integers, else NO_ROOM), and the polynomial is worked in rationals below 2^62, else TOO_LONG. It needs the arena
+  solve needs for that polynomial: at least 4,360 bytes, so at 2,048 it is NO_ROOM, and up to 5,896 under the complex
+  bit (four complex roots, X^4+9). At 8,800 bytes each of the 6,128 lines scripts/eigen-check.py makes (1,532 matrices
+  in four settings) gave what it gives at 16,384. A measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
