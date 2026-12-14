@@ -149,8 +149,14 @@ typedef struct {
     int sub_var;                /* subst: the variable replaced, */
     union {
         int sub_count;          /* and how often; */
-        int mat_angle;          /* CAS 055: the matrix call (no subst) keeps its whole angle here for EIGENVALUES' solve:
-                                   an argument moved do_matrix's frame, and a new field grows ctx on the S3 */
+        int mat_angle;          /* CAS 055: the matrix call keeps its whole angle here for EIGENVALUES' solve (an
+                                   argument moved do_matrix's frame, and a new field grows ctx on the S3). Shared because
+                                   the two can't meet: sub_count's one increment is canon_var's, under c->sub_val;
+                                   sub_val is set only by do_subst, do_defint, do_dtrig, taylor_zero and taylor_hole, on
+                                   their own ops' ctx, while start() zeroes every ctx and the matrix call sets none; and
+                                   do_solve, which mat_eig calls, builds a ctx of its own. A field that
+                                   would share this storage must show the same, for every ctx it lives in (abacus
+                                   #23602). */
     };
     ref sub_val;                /* its canonical replacement */
     ref small[SMALL], pi;
