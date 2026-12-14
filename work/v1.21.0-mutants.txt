@@ -1,0 +1,50 @@
+# The mutant count at the v1.21.0 tag: 786 of 794 caught at the tag's tree (2026-12-14); the eight survivors are
+# 1.20.0's eight, named below.
+#
+# The tree: 92bae34, the version commit on 7f280c0 (README), eab8c7a (work/055-frames.txt) and 9d0fc06 (a comment in
+# src/casim.c beside the ctx union), on 364b1d9 (CAS 055 accepted at 364b1d9, abacus #23612). The four commits change
+# README.md, idf_component.yml, work/055-frames.txt, src/casim.h's version text and that one comment, so the code is
+# 364b1d9's. The bench's code size (467,691 B, scripts/device.sh --build at 16,384 B) was measured at 92bae34.
+#
+# The control: a worktree made at 92bae34 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.21.0" (2026-12-14 00:29:10Z to
+# 00:38:43Z). The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects
+# built from 92bae34's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (00:38:52Z to 06:04:47Z, 10 shards of 80 or 79, scripts/mutants.py on copies of that tree with python3 -u,
+# so a killed shard keeps its log, nice 19, a 9 h timeout per shard; any docker run inside went through a shim holding
+# a casim-* name and a 1 GiB cap): every shard ended on its own with every result logged, the last at 06:04:47Z, 5 h
+# 26 min after the start. A shard's exit is 1 where it holds a survivor (shards 2, 3, 4, 6 and 7).
+#   794 of 794 reached: 786 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 1,758 jobs, 06:07:21Z to 06:09:13Z, none failing), with 1.17.0's inputs
+#     (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.20.0's
+#     tree (each mutant's diff file identical to 1.20.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.20.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 055
+#     adds EIGENVALUES( to the matrix call, and none of these inputs calls it.
+#   The 19 new since 1.20.0, CAS 055's, are caught, each by the first stage of make test that fails: 18 by
+#     work/055-examples.txt's rows and one by scripts/eigen-check.py:
+#     -around :68 to :70; -angle and -cx :37 to :39 and :41; -c-off :47 to :51; -model33 :40; -not-square :72;
+#       -overflow :74; -rooted :71; -text-den :22, :57 and :62; -text-one :29, :36, :37 and :39 to :41;
+#       -product 21 rows, -text-sign 14, -c-solved 29, -co-div 27, -trace 29, -co-sign 33, -shift 32 and -text-drop
+#       28, each among :14 to :30, :36 to :41, :47 to :51, :57 to :62, :74 and :75;
+#     -c-cap, which drops the caller's buffer from the test that appends the polynomial to a PARTIAL line, by
+#       scripts/eigen-check.py alone: its cap rows run 60 PARTIAL lines with a buffer one byte longer than the line
+#       and one exactly as long. Rerun on the mutant's build after the run, every one of the 60 prints the whole line
+#       at the shorter buffer too, which leaves no byte for the closing zero (60 wrong; every other line and its 1,509
+#       controls as on the build).
+#   eig055-product, which the CAS 055 build record (work/055-eigenvalues.md §14) replaced with A·M^T after the
+#     transposed A it first named survived as equivalent, is caught by 21 example rows.
+#   17 of the 19 move rows of h055 (abacus #23612). The two that don't: -c-cap, above, since no h055 line comes near
+#     its buffer; and -model33, which keeps the complex setting for EIGENVALUES in model 33, since h055 runs in STU
+#     only. -model33 is caught by :40, `casim --model 33 --complex matrix "EIGENVALUES([[0,-1],[1,0]])" RAD`, which
+#     is `NO REAL ROOTS`, and with the mutant (its build, rerun after the run) `SOLVED: X=-0i1; X=0i1`.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 3,304,584 KiB at most (00:41:55Z). /tmp and /dev/shm weren't read beside each sample this time (1.20.0's
+# sampler read them; this one didn't); read once after the run (06:0xZ), together 8,388,916 KiB (/tmp 2,044, /dev/shm
+# 8,386,872), inside the 8,388,896 to 8,388,972 KiB read through 1.20.0's run. The copies on disk weren't sampled.
