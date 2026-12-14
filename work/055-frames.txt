@@ -1,0 +1,24 @@
+# CAS 055's S3 frame move (abacus #23602: accepted as recorded), in a commit of its own, with the cause. On the host
+# (tests/frames/gcc-15.2.0-x86_64-linux-gnu.su, compiled as make check compiles src/casim.c, gcc 15.2.0, -O2) none moves;
+# the new frames are mat_charpoly 192 and mat_eig 464, recorded at e62acd0. On the S3 (xtensa-esp32s3-elf-gcc,
+# scripts/size-s3.sh's flags, build/s3/casim.su against 1.20.0's source, by script) one accepted function's frame moves:
+#   lm_sum 80 -> 96 bytes.
+# The new S3 frames are mat_charpoly 128 and mat_eig 400.
+#
+# The cause, measured:
+#   - Bisected by applying the build's nine hunks of src/casim.c (329a204 to e62acd0) one at a time and compiling each
+#     prefix for the S3: lm_sum is 80 B through the eighth and 96 B with the ninth, the do_matrix branch that sends
+#     EIGENVALUES( to mat_eig. Before it, mat_charpoly and mat_eig are unreachable and dropped (585 frames, as 1.20.0);
+#     with it they are compiled (587).
+#   - gcc's inliner (-fopt-info-inline-optimized, the eighth prefix against the ninth): outside the new functions, the
+#     one decision that differs is small() inlined into lm_sum at its first line, `ref s = small(c, C_0)`: small is
+#     inlined at 33 sites where it was at 32. small is an ordinary static function, inlined under the unit-wide budget,
+#     which grows with the unit (as for CAS 042's seven).
+#   - lm_sum's relocations agree: one of its three calls to small becomes a direct call to num.
+#
+# Not moved, and why it matters here: mat_eig needs the call's whole angle (the complex bit and →DEC) for solve. As an
+# argument it moved do_matrix's host frame (208 -> 224); as a field at ctx's end it sat in the host's tail padding but
+# grew ctx on the S3, where nine frames moved (pf_work, do_irational, do_defint, do_dtrig, do_iparts, ib_plan_make,
+# do_taylor, lm_sum, do_sum_). The build keeps it in a union with subst's count (src/casim.c, ctx), which moves none.
+#
+# The device's worst stack is unchanged, 11,360 B masked (DEVICE PASS at e62acd0, instruction cache 32 KB).
