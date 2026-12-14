@@ -73,3 +73,4 @@
 | `casim matrix "EIGENVALUES(2)" RAD` | `SIZE_MISMATCH` |
 | `casim matrix "EIGENVALUES([[2147483647,1],[1,2147483647]])" RAD` | `TOO_LONG` |
 | `casim matrix "EIGENVALUES([[3037000499,0],[0,1]])" RAD` | `NO_ROOM` |
+| `casim --decimal matrix "EIGENVALUES([[2147483647,1],[1,2147483647]])" RAD` | `TOO_LONG` |

@@ -139,9 +139,10 @@ gzipped), most of it the decimal library's tables.
   measurement, as above, not a proven bound.
 - EIGENVALUES( (CAS 055) prints solve's line for det(X·I-A), so solve's limits hold (coefficients ≤ 10^7 once cleared
   to integers, else NO_ROOM), and the polynomial is worked in rationals below 2^62, else TOO_LONG. It needs the arena
-  solve needs for that polynomial: at least 4,360 bytes, so at 2,048 it is NO_ROOM, and up to 5,896 under the complex
-  bit (four complex roots, X^4+9). At 8,800 bytes each of the 6,128 lines scripts/eigen-check.py makes (1,532 matrices
-  in four settings) gave what it gives at 16,384. A measurement, as above, not a proven bound.
+  solve needs for that polynomial: at least 4,360 bytes, so at 2,048 each that reaches solve is NO_ROOM (a refusal
+  found before it still prints), and up to 5,896 under the complex bit (four complex roots, X^4+9). At 8,800 bytes
+  each of the 6,128 lines scripts/eigen-check.py makes (1,532 matrices in four settings) gave what it gives at 16,384.
+  A measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
@@ -150,10 +151,10 @@ gzipped), most of it the decimal library's tables.
 
 ## How it's tested
 
-- **The developer tests** (`make test`; 20 programs, about 118,000 checks) read every answer back through an
+- **The developer tests** (`make test`; 21 programs, 122,657 checks) read every answer back through an
   independent evaluator and compare values. That evaluator is the calculator firmware's own core
   (cpuchip/stu32-firmware), so these tests need its clone (CORE_REPO, default ../stu32-firmware) at the commit in
-  CORE_PIN. They are collect, core_link, defint, derive, exact, examples, expand, factor, fuzz, integrate, opaque,
+  CORE_PIN. They are bq, collect, core_link, defint, derive, exact, examples, expand, factor, fuzz, integrate, opaque,
   pairs, partfrac, poly, series, simplify, solve, stamp, subst and syntax
   (tests/*_test.c). CI runs them too, on the firmware fetched by its sha at exactly CORE_PIN (scripts/ci-test.sh).
 - **The standalone checks** (`make check`, and CI) need only this repository:
@@ -164,7 +165,7 @@ gzipped), most of it the decimal library's tables.
     check reached by spoiling a term;
   - check-abn;
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    821 commands, each again with the series route compiled out).
+    1,936 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -185,9 +186,12 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 708 deliberate faults, each of which the tests must
-  catch, but eight named. At CAS 051's accepted tree (f9fef1d) `make test` caught its 12 new and the four it
-  re-anchored; at 131e748 the three of abacus's condition (1), bq051-bound-off, -bound-zero and -bound-im-off, by
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 794 deliberate faults, each of which the tests must
+  catch, but eight named. At 1.21.0's tree (92bae34) `make test` caught 786 of 794 (work/v1.21.0-mutants.txt): the
+  eight are 1.20.0's, and searched again there each moves exactly the lines it moved at 1.20.0's tree; CAS 055's 19
+  are caught. The records of the releases between are work/v1.18.0-mutants.txt to work/v1.20.0-mutants.txt.
+  At CAS 051's accepted tree (f9fef1d) `make test` caught its 12 new and the four it re-anchored; at 131e748 the three
+  of abacus's condition (1), bq051-bound-off, -bound-zero and -bound-im-off, by
   tests/incheck_check.c (work/051-biquadratics.md §14). At 1.17.0's tree (deeeab7) `make test` caught 700 of 708 (work/v1.17.0-mutants.txt):
   the eight are 1.16.0's, and searched again there each moves exactly the lines it moved at 1.16.0's tree. At CAS 050's accepted tree (4cace99) `make test` caught its 12 new, and ls038-off,
   re-anchored; at 1414e32 abacus's in050-typed-le-strict (work/050-inequalities.md). At 1.16.0's tree (aaab7a1)
