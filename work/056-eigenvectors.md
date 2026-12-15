@@ -319,17 +319,26 @@ Off dc2a0b3, to §9 as decided (A285) and §13.
 - **Mutants:** 27 new (eig056-*: Q(√s)'s product, cross term, inverse and difference; the reduction's scaling and rows;
   the null space's sign and free unit; the reduced basis skipped; λ's √ part; the diagonal; an entry's denominator and a
   rational entry; the count; VECTOR(S); the column form; the root's match; the complex bit; DEGREE; the page count; the
-  root's end; the join; the plain line's 191; the rule; model 33; the refusal around it; another text paged). Screened
-  one by one, each built alone and judged by eigvec-check and work/056-examples.txt's 47 rows: all 27 caught. Three first tries
+  root's end; the join; the plain line's 191; the rule; model 33; the refusal around it; another text paged).
+  ~~Screened one by one, each built alone and judged by eigvec-check and work/056-examples.txt's 47 rows: all 27
+  caught.~~ That screen compiled each mutant at `-std=c11 -O2` alone, without the Makefile's `-Wall -Wextra -Wpedantic
+  -Werror`, so eig056-mul-s (s replaced by 1, the parameter then unused) built there and not under `make` (abacus
+  #24303). Its replacement now keeps s in a comma expression, `((void)s, 1)`; all 27 compile at the Makefile's flags,
+  and **scripts/mutants.py ran all 27, 27 caught** by `make test` in each mutant's own copy (four shards, 2026-12-15
+  07:00Z to 07:19Z; peak 2,024,536 KiB resident, 1.6 MB on tmpfs), each by rows of work/056-examples.txt (model33 by
+  row 50 alone, plain-191 by row 71, other-text by row 87). Three first tries
   were equivalent and were replaced (mutants.py says which and why): DEGREE written as n, e0 added to a free vector when
   column 0 is free, and an unmatched root taken as the last. Their equivalence is argued from solve's structure, not
-  proven. The check before a page prints is not a mutant: off, a right build prints the same. The full run is the
-  release's.
+  proven. The check before a page prints is not a mutant: off, a right build prints the same.
 - **Device bench (an ESP32-S3, instruction cache 32 KB, CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE=0x8000 read back; arena
   16,384 B; DEVICE PASS, 2026-12-15 06:01:21Z to 06:18:53Z):** 1,616 cases, each the host's answer, 9 of them CAS 056's
   (scripts/measure.py), and each of those paged: the steps bench now pages an EIGENVECTORS row whose plain line is OK or
   TOO_LONG, every page OK and the last equal to the plain line's last part, and keeps the deepest page's stack. **The
-  worst stack is unchanged, 11,360 B masked** (STU chain X^ 44 d) + 384 = 11,744 of 12,288. **The EIGENVECTORS path**
+  device's worst stack is 11,360 B**, measured with interrupts masked, on STU chain X^ 44 d (a derivative of a 44-deep
+  power chain read right to left), the same row and figure as 1.21.0's. The bench's budget line adds an allowance for
+  interrupts to it: two 192-byte frames, 384 B, as this run's measured excess (80 B) was smaller, so 11,744 of 12,288,
+  leaving 544 (1.21.0's runs: 11,360 + 384 or + 400, the allowance moving with that excess). ~~worst stack is unchanged,
+  11,360 B masked (STU chain X^ 44 d) + 384 = 11,744 of 12,288~~ (read two ways, abacus #24303). **The EIGENVECTORS path**
   (abacus #24207's condition): its deepest page 5,648 B (over TRANSPOSE( nested 42 deep), the 4×4s' pages at most
   3,104 B, the biquadratic's NO VECTOR pages 3,712 B; the plain call's deepest 5,616 B. The slowest page 79.6 ms (one of
   the repeated quadratic factor's three), a 2×2 of square roots at most 8.4 ms a page. The plain call runs every page:

@@ -1859,7 +1859,7 @@ MUTANTS = {
     # from a polynomial solve leaves whole, CAS 041's x^n = c or CAS 051's quartic, so its degree is n), a free vector
     # given e0 when column 0 is free (e0 is then in the null space, and the reduced basis is the same), and an unmatched
     # root taken as the last (no page 0 has both kinds of root)
-    "eig056-mul-s": [("src/casim.c", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, s, 1) ||", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, 1, 1) ||")],
+    "eig056-mul-s": [("src/casim.c", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, s, 1) ||", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, ((void)s, 1), 1) ||")],
     "eig056-mul-cross": [("src/casim.c", "!rat_mul(&a, &x->u, &y->w) || !rat_mul(&b, &x->w, &y->u) || !rat_add(&o.w, &a, &b))",
                           "!rat_mul(&a, &x->u, &y->w) || !rat_mul(&b, &x->w, &y->w) || !rat_add(&o.w, &a, &b))")],
     "eig056-inv-conj": [("src/casim.c", "    r->w.p = -r->w.p;\n    return true;", "    return true;")],
