@@ -255,5 +255,5 @@ flagged.
 
 ## 14. The ask
 
-On T363, a note with the five and the ask itself, posted after this section was written; the seqs are recorded when
-they are read back.
+Posted on T363: casim's note with the five, each with its recommendation and the strongest reason against (seq 6),
+and the ask A285 (seq 8), "All as recommended" or "Change something". Read back from the ticket.
