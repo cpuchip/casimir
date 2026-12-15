@@ -150,13 +150,17 @@ quadratic companion blocks beside rationals, a cubic companion block, and a row 
 
 ## 8. What one eigenvalue's answer per page asks of the firmware (for soroban)
 
+No calculator key reaches the matrix call yet: the matrix work is in the library and the command line until the
+matrix-screen firmware unit, which has no ticket (abacus's correction on T363, seq 3; Michael's 11-24 ruling, library
+first, screens after). So this is what that unit would need from this one, not a change for now.
+
 - **The pages are casim_step's,** with op CASIM_MATRIX for a text whose top is EIGENVECTORS(: k < 0 counts, page 0 is
   EIGENVALUES' line (info.rule CASIM_RULE_ANSWER), pages 1 on a new rule after CASIM_RULE_EXT, one call complete in
   itself as every other step. The prototype answers casim_step's CASIM_MATRIX for EIGENVECTORS only; any other matrix
   text stays BAD_ARG there.
 - **The firmware's change:** today its step pager runs for derive, integrate, solve and partfrac. EIGENVECTORS' answer
   would be shown through it, page 0 first, rather than through casim_run's line, which is TOO_LONG for many 4×4s (§7).
-  The firmware also needs EIGENVECTORS( in the matrix menu, where EIGENVALUES( is.
+  The matrix screen would also need EIGENVECTORS( beside EIGENVALUES( and the other matrix names.
 - **Arena 6,072 B at 4×4** (§6), under the 8,800 B the calculator gives the core.
 - **Stack:** §5's new frames; the device's worst stack is measured at the build (1.21.0's is 11,360 B masked of
   12,288).
