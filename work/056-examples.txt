@@ -1,0 +1,89 @@
+# CAS 056's examples (work/056-eigenvectors.md; abacus #24207; Michael's A285): EIGENVECTORS( on a square matrix of
+# numbers (1 to 4 rows, any matrix expression of 052's to 054's operations), through `casim steps matrix` (casim_step,
+# the pages, one a line, joined here by " / ") and `casim matrix` (casim_run, the plain call). Page 0 is EIGENVALUES(A)'s
+# line; then a page for each root on it: "X=<root>, g VECTOR(S): <columns>" or "X=<root>, NO VECTOR: DEGREE d". Every
+# vector page here was judged by property apart from casim, by scripts/eigvec-check.py's own arithmetic in Q(√s): λ a
+# root of det(λ·I-A), the count n - rank(A-λ·I), each first nonzero entry 1 where the others are 0, (A-λ·I)×v = 0; and
+# each NO VECTOR page's λ a root of an irreducible factor of that degree. Each row is run by scripts/doc-examples.py at
+# the CLI's 8,800 B, again with the series route compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: rational eigenvalues, one vector each (§1)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim steps matrix "EIGENVECTORS([[2,1],[1,2]])" X RAD` | `ANSWER: SOLVED: X=1; X=3 / EIGENVECTOR: X=1, 1 VECTOR: [[1],[-1]] / EIGENVECTOR: X=3, 1 VECTOR: [[1],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[5]])" X RAD` | `ANSWER: SOLVED: X=5 / EIGENVECTOR: X=5, 1 VECTOR: [[1]]` |
+| `casim steps matrix "EIGENVECTORS([[0,0],[0,0]])" X RAD` | `ANSWER: SOLVED: X=0 (MULT 2) / EIGENVECTOR: X=0 (MULT 2), 2 VECTORS: [[1],[0]], [[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[1,2],[2,4]])" X RAD` | `ANSWER: SOLVED: X=0; X=5 / EIGENVECTOR: X=0, 1 VECTOR: [[1],[-1÷2]] / EIGENVECTOR: X=5, 1 VECTOR: [[1],[2]]` |
+| `casim steps matrix "EIGENVECTORS([[2,0,0],[1,3,0],[4,5,6]])" X RAD` | `ANSWER: SOLVED: X=2; X=3; X=6 / EIGENVECTOR: X=2, 1 VECTOR: [[1],[-1],[1÷4]] / EIGENVECTOR: X=3, 1 VECTOR: [[0],[1],[-5÷3]] / EIGENVECTOR: X=6, 1 VECTOR: [[0],[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[1÷2,1],[0,1÷3]])" X RAD` | `ANSWER: SOLVED: X=1÷3; X=1÷2 / EIGENVECTOR: X=1÷3, 1 VECTOR: [[1],[-1÷6]] / EIGENVECTOR: X=1÷2, 1 VECTOR: [[1],[0]]` |
+| `casim steps matrix "EIGENVECTORS([[1.5,0],[0,2]])" X RAD` | `ANSWER: SOLVED: X=3÷2; X=2 / EIGENVECTOR: X=3÷2, 1 VECTOR: [[1],[0]] / EIGENVECTOR: X=2, 1 VECTOR: [[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS(INVERSE([[2,1],[1,2]]))" X RAD` | `ANSWER: SOLVED: X=1÷3; X=1 / EIGENVECTOR: X=1÷3, 1 VECTOR: [[1],[1]] / EIGENVECTOR: X=1, 1 VECTOR: [[1],[-1]]` |
+| `casim steps matrix "EIGENVECTORS([[1,2],[3,4]]+TRANSPOSE([[1,2],[3,4]]))" X RAD` | `ANSWER: SOLVED: X=5-SQRT(34); X=5+SQRT(34) / EIGENVECTOR: X=5-SQRT(34), 1 VECTOR: [[1],[(3-SQRT(34))÷5]] / EIGENVECTOR: X=5+SQRT(34), 1 VECTOR: [[1],[(3+SQRT(34))÷5]]` |
+
+# - Part 2: a repeated eigenvalue: as many vectors as it has, fewer than its multiplicity where the matrix can't be
+#   diagonalized, two or more as the reduced basis (A285 item 5)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim steps matrix "EIGENVECTORS([[2,1],[0,2]])" X RAD` | `ANSWER: SOLVED: X=2 (MULT 2) / EIGENVECTOR: X=2 (MULT 2), 1 VECTOR: [[1],[0]]` |
+| `casim steps matrix "EIGENVECTORS([[2,0],[0,2]])" X RAD` | `ANSWER: SOLVED: X=2 (MULT 2) / EIGENVECTOR: X=2 (MULT 2), 2 VECTORS: [[1],[0]], [[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[3,1,0],[0,3,1],[0,0,3]])" X RAD` | `ANSWER: SOLVED: X=3 (MULT 3) / EIGENVECTOR: X=3 (MULT 3), 1 VECTOR: [[1],[0],[0]]` |
+| `casim steps matrix "EIGENVECTORS([[3,1,0],[0,3,0],[0,0,3]])" X RAD` | `ANSWER: SOLVED: X=3 (MULT 3) / EIGENVECTOR: X=3 (MULT 3), 2 VECTORS: [[1],[0],[0]], [[0],[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[4,1,0,0],[1,4,0,0],[0,0,2,0],[0,0,0,3]])" X RAD` | `ANSWER: SOLVED: X=2; X=3 (MULT 2); X=5 / EIGENVECTOR: X=2, 1 VECTOR: [[0],[0],[1],[0]] / EIGENVECTOR: X=3 (MULT 2), 2 VECTORS: [[1],[-1],[0],[0]], [[0],[0],[0],[1]] / EIGENVECTOR: X=5, 1 VECTOR: [[1],[1],[0],[0]]` |
+| `casim steps matrix "EIGENVECTORS([[1,1,1],[1,1,1],[1,1,1]])" X RAD` | `ANSWER: SOLVED: X=0 (MULT 2); X=3 / EIGENVECTOR: X=0 (MULT 2), 2 VECTORS: [[1],[0],[-1]], [[0],[1],[-1]] / EIGENVECTOR: X=3, 1 VECTOR: [[1],[1],[1]]` |
+
+# - Part 3: square-root and complex eigenvalues, the entries in Q(√s) as solve prints a root (§2); complex ones under
+#   --complex only, and none in model 33 (CAS 055); a repeated quadratic factor answered (A285 item 4)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim steps matrix "EIGENVECTORS([[1,2],[3,4]])" X RAD` | `ANSWER: SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2 / EIGENVECTOR: X=(5-SQRT(33))÷2, 1 VECTOR: [[1],[(3-SQRT(33))÷4]] / EIGENVECTOR: X=(5+SQRT(33))÷2, 1 VECTOR: [[1],[(3+SQRT(33))÷4]]` |
+| `casim steps matrix "EIGENVECTORS([[1,1],[1,0]])" X RAD` | `ANSWER: SOLVED: X=(1-SQRT(5))÷2; X=(1+SQRT(5))÷2 / EIGENVECTOR: X=(1-SQRT(5))÷2, 1 VECTOR: [[1],[(-1-SQRT(5))÷2]] / EIGENVECTOR: X=(1+SQRT(5))÷2, 1 VECTOR: [[1],[(-1+SQRT(5))÷2]]` |
+| `casim steps matrix "EIGENVECTORS([[2,1,0],[1,2,0],[0,0,5]])" X RAD` | `ANSWER: SOLVED: X=1; X=3; X=5 / EIGENVECTOR: X=1, 1 VECTOR: [[1],[-1],[0]] / EIGENVECTOR: X=3, 1 VECTOR: [[1],[1],[0]] / EIGENVECTOR: X=5, 1 VECTOR: [[0],[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[1,2,0,0],[3,4,0,0],[0,0,1,2],[0,0,3,4]])" X RAD` | `ANSWER: SOLVED: X=(5-SQRT(33))÷2 (MULT 2); X=(5+SQRT(33))÷2 (MULT 2) / EIGENVECTOR: X=(5-SQRT(33))÷2 (MULT 2), 2 VECTORS: [[1],[(3-SQRT(33))÷4],[0],[0]], [[0],[0],[1],[(3-SQRT(33))÷4]] / EIGENVECTOR: X=(5+SQRT(33))÷2 (MULT 2), 2 VECTORS: [[1],[(3+SQRT(33))÷4],[0],[0]], [[0],[0],[1],[(3+SQRT(33))÷4]]` |
+| `casim --complex steps matrix "EIGENVECTORS([[0,-1],[1,0]])" X RAD` | `ANSWER: SOLVED: X=-0i1; X=0i1 / EIGENVECTOR: X=-0i1, 1 VECTOR: [[1],[0i1]] / EIGENVECTOR: X=0i1, 1 VECTOR: [[1],[-0i1]]` |
+| `casim --complex steps matrix "EIGENVECTORS([[1,-1],[1,1]])" X RAD` | `ANSWER: SOLVED: X=1-0i1; X=1+0i1 / EIGENVECTOR: X=1-0i1, 1 VECTOR: [[1],[0i1]] / EIGENVECTOR: X=1+0i1, 1 VECTOR: [[1],[-0i1]]` |
+| `casim --complex steps matrix "EIGENVECTORS([[1,-2],[1,1]])" X RAD` | `ANSWER: SOLVED: X=1-SQRT(2)×0i1; X=1+SQRT(2)×0i1 / EIGENVECTOR: X=1-SQRT(2)×0i1, 1 VECTOR: [[1],[SQRT(2)×0i1÷2]] / EIGENVECTOR: X=1+SQRT(2)×0i1, 1 VECTOR: [[1],[-SQRT(2)×0i1÷2]]` |
+| `casim steps matrix "EIGENVECTORS([[0,-1],[1,0]])" X RAD` | `ANSWER: NO REAL ROOTS` |
+| `casim steps matrix "EIGENVECTORS([[0,-1,0],[1,0,0],[0,0,2]])" X RAD` | `ANSWER: SOLVED, 2 CPLX: X=2 / EIGENVECTOR: X=2, 1 VECTOR: [[0],[0],[1]]` |
+| `casim --model 33 --complex steps matrix "EIGENVECTORS([[0,-1],[1,0]])" X RAD` | `ANSWER: NO REAL ROOTS` |
+
+# - Part 4: what page 0 leaves: a cubic left (its polynomial on page 0, no page), and roots of degree 3 or 4 over Q
+#   (CAS 041's pure power, CAS 051's biquadratic): a page each, NO VECTOR (A285 item 6)
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim steps matrix "EIGENVECTORS([[1,2,3],[4,5,6],[7,8,10]])" X RAD` | `ANSWER: PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0` |
+| `casim steps matrix "EIGENVECTORS([[0,0,2,0],[1,0,0,0],[0,1,0,0],[0,0,0,5]])" X RAD` | `ANSWER: PARTIAL, DEGREE 3 LEFT: X=5; X^4-5×X^3-2×X+10=0 / EIGENVECTOR: X=5, 1 VECTOR: [[0],[0],[0],[1]]` |
+| `casim steps matrix "EIGENVECTORS([[0,0,2],[1,0,0],[0,1,0]])" X RAD` | `ANSWER: SOLVED, 2 CPLX: X=2^(1÷3) / EIGENVECTOR: X=2^(1÷3), NO VECTOR: DEGREE 3` |
+| `casim steps matrix "EIGENVECTORS([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])" X RAD` | `ANSWER: SOLVED, 2 CPLX: X=-SQRT(5+SQRT(26)); X=SQRT(5+SQRT(26)) / EIGENVECTOR: X=-SQRT(5+SQRT(26)), NO VECTOR: DEGREE 4 / EIGENVECTOR: X=SQRT(5+SQRT(26)), NO VECTOR: DEGREE 4` |
+| `casim --complex steps matrix "EIGENVECTORS([[0,0,0,-1],[1,0,0,0],[0,1,0,0],[0,0,1,0]])" X RAD` | `ANSWER: SOLVED: X=(SQRT(2)-SQRT(2)×0i1)÷2; X=(SQRT(2)+SQRT(2)×0i1)÷2; X=(-SQRT(2)-SQRT(2)×0i1)÷2; X=(-SQRT(2)+SQRT(2)×0i1)÷2 / EIGENVECTOR: X=(SQRT(2)-SQRT(2)×0i1)÷2, NO VECTOR: DEGREE 4 / EIGENVECTOR: X=(SQRT(2)+SQRT(2)×0i1)÷2, NO VECTOR: DEGREE 4 / EIGENVECTOR: X=(-SQRT(2)-SQRT(2)×0i1)÷2, NO VECTOR: DEGREE 4 / EIGENVECTOR: X=(-SQRT(2)+SQRT(2)×0i1)÷2, NO VECTOR: DEGREE 4` |
+
+# - Part 5: the plain call: every page joined by " | " where the whole fits 191 bytes, else TOO_LONG (A285 item 7);
+#   --decimal prints the same pages
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVECTORS([[2,1],[1,2]])" RAD` | `SOLVED: X=1; X=3 | X=1, 1 VECTOR: [[1],[-1]] | X=3, 1 VECTOR: [[1],[1]]` |
+| `casim matrix "EIGENVECTORS([[1,2],[3,4]])" RAD` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2 | X=(5-SQRT(33))÷2, 1 VECTOR: [[1],[(3-SQRT(33))÷4]] | X=(5+SQRT(33))÷2, 1 VECTOR: [[1],[(3+SQRT(33))÷4]]` |
+| `casim matrix "EIGENVECTORS([[0,0,2],[1,0,0],[0,1,0]])" RAD` | `SOLVED, 2 CPLX: X=2^(1÷3) | X=2^(1÷3), NO VECTOR: DEGREE 3` |
+| `casim matrix "EIGENVECTORS([[1,2,0,0],[3,4,0,0],[0,0,1,2],[0,0,3,4]])" RAD` | `TOO_LONG` |
+| `casim --decimal matrix "EIGENVECTORS([[1,2],[3,4]])" RAD` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2 | X=(5-SQRT(33))÷2, 1 VECTOR: [[1],[(3-SQRT(33))÷4]] | X=(5+SQRT(33))÷2, 1 VECTOR: [[1],[(3+SQRT(33))÷4]]` |
+
+# - Part 6: refusals (§3): page 0's, as EIGENVALUES gives them; casim_step pages EIGENVECTORS( texts only
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "EIGENVECTORS([[1,2,3]])" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "EIGENVECTORS(2)" RAD` | `SIZE_MISMATCH` |
+| `casim matrix "EIGENVECTORS([[1,1],[1,1]]×NORM([[1,1]]))" RAD` | `NOT_NUMERIC` |
+| `casim matrix "EIGENVECTORS([[1,2],[3,4]])+1" RAD` | `NOT_DIFFERENTIABLE EIGENVECTORS` |
+| `casim matrix "DET(EIGENVECTORS([[1,2],[3,4]]))" RAD` | `NOT_DIFFERENTIABLE EIGENVECTORS` |
+| `casim matrix "EIGENVECTORS([[2147483647,1],[1,2147483647]])" RAD` | `TOO_LONG` |
+| `casim matrix "EIGENVECTORS([[3037000499,0],[0,1]])" RAD` | `NO_ROOM` |
+| `casim steps matrix "EIGENVECTORS([[1,2,3]])" X RAD` | `SIZE_MISMATCH` |
+| `casim steps matrix "EIGENVECTORS([[1,2],[3,4]])+1" X RAD` | `BAD_ARG` |
+| `casim steps matrix "DET([[1,2],[3,4]])" X RAD` | `BAD_ARG` |
+| `casim simplify "EIGENVECTORS(2)" RAD` | `SYNTAX 1` |
+| `casim --arena 2048 matrix "EIGENVECTORS([[2,1],[1,2]])" RAD` | `NO_ROOM` |

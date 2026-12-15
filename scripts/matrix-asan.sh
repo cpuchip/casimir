@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CAS 052's ASan run (abacus #22228): golden_check built with AddressSanitizer and 8 poisoned bytes after each wide
 # integer (CASIM_WZ_REDZONE), then scripts/matrix-values.py, CAS 053's scripts/matrix-solve.py, CAS 054's
-# scripts/vector-check.py and CAS 055's scripts/eigen-check.py through it at 16,384 B (the redzones move the arena's figures, so its other arenas aren't
+# scripts/vector-check.py, CAS 055's scripts/eigen-check.py and CAS 056's scripts/eigvec-check.py (with the command line
+# built the same way, for its pages) through it at 16,384 B (the redzones move the arena's figures, so its other arenas aren't
 # judged here). The real build must be clean and right. Its control first: the room check made a no-op and each value
 # one limb short must be stopped by ASan, or ASan sees nothing.
 #
@@ -18,6 +19,8 @@ build() {
     gcc -std=c11 -O1 -g -fsanitize=address -fno-omit-frame-pointer -DCASIM_WZ_REDZONE "$@" -Isrc -Ithird_party/abn \
         -c -o "$D/casim.o" "$D/casim.c"
     gcc -std=c11 -O1 -g -fsanitize=address -Isrc -o "$D/golden_check" tests/golden_check.c "$D/casim.o" \
+        build/abn_intel.o build/intel/libbid.a -lm
+    gcc -std=c11 -O1 -g -fsanitize=address -Isrc -o "$D/casim" cli/casim_cli.c "$D/casim.o" \
         build/abn_intel.o build/intel/libbid.a -lm
 }
 export ASAN_OPTIONS=detect_leaks=0 MATRIX_ARENAS=16384
@@ -54,3 +57,4 @@ python3 scripts/matrix-values.py "$D/golden_check"
 python3 scripts/matrix-solve.py "$D/golden_check"
 python3 scripts/vector-check.py "$D/golden_check"
 python3 scripts/eigen-check.py "$D/golden_check"
+python3 scripts/eigvec-check.py "$D/casim" "$D/golden_check"

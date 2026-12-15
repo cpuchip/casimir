@@ -22,7 +22,10 @@
  *                                    steps-integrate.md, steps-solve.md);
  *                                    --one-line: the results only (the answer still last); --tsv: k, depth, T or R, the
  *                                    rule and the text, tab-separated
- *   --arena N                        the arena in bytes (default 8800, the calculator's: Michael, cas-arena-8800)
+ *   casim steps matrix "EIGENVECTORS(<m>)" X RAD  EIGENVECTORS' pages, one a line (CAS 056): ANSWER, EIGENVALUES'
+ *                                    line, then EIGENVECTOR, one eigenvalue's page each (X is read and not used)
+ *   --arena N                        the arena in bytes (default 8800, Michael's cas-arena-8800; the calculator gives
+ *                                    16,384 since decision 88)
  *   --min-arena                      also print the smallest arena that gives the same result
  *   --decimal                        every number by CAS 002's rule, the calculator's →DEC (CAS 019 rule 6); an
  *                                    answer printed so because its fractions didn't fit, holding a decimal, is
@@ -89,7 +92,8 @@ static casim_status steps(int op, const char *text, int var, int angle, size_t a
                               : st == CASIM_SYNTAX ? "SYNTAX" : st == CASIM_NOT_DIFFERENTIABLE ? "NOT_DIFFERENTIABLE"
                               : st == CASIM_NOT_INTEGRABLE ? "NOT_INTEGRABLE" : st == CASIM_NOT_POLYNOMIAL ? "NOT_POLYNOMIAL"
                               : st == CASIM_NOT_NUMERIC ? "NOT_NUMERIC" : st == CASIM_PARTIAL ? "PARTIAL"
-                              : st == CASIM_UNDEFINED ? "UNDEFINED" : st == CASIM_UNDECIDED ? "UNDECIDED" : "BAD_ARG");
+                              : st == CASIM_UNDEFINED ? "UNDEFINED" : st == CASIM_UNDECIDED ? "UNDECIDED"
+                              : st == CASIM_SIZE_MISMATCH ? "SIZE_MISMATCH" : "BAD_ARG");
     return st;
 }
 
@@ -128,8 +132,8 @@ int main(int argc, char **argv)
         const char *a = argv[argc - 1];
         int sop = CASIM_DERIVE;
         if (i + 1 < argc && (strcmp(argv[i + 1], "integrate") == 0 || strcmp(argv[i + 1], "derive") == 0 ||
-                           strcmp(argv[i + 1], "solve") == 0 || strcmp(argv[i + 1], "partfrac") == 0))
-            sop = argv[i + 1][0] == 'i' ? CASIM_INTEGRATE : argv[i + 1][0] == 's' ? CASIM_SOLVE
+                           strcmp(argv[i + 1], "solve") == 0 || strcmp(argv[i + 1], "partfrac") == 0 || strcmp(argv[i + 1], "matrix") == 0))
+            sop = argv[i + 1][0] == 'i' ? CASIM_INTEGRATE : argv[i + 1][0] == 's' ? CASIM_SOLVE : argv[i + 1][0] == 'm' ? CASIM_MATRIX
                 : argv[i + 1][0] == 'p' ? CASIM_PARTFRAC : CASIM_DERIVE, i++;
         if (argc - i != 4 || strlen(argv[i + 2]) != 1) goto usage;
         angle = strcmp(a, "DEG") == 0 ? CASIM_DEG : strcmp(a, "RAD") == 0 ? CASIM_RAD
@@ -216,7 +220,7 @@ usage:
 
 
                     "       casim [--arena N] [--min-arena] pdiv|pgcd \"<f>\" X \"<g>\" RAD|DEG|GRAD\n"
-                    "       casim [--arena N] [--one-line] [--tsv] steps [integrate|solve|partfrac] \"<text>\" X RAD|DEG|GRAD\n"
+                    "       casim [--arena N] [--one-line] [--tsv] steps [integrate|solve|partfrac|matrix] \"<text>\" X RAD|DEG|GRAD\n"
 
 
                     "       casim [--arena N] [--min-arena] cancel \"<n÷d>\" X RAD|DEG|GRAD\n"

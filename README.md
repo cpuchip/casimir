@@ -30,7 +30,7 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | taylor | a Taylor polynomial to order 12 about a point, exact (`LN(X)` about 1 to 3 is `(X-1)-(X-1)^2÷2+(X-1)^3÷3`) |
 | limit | a limit at a point from either side or both, or at ∞ and -∞, exact (`(1+3÷X)^X` at ∞ is `EXP(3)`) |
 | sum | a sum in closed form, to N or to ∞ (`K×2^K` from 1 to N is `-2^(N+1)+N×2^(N+1)+2`, `1÷(K×(K+1))` from 1 to ∞ is `1`), or exactly, term by term, between whole bounds |
-| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, on vectors DOT(, CROSS(, NORM( (the length) and PROJ(, and EIGENVALUES( as solve gives the roots of det(X·I-A), exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`, `NORM([[1,2,3]])` is `SQRT(14)`, `EIGENVALUES([[1,2],[3,4]])` is `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2`) |
+| matrix | sums, differences and products of matrices of numbers up to 4×4, a number times or ÷ a matrix, -A, TRANSPOSE(, DET(, INVERSE(, RANK(, RREF( and LINSOLVE(A,B) for A×X=B, on vectors DOT(, CROSS(, NORM( (the length) and PROJ(, EIGENVALUES( as solve gives the roots of det(X·I-A), and EIGENVECTORS( as pages, each eigenvalue's vectors checked, exactly (`DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`, `INVERSE([[1,2],[3,4]])` is `[[-4,2],[3,-1]]÷2`, `NORM([[1,2,3]])` is `SQRT(14)`, `EIGENVALUES([[1,2],[3,4]])` is `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2`) |
 | steps | the working of derive, integrate (a rational function through its partial fractions too), solve and partfrac, a step a page, as a student walks it, each ending on the op's answer (`casim_step`) |
 
 docs/language.md is the input language, with every operation's statuses and examples.
@@ -38,7 +38,7 @@ docs/how-this-was-built.md says who built Casimir, a team of AI agents with Mich
 
 **What it doesn't do (yet):** complex roots beyond a quadratic's (solve's `--complex` gives those), a sum with no
 closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), matrices with
-letters, eigenvectors, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
+letters, eigenvectors of an eigenvalue of degree 3 or 4, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
 upper-case names) and doesn't read implied products (`2X`).
 
 ## The guarantee
@@ -119,8 +119,8 @@ gzipped), most of it the decimal library's tables.
   `[[1]]×(2^40×2^40÷2^30)` prints while `[[1]]×2^40×2^40÷2^30` is TOO_LONG.
   A matrix nested in parentheses that each carry an operation (`[[1]]+(…)`, `2×(…)`, `TRANSPOSE(…)`) answers to 42
   deep and is NO_ROOM from 43; a minus sign and plain parentheses aren't levels (95 answer). A part with no matrix
-  nests to 22, as in simplify, and an entry to 21. At the
-  calculator's 8,800 bytes every calculator line (191 bytes) the rule prints got its answer in every case measured.
+  nests to 22, as in simplify, and an entry to 21. At
+  8,800 bytes (the calculator gives 16,384, decision 88) every calculator line (191 bytes) the rule prints got its answer in every case measured.
   That is a measurement, not a proven bound. The lines built to need the most were the densest: 32 of `[[1]]` summed
   (2,704 bytes), a 1×1 whose entry is 31 of -1÷3 summed (5,952), and 32 of -1÷3 summed with no matrix (6,080, what
   simplify needs for them). Below 8,800, NO_ROOM may come first. A longer text (the library takes any) that prints got
@@ -143,6 +143,11 @@ gzipped), most of it the decimal library's tables.
   found before it still prints), and up to 5,896 under the complex bit (four complex roots, X^4+9). At 8,800 bytes
   each of the 6,128 lines scripts/eigen-check.py makes (1,532 matrices in four settings) gave what it gives at 16,384.
   A measurement, as above, not a proven bound.
+- EIGENVECTORS( (CAS 056) is EIGENVALUES' line and a page for each root on it, so EIGENVALUES' limits hold, and the
+  vectors are worked in rationals below 2^62, else TOO_LONG; a page past 191 bytes is TOO_LONG alone. Each page works
+  the answer again: 5,560 bytes at least (a 1×1), so at 2,048 each that reaches solve is NO_ROOM, and at most 6,072
+  measured at 4×4. At 8,800 bytes each plain line scripts/eigvec-check.py makes (578 matrices in four settings) gave
+  what it gives at 16,384. A measurement, as above, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.

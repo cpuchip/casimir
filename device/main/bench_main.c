@@ -173,7 +173,8 @@ static void run_cases(void)
     }
 }
 
-/* show steps on each derive, integrate, solve and partfrac the host answered OK */
+/* show steps on each derive, integrate, solve and partfrac the host answered OK; and CAS 056's EIGENVECTORS pages, where
+   the host's plain line is OK or TOO_LONG (its pages joined past 191 bytes) */
 static void run_pages(void)
 {
     for (int i = 0; i < case_count; i++) {
@@ -181,16 +182,17 @@ static void run_pages(void)
         casim_step_info info;
         int64_t t[REPS];
         size_t lw = strlen(k->want), lo;
+        int ev = k->op == CASIM_MATRIX && strncmp(k->expr, "EIGENVECTORS(", 13) == 0, all = 1;
         pg[i].count = 0;
-        if ((k->op != CASIM_DERIVE && k->op != CASIM_INTEGRATE && k->op != CASIM_SOLVE && k->op != CASIM_PARTFRAC) ||
-            k->status != CASIM_OK ||
+        if ((!ev && k->op != CASIM_DERIVE && k->op != CASIM_INTEGRATE && k->op != CASIM_SOLVE && k->op != CASIM_PARTFRAC) ||
+            (k->status != CASIM_OK && !(ev && k->status == CASIM_TOO_LONG)) ||
             page(k, -1, &info) != CASIM_OK)
             continue;
         pg[i].count = (uint16_t)info.count;
         pg[i].us_max = 0;
         for (int at = 0; at < info.count; at++) {
             int64_t t0 = esp_timer_get_time(), dt;
-            page(k, at, &info);
+            all &= page(k, at, &info) == CASIM_OK;
             dt = esp_timer_get_time() - t0;
             if (dt > pg[i].us_max) pg[i].us_max = (int32_t)dt;
         }
@@ -203,6 +205,20 @@ static void run_pages(void)
         pg[i].us_med = (int32_t)t[REPS / 2];
         /* the last page is the root's result: "d/dX(...) = <answer>", or the derived equation, or solve's answer itself */
         lo = strlen(out);
+        if (ev) {
+            /* every page OK, and the last the plain line's last part (after its last " | ") where that line is OK; the
+               deepest page's stack, as any page may be it */
+            const char *bar = strrchr(k->want, '|');
+            unsigned um = 0;
+            pg[i].ok = all && page(k, pg[i].count - 1, &info) == CASIM_OK &&
+                       (k->status != CASIM_OK || (bar && strcmp(out, bar + 2) == 0) || (!bar && strcmp(out, k->want) == 0));
+            for (int at = 0; at < pg[i].count; at++) {
+                unsigned u = stack_used(k, at, 1, 0);
+                if (u > um) um = u;
+            }
+            pg[i].stack = um > stack_base ? um - stack_base : 0;
+            continue;
+        }
         pg[i].ok = page(k, pg[i].count - 1, &info) == CASIM_OK && info.depth == 0 && info.line == CASIM_STEP_RESULT &&
                    lo >= lw && strcmp(out + lo - lw, k->want) == 0 &&
                    (lo == lw || (lo > lw + 3 && strncmp(out + lo - lw - 3, " = ", 3) == 0));
@@ -282,7 +298,7 @@ static void bench_task(void *arg)
                        (long long)pg[i].us_med, pg[i].stack, pg[i].ok ? "same" : "DIFFERENT");
             }
             if (worst >= 0)
-                printf("steps: %d derivatives, integrals, solves and partial fractions paged; the slowest page %lld us (%s), the deepest page stack %u\n", n,
+                printf("steps: %d derivatives, integrals, solves, partial fractions and eigenvectors paged; the slowest page %lld us (%s), the deepest page stack %u\n", n,
                        (long long)pg[worst].us_max, cases[worst].name, smax);
         }
         {

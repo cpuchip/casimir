@@ -1,6 +1,6 @@
 # CAS 056: eigenvectors of a matrix of numbers (EIGENVECTORS)
 
-Status: BLUEPRINT, DECIDED. Read by abacus at 008b6d0 (#24207): items 1 and 5 and the smaller points ruled (§13); items
+Status: BUILT (§15), off dc2a0b3, for h056 before abacus's src GO. Before: BLUEPRINT, DECIDED. Read by abacus at 008b6d0 (#24207): items 1 and 5 and the smaller points ruled (§13); items
 2, 3, 4, 6 and 7 went to Michael as one ask, A285 on T363 (§14). **Michael's (T363 seq 12, 2026-12-15 05:27:52Z):** "All
 as recommended". Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
 seq 6), ticket T363: the rest of roadmap phase 5 (work/roadmap.md, "Phase 5"). casim writes the unit; abacus writes the
@@ -265,3 +265,73 @@ Posted on T363: casim's note with the five, each with its recommendation and the
 and the ask A285 (seq 8), "All as recommended" or "Change something"; promoted by abacus (seq 9) and basecamp (seq
 10), abacus's correction of its why (seq 11, §5), decided by Michael "All as recommended" (seq 12). Read back from the
 ticket.
+
+## 15. The build
+
+Off dc2a0b3, to §9 as decided (A285) and §13.
+
+- **The code:** the prototype's, rewritten. EIGENVECTORS( is a matrix name (F_MEVEC), the text's one operation:
+  anything around it is NOT_DIFFERENTIABLE EIGENVECTORS (its own line beside EIGENVALUES', so eig055-around's anchor
+  stands). eigv_page makes page 0 by CAS 055's mat_eig into a 192-byte buffer and counts its roots, each "X=" after
+  ": " or "; "; page k parses the text again and runs mat_eigv for page 0's k-th root, which it finds by its printed
+  text among the roots of the factors' (fac_roots, sorted as solve sorts), so page k is page 0's k-th root by
+  construction; a root not among them is one of the factor solve leaves (CAS 041's pure power or CAS 051's quartic),
+  and its page is "NO VECTOR: DEGREE d", d that factor's degree (UNDECIDED if under 3, which no input reaches).
+  eigv_line is the plain call; eigv_steps is casim_step's CASIM_MATRIX, model 33 clearing the complex bit as casim_run
+  does. A new rule, CASIM_RULE_EIGENVECTOR, after CASIM_RULE_BIQUADRATIC (named EIGENVECTOR).
+- **Solve's code moved:** the factors' roots and their sort out of put_solution into fac_roots and sort_roots, which
+  both callers use; put_root gets an out-of-line copy for the pages. `make check` shows solve's answers unchanged
+  (the golden corpus 10,822 checks, its complex lines, the doc examples, the value checks; abacus #24207's condition).
+  Two mutant anchors move with the code (solve-root-dropped into fac_roots, in050-complex-read to put_solution's call
+  of it), each the same fault.
+- **A host frame kept still:** a first build passed page 0's root to the page as a pointer and a length and printed it
+  with put; gcc 15.2 then inlined put on the host, moving print_ and mat_print and removing put's frame. Making put
+  noinline moved other frames instead (its partial inlining, put.part.0, went with it), so the root is ended with a NUL in page
+  0's buffer and printed with puts_, and no frame moves but the three of §5.
+- **Frames, S3 (`-fstack-usage`, scripts/size-s3.sh):** the three of §5, as abacus accepted them: put_solution 400 to 96 B,
+  **do_matrix 160 to 176 B** (the prototype's was 192), casim_step 240 to 256 B. New: mat_eigv 496, fac_roots 384,
+  eigv_page 384 (page 0's buffer), qs_rref 144, qs_put 144, qs_mul 128, qs_inv 128, sort_roots 112, eigv_line 96,
+  qs_sub 64, eigv_steps 64. **Host (gcc 15.2, x86-64):** casim_step 368 to 384, do_matrix 208 to 272, put_solution 480 to
+  160, recorded with `--record`; 599 frames.
+- **S3 text 342,916 B**, +7,359 over 1.21.0's 335,557 (the prototype p4 was +7,038), **19,580 B under decision 106's
+  362,496**.
+- **scripts/eigvec-check.py** in `make check` and scripts/matrix-asan.sh: 578 matrices (§7's classes and the hidden
+  set's of §10, 1×1 to 4×4), each in four settings (35, 35 with the complex bit, STU with it, 33 with it), paged
+  through `casim --tsv steps matrix`: 3,452 pages (3,156 VECTOR, 296 NO VECTOR), 0 wrong; 10,156 controls caught (an
+  entry changed, a vector scaled, a vector dropped, the count off by one, a DEGREE changed). Page 0 equals EIGENVALUES'
+  line byte for byte; the plain call equals the pages joined where it fits, else TOO_LONG, at 16,384 B and the same at
+  8,800, the same or NO_ROOM at 2,048; `--decimal` gives the same pages, page 0 being EIGENVALUES' line under →DEC (a
+  pure power's exponent as a decimal there, `3^0.25`, as 1.21.0's solve prints it; so "the same pages" of #24207 holds
+  but for the root's own text); the 12 refusals; SYNTAX in simplify and derive; BAD_ARG for steps on another text.
+- **Arena:** 5,560 B for a 1×1; at most 6,064 B over 720 4×4s (work/056-arena.py, nine classes, both settings), and
+  6,072 B for the device bench's built 4×4 of fractions, host and chip alike; 5,976 B
+  for X^4+9's NO VECTOR pages and for the repeated quadratic factor's, bisected page by page. At 2,048 B every text that
+  reaches solve is NO_ROOM, a refusal before it still printing.
+- **Examples:** work/056-examples.txt, 47 rows in six parts, its 50 pages judged by eigvec-check's own arithmetic apart
+  from casim; doc-examples: 1,983 commands, 4,147 checks, 0 failed.
+- **Docs:** docs/language.md's matrix section (an Eigenvectors bullet, the statuses), README (the matrix row, the
+  limits, What it doesn't do), casim.h (casim_step's CASIM_MATRIX, casim_matrix's two names), the command line's
+  `steps matrix`. And abacus's ruling #24226: the calculator's arena is 16,384 B since decision 88, so
+  language.md's "The arena" says so, and the 8,800 B the docs measured at is named the command line's default, not the
+  calculator's (language.md four places, README one, the CLI's --arena note, golden.py's comment).
+- **make check** green; **make test** green, 21 tests, 122,657 checks (the largest process 321,936 KiB); **ASan**
+  (scripts/matrix-asan.sh) clean, eigvec-check through it 0 wrong.
+- **Mutants:** 27 new (eig056-*: Q(√s)'s product, cross term, inverse and difference; the reduction's scaling and rows;
+  the null space's sign and free unit; the reduced basis skipped; λ's √ part; the diagonal; an entry's denominator and a
+  rational entry; the count; VECTOR(S); the column form; the root's match; the complex bit; DEGREE; the page count; the
+  root's end; the join; the plain line's 191; the rule; model 33; the refusal around it; another text paged). Screened
+  one by one, each built alone and judged by eigvec-check and work/056-examples.txt's 47 rows: all 27 caught. Three first tries
+  were equivalent and were replaced (mutants.py says which and why): DEGREE written as n, e0 added to a free vector when
+  column 0 is free, and an unmatched root taken as the last. Their equivalence is argued from solve's structure, not
+  proven. The check before a page prints is not a mutant: off, a right build prints the same. The full run is the
+  release's.
+- **Device bench (an ESP32-S3, instruction cache 32 KB, CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE=0x8000 read back; arena
+  16,384 B; DEVICE PASS, 2026-12-15 06:01:21Z to 06:18:53Z):** 1,616 cases, each the host's answer, 9 of them CAS 056's
+  (scripts/measure.py), and each of those paged: the steps bench now pages an EIGENVECTORS row whose plain line is OK or
+  TOO_LONG, every page OK and the last equal to the plain line's last part, and keeps the deepest page's stack. **The
+  worst stack is unchanged, 11,360 B masked** (STU chain X^ 44 d) + 384 = 11,744 of 12,288. **The EIGENVECTORS path**
+  (abacus #24207's condition): its deepest page 5,648 B (over TRANSPOSE( nested 42 deep), the 4×4s' pages at most
+  3,104 B, the biquadratic's NO VECTOR pages 3,712 B; the plain call's deepest 5,616 B. The slowest page 79.6 ms (one of
+  the repeated quadratic factor's three), a 2×2 of square roots at most 8.4 ms a page. The plain call runs every page:
+  395 ms for that 4×4 and 155 ms for the complex 4×4, both TOO_LONG there; the calculator pages them instead (§8). The
+  chip's arenas are the host's: 6,072 B the most, the built 4×4.

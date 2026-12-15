@@ -40,7 +40,7 @@ def line(op, eqn, var="X", angle="RAD", model="35", repl=None, repl_model=None, 
 def bench():
     for _name, expr, var, angle, op, repl, model in measure.all_cases():
         lo, hi = repl.split("|", 1) if op in ("defint", "taylor", "limit", "sum") else (repl, None)
-        for arena, cap in ((65536, 65536), (8800, 192)):    # as measured, and the calculator's budget and slot
+        for arena, cap in ((65536, 65536), (8800, 192)):    # as measured, and 8,800 B (the CLI's default) with the calculator's slot
             yield line(op, expr, var, angle, model, lo, None, hi, arena, cap)
 
 

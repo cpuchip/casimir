@@ -90,8 +90,8 @@ MUTANTS = {
     ],
     # CAS 005: the unit's list
     "solve-root-dropped": [
-        ("src/casim.c", "        if (x->deg == 1) rational_root(rs, &nr, x->b, x->a, x->mult);",
-         "        if (x->deg == 1 && x->mult > 1) rational_root(rs, &nr, x->b, x->a, x->mult);"),
+        ("src/casim.c", "        if (x->deg == 1) rational_root(rs, nr, x->b, x->a, x->mult);",     # in fac_roots since CAS 056
+         "        if (x->deg == 1 && x->mult > 1) rational_root(rs, nr, x->b, x->a, x->mult);"),
     ],
     "solve-multiplicity-lost": [
         ("src/casim.c", "    if (x->mult > 1) puts_(w, \" (MULT \"), put_int(w, x->mult), puts_(w, \")\");",
@@ -1706,7 +1706,7 @@ MUTANTS = {
     "in050-order-no-bound": [("src/casim.c", "    k = abn_abs(&d);\n    if (abn_cmp(&k, &e) <= 0) return 0;\n    return abn_is_negative(&d) ? -1 : 1;", "    return abn_is_negative(&d) ? -1 : 1;")],
     "in050-check-off": [("src/casim.c", "        if (in_sign(g, &t) != W->sg[i]) {", "        if (0 && in_sign(g, &t) != W->sg[i]) {")],
     "in050-partial-set": [("src/casim.c", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT\");\n            return;\n", "            puts_(w, \"PARTIAL, DEGREE \"), put_int(w, left), puts_(w, \" LEFT: \");\n")],
-    "in050-complex-read": [("src/casim.c", "x->mult, (c->nm & NM_CX) && REL(c) < 4)", "x->mult, (c->nm & NM_CX))")],
+    "in050-complex-read": [("src/casim.c", "fac_roots(s, rs, &nr, (c->nm & NM_CX) && REL(c) < 4)", "fac_roots(s, rs, &nr, (c->nm & NM_CX))")],   # CAS 056: put_solution's call
     "in050-other-ops": [("src/casim.c", "        else if (REL(c) && !eq && !any_opener(&p)", "        else if (!c->no_eq && !eq && !any_opener(&p)")],
     "in050-letters": [("src/casim.c", "c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)", "c.st == CASIM_NOT_NUMERIC && ls_solve(&c, &w, var)")],
     "in050-typed-le-strict": [("src/casim.c", "(oplen == 1 ? 0 : REL_EQ)", "(oplen == 3 ? REL_EQ : 0)")],   # abacus #21377
@@ -1853,6 +1853,44 @@ MUTANTS = {
     "eig055-c-off": [("src/casim.c", "    if (o && o + (size_t)len + 4 <= 191 &&", "    if (0 && o + (size_t)len + 4 <= 191 &&")],
     "eig055-c-cap": [("src/casim.c", " <= 191 && o + (size_t)len + 4 < cap)", " <= 191)")],
     "eig055-c-solved": [("src/casim.c", "    o = st == CASIM_OK && strncmp(out, \"PARTIAL\", 7) == 0 ? strlen(out) : 0;", "    o = st == CASIM_OK ? strlen(out) : 0;")],
+    # CAS 056's EIGENVECTORS (work/056-eigenvectors.md §11): Q(√s)'s arithmetic, the reduction, the reduced basis, the
+    # pages, the page forms, the plain line, the refusals and the settings. Left out as equivalent: the check before a
+    # page prints turned off (it changes nothing a right build prints), DEGREE as n (a root of degree 3 or 4 comes only
+    # from a polynomial solve leaves whole, CAS 041's x^n = c or CAS 051's quartic, so its degree is n), a free vector
+    # given e0 when column 0 is free (e0 is then in the null space, and the reduced basis is the same), and an unmatched
+    # root taken as the last (no page 0 has both kinds of root)
+    "eig056-mul-s": [("src/casim.c", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, s, 1) ||", "!rat_mul(&b, &x->w, &y->w) || !rat_make(&k, 1, 1) ||")],
+    "eig056-mul-cross": [("src/casim.c", "!rat_mul(&a, &x->u, &y->w) || !rat_mul(&b, &x->w, &y->u) || !rat_add(&o.w, &a, &b))",
+                          "!rat_mul(&a, &x->u, &y->w) || !rat_mul(&b, &x->w, &y->w) || !rat_add(&o.w, &a, &b))")],
+    "eig056-inv-conj": [("src/casim.c", "    r->w.p = -r->w.p;\n    return true;", "    return true;")],
+    "eig056-sub-w": [("src/casim.c", "    a.p = -a.p, b.p = -b.p;\n    return rat_add(&r->u, &x->u, &a)", "    a.p = -a.p;\n    return rat_add(&r->u, &x->u, &a)")],
+    "eig056-rref-scale": [("src/casim.c", "            if (!qs_mul(&M[np * cols + j], &M[np * cols + j], &k, sq)) return -1;",
+                           "            if (j > col && !qs_mul(&M[np * cols + j], &M[np * cols + j], &k, sq)) return -1;")],
+    "eig056-rref-rows": [("src/casim.c", "            if (i == np || qs_zero(&M[i * cols + col])) continue;", "            if (i <= np || qs_zero(&M[i * cols + col])) continue;")],
+    "eig056-null-sign": [("src/casim.c", "            *y = M[t * d + j], y->u.p = -y->u.p, y->w.p = -y->w.p;", "            *y = M[t * d + j], y->u.p = -y->u.p;")],
+    "eig056-free-unit": [("src/casim.c", "rat_int(&V[g * d + i].u, i == j)", "rat_int(&V[g * d + i].u, i == j && g == 0)")],
+    "eig056-unreduced": [("src/casim.c", "    if ((np = qs_rref(V, g, d, sq, piv)) < 0) goto big;\n    if (np != g)", "    if ((np = g) < 0) goto big;\n    if (np != g)")],
+    "eig056-lam-w": [("src/casim.c", "!rat_make(&lam.w, rs[e].B, rs[e].D)) goto big;", "!rat_make(&lam.w, rs[e].B, 2 * rs[e].D)) goto big;")],
+    "eig056-diag": [("src/casim.c", "        if (i % (d + 1) == 0 && !qs_sub(&M[i], &M[i], &lam)) goto big;", "        if (i % d == 0 && !qs_sub(&M[i], &M[i], &lam)) goto big;")],
+    "eig056-entry-den": [("src/casim.c", "    y.A = P / g, y.B = Q / g, y.D = S / g;", "    y.A = P / g, y.B = Q / g, y.D = 1;")],
+    "eig056-entry-rational": [("src/casim.c", "        y.irr = 0, y.p = x->u.p, y.q = x->u.q;", "        y.irr = 0, y.p = x->u.p, y.q = 1;")],
+    "eig056-count": [("src/casim.c", "    puts_(&w, \", \"), put_int(&w, g), puts_(&w, g > 1 ?", "    puts_(&w, \", \"), put_int(&w, d - np + (g > 1)), puts_(&w, g > 1 ?")],
+    "eig056-plural": [("src/casim.c", "puts_(&w, g > 1 ? \" VECTORS: \" : \" VECTOR: \");", "puts_(&w, \" VECTORS: \");")],
+    "eig056-row": [("src/casim.c", "            puts_(&w, i ? \",[\" : \"[\");\n            if (!qs_put(&w, &y[i], &rs[e])) goto big;\n            puts_(&w, \"]\");",
+                    "            puts_(&w, i ? \",\" : \"[\");\n            if (!qs_put(&w, &y[i], &rs[e])) goto big;\n            if (i == d - 1) puts_(&w, \"]\");")],
+    "eig056-match": [("src/casim.c", "        if (strcmp(out + 2, R) == 0) break;", "        if (strncmp(out + 2, R, 1) == 0) break;")],
+    "eig056-cx": [("src/casim.c", "    (void)fac_roots(s, rs, &nr, (c->mat_angle & ANGLE_CX) != 0);", "    (void)fac_roots(s, rs, &nr, false);")],
+    "eig056-degree": [("src/casim.c", "    puts_(&w, \", NO VECTOR: DEGREE \"), put_int(&w, f.n);", "    puts_(&w, \", NO VECTOR: DEGREE \"), put_int(&w, 3);")],
+    "eig056-pages": [("src/casim.c", "    *count = 1 + m;", "    *count = 1 + (m > 0);")],
+    "eig056-root-cut": [("src/casim.c", "        r[strcspn(r, \";\")] = '\\0';", "        r[strcspn(r, \" ;\")] = '\\0';")],
+    "eig056-join": [("src/casim.c", "            if (k) memcpy(out + o, \" | \", 3), o += 3;", "            if (k) memcpy(out + o, \" / \", 3), o += 3;")],
+    "eig056-plain-191": [("src/casim.c", "    size_t o = 0, lim = cap < SLOT ? cap : SLOT;\n    casim_status st = cap ? CASIM_OK : CASIM_TOO_LONG;",
+                          "    size_t o = 0, lim = cap;\n    casim_status st = cap ? CASIM_OK : CASIM_TOO_LONG;")],
+    "eig056-rule": [("src/casim.c", "    info->rule = k > 0 ? CASIM_RULE_EIGENVECTOR : CASIM_RULE_ANSWER;", "    info->rule = CASIM_RULE_ANSWER;")],
+    "eig056-model33": [("src/casim.c", "    st = eigv_page(rq->eqn, rq->model == CASIM_MODEL_33 ? rq->angle & ~ANGLE_CX : rq->angle,", "    st = eigv_page(rq->eqn, rq->angle,")],
+    "eig056-around": [("src/casim.c", "        if (x->id == F_MEVEC) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, MAT_EVEC);", "        if (x->id == F_MEVEC) return mat_fail(c, CASIM_SYNTAX, NULL);")],
+    "eig056-other-text": [("src/casim.c", "        if (c.st == CASIM_OK && (nd(&c, n)->kind != K_RFN || nd(&c, n)->id != F_MEVEC)) return CASIM_BAD_ARG;",
+                           "        if (c.st == CASIM_OK && nd(&c, n)->kind != K_RFN) return CASIM_BAD_ARG;")],
 }
 
 

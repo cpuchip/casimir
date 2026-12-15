@@ -167,7 +167,11 @@ casim_status casim_run(const casim_req *rq, char *out, size_t cap, void *arena, 
    step's text passes cap (the count is the same whatever cap is, but for integrate by substitution and parts, CAS 017:
    a walk with a line past cap is its one page, so the count's call takes the cap its pages will use); the op's own
    refusal otherwise. An equation's
-   derive lines are d/dX(a)=d/dX(b) and its derived equation. */
+   derive lines are d/dX(a)=d/dX(b) and its derived equation.
+   CAS 056 (work/056-eigenvectors.md): CASIM_MATRIX pages EIGENVECTORS(A), its only matrix text (any other is BAD_ARG):
+   page 0 is EIGENVALUES(A)'s line (CASIM_RULE_ANSWER), then a page for each root on it, in its order
+   (CASIM_RULE_EIGENVECTOR), "X=<root>, g VECTORS: [[a],[b]], ..." (the null space's reduced basis as columns, each
+   vector checked before it prints) or "X=<root>, NO VECTOR: DEGREE d" for a root of degree 3 or 4; depth 0 each. */
 #define CASIM_STEPS_ONE_LINE 1
 #define CASIM_STEP_TEMPLATE 0
 #define CASIM_STEP_RESULT 1
@@ -207,7 +211,8 @@ enum {
     CASIM_RULE_BY_PARTS,        /* integrate (CAS 017): ∫(f)dX = u×v - ∫(v×u')dX, v = ∫(f÷u)dX */
     CASIM_RULE_CYCLE,           /* integrate (CAS 017): two parts back to k×∫(f)dX, so ∫(f)dX = (u×v - u2×v2)÷(1 - k) */
     CASIM_RULE_PURE_POWER,      /* solve (CAS 041): x^n = c and every real root it has, or NO REAL ROOTS */
-    CASIM_RULE_BIQUADRATIC      /* solve (CAS 051): a x^4 + b x^2 + c = 0 and x^2's two values, or NO REAL ROOTS */
+    CASIM_RULE_BIQUADRATIC,     /* solve (CAS 051): a x^4 + b x^2 + c = 0 and x^2's two values, or NO REAL ROOTS */
+    CASIM_RULE_EIGENVECTOR      /* matrix (CAS 056): an eigenvalue's page of EIGENVECTORS(A), its vectors or none */
 };
 typedef struct {
     int count;                  /* the steps */
@@ -239,7 +244,10 @@ const char *casim_rule_name(int rule);
    of 1 to 4 numbers; DOT and NORM are numbers, CROSS (3 entries) is shaped as u, PROJ as v. A value is its entries
    times one square root, SQRT(k) as simplify prints it (CAS 048): NORM's, carried through ×, ÷ (rationalized), DET,
    INVERSE, LINSOLVE, TRANSPOSE and -, and printed entry by entry. UNLIKE_RADICALS for a sum of unlike roots; UNDEFINED
-   for PROJ onto the zero vector. */
+   for PROJ onto the zero vector.
+   CAS 055 and 056 (work/055-eigenvalues.md, 056-eigenvectors.md): EIGENVALUES(A), solve's line for det(X·I-A), and
+   EIGENVECTORS(A), whose pages are casim_step's (above): here, every page joined by " | " where the whole fits 191 bytes
+   and cap, else TOO_LONG. Each is the whole text; inside anything else NOT_DIFFERENTIABLE, naming it. */
 casim_status casim_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena, size_t arena_cap);
 
 /* Unit CAS 005: the real roots of eqn (L=R as L-R=0, an expression as expr=0), a polynomial in var (0-25)

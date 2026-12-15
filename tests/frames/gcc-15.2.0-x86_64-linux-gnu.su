@@ -47,7 +47,7 @@ casim_rule_name	8
 casim_run	96
 casim_simplify	48
 casim_solve	64
-casim_step	368
+casim_step	384
 casim_subst	64
 casim_sum	80
 casim_taylor	80
@@ -102,7 +102,7 @@ do_irational	400
 do_irsteps.isra	560
 do_itrig	224
 do_limit	432
-do_matrix	208
+do_matrix	272
 do_partfrac	272
 do_poly	352
 do_psteps	336
@@ -117,12 +117,16 @@ ds_integ	112
 ds_term	96
 dt_defint	128
 edge_tol	112
+eigv_line	160
+eigv_page	480
+eigv_steps	80
 emit	8
 esym	32
 expand	32
 expand_	80
 expand_fully	64
 expand_mul	176
+fac_roots	416
 factor_search	272
 factors.constprop	368
 finish	112
@@ -284,6 +288,7 @@ mat_det	336
 mat_dot.constprop	128
 mat_dup	64
 mat_eig	464
+mat_eigv	608
 mat_ev	112
 mat_gj	192
 mat_has.part.0	48
@@ -394,7 +399,7 @@ put_power	80
 put_rat_abs.isra	96
 put_raw_integral	64
 put_signed	48
-put_solution	480
+put_solution	160
 put_step	80
 put_sum_template	80
 put_template	176
@@ -404,6 +409,11 @@ pw	160
 pw_chain	144
 pw_pole_	48
 pw_refused	48
+qs_inv	144
+qs_mul	176
+qs_put	128
+qs_rref	240
+qs_sub	80
 rad_small	8
 rad_take	8
 rat_abn	96
@@ -490,6 +500,7 @@ sm_whole	48
 small	64
 solve_	16
 sort	112
+sort_roots	176
 split	480
 split_impure	96
 ss_answer	176

@@ -375,7 +375,7 @@ by, unless it is never 0: EXP(A×X×Y) in Y and SIN(A×X)×COS(X) (A^2−1) are 
 The answer can depend on the arena. At 8,192 bytes the rational path, which needs 7,328 bytes whatever its input, has
 no room inside a substitution or a part. So ATAN(X)'s ∫v×u′ answers by substitution there and through the rational path
 at 65,536, both −LN(X^2+1)÷2+X×ATAN(X). X×ATAN(X) needs the rational path for its ∫v×u′: it is NO_ROOM at 8,192 (a
-search that ran out says so, never NOT_INTEGRABLE) and answers at the calculator's 8,800.
+search that ran out says so, never NOT_INTEGRABLE) and answers at 8,800, the command line's default.
 
 A substitution's LN is written as CAS 013 writes its own: the argument in whole coefficients with none in common and
 its highest power's positive (LN(ABS(5×X^3+2)), not LN(ABS(X^3+0.4))), and with no ABS where it has no real root: a
@@ -687,7 +687,7 @@ X×SQRT(X^2)'s derivative holds X^2×(X^2)^(-1÷2) at 0, where the true f'(0) is
 X^(3÷2) to order 2 (0.75×X^(-1÷2) at 0) is UNDEFINED, and so is any hole in the typed text (X÷X). UNDECIDED is sound but
 can be less than the truth, and where the derivatives can't tell, the series route below often can.
 
-Each derivative is larger than the last, and nested functions grow fastest. In the calculator's 8,800-byte arena (and
+Each derivative is larger than the last, and nested functions grow fastest. In an 8,800-byte arena (and
 at 8,192), TAN, ASIN, LN(COS(X)), 1÷(1+X^2) and EXP(X^2) reach order 12 by derivatives; EXP(SIN(X)) stops after order 7
 and SIN(COS(X)) after 6. A long answer is TOO_LONG first: COS(X) about π÷3 carries SQRT(3) in every other term.
 
@@ -939,14 +939,14 @@ NO_CLOSED_FORM (13): no closed form here, as for Σ 1÷K (harmonic numbers) and 
 | `casim sum "X^K" K 0 ∞ RAD` | `-1÷(X-1); ABS(X)<1` |
 | `casim sum "X^K÷Y^K" K 1 N RAD` | `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1` |
 
-### matrix: matrices and vectors of numbers (CAS 052, CAS 053, CAS 054, CAS 055)
+### matrix: matrices and vectors of numbers (CAS 052, CAS 053, CAS 054, CAS 055, CAS 056)
 
 `casim_matrix(text, angle, out, cap, arena, arena_cap)`, or `CASIM_MATRIX` in a request; the command line's
 `casim matrix "<text>" RAD|DEG|GRAD`. A matrix is written as rows, `[[1,2],[3,4]]`, each entry any text simplify
 folds to a number (`SIN(π÷6)` is `1÷2`), up to 4 rows of up to 4. The text combines matrices and numbers with `+`,
 `-`, `×` and `÷` by a number, a leading `-`, `TRANSPOSE(A)`, `DET(A)`, and CAS 053's `INVERSE(A)`, `RANK(A)`,
 `RREF(A)` and `LINSOLVE(A,B)`, CAS 054's `DOT(u,v)`, `CROSS(u,v)`, `NORM(u)` and `PROJ(u,v)`, and groups as any other
-text does; CAS 055's `EIGENVALUES(A)` is a text of its own (below). A text with no matrix in it prints what simplify
+text does; CAS 055's `EIGENVALUES(A)` and CAS 056's `EIGENVECTORS(A)` are texts of their own (below). A text with no matrix in it prints what simplify
 prints.
 - **Eigenvalues (CAS 055).** `EIGENVALUES(A)`, A square (1×1 to 4×4) and any matrix text, is the whole text, or the
   whole text in parentheses. Its answer is the line solve prints for A's characteristic polynomial det(X·I-A) in X:
@@ -964,6 +964,25 @@ prints.
   solve needs for the same polynomial: 4,360 B at least, so at 2,048 B every EIGENVALUES text that reaches solve is
   NO_ROOM (a refusal found before it still prints), and up to 5,896 B for four complex roots
   (`EIGENVALUES([[0,0,0,-9],[1,0,0,0],[0,1,0,0],[0,0,1,0]])`, X^4+9).
+- **Eigenvectors (CAS 056).** `EIGENVECTORS(A)`, A as EIGENVALUES( takes it, is the whole text too, and its answer is
+  pages: casim_step with CASIM_MATRIX, the command line's `casim steps matrix "<text>" X RAD`. Page 0 is EIGENVALUES(A)'s
+  line (rule ANSWER), and each root on it has a page after it, in its order (rule EIGENVECTOR): "X=<root>, g VECTORS:"
+  and a basis of that eigenvalue's eigenvectors as columns, which the matrix call reads back (A×v is λ×v). g, the
+  count, is stated on every page; fewer than the multiplicity is a matrix that can't be diagonalized:
+  `EIGENVECTORS([[2,1],[0,2]])`'s page is `X=2 (MULT 2), 1 VECTOR: [[1],[0]]`. Each vector's first nonzero entry is 1,
+  at a place where the others are 0, so the basis is the null space's reduced one and unique. A square-root or complex
+  eigenvalue's vectors have entries of its own kind, printed as solve prints a root:
+  `EIGENVECTORS([[1,2],[3,4]])`'s first page is `X=(5-SQRT(33))÷2, 1 VECTOR: [[1],[(3-SQRT(33))÷4]]`, and a repeated
+  quadratic factor has its vectors too. Before a page prints, (A-λ·I)×v is worked again from A's own entries, exactly,
+  and must be 0 (UNDECIDED otherwise, which a right build never gives). A root solve finds without a linear or quadratic
+  factor, CAS 041's pure power or CAS 051's nested roots, has a page saying so: `X=2^(1÷3), NO VECTOR: DEGREE 3`. A
+  cubic solve leaves has no page (its polynomial is on page 0), nor do complex roots without CASIM_COMPLEX. A page past
+  191 bytes or cap is TOO_LONG on its own, the count and the other pages standing; a number past 2^62 in the work is
+  TOO_LONG. The plain call (casim_matrix, casim_run, `casim matrix`) prints every page joined by " | " where the whole
+  fits 191 bytes and cap, else TOO_LONG. The refusals are EIGENVALUES', page 0's: NOT_DIFFERENTIABLE EIGENVECTORS inside
+  anything else, and casim_step is BAD_ARG for a matrix text whose top isn't EIGENVECTORS(. Typed decimals and →DEC
+  give the same pages, page 0 being EIGENVALUES' line under →DEC. Each page works the answer again; the arena measured
+  is 5,560 B for a 1×1 and at most 6,072 B at 4×4, so at 2,048 B every EIGENVECTORS text that reaches solve is NO_ROOM.
 - **Vectors (CAS 054).** A vector is a matrix of one row or one column, 1 to 4 entries; the four take either shape, and
   mix them. DOT(u,v) is u·v, a number; CROSS(u,v), 3 entries each, is the cross product shaped as u; NORM(u) is the
   length, a number; PROJ(u,v) is the projection of u onto v, (u·v÷v·v)×v, shaped as v. u and v have as many entries;
@@ -1004,9 +1023,9 @@ prints.
   any of the names on a number, B's rows not A's, rows of different lengths, more than 4, DOT( or PROJ( of unequal
   lengths, CROSS( not at 3, a vector name on a matrix that isn't one), UNDEFINED for ÷ 0 (PROJ( onto zero too),
   UNLIKE_RADICALS for a sum of unlike square roots,
-  NOT_NUMERIC for an entry that isn't a number (and EIGENVALUES( of a matrix carrying a square root), and
+  NOT_NUMERIC for an entry that isn't a number (and EIGENVALUES( or EIGENVECTORS( of a matrix carrying a square root), and
   NOT_DIFFERENTIABLE naming a construct matrices don't take (`^`, `÷` by a matrix, `=`, another function, a bare row
-  `[1,2,3]`, EIGENVALUES( inside anything else).
+  `[1,2,3]`, EIGENVALUES( or EIGENVECTORS( inside anything else).
 
 | Command | Prints |
 |---|---|
@@ -1054,7 +1073,7 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
   every number by CAS 002's rule, the answer and its steps both, exactly as before this unit. It is exact: `X^6÷6`
   stays a quotient.
 - **DECIMAL_FORM:** where the fractions don't fit (past cap, or the arena), casim_run answers in →DEC's form and says
-  so with status 14, so the screen can label it. Three Taylor rows at the calculator's 8,800 B do this. An answer
+  so with status 14, so the screen can label it. Three Taylor rows at 8,800 B, the command line's default, do this. An answer
   from that run with no decimal in it (no point, no E) is the text fractions would print, so it is OK: taylor's
   re-read texts can need more room as fractions, ASIN's derivatives carrying `(5÷2)` where →DEC's carry `2.5`. When
   that run fails too, its status is the answer's (abacus #8764): it is the path from before fractions, so a search
@@ -1097,9 +1116,9 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 - **191 bytes.** On the calculator an equation slot holds 191 bytes and its NUL. Every operation except derive and
   simplify returns TOO_LONG past 191 bytes, whatever cap the caller gives. derive and simplify fill the caller's cap,
   and so does a step line (a solve's answer, its last step, still stops at 191 bytes, as solve's does).
-- **The arena.** The calculator gives Casimir 8,800 bytes (Michael, roadmap card cas-arena-8800; 8,192 before), and
-  the visible examples are measured there. A larger arena answers more (the command line's default is 8,800; `--arena`
-  changes it). At most 524,280 bytes of it are used.
+- **The arena.** The calculator gives Casimir 16,384 bytes, since decision 88 (abacus #24226; 8,800 before it, by
+  Michael's roadmap card cas-arena-8800, and 8,192 before that). The visible examples are measured at the command
+  line's default, 8,800 bytes (`--arena` changes it). A larger arena answers more. At most 524,280 bytes of it are used.
 - **The depth guard.** Nesting past 44 levels is NO_ROOM, so the stack Casimir uses is bounded: at most 11,360
   bytes on the ESP32-S3, read with interrupts masked, plus an allowance of 384 for interrupts (two 192-byte frames;
   unmasked readings have exceeded masked ones by up to 272 bytes, 270 readings of 10 cases on the bench, for a reason

@@ -701,6 +701,20 @@ def all_cases():
                               ("eig55 4x4 too long", f"EIGENVALUES({f4})", "RAD"),
                               ("eig55 rooted", "EIGENVALUES([[1,1],[1,1]]×NORM([[1,1]]))", "RAD")]:
         rows.append((name, expr, "X", angle, "matrix", None, "35"))
+    # CAS 056 (work/056-eigenvectors.md): EIGENVECTORS(, its pages paged by the steps bench (each page's stack, the
+    # deepest kept): over TRANSPOSE( nested 42 deep, square roots at 2×2, 4×4s whose plain line is TOO_LONG (complex
+    # pairs under the bit, a repeated quadratic factor), a Jordan matrix, a built matrix of fractions, the zero 4×4's
+    # four vectors, a biquadratic's NO VECTOR pages, and the rooted refusal
+    for name, expr, angle in [("eig56 nest transpose 42", "EIGENVECTORS(" + "TRANSPOSE(" * 42 + "[[2,1],[1,2]]" + ")" * 43, "RAD"),
+                              ("eig56 2x2 roots", "EIGENVECTORS([[1,2],[3,4]])", "RAD"),
+                              ("eig56 4x4 complex", "EIGENVECTORS([[-1,-4,0,0],[1,3,0,0],[0,0,0,-4],[0,0,1,2]])", "RAD+C"),
+                              ("eig56 4x4 quadratic twice", "EIGENVECTORS([[1,2,0,0],[3,4,0,0],[0,0,1,2],[0,0,3,4]])", "RAD"),
+                              ("eig56 4x4 jordan", "EIGENVECTORS([[55,87,38,15],[-20,-31,-14,-6],[-26,-42,-18,-6],[-14,-24,-8,-4]])", "RAD"),
+                              ("eig56 4x4 built", "EIGENVECTORS([[-176,-10,-185÷2,41],[-85,-6,-45,20],[345,20,363÷2,-81],[-10,0,-5,1]])", "RAD"),
+                              ("eig56 4x4 zero", "EIGENVECTORS([[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]])", "RAD"),
+                              ("eig56 4x4 biquadratic", "EIGENVECTORS([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])", "RAD+C"),
+                              ("eig56 rooted", "EIGENVECTORS([[1,1],[1,1]]×NORM([[1,1]]))", "RAD")]:
+        rows.append((name, expr, "X", angle, "matrix", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

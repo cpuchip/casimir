@@ -68,6 +68,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/readback-check.sh
 	scripts/vector-check.py
 	scripts/eigen-check.py
+	scripts/eigvec-check.py
 	scripts/log-values.py
 	scripts/letter-values.py
 	scripts/mutants.py --anchors
