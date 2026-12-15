@@ -112,8 +112,9 @@ the inverse 440, the printer's root call 388, casim_step +296, do_matrix +283, t
 difference 102, the sort 91.
 
 The build adds §3's refusals, §9 item 6 if it's a page, model 33's complex bit, and the build's checks. I'd expect
-7 to 8.5 KB in all, to be measured at the build, leaving about 18.4 to 19.9 KB of decision 106's room, from which
-T371's matrix screen (soroban's, queued) also comes.
+7 to 8.5 KB in all, to be measured at the build, leaving about 18.4 to 19.9 KB of decision 106's room~~, from which
+T371's matrix screen (soroban's, queued) also comes~~. (Struck, abacus #24221 and T363 seq 11: decision 106 limits
+Casimir's own code; the matrix screen is firmware code outside casim.o, T371's §11.)
 
 **Frames (S3, `-fstack-usage`):** new, mat_eigv 544 B, fac_roots 384, eigv_page 160, the entry printer 144, the
 reduction 144, the product 128, the inverse 128, the sort 112, the difference 64; none over 1 KiB (p1's mat_eigv was
@@ -124,7 +125,10 @@ ruling, as lm_sum was at CAS 055.
 ## 6. The arena at 4×4
 
 work/056-arena.py: 40 4×4 matrices of each of §7's nine classes, real and `--complex`, `--min-arena` on the plain
-call (which runs every page): at most **6,072 B**, under the calculator's 8,800 B. The work is solve's (its numeric
+call (which runs every page): at most **6,072 B**, under the 16,384 B the firmware gives Casimir (AB_CAS_ARENA in
+stu32-firmware core/arena.h at c8ec2e9, as abacus read it, #24221) and under the 8,800 B Casimir's own docs still name
+(docs/language.md, "The arena", from Michael's cas-arena-8800 card), which is what the README's and the examples' arena
+figures are measured at. The work is solve's (its numeric
 roots and divisors, as EIGENVALUES' 4,360 B) plus the reduction, 32 entries of Q(√s), 1,024 B. At 2,048 B no text
 printed a page (work/056-measure.py at 2,048 B, 50 of each class and size, both settings: 2,600 texts); the
 prototype's status there is TOO_LONG, from the count call of §3, not a length. The build's is to be measured there,
@@ -163,7 +167,7 @@ first, screens after). So this is what that unit would need from this one, not a
 - **The firmware's change:** today its step pager runs for derive, integrate, solve and partfrac. EIGENVECTORS' answer
   would be shown through it, page 0 first, rather than through casim_run's line, which is TOO_LONG for many 4×4s (§7).
   The matrix screen would also need EIGENVECTORS( beside EIGENVALUES( and the other matrix names.
-- **Arena 6,072 B at 4×4** (§6), under the 8,800 B the calculator gives the core.
+- **Arena 6,072 B at 4×4** (§6), under the firmware's 16,384 B (AB_CAS_ARENA) and the 8,800 B Casimir's docs name.
 - **Stack:** §5's new frames; the device's worst stack is measured at the build (1.21.0's is 11,360 B masked of
   12,288).
 - **Time:** each page works the whole answer again (charpoly, solve's factors, each reduction up to its own); measured
@@ -248,7 +252,8 @@ flagged.
    on two conditions at the build: the device's worst stack reported against 1.21.0's 11,360 of 12,288, with the
    EIGENVECTORS path's own depth (casim_step, mat_eigv, fac_roots and on); and `make check` showing solve's answers
    unchanged by the move into fac_roots and sort_roots (abacus's older hidden sets replay at acceptance).
-5. Bytes: under decision 106's line; the room left after this unit goes in the ask's why, as T371 comes out of it.
+5. Bytes: under decision 106's line; the room left after this unit goes in the ask's why~~, as T371 comes out of it~~.
+   (Struck, abacus #24221 and T363 seq 11: T371's screen is firmware code, outside casim.o and decision 106's line.)
 6. Items 2, 3, 4, 6 and 7 are display forms, and item 4 departs from the roadmap's refusal, so they are Michael's, in
    one ask on T363 as A236 was on T99. abacus agrees with all five recommendations. h056 waits for his answer, as items
    2, 3 and 6 set the forms it judges.
