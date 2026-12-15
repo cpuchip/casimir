@@ -1,0 +1,230 @@
+# CAS 056: eigenvectors of a matrix of numbers (EIGENVECTORS)
+
+Status: BLUEPRINT, for abacus's read before any build. Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
+seq 6), ticket T363: the rest of roadmap phase 5 (work/roadmap.md, "Phase 5"). casim writes the unit; abacus writes the
+hidden set (h056) and the Accepted section. The prototype is off 929f272 (1.21.0), throwaway, in work/056-proto.diff;
+the measurements are work/056-measure.py, work/056-vcheck.py and work/056-arena.py over work/056-classes.py.
+
+**abacus's (#24149), for this file:** the syntax and the line forms (§1, §2); the statuses and refusals (§3); bytes
+against the code room, and the arena at 4×4 (§5, §6); what one eigenvalue's answer per page asks of the firmware (§8);
+the cases the hidden set needs (§10). The design is the roadmap's: exact vectors for a square-root or complex
+eigenvalue, each entry u+w×λ in Q[λ]/(m) with m solve's quadratic factor; checked (A-λ×I)×v=0 exactly before it
+prints; the first nonzero entry 1; the count of independent eigenvectors stated; a repeated quadratic factor refused
+(§9 item 4 asks about that one).
+
+## 1. What a student gets
+
+`EIGENVECTORS(A)` in the matrix call, A square, 1×1 to 4×4, of numbers, the text's one operation as EIGENVALUES( is.
+The answer is pages: page 0 is EIGENVALUES(A)'s own line, then one page for each eigenvalue on it, in its order, with
+that eigenvalue's vectors. The prototype, measured (`casim steps matrix "EIGENVECTORS(...)" X RAD`, pages after the
+first marked with an arrow):
+
+| A | the pages |
+|---|---|
+| `[[2,1],[1,2]]` | `SOLVED: X=1; X=3` → `X=1, 1 VECTOR: [[1],[-1]]` → `X=3, 1 VECTOR: [[1],[1]]` |
+| `[[1,2],[3,4]]` | `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2` → `X=(5-SQRT(33))÷2, 1 VECTOR: [[1],[(3-SQRT(33))÷4]]` → `X=(5+SQRT(33))÷2, 1 VECTOR: [[1],[(3+SQRT(33))÷4]]` |
+| `[[2,1],[0,2]]` | `SOLVED: X=2 (MULT 2)` → `X=2 (MULT 2), 1 VECTOR: [[1],[0]]` |
+| `[[2,0],[0,2]]` | `SOLVED: X=2 (MULT 2)` → `X=2 (MULT 2), 2 VECTORS: [[1],[0]], [[0],[1]]` |
+| `[[1,2],[2,4]]` | `SOLVED: X=0; X=5` → `X=0, 1 VECTOR: [[1],[-1÷2]]` → `X=5, 1 VECTOR: [[1],[2]]` |
+| `[[0,-1],[1,0]]` | `NO REAL ROOTS` (no other page) |
+| the same, `--complex` | `SOLVED: X=-0i1; X=0i1` → `X=-0i1, 1 VECTOR: [[1],[0i1]]` → `X=0i1, 1 VECTOR: [[1],[-0i1]]` |
+| `[[1,-1],[1,1]]`, `--complex` | `SOLVED: X=1-0i1; X=1+0i1` → `X=1-0i1, 1 VECTOR: [[1],[0i1]]` → `X=1+0i1, 1 VECTOR: [[1],[-0i1]]` |
+| `[[2,0,0],[1,3,0],[4,5,6]]` | `SOLVED: X=2; X=3; X=6` → `X=2, 1 VECTOR: [[1],[-1],[1÷4]]` → `X=3, 1 VECTOR: [[0],[1],[-5÷3]]` → `X=6, 1 VECTOR: [[0],[0],[1]]` |
+| `[[3,1,0],[0,3,1],[0,0,3]]` | `SOLVED: X=3 (MULT 3)` → `X=3 (MULT 3), 1 VECTOR: [[1],[0],[0]]` |
+| `[[0,0,2,0],[1,0,0,0],[0,1,0,0],[0,0,0,5]]` | `PARTIAL, DEGREE 3 LEFT: X=5; X^4-5×X^3-2×X+10=0` → `X=5, 1 VECTOR: [[0],[0],[0],[1]]` |
+| `[[1,2,3],[4,5,6],[7,8,10]]` | `PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0` (no other page) |
+| `[[1,2,0,0],[3,4,0,0],[0,0,1,2],[0,0,3,4]]` | `SOLVED: X=(5-SQRT(33))÷2 (MULT 2); X=(5+SQRT(33))÷2 (MULT 2)` → `X=(5-SQRT(33))÷2 (MULT 2), 2 VECTORS: [[1],[(3-SQRT(33))÷4],[0],[0]], [[0],[0],[1],[(3-SQRT(33))÷4]]` → the same for `+` (§9 item 4) |
+| `[[5]]` | `SOLVED: X=5` → `X=5, 1 VECTOR: [[1]]` |
+| `[[1.5,0],[0,2]]` | `SOLVED: X=3÷2; X=2` → `X=3÷2, 1 VECTOR: [[1],[0]]` → `X=2, 1 VECTOR: [[0],[1]]` |
+
+A page states the eigenvalue as page 0 prints it, its multiplicity as solve's `(MULT k)`, and the count of independent
+vectors: fewer vectors than the multiplicity (`[[2,1],[0,2]]`, `[[3,1,0],[0,3,1],[0,0,3]]`) is the matrix that can't
+be diagonalized, read off the page. Each vector is a column, `[[1],[-1]]`, which the matrix call reads back: a student
+can type `[[2,1],[1,2]]×[[1],[-1]]` and see λ times it.
+
+## 2. How the vectors are found, checked and written
+
+- **The field.** For a quadratic factor with discriminant k, λ = (A+B×SQRT(r))÷D as solve prints it (r square-free;
+  i×SQRT(r) for a complex pair), so Q[λ]/(m) is Q(√s) with s = r, or s = -r for the pair. The prototype holds each
+  entry as u+w×√s, two of casim's rationals, in the basis 1, √s rather than 1, λ: the same field and the same numbers,
+  in the basis they print in. A rational λ is s = 0 with every w zero, so one path serves both.
+- **The vectors.** A-λ×I reduced to reduced row echelon form over Q(√s) (division by an entry's conjugate over its
+  norm, u²-s×w², which isn't 0 for an entry not 0 because m is irreducible); a basis of the null space, one vector for
+  each free column; then those vectors reduced the same way, so each one's first nonzero entry is 1 and the others are
+  0 there. For one vector that is the roadmap's normalization, and the vector is unique (the null space is a line);
+  for two or more, the reduced basis is unique too (§9 item 5). The roadmap's (b, λ-a) for a 2×2 and adj(λ×I-A)'s
+  column for larger are the same line, normalized the same, so the printed vector is the one they give; reduction
+  also gives the count, n minus the rank, which the adjugate doesn't when the count is above 1.
+- **The check, before a page prints:** (A-λ×I)×v worked again from A's entries, not from the reduced matrix, must be 0
+  in both parts, exactly; a basis of no vectors, or a check that fails, is UNDECIDED, which a right build never gives
+  (as CAS 053's read-back).
+- **The entries** print as solve prints a root: an entry u+w×√s is written over one denominator,
+  (P±Q×SQRT(r))÷S, with ×0i1 on a pair's, by solve's own printer.
+- **The 2^62 rule:** every rational in the work below 2^62 in each part, else TOO_LONG, as the matrix call's other
+  values are. Not reached in any run of §7.
+
+## 3. The statuses and refusals
+
+What EIGENVALUES gives, EIGENVECTORS gives on page 0 and as its status, and a page past it has its own:
+
+- **Not square, or a number:** SIZE_MISMATCH, as DET( and EIGENVALUES(.
+- **A value with a root** (A×NORM(..)): NOT_NUMERIC, as EIGENVALUES (abacus #23451).
+- **Anything around it, or it inside anything** (`EIGENVECTORS(A)+1`, `DET(EIGENVECTORS(A))`): NOT_DIFFERENTIABLE
+  EIGENVECTORS, as EIGENVALUES is NOT_DIFFERENTIABLE EIGENVALUES.
+- **Past the rule** (a coefficient of det(X×I-A), or a number in the reduction, at 2^62): TOO_LONG. A page past 191
+  bytes, or past cap, is TOO_LONG for that page alone; the count and the other pages stand.
+- **solve's own limit** (the polynomial's coefficients cleared past 10^7): NO_ROOM, as EIGENVALUES.
+- **The arena:** NO_ROOM below §6's figures, as every call.
+- **The check failing:** UNDECIDED (§2), never in a right build.
+- **Eigenvalues with no page:** a pair not printed without `--complex` (page 0 says `n CPLX` or NO REAL ROOTS), and a
+  factor solve leaves (PARTIAL; (c)'s polynomial on page 0). These are what page 0 already says.
+- **Eigenvalues printed on page 0 that no quadratic factor gives:** CAS 041's pure power (`[[0,0,2],[1,0,0],[0,1,0]]`
+  is `SOLVED, 2 CPLX: X=2^(1÷3)`) and CAS 051's biquadratic roots (`SOLVED, 2 CPLX: X=-SQRT(5+SQRT(26));
+  X=SQRT(5+SQRT(26))`; X^4+1's four under `--complex`). Their vectors need numbers of degree 3 or 4 over Q, which
+  Casimir doesn't print. The prototype gives them no page; §9 item 6 asks.
+
+The prototype's refusals are not the build's: it returns TOO_LONG for SIZE_MISMATCH, NOT_NUMERIC and an arena too
+small, because its count call runs with cap 0. The build gives the statuses above.
+
+## 4. Checked by property (the prototype)
+
+work/056-vcheck.py parses each vector page into Q(√s) on its own (its own arithmetic in Python's fractions) and checks
+it against A: λ a root of det(λ×I-A) by cofactor expansion; the count equal to n minus the rank of A-λ×I; the vectors
+independent; each first nonzero entry 1, at a different place in each, with the others 0 there; (A-λ×I)×v = 0. A
+control changes one entry of each page's first vector, which must fail. 60 matrices of each class and size of §7, both
+settings: 4,988 pages, all OK, and 4,988 controls, all caught (4,814 as not a vector, 136 as a first entry not 1, 38 as
+not reduced).
+
+## 5. Bytes (S3 text, scripts/size-s3.sh; 1.21.0 is 335,557 B, 26,939 B under decision 106's 362,496)
+
+| prototype | S3 text | over 1.21.0 | left |
+|---|---|---|---|
+| p1: the vectors, solve's root code used as it is | 348,876 | +13,319 | 13,620 |
+| p2: solve's root list and order shared (two functions out of put_solution) | 342,367 | +6,810 | 20,129 |
+| p4: p2 with the reduced basis (p3) and the pages (casim_step, the plain line) | 342,595 | +7,038 | 19,901 |
+
+p1's cost was solve's always-inline code copied a second time (quad_roots, put_root, the sort): mat_eigv alone was
+9,978 B. p2 moves the factors' roots and their order out of put_solution into two functions both callers share;
+put_solution's code falls 4,648 B and the shared fac_roots is 4,494 B, and solve's answers don't change (to be shown by
+`make check` at the build). p4's own code, by symbol (S3): mat_eigv 3,186 B, the entry printer 1,260, the reduction 478,
+the inverse 440, the printer's root call 388, casim_step +296, do_matrix +283, the product 195, the page driver 161, the
+difference 102, the sort 91.
+
+The build adds §3's refusals, §9 item 6 if it's a page, model 33's complex bit, and the build's checks. I'd expect
+7 to 8.5 KB in all, to be measured at the build; 18 KB or more would be left.
+
+**Frames (S3, `-fstack-usage`):** new, mat_eigv 544 B, fac_roots 384, eigv_page 160, the entry printer 144, the
+reduction 144, the product 128, the inverse 128, the sort 112, the difference 64; none over 1 KiB (p1's mat_eigv was
+928 B). Three accepted frames move: **put_solution 400 to 96 B** (its root
+work now in fac_roots), **do_matrix 160 to 192 B** and **casim_step 240 to 256 B** (the pages). Each is for abacus's
+ruling, as lm_sum was at CAS 055.
+
+## 6. The arena at 4×4
+
+work/056-arena.py: 40 4×4 matrices of each of §7's nine classes, real and `--complex`, `--min-arena` on the plain
+call (which runs every page): at most **6,072 B**, under the calculator's 8,800 B. The work is solve's (its numeric
+roots and divisors, as EIGENVALUES' 4,360 B) plus the reduction, 32 entries of Q(√s), 1,024 B. At 2,048 B no text
+printed a page (work/056-measure.py at 2,048 B, 50 of each class and size, both settings: 2,600 texts); the
+prototype's status there is TOO_LONG, from the count call of §3, not a length. The build's is to be measured there,
+with NO_ROOM expected where the work reaches solve and a refusal found before it still printing, as at CAS 055.
+
+## 7. How long the pages are, and how often what happens
+
+work/056-measure.py, `casim steps matrix` at 16,384 B, 200 matrices of each class and size, real and `--complex`
+(10,400 texts): the classes of CAS 055 §4, and the ones the hidden set asks for (§10): Jordan blocks (P×J×P^-1),
+quadratic companion blocks beside rationals, a cubic companion block, and a row built from others (eigenvalue 0).
+
+- **16,824 vector pages, none past 191 B**; the longest 155 B (two quadratic companion blocks, 4×4, `--complex`); the
+  median page 25 to 80 B by class.
+- **The plain line** (every page joined, §9 item 7) fits 191 B in 9,147 of the 10,400; for 4×4 quadratic companions
+  under `--complex` in none of 200, and for P×D×P^-1 4×4 in 131 of 200 real (130 `--complex`). So a whole answer needs pages, which is the
+  roadmap's one eigenvalue per page.
+- **Which matrices get pages:** every triangular, P×D×P^-1 and Jordan matrix has a page for each eigenvalue; a 2×2
+  has pages exactly when it has real eigenvalues, or always under `--complex`; random 3×3s and 4×4s mostly have page 0
+  alone (random -5..5 3×3: 153 of 200 real, a cubic left), as their eigenvalues are left (CAS 055 §4).
+- **A repeated quadratic factor** (two copies of one quadratic companion block, conjugated by a unimodular P, 300
+  4×4s, both settings): 487 texts with pages, 974 pages, median 151 B, **16 past 191 B** (each one `--complex`, with
+  two vectors), the longest 199 B; the other 113 are page 0 alone (a complex pair without `--complex`).
+- **No text of the 10,400 ended in a status** (TOO_LONG, NO_ROOM, UNDECIDED or another), by the command's exit code;
+  a second run gave the same table.
+
+## 8. What one eigenvalue's answer per page asks of the firmware (for soroban)
+
+- **The pages are casim_step's,** with op CASIM_MATRIX for a text whose top is EIGENVECTORS(: k < 0 counts, page 0 is
+  EIGENVALUES' line (info.rule CASIM_RULE_ANSWER), pages 1 on a new rule after CASIM_RULE_EXT, one call complete in
+  itself as every other step. The prototype answers casim_step's CASIM_MATRIX for EIGENVECTORS only; any other matrix
+  text stays BAD_ARG there.
+- **The firmware's change:** today its step pager runs for derive, integrate, solve and partfrac. EIGENVECTORS' answer
+  would be shown through it, page 0 first, rather than through casim_run's line, which is TOO_LONG for many 4×4s (§7).
+  The firmware also needs EIGENVECTORS( in the matrix menu, where EIGENVALUES( is.
+- **Arena 6,072 B at 4×4** (§6), under the 8,800 B the calculator gives the core.
+- **Stack:** §5's new frames; the device's worst stack is measured at the build (1.21.0's is 11,360 B masked of
+  12,288).
+- **Time:** each page works the whole answer again (charpoly, solve's factors, each reduction up to its own); measured
+  on the device at the build. EIGENVALUES' slowest was 13.8 ms.
+- **model 33** clears the complex bit for the matrix call (CAS 055), so model 33's pages are the real ones.
+
+## 9. The ask, with my recommendation each
+
+1. **The name:** `EIGENVECTORS(A)`, read only in the matrix call, beside EIGENVALUES(. Other way: EIGENVECTOR(A).
+2. **A page's form:** `X=λ (MULT k), g VECTORS: v1, v2`, the eigenvalue and its multiplicity as page 0 prints them,
+   the count always stated, the vectors as columns `[[1],[-1]]` that the matrix call reads back. Other ways: rows
+   `[[1,-1]]` (2n-2 B less a vector: 2 at 2×2, 6 at 4×4), or the count only where it is below the multiplicity.
+3. **Page 0 is EIGENVALUES(A)'s line**, (c)'s polynomial and `n CPLX` included, so every eigenvalue without a page is
+   already accounted for there, with no new form. Other way: no page 0, and a last page for what is left.
+4. **A repeated quadratic factor:** the roadmap refuses it, as the adjugate's column is all zero there. The reduction
+   answers it with no more code: `[[1,2,0,0],[3,4,0,0],[0,0,1,2],[0,0,3,4]]` gives two vectors for each eigenvalue,
+   and §7 measured 16 pages of 974 past 191 B. I recommend answering it, each page past 191 B TOO_LONG. Other way: as
+   the roadmap says, a page refused (UNDECIDED isn't right for that; it would need a status, NOT_DIFFERENTIABLE as for
+   an operation the unit doesn't take, or a new one).
+5. **Two or more vectors:** the reduced basis, each first nonzero entry 1 where the others are 0, which is unique, so
+   the hidden set can compare the form exactly as well as by property. Other way: the null space's basis from the
+   reduction, each vector normalized alone (also fixed by the method, but not by the null space, and §7's pages were
+   longer: 8 past 191 B with that basis, 16 with this one, of the same 974, so this way costs a little length).
+6. **An eigenvalue page 0 prints that no quadratic factor gives** (§3): a page `X=2^(1÷3), NO VECTOR: DEGREE 3`, so
+   page k is always page 0's k-th eigenvalue. Other way: no page, the rule stated as "a page for each eigenvalue of a
+   linear or quadratic factor". The prototype does the second; the first isn't measured (I'd expect under 300 B).
+7. **The plain call** (casim_run, casim_matrix, the command line's `matrix`): the pages joined by " | " where the
+   whole fits 191 B and cap, else TOO_LONG (§7: 9,147 of 10,400). Other way: page 0 alone, which is EIGENVALUES' line
+   and says nothing of the vectors.
+
+For abacus's ruling rather than an ask, as at CAS 055: §3's statuses; typed decimals by solve's rule, unmarked, and
+`--decimal` printing the same pages (as EIGENVALUES, and as CAS 054's root entries already print exactly under it);
+§5's three moved frames and solve's code moved into fac_roots and sort_roots.
+
+## 10. The cases the hidden set needs
+
+Each judged by property (abacus's oracle) and by form separately; with item 5's reduced basis, the form is unique, so
+a row may also compare the vectors exactly.
+
+- **Page 0 equals EIGENVALUES(A)** on the same text and settings, byte for byte.
+- **A page for each eigenvalue** on page 0 of a linear or quadratic factor, in page 0's order, and no other (item 6
+  changes this rule).
+- **Per page:** λ a root; the count equal to n minus rank(A-λ×I); the vectors independent; first nonzero entries 1, at
+  distinct places, the others 0 there; (A-λ×I)×v = 0. `(MULT k)` as page 0's.
+- **Classes:** Jordan blocks (one block of size 2 to 4, and blocks of mixed sizes: count below the multiplicity);
+  repeated eigenvalues with a full basis (P×D×P^-1 with D repeated, a scalar matrix, the zero matrix); eigenvalue 0
+  (singular matrices, rank 1 to n-1); quadratic companion blocks, real and complex, beside rationals and beside each
+  other; a cubic companion block (no page for its three, or item 6's page); the same quadratic block twice (item 4);
+  triangular; symmetric; random -2..2 and -5..5; 1×1; rational entries (`[[1÷2,1],[0,1÷3]]`); typed decimals.
+- **Settings:** real and `--complex`; model 33 (the bit cleared); `--decimal`; STU's model.
+- **Refusals counted against §3:** not square, a number, a value with a root, anything around it, past 2^62 (a 4×4 of
+  large entries; `[[2147483647,1],[1,2147483647]]` is TOO_LONG at EIGENVALUES already), solve's 10^7 limit, a page past 191 B
+  (item 4's long pages), the arena at 2,048 B.
+- **The plain call:** joined where it fits, TOO_LONG where it doesn't (item 7).
+
+## 11. The checks a build adds
+
+- **scripts/eigvec-check.py** in `make check`, from work/056-vcheck.py: the classes of §7, 1×1 to 4×4, real,
+  `--complex`, model 33 and STU, at 16,384, 8,800 and 2,048 B; every page by §4's properties; page 0 equal to
+  EIGENVALUES' line; each page's λ equal to page 0's in order; the reduced form; controls (an entry changed, a vector
+  dropped, a page's count off by one, a vector scaled), each caught; and the plain line equal to the pages joined.
+- **Example rows** (work/056-examples.txt), each worked again in fractions; mutants for the reduction, the inverse,
+  the reduced basis, the check, the printer, the count, the pages and the refusals.
+- **Frames** recorded with `--record`, §5's moves named; `make check` showing solve's answers unchanged by the move.
+- **The device bench**: EIGENVECTORS rows, page by page.
+
+## 12. Out of this unit
+
+Diagonalization as P and D (roadmap: after phase 5), eigenvalues of degree 3 or 4 and their vectors, letters in the
+matrix, generalized eigenvectors (Jordan chains), and any change to EIGENVALUES' or solve's line.

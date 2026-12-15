@@ -1,0 +1,362 @@
+diff --git a/cli/casim_cli.c b/cli/casim_cli.c
+index 21eaf82..a5aa3b5 100644
+--- a/cli/casim_cli.c
++++ b/cli/casim_cli.c
+@@ -128,8 +128,8 @@ int main(int argc, char **argv)
+         const char *a = argv[argc - 1];
+         int sop = CASIM_DERIVE;
+         if (i + 1 < argc && (strcmp(argv[i + 1], "integrate") == 0 || strcmp(argv[i + 1], "derive") == 0 ||
+-                           strcmp(argv[i + 1], "solve") == 0 || strcmp(argv[i + 1], "partfrac") == 0))
+-            sop = argv[i + 1][0] == 'i' ? CASIM_INTEGRATE : argv[i + 1][0] == 's' ? CASIM_SOLVE
++                           strcmp(argv[i + 1], "solve") == 0 || strcmp(argv[i + 1], "partfrac") == 0 || strcmp(argv[i + 1], "matrix") == 0))
++            sop = argv[i + 1][0] == 'i' ? CASIM_INTEGRATE : argv[i + 1][0] == 's' ? CASIM_SOLVE : argv[i + 1][0] == 'm' ? CASIM_MATRIX
+                 : argv[i + 1][0] == 'p' ? CASIM_PARTFRAC : CASIM_DERIVE, i++;
+         if (argc - i != 4 || strlen(argv[i + 2]) != 1) goto usage;
+         angle = strcmp(a, "DEG") == 0 ? CASIM_DEG : strcmp(a, "RAD") == 0 ? CASIM_RAD
+diff --git a/src/casim.c b/src/casim.c
+index 4835cec..64aee3a 100644
+--- a/src/casim.c
++++ b/src/casim.c
+@@ -45,7 +45,7 @@ enum {
+     F_SQ, F_SQRT, F_INV, F_LN, F_LOG, F_EXP, F_ALOG, F_SIN, F_COS, F_TAN, F_ASIN, F_ACOS, F_ATAN, F_SINH,
+     F_COSH, F_TANH, F_ASINH, F_ACOSH, F_ATANH, F_ABS, F_SGN, F_REFUSED,
+     F_MDET = 100, F_MTP,         /* CAS 052: the matrix call's names, read only there */
+-    F_MINV, F_MRANK, F_MRREF, F_MNORM, F_MEIG,      /* CAS 053 (ask A227); CAS 054's NORM (ask A233); CAS 055's (A236) */
++    F_MINV, F_MRANK, F_MRREF, F_MNORM, F_MEIG, F_MEVEC,      /* CAS 053 (ask A227); CAS 054's NORM (ask A233); CAS 055's (A236) */
+     F_MLSOLVE, F_MDOT, F_MCROSS, F_MPROJ,   /* the names with two: LINSOLVE, and CAS 054's */
+     F_MNEG                      /* and its negation, as mat_un's op */
+ };
+@@ -117,6 +117,7 @@ static const name_t NAMES[] = {
+ #define MAT_NORM "NORM"
+ #define MAT_PROJ "PROJ"
+ #define MAT_EIG "EIGENVALUES"     /* CAS 055 (ask A236) */
++#define MAT_EVEC "EIGENVECTORS"
+ 
+ /* The constants the rules use, one node each per call. */
+ enum { C_M1, C_0, C_1, C_2, C_10, C_180, C_200, C_HALF, C_MHALF, C_M2, SMALL };
+@@ -1996,7 +1997,7 @@ static __attribute__((noinline)) int mat_name(const char *t)
+ #define MN(s, f) strncmp(t, s "(", sizeof s) == 0 ? (int)sizeof s | (f) << 8
+     return MN(MAT_DET, F_MDET) : MN(MAT_TP, F_MTP) : MN(MAT_INV, F_MINV) : MN(MAT_RANK, F_MRANK) : MN(MAT_RREF, F_MRREF)
+          : MN(MAT_LSOLVE, F_MLSOLVE) : MN(MAT_DOT, F_MDOT) : MN(MAT_CROSS, F_MCROSS) : MN(MAT_NORM, F_MNORM)
+-         : MN(MAT_PROJ, F_MPROJ) : MN(MAT_EIG, F_MEIG) : 0;
++         : MN(MAT_PROJ, F_MPROJ) : MN(MAT_EIG, F_MEIG) : MN(MAT_EVEC, F_MEVEC) : 0;
+ #undef MN
+ }
+ 
+@@ -3454,6 +3455,8 @@ static casim_status do_isteps(const casim_req *rq, int k, int flags, casim_step_
+ static casim_status do_ssteps(const casim_req *rq, walk_t *W, out_t *w, void *arena, size_t arena_cap);
+ static casim_status do_psteps(const casim_req *rq, walk_t *W, out_t *w, void *arena, size_t arena_cap);
+ 
++static casim_status eigv_page(const char *eqn, int angle, int k, int *count, char *out, size_t cap, void *arena,
++                             size_t arena_cap, bool rtl);
+ static inline __attribute__((always_inline)) casim_status step_(const casim_req *rq, int k, int flags,
+                                                                 casim_step_info *info, char *out, size_t cap,
+                                                                 void *arena, size_t arena_cap)
+@@ -3465,6 +3468,17 @@ static inline __attribute__((always_inline)) casim_status step_(const casim_req
+     casim_step_info none;
+     if (!info) info = &none;
+     if (rq && rq->op == CASIM_INTEGRATE) return do_isteps(rq, k, flags, info, out, cap, arena, arena_cap);
++    if (rq && rq->op == CASIM_MATRIX && rq->eqn) {       /* PROTO p4: EIGENVECTORS' pages */
++        int cnt = 0;
++        casim_status st;
++        memset(info, 0, sizeof *info);
++        if ((st = eigv_page(rq->eqn, rq->angle, -1, &cnt, out, 0, arena, arena_cap, rq->model == CASIM_MODEL_STU)) != CASIM_OK && cap)
++            return st;
++        info->count = cnt, info->rule = k ? CASIM_RULE_EXT + 20 : CASIM_RULE_ANSWER;
++        if (k < 0) return CASIM_OK;
++        if (k >= cnt) return CASIM_BAD_ARG;
++        return eigv_page(rq->eqn, rq->angle, k, &cnt, out, cap, arena, arena_cap, rq->model == CASIM_MODEL_STU);
++    }
+     memset(info, 0, sizeof *info);
+     if (cap) out[0] = '\0';
+     if (rq && rq->op == CASIM_SOLVE) {
+@@ -5461,6 +5475,31 @@ static __attribute__((noinline)) bool bq_sorted(const iroot *rs, int nr)
+ /* The answer's text (abacus #4841): its status first, then each root once, ascending, "; " between. */
+ static void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s);
+ 
++/* PROTO p2: the factors' roots (the degree left, of quadratics with no roots printed), and the order */
++static __attribute__((noinline)) int fac_roots(const solve_ws *s, iroot *rs, int *nr, bool cx)
++{
++    int left = 0;
++    for (int i = 0; i < s->nfac; i++) {
++        const ifac *x = &s->fac[i];
++        if (x->deg == 1) rational_root(rs, nr, x->b, x->a, x->mult);
++        else if (!quad_roots(rs, nr, x->a, x->b, x->c, x->mult, cx)) left += 2 * x->mult;
++    }
++    return left;
++}
++
++/* ascending, by value in decimal128 (34 digits); the complex pairs after the reals (root_after) */
++static __attribute__((noinline)) void sort_roots(iroot *rs, int nr)
++{
++    for (int i = 1; i < nr; i++) {
++        iroot t = rs[i];
++        int j = i;
++        while (j > 0 && root_after(&rs[j - 1], &t)) rs[j] = rs[j - 1], j--;
++        rs[j] = t;
++    }
++}
++
++static __attribute__((noinline)) void put_root_(out_t *w, const iroot *x) { put_root(w, x); }
++
+ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, int var, solve_ws *s, int32_t *dq)
+ {
+     char name[2] = {(char)('A' + var), '\0'};
+@@ -5501,22 +5540,12 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
+         if (bq_roots(rs, &nr, f, (c->nm & NM_CX) && REL(c) < 4, &ncx)) f->n = 0, s->bqcx = (uint8_t)ncx;
+     }
+     if (zero) rational_root(rs, &nr, 0, 1, zero);
+-    for (int i = 0; i < s->nfac; i++) {
+-        const ifac *x = &s->fac[i];
+-        if (x->deg == 1) rational_root(rs, &nr, x->b, x->a, x->mult);
+-        else if (!quad_roots(rs, &nr, x->a, x->b, x->c, x->mult, (c->nm & NM_CX) && REL(c) < 4)) f->n += 2 * x->mult;   /* left */
+-    }
++    f->n += fac_roots(s, rs, &nr, (c->nm & NM_CX) && REL(c) < 4);
+     if (REL(c) >= 4) {
+         put_ineq(c, w, rs, nr, f->n, s);
+         return;
+     }
+-    /* ascending, by value in decimal128 (34 digits); the complex pairs after the reals (root_after) */
+-    for (int i = 1; i < nr; i++) {
+-        iroot t = rs[i];
+-        int j = i;
+-        while (j > 0 && root_after(&rs[j - 1], &t)) rs[j] = rs[j - 1], j--;
+-        rs[j] = t;
+-    }
++    sort_roots(rs, nr);
+     CASIM_BQ_PLANT(rs, nr);
+     if (!bq_sorted(rs, nr)) {
+         c->st = CASIM_UNDECIDED;
+@@ -17623,7 +17652,7 @@ static ref mat_ev_(ctx *c, ref r)
+     case K_NEG: case K_BADD: case K_BSUB: case K_BMUL: case K_BDIV: return mat_chain(c, r);
+     case K_RFN:
+         if (x->id < F_MDET) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, FNAME[x->id]);
+-        if (x->id == F_MEIG) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, MAT_EIG);   /* the text's one operation (#23451) */
++        if (x->id == F_MEIG || x->id == F_MEVEC) return mat_fail(c, CASIM_NOT_DIFFERENTIABLE, x->id == F_MEIG ? MAT_EIG : MAT_EVEC);   /* the text's one operation (#23451) */
+         if (!(a = mat_ev(c, x->a))) return 0;
+         if (x->id >= F_MLSOLVE) {
+             ref b = mat_ev(c, nd(c, r)->b);
+@@ -17825,6 +17854,200 @@ static __attribute__((noinline)) casim_status mat_eig(ctx *c, ref n, char *out,
+     return st;
+ }
+ 
++/* CAS 056 PROTOTYPE (throwaway): EIGENVECTORS(A). Each eigenvalue solve prints with a quadratic or linear factor gets a
++   page: its null space of A-λ·I over Q(√s), in the basis 1, √s (s = r, or -r for a complex pair; 0 for a rational λ). */
++typedef struct { rat u, w; } qs;
++
++static __attribute__((noinline)) bool qs_mul(qs *r, const qs *x, const qs *y, int64_t s)
++{
++    rat a, b, k;
++    qs o;
++    if (!rat_mul(&a, &x->u, &y->u) || !rat_mul(&b, &x->w, &y->w) || !rat_make(&k, s, 1) || !rat_mul(&b, &b, &k) ||
++        !rat_add(&o.u, &a, &b) || !rat_mul(&a, &x->u, &y->w) || !rat_mul(&b, &x->w, &y->u) || !rat_add(&o.w, &a, &b))
++        return false;
++    *r = o;
++    return true;
++}
++
++static __attribute__((noinline)) bool qs_sub(qs *r, const qs *x, const qs *y)
++{
++    rat a = y->u, b = y->w;
++    a.p = -a.p, b.p = -b.p;
++    return rat_add(&r->u, &x->u, &a) && rat_add(&r->w, &x->w, &b);
++}
++
++static __attribute__((noinline)) bool qs_inv(qs *r, const qs *x, int64_t s)
++{
++    rat a, b, k, n;
++    if (!rat_mul(&a, &x->u, &x->u) || !rat_mul(&b, &x->w, &x->w) || !rat_make(&k, -s, 1) || !rat_mul(&b, &b, &k) ||
++        !rat_add(&n, &a, &b) || !n.p || !rat_make(&k, n.q, n.p))
++        return false;
++    if (!rat_mul(&r->u, &x->u, &k) || !rat_mul(&r->w, &x->w, &k)) return false;
++    r->w.p = -r->w.p;
++    return true;
++}
++
++static inline bool qs_zero(const qs *x) { return !x->u.p && !x->w.p; }
++
++/* an entry u + w√s as solve prints a root: (P + Q×SQRT(r)[×0i1])÷S */
++static __attribute__((noinline)) bool qs_put(out_t *w, const qs *x, const iroot *lam)
++{
++    int64_t S, P, Q, g;
++    iroot y = *lam;
++    if (!x->w.p) {
++        y.irr = 0, y.p = x->u.p, y.q = x->u.q, y.mult = 0;
++        put_root_(w, &y);
++        return true;
++    }
++    g = gcd64(x->u.q, x->w.q);
++    if (!mul64(&S, x->u.q / g, x->w.q) || !mul64(&P, x->u.p, S / x->u.q) || !mul64(&Q, x->w.p, S / x->w.q)) return false;
++    g = gcd64(gcd64(P, Q), S);
++    y.A = P / g, y.B = Q / g, y.D = S / g, y.mult = 0;
++    put_root_(w, &y);
++    return true;
++}
++
++/* rows×cols of Q(√s) to reduced row echelon form in place; piv gets each pivot's column; -1 past the rule */
++static __attribute__((noinline)) int qs_rref(qs *M, int rows, int cols, int64_t sq, int *piv)
++{
++    int np = 0;
++    for (int col = 0; col < cols && np < rows; col++) {
++        int r = np;
++        qs t, k;
++        while (r < rows && qs_zero(&M[r * cols + col])) r++;
++        if (r == rows) continue;
++        for (int j = 0; j < cols; j++) t = M[r * cols + j], M[r * cols + j] = M[np * cols + j], M[np * cols + j] = t;
++        if (!qs_inv(&k, &M[np * cols + col], sq)) return -1;
++        for (int j = 0; j < cols; j++)
++            if (!qs_mul(&M[np * cols + j], &M[np * cols + j], &k, sq)) return -1;
++        for (int i = 0; i < rows; i++) {
++            if (i == np || qs_zero(&M[i * cols + col])) continue;
++            k = M[i * cols + col];
++            for (int j = 0; j < cols; j++)
++                if (!qs_mul(&t, &k, &M[np * cols + j], sq) || !qs_sub(&M[i * cols + j], &M[i * cols + j], &t)) return -1;
++        }
++        piv[np++] = col;
++    }
++    return np;
++}
++
++static __attribute__((noinline)) casim_status mat_eigv(ctx *c, ref n, char *out, size_t cap, int pg, int *count)
++{
++    rat co[5], *cc;
++    const mt *a;
++    ref v = mat_ev(c, nd(c, n)->a), ws, dq, room, mr;
++    int d, nr = 0, zero = 0;
++    ipoly f;
++    solve_ws *s;
++    iroot *rs;
++    qs *M, *V;
++    out_t w = {out, cap, 0, false};
++    bool cx = (c->mat_angle & ANGLE_CX) != 0;
++    if (c->st == CASIM_OK && !v) c->st = CASIM_NO_ROOM;
++    if (c->st != CASIM_OK) return finish(c, SPARE, out, cap);
++    a = mtp(c, v);
++    d = a->r;
++    if (!d || d != a->cc) mat_fail(c, CASIM_SIZE_MISMATCH, NULL);
++    else if (a->rad) mat_fail(c, CASIM_NOT_NUMERIC, NULL);
++    else if (!mat_charpoly(c, a, co) && c->st == CASIM_OK) mat_fail(c, CASIM_TOO_LONG, NULL);
++    if (c->st != CASIM_OK) return finish(c, SPARE, out, cap);
++    ws = grab(c, sizeof(solve_ws)), dq = grab(c, SOLVE_DIVS * sizeof(int32_t)), room = grab(c, SOLVE_DEG * sizeof(iroot));
++    mr = grab(c, 2 * 16 * sizeof(qs));
++    if (!ws || !dq || !room || !mr) c->st = CASIM_NO_ROOM;
++    if (c->st != CASIM_OK) return finish(c, SPARE, out, cap);
++    cc = (rat *)(void *)nd(c, dq);          /* the coefficients, ascending, before dq is wanted */
++    for (int k = 0; k <= SOLVE_DEG; k++) rat_int(&cc[k], 0);
++    for (int k = 0; k <= d; k++) cc[d - k] = co[k];
++    if (!clear(c, cc, &f)) return finish(c, SPARE, out, cap);
++    s = (solve_ws *)(void *)nd(c, ws), rs = (iroot *)(void *)nd(c, room);
++    M = (qs *)(void *)nd(c, mr), V = M + 16;
++    while (f.n >= 1 && f.a[0] == 0) memmove(f.a, f.a + 1, (size_t)f.n * sizeof f.a[0]), f.n--, zero++;
++    s->nfac = 0;
++    factors(c, &f, s, (int32_t *)(void *)nd(c, dq));
++    if (zero) rational_root(rs, &nr, 0, 1, zero);
++    f.n += fac_roots(s, rs, &nr, cx);
++    sort_roots(rs, nr);
++    for (int e = 0; e < nr && c->st == CASIM_OK; e++) {
++        const iroot *x = &rs[e];
++        int64_t sq = x->irr == 0 ? 0 : x->irr == 1 ? x->r : -x->r;
++        qs lam;
++        int piv[4], np, g = 0;
++        if (x->irr == 0) rat_make(&lam.u, x->p, x->q), rat_int(&lam.w, 0);
++        else if (!rat_make(&lam.u, x->A, x->D) || !rat_make(&lam.w, x->B, x->D)) goto big;
++        for (int i = 0; i < d * d; i++) {
++            M[i].u = a->e[i], rat_int(&M[i].w, 0);
++            if (i % (d + 1) == 0 && !qs_sub(&M[i], &M[i], &lam)) goto big;
++        }
++        if ((np = qs_rref(M, d, d, sq, piv)) < 0) goto big;
++        if (np == d) { c->st = CASIM_UNDECIDED; break; }
++        /* the null space's basis, one free column each, as rows of V; then V reduced: each vector's first nonzero
++           entry 1, where the others are 0 */
++        for (int j = 0; j < d; j++) {
++            bool fr = true;
++            for (int t = 0; t < np; t++) fr &= piv[t] != j;
++            if (!fr) continue;
++            for (int i = 0; i < d; i++) rat_int(&V[g * d + i].u, i == j), rat_int(&V[g * d + i].w, 0);
++            for (int t = 0; t < np; t++) {
++                qs *y = &V[g * d + piv[t]];
++                *y = M[t * d + j], y->u.p = -y->u.p, y->w.p = -y->w.p;
++            }
++            g++;
++        }
++        if (qs_rref(V, g, d, sq, piv) != g) goto big;
++        *count = e + 2;
++        w.cap = e + 1 == pg ? cap : 0, w.full = false;
++        puts_(&w, "X=");
++        put_root_(&w, x);
++        puts_(&w, ", "), put_int(&w, g), puts_(&w, g > 1 ? " VECTORS: " : " VECTOR: ");
++        for (int k = 0; k < g; k++) {
++            qs *y = V + k * d;
++            /* the check: (A - λ·I)×v = 0, exactly */
++            for (int i = 0; i < d; i++) {
++                qs sum = {{0, 1}, {0, 1}}, t, aij;
++                for (int l = 0; l < d; l++) {
++                    aij.u = a->e[i * d + l], rat_int(&aij.w, 0);
++                    if (i == l && !qs_sub(&aij, &aij, &lam)) goto big;
++                    if (!qs_mul(&t, &aij, &y[l], sq) || !rat_add(&sum.u, &sum.u, &t.u) || !rat_add(&sum.w, &sum.w, &t.w)) goto big;
++                }
++                if (!qs_zero(&sum)) { c->st = CASIM_UNDECIDED; break; }
++            }
++            puts_(&w, k ? ", [" : "[");
++            for (int i = 0; i < d; i++) {
++                puts_(&w, i ? ",[" : "[");
++                if (!qs_put(&w, &y[i], x)) goto big;
++                puts_(&w, "]");
++            }
++            puts_(&w, "]");
++        }
++        if (e + 1 == pg && w.full) break;
++        w.full = false;
++    }
++    w.cap = cap;
++    if (c->st == CASIM_OK && (w.full || (pg >= 1 && pg >= *count))) c->st = w.full ? CASIM_TOO_LONG : CASIM_BAD_ARG;
++    if (c->st != CASIM_OK) out[0] = '\0';
++    return c->st;
++big:
++    mat_fail(c, CASIM_TOO_LONG, NULL);
++    out[0] = '\0';
++    return c->st;
++}
++
++/* PROTO p4: EIGENVECTORS' page k (0: EIGENVALUES' line; k < 0 counts) */
++static __attribute__((noinline)) casim_status eigv_page(const char *eqn, int angle, int k, int *count, char *out,
++                                                         size_t cap, void *arena, size_t arena_cap, bool rtl)
++{
++    ctx c;
++    ref n = SPARE;
++    *count = 1;
++    if (cap) out[0] = '\0';
++    start(&c, eqn, angle, arena, arena_cap);
++    c.rtl = rtl, c.opaque = true, c.mat = true, c.mat_angle = angle;
++    if (c.st == CASIM_OK) n = parse(&c);
++    if (c.st != CASIM_OK || nd(&c, n)->kind != K_RFN || nd(&c, n)->id != F_MEVEC) return finish(&c, SPARE, out, cap);
++    if (k == 0) return mat_eig(&c, n, out, cap);
++    return mat_eigv(&c, n, out, cap, k, count);
++}
++
+ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int angle, char *out, size_t cap, void *arena,
+                                                          size_t arena_cap, bool rtl)
+ {
+@@ -17849,6 +18072,22 @@ static __attribute__((noinline)) casim_status do_matrix(const char *eqn, int ang
+     }
+     if (c.st == CASIM_OK && nd(&c, n)->kind == K_RFN && nd(&c, n)->id == F_MEIG)
+         return mat_eig(&c, n, out, cap);
++    if (c.st == CASIM_OK && nd(&c, n)->kind == K_RFN && nd(&c, n)->id == F_MEVEC) {
++        /* the pages joined by " | " where the whole fits in 191 bytes */
++        int cnt = 0, unused;
++        size_t o = 0, lim = cap < SLOT ? cap : SLOT;
++        casim_status st = eigv_page(eqn, angle, -1, &cnt, out, 0, arena, arena_cap, rtl);
++        for (int k = 0; k < cnt && st == CASIM_OK; k++) {
++            if (k) {
++                if (o + 4 > lim) return out[0] = '\0', CASIM_TOO_LONG;
++                memcpy(out + o, " | ", 3), o += 3;
++            }
++            st = eigv_page(eqn, angle, k, &unused, out + o, lim - o, arena, arena_cap, rtl);
++            o += strlen(out + o);
++        }
++        if (st != CASIM_OK) out[0] = '\0';
++        return st;
++    }
+     if (c.st == CASIM_OK) v = mat_ev(&c, n);
+     if (c.st == CASIM_OK && !v) c.st = CASIM_NO_ROOM;
+     if (c.st != CASIM_OK) return finish(&c, SPARE, out, cap);
