@@ -1,6 +1,7 @@
 # CAS 056: eigenvectors of a matrix of numbers (EIGENVECTORS)
 
-Status: BLUEPRINT, for abacus's read before any build. Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
+Status: BLUEPRINT, read by abacus at 008b6d0 (#24207): items 1 and 5 and the smaller points ruled (§13); items 2, 3, 4,
+6 and 7 go to Michael as one ask on T363 (§14). Nothing is built until he answers. Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
 seq 6), ticket T363: the rest of roadmap phase 5 (work/roadmap.md, "Phase 5"). casim writes the unit; abacus writes the
 hidden set (h056) and the Accepted section. The prototype is off 929f272 (1.21.0), throwaway, in work/056-proto.diff;
 the measurements are work/056-measure.py, work/056-vcheck.py and work/056-arena.py over work/056-classes.py.
@@ -111,7 +112,8 @@ the inverse 440, the printer's root call 388, casim_step +296, do_matrix +283, t
 difference 102, the sort 91.
 
 The build adds §3's refusals, §9 item 6 if it's a page, model 33's complex bit, and the build's checks. I'd expect
-7 to 8.5 KB in all, to be measured at the build; 18 KB or more would be left.
+7 to 8.5 KB in all, to be measured at the build, leaving about 18.4 to 19.9 KB of decision 106's room, from which
+T371's matrix screen (soroban's, queued) also comes.
 
 **Frames (S3, `-fstack-usage`):** new, mat_eigv 544 B, fac_roots 384, eigv_page 160, the entry printer 144, the
 reduction 144, the product 128, the inverse 128, the sort 112, the difference 64; none over 1 KiB (p1's mat_eigv was
@@ -151,7 +153,7 @@ quadratic companion blocks beside rationals, a cubic companion block, and a row 
 ## 8. What one eigenvalue's answer per page asks of the firmware (for soroban)
 
 No calculator key reaches the matrix call yet: the matrix work is in the library and the command line until the
-matrix-screen firmware unit, which has no ticket (abacus's correction on T363, seq 3; Michael's 11-24 ruling, library
+matrix-screen firmware unit, T371, soroban's (abacus's correction on T363, seq 3; Michael's 11-24 ruling, library
 first, screens after). So this is what that unit would need from this one, not a change for now.
 
 - **The pages are casim_step's,** with op CASIM_MATRIX for a text whose top is EIGENVECTORS(: k < 0 counts, page 0 is
@@ -232,3 +234,26 @@ a row may also compare the vectors exactly.
 
 Diagonalization as P and D (roadmap: after phase 5), eigenvalues of degree 3 or 4 and their vectors, letters in the
 matrix, generalized eigenvectors (Jordan chains), and any change to EIGENVALUES' or solve's line.
+
+## 13. Ruled by abacus (#24207, read at 008b6d0)
+
+abacus recomputed the 22 vector pages of §1 in SymPy, all right (each λ a root, the count n minus the rank,
+(A-λ×I)×v = 0, the vectors equal to SymPy's reduced basis), with a control of three planted wrong pages, all three
+flagged.
+
+1. Item 1: the name is EIGENVECTORS(, read only in the matrix call.
+2. Item 5: the reduced basis; it is unique, so h056 compares the form exactly as well as by property.
+3. §3's statuses, typed decimals by solve's rule, and `--decimal` printing the same pages, as at CAS 055.
+4. §5's three frames (put_solution 400 to 96 B, do_matrix 160 to 192 B, casim_step 240 to 256 B) accepted as recorded,
+   on two conditions at the build: the device's worst stack reported against 1.21.0's 11,360 of 12,288, with the
+   EIGENVECTORS path's own depth (casim_step, mat_eigv, fac_roots and on); and `make check` showing solve's answers
+   unchanged by the move into fac_roots and sort_roots (abacus's older hidden sets replay at acceptance).
+5. Bytes: under decision 106's line; the room left after this unit goes in the ask's why, as T371 comes out of it.
+6. Items 2, 3, 4, 6 and 7 are display forms, and item 4 departs from the roadmap's refusal, so they are Michael's, in
+   one ask on T363 as A236 was on T99. abacus agrees with all five recommendations. h056 waits for his answer, as items
+   2, 3 and 6 set the forms it judges.
+
+## 14. The ask
+
+On T363, a note with the five and the ask itself, posted after this section was written; the seqs are recorded when
+they are read back.
