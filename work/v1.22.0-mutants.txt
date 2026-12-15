@@ -1,0 +1,47 @@
+# The mutant count at the v1.22.0 tag: 813 of 821 caught at the tag's tree (2026-12-15); the eight survivors are
+# 1.21.0's eight, named below.
+#
+# The tree: 8f359c2, the version commit on 6e617cf (scripts/mutants.py's eig056-mul-s and work/056-eigenvectors.md
+# §15), on 91232a3 (CAS 056, src GO at 91232a3, abacus #24303). The two commits change README.md, idf_component.yml,
+# scripts/mutants.py, src/casim.h's version text and work/056-eigenvectors.md, so the code is 91232a3's. The bench's
+# code size (474,167 B, scripts/device.sh --build at 16,384 B) was measured on that code (8f359c2's message).
+#
+# The control: a worktree made at 8f359c2 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.22.0" (2026-12-15 07:42:29Z to
+# 07:50:32Z, 322,516 KiB resident at most). The run used that worktree as its tree, so every copy (cp -a, which keeps
+# timestamps) starts from objects built from 8f359c2's own sources, and make rebuilds only what depends on the file a
+# mutant rewrites.
+#
+# The run (07:50:47Z to 12:14:14Z, 10 shards of 82 or 83, scripts/mutants.py on copies of that tree with python3 -u,
+# so a killed shard keeps its log, nice 19, a 9 h timeout per shard; any docker run inside went through a shim holding
+# a casim-* name and a 1 GiB cap): every shard ended on its own with every result logged, the last at 12:14:14Z, 4 h
+# 23 min after the start. A shard's exit is 1 where it holds a survivor (shards 2, 3, 4, 6 and 7).
+#   821 of 821 reached: 813 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 1,758 jobs, 12:15:05Z to 12:16:42Z, none failing), with 1.17.0's inputs
+#     (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.21.0's
+#     tree (each mutant's diff file identical to 1.21.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.21.0's in none: 0 of the 2,250,409 and 0 of the 1,011,613. CAS 056
+#     adds EIGENVECTORS( to the matrix call, and none of these inputs calls it.
+#   The 27 new since 1.21.0, CAS 056's, are caught, each by the first stage of make test that fails, which for all 27
+#     is work/056-examples.txt's rows:
+#     -around :81 and :82; -count 11 rows among :15 to :58; -cx :45 to :47; -degree :60 and :61; -diag 26 rows;
+#       -entry-den :22, :41, :42, :44, :47, :69 and :72; -entry-rational :17 to :19; -free-unit :16, :30, :32 to :34,
+#       :44 and :71; -join :68 to :70 and :72; -match :19, :21, :22, :41, :42, :44, :46, :47, :69 and :72; -model33
+#       :50; -other-text :87; -pages 22 rows; -plain-191 :71; -plural 23 rows; -root-cut :16, :29 to :34, :44 and :71;
+#       -row 26 rows; -rref-rows :18 and :34; -rref-scale 19 rows; -rule 27 rows; -unreduced 18 rows;
+#     -inv-conj, -lam-w, -mul-cross, -mul-s, -null-sign and -sub-w each by the same 10, :22, :41, :42, :44 to :47,
+#       :69, :71 and :72.
+#   eig056-mul-s, which the CAS 056 build record (work/056-eigenvectors.md §15) replaced in 6e617cf after its first
+#     form did not build at the Makefile's -Werror (abacus #24303), builds and is caught here by those 10 rows.
+#   26 of the 27 move rows of h056 at 91232a3 (abacus #24303); the 27th there was mul-s's first form, which didn't
+#     build. abacus's replay on 8f359c2 runs the form above.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 3,567,688 KiB at most (07:56:10Z). /tmp and /dev/shm read together every 60 s through the run: 8,388,472
+# KiB at most (09:01:43Z: /tmp 1,596, /dev/shm 8,386,876), the /dev/shm part there before the run (1.21.0's read after
+# its run: /dev/shm 8,386,872). The copies on disk weren't sampled.

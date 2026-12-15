@@ -170,7 +170,7 @@ gzipped), most of it the decimal library's tables.
     check reached by spoiling a term;
   - check-abn;
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    1,936 commands, each again with the series route compiled out).
+    1,983 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -188,13 +188,20 @@ gzipped), most of it the decimal library's tables.
     against the formula's roots, in order, counted, real and with the complex bit, and as relations
     (scripts/bq-values.py), and the same through the core with seeded draws (tests/bq_test.c); both refuse a root
     printed with one sign turned or one ÷D dropped.
+  - matrices judged by their text against answers worked in Python's fractions, not by casim: sums, products and DET
+    by their definitions and Gaussian elimination (scripts/matrix-values.py); INVERSE, RANK, RREF and LINSOLVE by
+    Gauss-Jordan (scripts/matrix-solve.py); vectors and their square roots by that file's own square-free split
+    (scripts/vector-check.py); EIGENVALUES as solve on the polynomial worked by cofactor expansion, each root read
+    back to 40 digits (scripts/eigen-check.py); and EIGENVECTORS' pages by property in each root's own field: the
+    count, the reduced basis and (A-λ·I)×v = 0 (scripts/eigvec-check.py). scripts/matrix-asan.sh runs all five
+    under AddressSanitizer.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 794 deliberate faults, each of which the tests must
-  catch, but eight named. At 1.21.0's tree (92bae34) `make test` caught 786 of 794 (work/v1.21.0-mutants.txt): the
-  eight are 1.20.0's, and searched again there each moves exactly the lines it moved at 1.20.0's tree; CAS 055's 19
-  are caught. The records of the releases between are work/v1.18.0-mutants.txt to work/v1.20.0-mutants.txt.
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 821 deliberate faults, each of which the tests must
+  catch, but eight named. At 1.22.0's tree (8f359c2) `make test` caught 813 of 821 (work/v1.22.0-mutants.txt): the
+  eight are 1.21.0's, and searched again there each moves exactly the lines it moved at 1.21.0's tree; CAS 056's 27
+  are caught. The records of the releases between are work/v1.18.0-mutants.txt to work/v1.21.0-mutants.txt.
   At CAS 051's accepted tree (f9fef1d) `make test` caught its 12 new and the four it re-anchored; at 131e748 the three
   of abacus's condition (1), bq051-bound-off, -bound-zero and -bound-im-off, by
   tests/incheck_check.c (work/051-biquadratics.md §14). At 1.17.0's tree (deeeab7) `make test` caught 700 of 708 (work/v1.17.0-mutants.txt):
