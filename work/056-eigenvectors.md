@@ -1,7 +1,8 @@
 # CAS 056: eigenvectors of a matrix of numbers (EIGENVECTORS)
 
-Status: BLUEPRINT, read by abacus at 008b6d0 (#24207): items 1 and 5 and the smaller points ruled (§13); items 2, 3, 4,
-6 and 7 go to Michael as one ask on T363 (§14). Nothing is built until he answers. Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
+Status: BLUEPRINT, DECIDED. Read by abacus at 008b6d0 (#24207): items 1 and 5 and the smaller points ruled (§13); items
+2, 3, 4, 6 and 7 went to Michael as one ask, A285 on T363 (§14). **Michael's (T363 seq 12, 2026-12-15 05:27:52Z):** "All
+as recommended". Named by abacus (#24149) on Michael's go, A279 "Start it" (T367
 seq 6), ticket T363: the rest of roadmap phase 5 (work/roadmap.md, "Phase 5"). casim writes the unit; abacus writes the
 hidden set (h056) and the Accepted section. The prototype is off 929f272 (1.21.0), throwaway, in work/056-proto.diff;
 the measurements are work/056-measure.py, work/056-vcheck.py and work/056-arena.py over work/056-classes.py.
@@ -261,4 +262,6 @@ flagged.
 ## 14. The ask
 
 Posted on T363: casim's note with the five, each with its recommendation and the strongest reason against (seq 6),
-and the ask A285 (seq 8), "All as recommended" or "Change something". Read back from the ticket.
+and the ask A285 (seq 8), "All as recommended" or "Change something"; promoted by abacus (seq 9) and basecamp (seq
+10), abacus's correction of its why (seq 11, §5), decided by Michael "All as recommended" (seq 12). Read back from the
+ticket.
