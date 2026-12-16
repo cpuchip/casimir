@@ -967,8 +967,12 @@ prints.
 - **Eigenvectors (CAS 056).** `EIGENVECTORS(A)`, A as EIGENVALUES( takes it, is the whole text too, and its answer is
   pages: casim_step with CASIM_MATRIX, the command line's `casim steps matrix "<text>" X RAD`. Page 0 is EIGENVALUES(A)'s
   line (rule ANSWER), and each root on it has a page after it, in its order (rule EIGENVECTOR): "X=<root>, g VECTORS:"
-  and a basis of that eigenvalue's eigenvectors as columns, which the matrix call reads back (A×v is λ×v). g, the
-  count, is stated on every page; fewer than the multiplicity is a matrix that can't be diagonalized:
+  and a basis of that eigenvalue's eigenvectors as columns. The matrix call reads a column back where its entries are
+  rational: `casim matrix "[[2,1],[1,2]]×[[1],[1]]" RAD` prints `[[3],[3]]`, λ×v for λ=3. It refuses one with a square
+  root or 0i1 in it, since an entry must fold to a number:
+  `casim matrix "[[1,2],[3,4]]×[[1],[(3-SQRT(33))÷4]]" RAD` is NOT_NUMERIC, and an entry with 0i1 is
+  NOT_DIFFERENTIABLE 0i1. g, the count, is stated on every page; fewer than the multiplicity is a matrix that can't be
+  diagonalized:
   `EIGENVECTORS([[2,1],[0,2]])`'s page is `X=2 (MULT 2), 1 VECTOR: [[1],[0]]`. Each vector's first nonzero entry is 1,
   at a place where the others are 0, so the basis is the null space's reduced one and unique. A square-root or complex
   eigenvalue's vectors have entries of its own kind, printed as solve prints a root:

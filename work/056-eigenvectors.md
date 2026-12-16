@@ -42,7 +42,9 @@ first marked with an arrow):
 A page states the eigenvalue as page 0 prints it, its multiplicity as solve's `(MULT k)`, and the count of independent
 vectors: fewer vectors than the multiplicity (`[[2,1],[0,2]]`, `[[3,1,0],[0,3,1],[0,0,3]]`) is the matrix that can't
 be diagonalized, read off the page. Each vector is a column, `[[1],[-1]]`, which the matrix call reads back: a student
-can type `[[2,1],[1,2]]×[[1],[-1]]` and see λ times it.
+can type `[[2,1],[1,2]]×[[1],[-1]]` and see λ times it. (Corrected 2026-12-16, abacus #24546: that holds for a vector
+whose entries are rational, as here. One with a square root in it is NOT_NUMERIC in the matrix call, and one with 0i1
+is NOT_DIFFERENTIABLE 0i1; work/056-examples.txt's part 7 has a row for each.)
 
 ## 2. How the vectors are found, checked and written
 
@@ -179,8 +181,9 @@ first, screens after). So this is what that unit would need from this one, not a
 
 1. **The name:** `EIGENVECTORS(A)`, read only in the matrix call, beside EIGENVALUES(. Other way: EIGENVECTOR(A).
 2. **A page's form:** `X=λ (MULT k), g VECTORS: v1, v2`, the eigenvalue and its multiplicity as page 0 prints them,
-   the count always stated, the vectors as columns `[[1],[-1]]` that the matrix call reads back. Other ways: rows
-   `[[1,-1]]` (2n-2 B less a vector: 2 at 2×2, 6 at 4×4), or the count only where it is below the multiplicity.
+   the count always stated, the vectors as columns `[[1],[-1]]` that the matrix call reads back (rational
+   entries only: §1's correction). Other ways: rows `[[1,-1]]` (2n-2 B less a vector: 2 at 2×2, 6 at 4×4), or the
+   count only where it is below the multiplicity.
 3. **Page 0 is EIGENVALUES(A)'s line**, (c)'s polynomial and `n CPLX` included, so every eigenvalue without a page is
    already accounted for there, with no new form. Other way: no page 0, and a last page for what is left.
 4. **A repeated quadratic factor:** the roadmap refuses it, as the adjugate's column is all zero there. The reduction

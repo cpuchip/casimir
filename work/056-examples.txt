@@ -87,3 +87,12 @@
 | `casim steps matrix "DET([[1,2],[3,4]])" X RAD` | `BAD_ARG` |
 | `casim simplify "EIGENVECTORS(2)" RAD` | `SYNTAX 1` |
 | `casim --arena 2048 matrix "EIGENVECTORS([[2,1],[1,2]])" RAD` | `NO_ROOM` |
+
+# - Part 7: a vector typed back into the matrix call (§1's correction, abacus #24546): λ×v where its entries are rational,
+# refused where one carries a square root or 0i1
+
+| Command | Prints (lines joined by " / ") |
+|---|---|
+| `casim matrix "[[2,1],[1,2]]×[[1],[1]]" RAD` | `[[3],[3]]` |
+| `casim matrix "[[1,2],[3,4]]×[[1],[(3-SQRT(33))÷4]]" RAD` | `NOT_NUMERIC` |
+| `casim --complex matrix "[[1,-2],[1,1]]×[[1],[SQRT(2)×0i1÷2]]" RAD` | `NOT_DIFFERENTIABLE 0i1` |
