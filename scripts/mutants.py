@@ -1917,7 +1917,9 @@ MUTANTS = {
                             "            int k = abn_cmp(&V->r[j - 1].v, &V->r[j].v);\n            iroot t = V->r[j];")],
     "eq057-bit-beyond": [("src/casim.c", "    f->n += fac_roots(s, out, nr, false);", "    f->n += fac_roots(s, out, nr, (c->nm & NM_CX) != 0);")],
     "eq057-relation-in": [("src/casim.c", "CASIM_NOT_NUMERIC) && REL(&c) < 4 && eq_run(&c, &w, var, mark))", "CASIM_NOT_NUMERIC) && eq_run(&c, &w, var, mark))")],
-    "eq057-steps-mark": [("src/casim.c", "((rat *)(void *)nd(&c, cr))->p == 57)", "((rat *)(void *)nd(&c, cr))->p == 58)")],
+    "eq057-steps-mark": [("src/casim.c", "((rat *)(void *)nd(&c, cr))->q == -1) return CASIM_BAD_ARG;", "((rat *)(void *)nd(&c, cr))->q == -2) return CASIM_BAD_ARG;")],
+    "eq057-mark-early": [("src/casim.c", "        ((rat *)(void *)nd(&c, 2))->q = -1;     /* show steps: no page (BAD_ARG), after CAS 038's tail marked q 0 */",
+                          "        ((rat *)(void *)nd(&c, 2))->q = ((rat *)(void *)nd(&c, 2))->q ? -1 : 0;")],
     "eq057-letter-row": [("src/casim.c", "            if (eq_lsgn(c, t) < (strict ? 2 : 1)) cd_note(", "            if (0) cd_note(")],
     "eq057-lsgn-all": [("src/casim.c", "    if (td_pos(c, m)) return 2;\n", "    if (td_pos(c, m) || m) return 2;\n")],
     "eq057-froot-any": [("src/casim.c", "val(c, y->b)->q == 1 && val(c, y->b)->p % n == 0) {", "val(c, y->b)->q == 1) {")],
@@ -1928,6 +1930,21 @@ MUTANTS = {
                          "        if (0 && eq_plain(c, W, Q, e, base)) return true;")],
     "eq057-room-undecided": [("src/casim.c", "            c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;    /* no place in the order, or surely not 0 */",
                               "            c->st = CASIM_UNDECIDED;    /* no place in the order, or surely not 0 */")],
+    # after abacus's verdict on 337d1c1 (#25175): an identity cleared to 0, a coefficient that cancels, A × t^k = 0 with A
+    # 0 in disguise, a number factor of a product, a function to a fractional power, CAS 040's rows filtered again,
+    # lq_froot's room, the work space before canon
+    "eq057-identity-plain": [("src/casim.c", "    if (!eq_clear(c, &f) || ipz(&f)) return false;", "    if (!eq_clear(c, &f)) return false;")],
+    "eq057-cancel-coef": [("src/casim.c", "            if (is_k(c, Z->d[i], 0, 1)) {", "            if (0) {")],
+    "eq057-a-unchecked": [("src/casim.c", "            int s = !any_letter(c, A) ? eq_sgn(c, A)", "            int s = !any_letter(c, A) ? 1")],
+    "eq057-factor-unchecked": [("src/casim.c", "? 1 : eq_sgn(c, list(c, nd(c, e)->a)[i]);", "? 1 : 1;")],
+    "eq057-fn-root": [("src/casim.c", "        if (K->k.q != 1 && x->id != F_EXP && x->id != F_ALOG) return K->cls = KN_ROOT, K->u = f, true;",
+                       "        if (0) return K->cls = KN_ROOT, K->u = f, true;")],
+    "eq057-rows-filtered": [("src/casim.c", "        if (c->st != CASIM_OK || kd == 'a' || kd == 'h') return c->st != CASIM_OK;\n",
+                             "        if (c->st != CASIM_OK || kd == 'a' || kd == 'h') return c->st != CASIM_OK;\n        if ((kd == '>' || kd == 'g') && td_pos(c, u)) continue;\n")],
+    "eq057-froot-room": [("src/casim.c", "        if (!m && c->st == CASIM_OK) m = lq_froot(c, nD, 2);",
+                          "        if (!m && c->st == CASIM_OK) m = lq_froot(c, expand_fully(c, ib_neg(c, D)), 2);")],
+    "eq057-grab-first": [("src/casim.c", "    e = canon(c, n);                                    /* its refusal (TAN(π÷2)) before the work space is taken */",
+                          "    if (!grab(c, 2048)) goto no;\n    e = canon(c, n);")],
     "eq057-every-off": [("src/casim.c", "    if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;", "    if (ipz(&f)) return false;")],
 }
 

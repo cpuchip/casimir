@@ -228,14 +228,21 @@ def line(C, eq, v='X', arena='16384', cx=False, ang='RAD'):
     p = subprocess.run([C] + (['--complex'] if cx else []) + ['--arena', arena, 'solve', eq, v, ang], capture_output=True, text=True)
     if p.returncode < 0: return 'CRASH %d' % p.returncode
     return (p.stdout.strip() or p.stderr.strip())
+def identity(a, v, env):                        # 0 at every grid point where it has a value, relative to its terms
+    xs = [D(x) for x in GRID[::37] if val(a, v, D(x), env) is not None]
+    return len(xs) >= 5 and all(good(a, v, x, env) for x in xs)
+
+
 def judge(eq, out, v='X', env={}):
     """(verdict, detail): ok, refused, wrong, missed"""
     a = parse(eq)
     st = out.split(':')[0]
     if not re.match(r'SOLVED|NO SOLUTION|NO REAL ROOTS|EVERY|PARTIAL', out): return 'refused', st.split()[0]
     if st.startswith('EVERY'):
-        bad = [x for x in GRID[::37] if (f := val(a, v, D(x), env)) is not None and abs(f) > D(10) ** -30 * (1 + abs(D(x)) ** 12)]
+        bad = [x for x in GRID[::37] if val(a, v, D(x), env) is not None and not good(a, v, D(x), env)]
         return ('wrong', 'EVERY, not at %s' % bad[0]) if bad else ('ok', 'EVERY')
+    if not st.startswith('PARTIAL') and identity(a, v, env):    # 0 wherever it has a value: no sign change to scan for
+        return 'wrong', 'an identity, not EVERY'
     ans = []
     for part in (out.split(': ', 1)[1].split('; ') if ': ' in out else []):
         m = re.match(v + r'=(.*?)( \(MULT \d+\))?$', part)
@@ -264,6 +271,14 @@ def num(r, k=6): return str(r.randint(-k, k)) if r.random() < .8 else f'{r.randi
 def side(r): return r.choice([num, num, lin, lin])(r)
 def rat1(r): return f'{r.choice([num, lin])(r)}'
 def par(s): return f'({s})'
+def times(r):                                   # (a1 X + b1)(a2 X + b2) expanded, and the second factor: canon can't fold
+    a1, b1, a2, b2 = r.choice([1, 2, 3]), r.randint(-5, 5), r.choice([1, 1, 2]), r.choice([i for i in range(-5, 6) if i])
+    c2, c1, c0 = a1 * a2, a1 * b2 + a2 * b1, b1 * b2
+    t = f'{c2}×X^2' if c2 != 1 else 'X^2'
+    t += (f'{c1:+}×X' if c1 not in (0, 1, -1) else '+X' if c1 == 1 else '-X' if c1 == -1 else '') + (f'{c0:+}' if c0 else '')
+    l1 = (f'{a1}×X' if a1 != 1 else 'X') + (f'{b1:+}' if b1 else '')
+    l2 = (f'{a2}×X' if a2 != 1 else 'X') + f'{b2:+}'
+    return t, l1, l2
 G = {
  'rational': lambda r: r.choice([
     lambda: f'{r.randint(1,5)}÷({lin(r)})+{r.randint(1,5)}÷({lin(r)})={num(r)}', lambda: f'({lin(r)})÷({lin(r)})={side(r)}',
@@ -289,6 +304,11 @@ G = {
     lambda: f'{b("X")}+{b("-X")}={num(r)}', lambda: f'({lin(r)})×{b("X")}=0', lambda: f'X^2×{b("X")}-{r.randint(1,9)}×{b("X")}=0',
     lambda: f'{b(lin(r))}={b(lin(r))}', lambda: f'{b("X+1")}+{b("X")}={num(r, 20)}', lambda: f'{b("SQRT(X)")}={num(r)}'])())(
         r.choice([lambda u: f'EXP({u})', lambda u: f'2^({u})', lambda u: f'{r.choice([3,4,5,8,10])}^({u})', lambda u: f'ALOG({u})', lambda u: f'(1÷2)^({u})'])),
+ 'identity': lambda r: (lambda t, l1, l2: r.choice([
+    lambda: f'({t})÷({l2})={l1}', lambda: f'({t})÷({l1 if l1 != "X" else l2})={l2 if l1 != "X" else l1}',
+    lambda: f'({t})÷({l2})-({l1})=0', lambda: f'({t})÷({l2})={l1}{r.choice([1, 2, -3]):+}',
+    lambda: f'SQRT(({l1})^2)=ABS({l1})', lambda: f'ABS({l1})^2=({l1})^2', lambda: f'SQRT({l2})^2={l2}',
+    lambda: f'EXP({l1})×EXP({l2})=EXP({l1}+{l2})', lambda: f'LN(EXP({l1}))={l1}', lambda: f'({t})÷({l2})=SQRT(({l1})^2)'])())(*times(r)),
  'two bases': lambda r: f'{r.choice([2,3,5,6])}^({lin(r,3)})={r.choice(["","2×","3×"])}{r.choice([2,3,7,9])}^({lin(r,3)})',
  'logs': lambda r: (lambda F: r.choice([
     lambda: f'{F}({lin(r)})={num(r, 3)}', lambda: f'{F}({lin(r)})+{F}({lin(r)})={r.choice([F+"("+str(r.randint(1,12))+")", num(r, 2)])}',
@@ -305,7 +325,7 @@ def main():
     C = os.environ.get("CASIM_CLI") or os.path.join(here, "build", "casim")   # scripts/matrix-asan.sh: its ASan build
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 57
-    tot, failed, solved = collections.Counter(), 0, []
+    tot, failed, solved, every = collections.Counter(), 0, [], []
     for name, g in G.items():
         r = random.Random(f"{name}{seed}")
         ct = collections.Counter()
@@ -340,6 +360,8 @@ def main():
             tot[v] += 1
             if v == "ok" and out.startswith("SOLVED"):
                 solved.append((eq, out))
+            if v == "ok" and out.startswith("EVERY"):
+                every.append(eq)
         print(f"  {name:10} {dict(sorted(ct.items()))}")
     caught = 0                                      # the controls: every planted line must be judged wrong or missed
     for eq, out in solved[:60]:
@@ -347,7 +369,7 @@ def main():
         L = t.split("; ")
         drop = "NO SOLUTION" if len(L) == 1 else h + ": " + "; ".join(L[1:])
         extra = h + ": " + "; ".join(L + ["X=77÷3"])
-        for planted in (drop, extra):
+        for planted in (drop, extra, "EVERY X"):
             if judge(eq, planted)[0] in ("wrong", "missed"):
                 caught += 1
             else:
@@ -356,9 +378,19 @@ def main():
     if not solved:
         failed += 1
         print("FAIL scripts/eq-check.py: no SOLVED line, so the controls checked nothing")
+    for eq in every[:20]:                           # an identity printed as anything else
+        for planted in ("NO SOLUTION", "SOLVED: X=0"):
+            if judge(eq, planted)[0] in ("wrong", "missed"):
+                caught += 1
+            else:
+                failed += 1
+                print(f"FAIL scripts/eq-check.py: a planted line passed: {eq} -> {planted}")
+    if not every:
+        failed += 1
+        print("FAIL scripts/eq-check.py: no EVERY line, so the identity control checked nothing")
     n = sum(tot.values())
     print(f"eq-check: {n} equations in {len(G)} classes ({tot['ok']} judged right, {tot['refused']} refused), each again "
-          f"at 8,800 B, in DEG, under models 33 and STU and with the bit; {caught} of {2 * min(len(solved), 60)} planted "
+          f"at 8,800 B, in DEG, under models 33 and STU and with the bit; {caught} of {3 * min(len(solved), 60) + 2 * min(len(every), 20)} planted "
           f"lines caught\nchecks: {n} failed: {failed}")
     sys.exit(1 if failed else 0)
 

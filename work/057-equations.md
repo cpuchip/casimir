@@ -380,9 +380,9 @@ cold, after CAS 038's letters.
   (its tail is ls_poly now, 144), and none goes; the 54 new frames' largest are eq_plain 416, eq_tower 384 and eq_kern
   336. On the host three move, each smaller: lq_nroot 320 → 304, ls_solve 432 → 112, put_solution 160 → 144.
   tests/frames is re-recorded (653 frames, 54 new), for abacus's acceptance.
-- **Arena.** At 16,384 B none of 800 seeded equations (eq-check's classes, 100 a class) was NO_ROOM; at 8,800 B, 166
-  were, 70 of them with two square roots, and the most any needed was 11,370 B. abacus's controls need 6,408, 7,296 and
-  6,976 B, as in §7.
+- **Arena.** At 16,384 B none of 800 seeded equations (work/057-eqcheck.py's eight classes, 100 a class) was
+  NO_ROOM; at 8,800 B, 166 were, 70 of them with two square roots, and the most any needed was 11,370 B. abacus's
+  controls need 6,408, 7,296 and 6,976 B, as in §7.
 - **Device.** DEVICE PASS at 16,384 B (scripts/device.sh): 1,636 cases, each the host's text. The 20 new eq57 rows
   (scripts/measure.py) put the deepest CAS 057 stack at 5,312 B (`LN(LN(LN(LN(LN(X)))))=0`, the inverse five deep)
   and the slowest at 57 ms (`LN(X)+LN(X-1)=2`; a norm of degree 12 left PARTIAL, 51 ms). The worst stack is
@@ -428,3 +428,60 @@ it; they are rows now, and the mutant run again was caught by them. 23 of 23.
   as canon expands it.
 - UNDECIDED was already allowed for solve in docs/language.md (CAS 050, CAS 051), but no line of the 1.22.0 corpus or
   examples has it; CAS 057's are the first.
+
+## 15. After the verdict on 337d1c1
+
+abacus ran 337d1c1 against v1.22.0 (#25175): make check, the 21 test binaries and matrix-asan green; h057 1,476
+records, 1,432 PASS, 36 REFUSED (NO_ROOM at 8,800, lawful), 8 WRONG; the older sets 459 moved, 441 of them refusals
+now answered and each new answer right. NOT ACCEPTED on four findings. The frames were accepted, steps printing solve's
+own status ruled lawful, and put_ineq's overwrite (CAS 050) goes to its own small unit.
+
+- **1, an identity printed NO SOLUTION.** `(X^2-1)÷(X-1)=X+1` cleared to the zero polynomial, and eq_plain solved it
+  as one with no roots. eq_plain now leaves a numerator that clears to 0 to eq_tree, whose tower reads it as EVERY X
+  with the typed conditions: `EVERY X; X≠1`. Its siblings had the same hole, found by a new identity class in
+  eq-check (below): `EXP(3×X+4)×EXP(X-3)=EXP(3×X+4+X-3)` gave NO SOLUTION, because a kernel coefficient that cancels
+  to 0 was still counted, so the kernel's polynomial looked like A × t^0 with A "not 0". A coefficient that cancels is
+  dropped now, and none left is EVERY X. A × t^k = 0 now prints no answer only where A is shown not 0 (a number by
+  its exact sign, a letter expression positive or negative for every value), and a product's number factor is shown
+  not 0 before the zero-product rule: `EXP(X)×EXP(1)-EXP(X+1)=0` and `LN(X)×(EXP(1)×EXP(-1)-1)=0`, 0 though canon
+  can't show it, are UNDECIDED where they printed NO SOLUTION and `X=1`.
+- **2, a missed shape.** kn_of read `LN(X)^(1÷2)` as an LN kernel with a half power, which no polynomial in t has. A
+  function other than EXP and ALOG to a fractional power is now the root kernel of that function, and its inverse is
+  solved again by the table: `SQRT(LN(X))=1` → `X=EXP(1)`, `SQRT(LOG(X))=1` → `X=10`, `SQRT(ABS(X))=2` →
+  `X=-4; X=4`. A function beside its own root (`SQRT(LN(X))+LN(X)=6`) stays refused; docs/language.md names it.
+- **3, rows dropped from 1.22.0's lines.** The always-true filter of §13 sat in ls_note, which CAS 040 and 041 share,
+  so `X×C×D×(LN(EXP(A))-A+1)+5=π` lost `EXP(A)>0`. ls_note is 1.22.0's again, byte for byte. CAS 057's own row for t
+  (EXP(Y)>0) is still left out where it always holds; the typed conditions print as CAS 040 prints them, so
+  `LN(X)=A` is `X=EXP(A); EXP(A)>0` and `LOG(X)=A` is `X=ALOG(A); ALOG(A)>0`. Dropping those everywhere is the
+  display question abacus holds for Michael.
+- **4, room lost on 1.22.0's lines.** No NO_ROOM was hidden in 1.22.0. lq_froot built its product before knowing it
+  would succeed, and lq_quad expanded −D twice; the four CAS 041 lines needed 608 to 736 B more. lq_froot now reads
+  first and builds only a root it has found, and −D is expanded once: each needs what it did in 1.22.0 (8,248, 8,184,
+  8,680, 8,328 B). A comparison of the least arena over all 358 solve inputs in the corpus and the examples that
+  1.22.0 doesn't refuse as NOT_POLYNOMIAL or NOT_NUMERIC, 1.22.0 against this build, found one more:
+  `SIN(X)+TAN(π÷2)=0` needed 2,944 B for its UNDEFINED, where 1.22.0 needs 816, because eq_run took its work space
+  before canon refused. canon runs first now. The one input that needs more, `X^3=EXP(B)^3` (1,360 → 1,392), is
+  the CAS 041 line abacus accepted as moved.
+- **A fault of my own the verdict led to: the steps mark.** CAS 057 marked do_solve's first coefficient p = 57, q = 0
+  for show steps, but CAS 038 marks q = 0 and leaves p as it was, so `57×A×X=1` lost its BOTH SIDES page (BAD_ARG).
+  CAS 057's mark is q = −1 now, which no rational has, set by the caller after the answer, since CAS 038's tail sets
+  q = 0 when it answers a CAS 057 line with letters. `57×A×X=1` has its page again; a row holds it.
+- **The checkers.** eq-check gained a ninth class, identities: a quadratic typed expanded over one of its factors
+  (canon can't fold it), with near misses beside, and roots, ABS and EXP identities. Its judge reads a line as wrong
+  where L−R is 0 at every grid point with a value and the line isn't EVERY X, and its EVERY test is relative now (EXP
+  of a large argument). Controls: NO SOLUTION and `X=0` planted on identities, and EVERY X planted on solved lines, all
+  refused. On 337d1c1's binary it fails the identities abacus found, as it should.
+- **Mutants.** Nine new: the identity in eq_plain, a cancelled coefficient, A unchecked, a number factor unchecked,
+  the function root, ls_note's filter put back, lq_froot's room, the work space before canon, and the mark set early;
+  eq057-steps-mark re-anchored to q = −1, lq041-pow-row-off to lq_pow's line. All 32 ran from clean copies in four
+  shards (sampled RSS peak 1.8 GB): 31 caught. eq057-cancel-coef lived, since A's own check reads a single cancelled
+  coefficient as 0; where the drop matters is the degree, and `EXP(X)×EXP(X)-EXP(2×X)+A×EXP(X)=B` (top coefficient
+  cancelled, letters answered only when linear) is `SOLVED: X=LN(B÷A); A≠0; B÷A>0` in the build and NOT_POLYNOMIAL
+  under it. It is a row now, and the mutant run again is caught by it: 32 of 32.
+- **Cost.** S3 text 365,779 B, +297 over 337d1c1, 27,437 B under decision 107's line. Frames as accepted (S3 ls_solve
+  272 → 80; host lq_nroot, ls_solve, put_solution smaller); the new lq_froot frame is 96 on the S3 (80 at 337d1c1).
+- **Results.** make test exit 0 (9:12, peak 325 MB); matrix-asan clean (1:51, 322 MB); doc-examples 4,442 checks, 0
+  failed, on the CLI and the value check's build, each row again with the series route compiled out; eq-check 360
+  equations in 9 classes, 355 right, 5 refused, 220 of 220 planted lines caught; eq-letters 75 formulas, 71 right, 4
+  refused, 60 of 60 caught. DEVICE PASS at 16,384 B: 1,636 cases, each the host's text; worst stack 11,360 masked + 384
+  = 11,744 of 12,288, as before; CAS 057's deepest 5,312 B (LN five deep), its slowest 56.7 ms (the log sum).

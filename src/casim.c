@@ -5810,7 +5810,10 @@ static __attribute__((noinline)) casim_status do_solve(const char *eqn, int var,
         } else pw(&c, n, var, co);
     }
     if (c.st == CASIM_NOT_NUMERIC && REL(&c) < 4 && ls_solve(&c, &w, var)) return ls_end(&c, &w);   /* CAS 050: numbers only */
-    if ((c.st == CASIM_NOT_POLYNOMIAL || c.st == CASIM_NOT_NUMERIC) && REL(&c) < 4 && eq_run(&c, &w, var, mark)) return ls_end(&c, &w);   /* CAS 057 */
+    if ((c.st == CASIM_NOT_POLYNOMIAL || c.st == CASIM_NOT_NUMERIC) && REL(&c) < 4 && eq_run(&c, &w, var, mark)) {   /* CAS 057 */
+        ((rat *)(void *)nd(&c, 2))->q = -1;     /* show steps: no page (BAD_ARG), after CAS 038's tail marked q 0 */
+        return ls_end(&c, &w);
+    }
     if (c.st != CASIM_OK) return pw_refused(&c, n, var), finish(&c, SPARE, out, cap < SLOT ? cap : SLOT);
     /* the tree is done with: its arena goes to the search (show steps reads cr and ws here afterwards: do_ssteps) */
     c.used = mark;
@@ -6299,8 +6302,7 @@ static SS_KEEP_ARGS casim_status do_ssteps(const casim_req *rq, walk_t *P, out_t
     start(&c, rq->eqn, rq->angle, arena, room);
     if (solve_flags(rq->model, rq->angle) & SF_CX) c.nm |= NM_CX;     /* the walk's quadratics as solve's */
     cr = held(&c, 2 * (SOLVE_DEG + 1) * sizeof(rat));
-    if (c.st == CASIM_OK && ((rat *)(void *)nd(&c, cr))->q == 0 && ((rat *)(void *)nd(&c, cr))->p == 57)
-        return CASIM_BAD_ARG;                                           /* CAS 057: no page this unit */
+    if (c.st == CASIM_OK && ((rat *)(void *)nd(&c, cr))->q == -1) return CASIM_BAD_ARG;   /* CAS 057: no page this unit */
     if (c.st == CASIM_OK && ((rat *)(void *)nd(&c, cr))->q == 0)        /* CAS 038's letters: their own page */
         return st == CASIM_NO_ROOM ? st : ls_steps(rq, P, o, ans, arena, room);
     if (st != CASIM_OK) return st;
@@ -11135,9 +11137,6 @@ static __attribute__((noinline)) bool ls_note(ctx *c, cdset *S, const tdc *D, in
         char kd = D->k[j];
         ref u = x ? ib_at(c, D->u[j], var, x) : D->u[j];
         if (c->st != CASIM_OK || kd == 'a' || kd == 'h') return c->st != CASIM_OK;
-        if ((kd == '>' || kd == 'g') && td_pos(c, u)) continue;
-        if (kd == 'g' && nd(c, u)->kind == K_POW && is_num(c, nd(c, u)->b) && val(c, nd(c, u)->b)->q == 1 && !(val(c, nd(c, u)->b)->p & 1)) continue;
-                    /* CAS 057: EXP(Y) > 0 always */
         if (!any_letter(c, u)) {
             int s = td_const(c, u, kd);
             if (s == 1 && x && !contains(c, D->u[j], var)) c->st = CASIM_UNDEFINED;
@@ -11525,8 +11524,8 @@ static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a, 
     if (!s && c->st == CASIM_OK) s = lq_froot(c, D, 2);               /* CAS 057: 4×EXP(B)^2 */
     if (c->st != CASIM_OK) return false;
     if (!s) {
-        ref m = lq_sqrt(c, expand_fully(c, ib_neg(c, D)));
-        if (!m && c->st == CASIM_OK) m = lq_froot(c, expand_fully(c, ib_neg(c, D)), 2);
+        ref nD = expand_fully(c, ib_neg(c, D)), m = lq_sqrt(c, nD);
+        if (!m && c->st == CASIM_OK) m = lq_froot(c, nD, 2);
         if (c->st != CASIM_OK || m) return false;                      /* D = -m^2: real only where m is 0 */
         if (lq_out(c, D, &h, &D1)) r = mul2(c, h, power(c, D1, small(c, C_HALF)));
         else D1 = D, r = power(c, D, small(c, C_HALF));
@@ -17304,6 +17303,7 @@ static EQF bool kn_of(ctx *c, ref f, kern *K)
         return K->cls = KN_EXPO, K->b = x->a, K->u = x->b, true;
     }
     if (x->kind == K_FN) {
+        if (K->k.q != 1 && x->id != F_EXP && x->id != F_ALOG) return K->cls = KN_ROOT, K->u = f, true;    /* SQRT(LN(X)) */
         K->u = x->a;
         switch (x->id) {
         case F_LN: K->cls = KN_LN; return true;
@@ -17385,23 +17385,26 @@ static EQC ref lq_froot(ctx *c, ref r, long n)
 {
     const node *x = nd(c, r);
     int cnt = x->kind == K_MUL ? x->n : 1;
-    ref m = small(c, C_1);
+    ref m = 0;
     bool any = false;
-    for (int i = 0; i < cnt; i++) {
-        ref f = x->kind == K_MUL ? list(c, x->a)[i] : r;
-        const node *y = nd(c, f);
-        if (is_num(c, f)) {
-            const rat *v = val(c, f);
-            int64_t p = lq_iroot(v->p < 0 ? -v->p : v->p, (int)n), q = lq_iroot(v->q, (int)n);
-            if (p < 0 || q < 0 || (v->p < 0 && !(n & 1))) return 0;
-            m = mul2(c, m, ir_rat(c, v->p < 0 ? -p : p, q));
-        } else if (y->kind == K_POW && is_num(c, y->b) && val(c, y->b)->q == 1 && val(c, y->b)->p % n == 0) {
-            long k = (long)(val(c, y->b)->p / n);
-            if (nd(c, y->a)->kind != K_VAR) any = true;
-            m = mul2(c, m, power(c, y->a, ir_rat(c, k, 1)));
-        } else return 0;
+    for (int pass = 0; pass < 2; pass++) {              /* the first only reads: a text that isn't one takes no room */
+        for (int i = 0; i < cnt; i++) {
+            ref f = x->kind == K_MUL ? list(c, x->a)[i] : r;
+            const node *y = nd(c, f);
+            if (is_num(c, f)) {
+                const rat *v = val(c, f);
+                int64_t p = lq_iroot(v->p < 0 ? -v->p : v->p, (int)n), q = lq_iroot(v->q, (int)n);
+                if (p < 0 || q < 0 || (v->p < 0 && !(n & 1))) return 0;
+                if (pass) m = mul2(c, m, ir_rat(c, v->p < 0 ? -p : p, q));
+            } else if (y->kind == K_POW && is_num(c, y->b) && val(c, y->b)->q == 1 && val(c, y->b)->p % n == 0) {
+                if (nd(c, y->a)->kind != K_VAR) any = true;
+                if (pass) m = mul2(c, m, power(c, y->a, ir_rat(c, (long)(val(c, y->b)->p / n), 1)));
+            } else return 0;
+        }
+        if (!any) return 0;
+        if (!pass) m = small(c, C_1);
     }
-    return any ? ib_canon(c, m) : 0;
+    return ib_canon(c, m);
 }
 
 /* m with letters: 2 where it is > 0 for every value of them (EXP(B), B^2+1), 1 where >= 0 (B^2), else 0 */
@@ -17577,9 +17580,19 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
         if (k > top) top = (int)k;
     }
     {                                                                   /* coefficients that hold var: A(X) × P(t) */
-        int f0 = -1, cnt = 0;
-        for (int i = 0; i <= top; i++)
-            if (Z->d[i]) Z->d[i] = ib_canon(c, Z->d[i]), held = held || contains(c, Z->d[i], W->var), f0 = f0 < 0 ? i : f0, cnt++;
+        int f0 = -1, cnt = 0, hi = 0;
+        for (int i = 0; i <= top; i++) {
+            if (!Z->d[i]) continue;
+            Z->d[i] = ib_canon(c, Z->d[i]);
+            if (is_k(c, Z->d[i], 0, 1)) {                               /* EXP(A)×EXP(B)-EXP(A+B): it cancels */
+                Z->d[i] = 0;
+                continue;
+            }
+            held = held || contains(c, Z->d[i], W->var), f0 = f0 < 0 ? i : f0, cnt++, hi = i;
+        }
+        if (c->st != CASIM_OK) return false;
+        if (!cnt) return !W->letters && (W->ident = true);           /* 0 for every t: an identity, EVERY */
+        top = hi;
         if (held) {
             ref A = Z->d[f0];
             if (W->letters) return false;
@@ -17590,7 +17603,13 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
                 }
             if (!eq_tree(c, W, A)) return false;
         }
-        if (cnt == 1) {                                                 /* A × t^k = 0 */
+        if (cnt == 1) {                                                 /* A × t^k = 0, A shown not 0 first */
+            ref A = Z->d[f0];
+            int s = !any_letter(c, A) ? eq_sgn(c, A)
+                  : eq_lsgn(c, A) == 2 || eq_lsgn(c, ib_canon(c, ib_neg(c, A))) == 2 ? 1 : 3;   /* EXP(B)×EXP(-B)-1 */
+            if (s == 3) return false;
+            if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
+            if (s == 0) return !W->letters && (W->ident = true);       /* EXP(-1)×EXP(1)-1, shown 0 */
             if (cls == KN_EXPO || top == 0) return true;
             return kn_back(c, W, cls, b, u, &g, small(c, C_0));
         }
@@ -17646,6 +17665,11 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
     W->depth++;
     if (nd(c, e)->kind == K_MUL && !W->letters) {                       /* a product is 0 where a factor is */
         ok = true;
+        for (int i = 0; i < nd(c, e)->n && ok; i++) {                   /* each number factor shown not 0 first */
+            int s = contains(c, list(c, nd(c, e)->a)[i], W->var) ? 1 : eq_sgn(c, list(c, nd(c, e)->a)[i]);
+            if (s == 2) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, ok = false;
+            if (s == 0) return W->depth--, c->depth--, W->ident = true;    /* EXP(1)×EXP(-1)-1 times anything */
+        }
         for (int i = 0; i < nd(c, e)->n && ok; i++) {
             ref f = list(c, nd(c, e)->a)[i];
             const node *x = nd(c, f);
@@ -17761,7 +17785,7 @@ static EQF bool eq_plain(ctx *c, eqw *W, const eqdom *Q, ref e, size_t base)
     int var = W->var;
     if (!gw || !tw_read(c, W, e, E) || W->ns) return false;
     f = E->p[0];
-    if (!eq_clear(c, &f)) return false;
+    if (!eq_clear(c, &f) || ipz(&f)) return false;      /* 0 cleared: an identity, eq_tree's EVERY */
     for (int j = 0; j < Q->n; j++) {
         if (Q->k[j] != '!' || !tw_read(c, W, Q->u[j], t) || W->ns || !eq_clear(c, &t->p[0])) return false;
         while (f.n >= 1 && t->p[0].n >= 1) {
@@ -17845,15 +17869,14 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
     td_drop(c, base);
     n = parse(c);                                       /* whether the text is this path's before it takes room */
     if (c->st != CASIM_OK || !raw_np(c, n, var)) goto no;
+    e = canon(c, n);                                    /* its refusal (TAN(π÷2)) before the work space is taken */
+    if (c->st == CASIM_OK && nd(c, e)->kind == K_EQ) e = ib_canon(c, add2(c, nd(c, e)->a, ib_neg(c, nd(c, e)->b)));
+    if (c->st != CASIM_OK || contains(c, e, 26)) goto no;
     wr = grab(c, sizeof(eqw) + sizeof(eqdom) + 8 + SOLVE_DEG * sizeof(iroot));
     if (c->st != CASIM_OK) goto no;
     W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, Q = (eqdom *)(W + 1);
     W->rs = wr + (ref)((sizeof(eqw) + sizeof(eqdom) + 7) / 8u);
     W->letters = (nd(c, n)->kind == K_REQ ? raw_letter(c, nd(c, n)->a, var) || raw_letter(c, nd(c, n)->b, var) : raw_letter(c, n, var));
-    e = canon(c, n);
-    if (c->st == CASIM_OK && nd(c, e)->kind == K_EQ) e = ib_canon(c, add2(c, nd(c, e)->a, ib_neg(c, nd(c, e)->b)));
-    if (c->st != CASIM_OK || contains(c, e, 26)) goto no;
-    ((rat *)(void *)nd(c, 2))->q = 0, ((rat *)(void *)nd(c, 2))->p = 57;   /* show steps: no page (BAD_ARG) */
     if (W->letters) {
         if (eq_tree(c, W, e) || W->done) {
             if (!W->done && c->st == CASIM_OK) puts_(w, "NO SOLUTION");    /* each value of the kernel had none */

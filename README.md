@@ -153,8 +153,8 @@ gzipped), most of it the decimal library's tables.
 - The equations solve used to refuse (CAS 057) take solve's limits for the polynomial they reduce to (degree ≤ 12,
   coefficients that fit 63 bits on the way, else NO_ROOM), at most two square roots and six functions deep. They need
   more of the arena than a polynomial: SQRT(X+3)=X-3 needs 7,296 bytes. At 16,384 bytes none of 800 seeded equations
-  (scripts/eq-check.py's classes, 100 a class) was NO_ROOM; at 8,800, 166 were, 70 of them with two square roots, and
-  the most any needed was 11,370. A measurement, not a proven bound.
+  (work/057-eqcheck.py's eight classes, 100 a class) was NO_ROOM; at 8,800, 166 were, 70 of them with two square
+  roots, and the most any needed was 11,370. A measurement, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
@@ -203,9 +203,10 @@ gzipped), most of it the decimal library's tables.
     count, the reduced basis and (A-λ·I)×v = 0 (scripts/eigvec-check.py). scripts/matrix-asan.sh runs all five
     under AddressSanitizer.
   - the equations solve used to refuse, judged by their own parser and evaluator at 110 digits, not by casim: each
-    answer put back in the equation as typed and its domain, and no root a scan finds left out (scripts/eq-check.py,
-    eight classes of seeded equations); with letters, at random values where every row holds (scripts/eq-letters.py).
-    Both refuse an answer added or taken away, and matrix-asan.sh runs both under AddressSanitizer.
+    answer put back in the equation as typed and its domain, no root a scan finds left out, and an identity read as
+    one (scripts/eq-check.py, nine classes of seeded equations); with letters, at random values where every row holds
+    (scripts/eq-letters.py). Both refuse an answer added or taken away, and matrix-asan.sh runs both under
+    AddressSanitizer.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.

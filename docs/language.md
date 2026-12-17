@@ -258,23 +258,28 @@ typed text has a value. The shapes it reads:
 - one function t of var, EXP, ALOG, a base power b^u (b a positive number), LN, LOG, ABS or u^(p÷q), L−R a polynomial
   in t: each root of it is put back through the function's inverse, where the inverse has a value (EXP's needs t > 0),
   and u = that value is solved again by these rules, at most six deep. EXP(2×X)-3×EXP(X)+2=0 is
-  `SOLVED: X=0; X=LN(2)`. A sum of logs is one log of a product (LN(X)+LN(X-1)=LN(2) is `SOLVED: X=2`), and two
-  unlike bases with no other term are solved by logs (2^(X+1)=3^X is `SOLVED: X=-LN(2)÷LN(2÷3)`).
+  `SOLVED: X=0; X=LN(2)`, and u may be a function itself (SQRT(LN(X))=1 is `SOLVED: X=EXP(1)`). A sum of logs is
+  one log of a product (LN(X)+LN(X-1)=LN(2) is `SOLVED: X=2`), and two unlike bases with no other term are solved by
+  logs (2^(X+1)=3^X is `SOLVED: X=-LN(2)÷LN(2÷3)`).
 - a product is 0 where a factor is: X×LN(X)=0 is `SOLVED: X=1`.
 An exponential's answer is LN over LN in its base as typed, exact where it is a rational and LOG for base 10: 4^X=5
 is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solves, it is NO SOLUTION (SQRT(X)=-2,
 EXP(X)=-1); where every X with a value solves it, EVERY X with the typed conditions as rows (1÷X=1÷X is
-`EVERY X; X≠0`). MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape
-only: elsewhere roots, ABS and logs are real, and SQRT(X)=-2 is NO SOLUTION either way. With letters as
-coefficients, the rational shape cleared of every denominator and one function with one value of t are solved as
-above for letters, with rows at the answer: each typed divisor, each function's condition and t's own (EXP's t > 0)
-where it holds a letter (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`); a row that always holds is left out.
+`EVERY X; X≠0`, and (X^2-1)÷(X-1)=X+1 is `EVERY X; X≠1`). A number in the equation that is 0 but not shown 0 makes
+the line UNDECIDED, as it would hide an identity: EXP(X)×EXP(1)-EXP(X+1)=0. MULT is printed for a rational
+equation's roots only. The complex bit reaches the rational shape only: elsewhere roots, ABS and logs are real, and
+SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational shape cleared of every denominator
+and one function with one value of t are solved as above for letters, with rows at the answer: each typed divisor,
+each function's condition and t's own (EXP's t > 0) where it holds a letter (T=2×π×SQRT(L÷G) for L is
+`L=G×T^2÷4÷π^2; G≠0; T≥0`). t's own row is left out where it always holds (EXP(X)=EXP(Y) is `SOLVED: X=Y`), and
+the typed conditions print as CAS 040 prints them (LN(X)=A is `SOLVED: X=EXP(A); EXP(A)>0`).
 Each answer is ordered as CAS 050 orders roots; where a candidate's sign, a condition or the order can't be decided,
 the line is UNDECIDED (LOG(LOG(X))=4, whose answer 10^10000 is past a decimal128's range, and (2^X-3)×(4^X-9)=0,
 whose two candidates LN(3)÷LN(2) and LN(9)÷LN(4) are one root that the bound can't show equal). Still refused: trig, var
-both inside and outside a function (X×EXP(X)=3), two functions of different kinds, three or more square roots, a
-base holding a letter, and the shape where L−R is 0 on a whole interval or nowhere (ABS(X)=X). A relation with these
-is refused as before (ABS(2×X-1)<5), and show steps has no page for them (BAD_ARG).
+both inside and outside a function (X×EXP(X)=3), two functions of different kinds, a function beside its own root
+(SQRT(LN(X))+LN(X)=6), three or more square roots, a base holding a letter, and the shape where L−R is 0 on a whole
+interval or nowhere (ABS(X)=X). A relation with these is refused as before (ABS(2×X-1)<5), and show steps has no page
+for them (BAD_ARG).
 
 Statuses: NOT_POLYNOMIAL, NOT_NUMERIC (a coefficient that is not an exact rational, where letters as coefficients
 don't answer: degree 3 or more with a letter but a pure power, a mix of degree 2 and above, var inside a function or a
