@@ -321,8 +321,8 @@ For the build:
 ## 12. Michael's decisions (T99, 2026-12-17)
 
 - **A317** (05:51:45Z), the five display items of §5: "All five as recommended". So each item's (A) stands.
-- **A318** (05:51:58Z): "Raise it 30 KiB". The line goes from 362,496 to 393,216 B, so letters, log sums, two bases and
-  the transcendental quadratic all stay in.
+- **A318** (05:51:58Z): "Raise it 30 KiB", recorded as abacus decision 107 (8988909). The line goes from 362,496 to
+  393,216 B, so letters, log sums, two bases and the transcendental quadratic all stay in.
 
 ## 13. The prototype after the read
 
@@ -373,8 +373,9 @@ cold, after CAS 038's letters.
   `2^X-1` X=0, and NO SOLUTION for `X^2÷X` and `X^(-1)×X^2` (X=0 has no value), `LN(X)×0+X` (X=0, where LN has none)
   and `SQRT(X)^2+4` (X=-4, where SQRT has none).
 - **make test:** exit 0, 9 min 7 s, peak RSS 324 MB.
-- **Size.** S3 text 365,482 B, +22,566 over 1.22.0's 342,916 and 27,734 B under A318's 393,216 (the prototype p3 was
-  365,508; the switches' removal and lq_froot's move into lq_pow took 29, and the NO_ROOM fix below added 3).
+- **Size.** S3 text 365,482 B, +22,566 over 1.22.0's 342,916 and 27,734 B under decision 107's 393,216 (the
+  prototype p3 was 365,508; the switches' removal and lq_froot's move into lq_pow took 29, and the NO_ROOM fix below
+  added 3).
 - **Frames.** §7's "the build brings every accepted frame back" was wrong. On the S3 one frame moves, ls_solve 272 → 80
   (its tail is ls_poly now, 144), and none goes; the 54 new frames' largest are eq_plain 416, eq_tower 384 and eq_kern
   336. On the host three move, each smaller: lq_nroot 320 → 304, ls_solve 432 → 112, put_solution 160 → 144.
