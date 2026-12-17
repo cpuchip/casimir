@@ -1945,6 +1945,10 @@ MUTANTS = {
                           "        if (!m && c->st == CASIM_OK) m = lq_froot(c, expand_fully(c, ib_neg(c, D)), 2);")],
     "eq057-grab-first": [("src/casim.c", "    e = canon(c, n);                                    /* its refusal (TAN(π÷2)) before the work space is taken */",
                           "    if (!grab(c, 2048)) goto no;\n    e = canon(c, n);")],
+    # round 2 (abacus #25194): kernels that cancel to a number, and CAS 057's own rows left out where they always hold
+    "eq057-cancel-kernel": [("src/casim.c", "        if (Z->K[i].cls == KN_EXPO && !contains(c, Z->K[i].u, W->var)) {", "        if (0) {")],
+    "eq057-const-sign": [("src/casim.c", "        return s || (!W->letters && (W->ident = true));", "        return !W->letters && (W->ident = true);")],
+    "eq057-rows-kept": [("src/casim.c", "W->w = w, W->S.eq57 = true, Q", "W->w = w, W->S.eq57 = false, Q")],
     "eq057-every-off": [("src/casim.c", "    if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;", "    if (ipz(&f)) return false;")],
 }
 

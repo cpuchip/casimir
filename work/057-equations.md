@@ -485,3 +485,36 @@ own status ruled lawful, and put_ineq's overwrite (CAS 050) goes to its own smal
   equations in 9 classes, 355 right, 5 refused, 220 of 220 planted lines caught; eq-letters 75 formulas, 71 right, 4
   refused, 60 of 60 caught. DEVICE PASS at 16,384 B: 1,636 cases, each the host's text; worst stack 11,360 masked + 384
   = 11,744 of 12,288, as before; CAS 057's deepest 5,312 B (LN five deep), its slowest 56.7 ms (the log sum).
+
+## 16. After the verdict on 8651ba9
+
+abacus ran 8651ba9 against v1.22.0 (#25194): make check, the 21 test binaries and matrix-asan green; h057 1,476
+records, 1,436 PASS, 36 REFUSED (NO_ROOM at 8,800), 4 WRONG; h057b (348 records) 334 PASS, 2 REFUSED, 12 WRONG on 3
+rows; the older sets 438 moved, each a 1.22.0 refusal now answered, and round 1's 21 moves on 1.22.0's lines gone.
+NOT ACCEPTED on one wrong status and one display item; abacus took two of h057b's rows as its own (`SQRT(LN(X))=LN(X)`
+is two kernels, §1; `SQRT(X)=X^2+1` with the complex bit prints what it prints without it, below).
+
+- **1, `EXP(X)×EXP(-X)=1` was UNDEFINED.** eq_kern merges a product's exponentials into one kernel, adding their
+  exponents; here they add to 0, and the EXPO branch divided by that exponent. A product whose kernels cancel is now a
+  number in the term's coefficient, and where no kernel is left, L−R is a number: 0 is EVERY X, any other number NO
+  SOLUTION (`EXP(X)×EXP(-X)=2`, UNDEFINED before too), a sign it can't show UNDECIDED, and one with a letter is refused
+  (`EXP(X)×EXP(-X)=A`, NOT_POLYNOMIAL, as in 1.22.0). `EXP(X+1)×EXP(-X)=EXP(1)` and `3^X×3^(-X)=1` are EVERY X;
+  `EXP(X)×EXP(-X)+EXP(X)=3` is `X=LN(2)`.
+- **2, rows that always hold on CAS 057's lines.** Ruled: 1.22.0's lines keep their bytes (ls_note as 1.22.0 has it),
+  and lines new in CAS 057 leave the always-true row out, as round 1 did. The row set CAS 057 hands down (cdset)
+  carries a flag in its padding, set only by eq_run, and ls_note leaves out a > or ≥ row that always holds where the
+  flag is set. A flag in ctx was tried first: it fits ctx's tail padding on the host but not on the S3, where it grew
+  ctx and eight frames that hold one by 16 B; cdset has two bytes of padding on both. `LOG(X)=A` is `SOLVED:
+  X=ALOG(A)` and `LN(X)=A` is `SOLVED: X=EXP(A)` again, while Q0154 keeps `EXP(A)>0`. Over all 131 example rows,
+  337d1c1 (round 1) against this build, 31 differ, each a fix of rounds 1 to 3 or a 1.22.0 line kept.
+- **4, asked:** at --arena 16384 --model STU, `SQRT(X)=X^2+1` and `(2×X-3)^4+X^2÷X` both print `PARTIAL, DEGREE 4
+  LEFT`, with the complex bit and without.
+- **Mutants.** Three new: the cancelled kernel, the constant's sign, and the flag unset. CAS 057's 34
+  and lq041-pow-row-off ran from clean copies in four shards (sampled RSS peak 1.8 GB): 35 caught.
+- **Cost.** S3 text 366,230 B (+451 over 8651ba9), 26,986 B under decision 107's line. S3 frames: eq_kern 336 → 352
+  (new in CAS 057), the rest as accepted. Host: ls_note 288 → 272.
+- **Results.** make test exit 0 (9:27, peak 325 MB); matrix-asan clean (1:55, 322 MB); doc-examples 4,451 checks, 0
+  failed, on the CLI and the value check's build, each row again with the series route compiled out; eq-check 360
+  equations, 0 failed; eq-letters 75 formulas, 0 failed. The least arena over the 358 solve inputs is 1.22.0's but for
+  `X^3=EXP(B)^3`, as in §15. DEVICE PASS at 16,384 B: 1,636 cases, each the host's text; worst stack 11,744 of
+  12,288, as before; CAS 057's deepest 5,392 B (LN five deep, 5,312 at 8651ba9), its slowest 56.7 ms (the log sum).

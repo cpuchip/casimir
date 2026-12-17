@@ -265,14 +265,14 @@ typed text has a value. The shapes it reads:
 An exponential's answer is LN over LN in its base as typed, exact where it is a rational and LOG for base 10: 4^X=5
 is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solves, it is NO SOLUTION (SQRT(X)=-2,
 EXP(X)=-1); where every X with a value solves it, EVERY X with the typed conditions as rows (1÷X=1÷X is
-`EVERY X; X≠0`, and (X^2-1)÷(X-1)=X+1 is `EVERY X; X≠1`). A number in the equation that is 0 but not shown 0 makes
-the line UNDECIDED, as it would hide an identity: EXP(X)×EXP(1)-EXP(X+1)=0. MULT is printed for a rational
-equation's roots only. The complex bit reaches the rational shape only: elsewhere roots, ABS and logs are real, and
-SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational shape cleared of every denominator
-and one function with one value of t are solved as above for letters, with rows at the answer: each typed divisor,
-each function's condition and t's own (EXP's t > 0) where it holds a letter (T=2×π×SQRT(L÷G) for L is
-`L=G×T^2÷4÷π^2; G≠0; T≥0`). t's own row is left out where it always holds (EXP(X)=EXP(Y) is `SOLVED: X=Y`), and
-the typed conditions print as CAS 040 prints them (LN(X)=A is `SOLVED: X=EXP(A); EXP(A)>0`).
+`EVERY X; X≠0`, (X^2-1)÷(X-1)=X+1 is `EVERY X; X≠1` and EXP(X)×EXP(-X)=1 is `EVERY X`). A number in the
+equation that is 0 but not shown 0 makes the line UNDECIDED, as it would hide an identity: EXP(X)×EXP(1)-EXP(X+1)=0.
+MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape only: elsewhere
+roots, ABS and logs are real, and SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
+shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
+the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
+(T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is
+`SOLVED: X=Y`, LN(X)=A is `SOLVED: X=EXP(A)`); a line solve answered before keeps its rows as they were.
 Each answer is ordered as CAS 050 orders roots; where a candidate's sign, a condition or the order can't be decided,
 the line is UNDECIDED (LOG(LOG(X))=4, whose answer 10^10000 is past a decimal128's range, and (2^X-3)×(4^X-9)=0,
 whose two candidates LN(3)÷LN(2) and LN(9)÷LN(4) are one root that the bound can't show equal). Still refused: trig, var

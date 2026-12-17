@@ -10975,6 +10975,8 @@ static ref ib_neg(ctx *c, ref r);
 typedef struct {
     ref e[CD_MAX];
     char op[CD_MAX];                    /* '!': e ≠ 0; '>': e > 0; 'g': e ≥ 0 (CAS 038's solve) */
+    bool eq57;                          /* CAS 057's line: a row that always holds is left out (ls_note, abacus #25194);
+                                           in the padding before n, so cdset keeps its size */
     int n;
 } cdset;
 
@@ -11137,6 +11139,9 @@ static __attribute__((noinline)) bool ls_note(ctx *c, cdset *S, const tdc *D, in
         char kd = D->k[j];
         ref u = x ? ib_at(c, D->u[j], var, x) : D->u[j];
         if (c->st != CASIM_OK || kd == 'a' || kd == 'h') return c->st != CASIM_OK;
+        if (S->eq57 && (kd == '>' || kd == 'g') && (td_pos(c, u) || (kd == 'g' && nd(c, u)->kind == K_POW &&
+            is_num(c, nd(c, u)->b) && val(c, nd(c, u)->b)->q == 1 && !(val(c, nd(c, u)->b)->p & 1))))
+            continue;                                                   /* EXP(A)>0, (B-1)^2≥0 */
         if (!any_letter(c, u)) {
             int s = td_const(c, u, kd);
             if (s == 1 && x && !contains(c, D->u[j], var)) c->st = CASIM_UNDEFINED;
@@ -11618,7 +11623,7 @@ static __attribute__((noinline)) bool ls_solve(ctx *c, out_t *w, int var)
 {
     casim_status was = c->st;
     size_t mark = c->used;
-    cdset S = {{0}, {0}, 0};
+    cdset S = {{0}, {0}, false, 0};
     ref e;
     c->st = CASIM_OK;
     e = parse(c);                               /* only a text with another letter or π, as typed: else pw's (X÷0=1) */
@@ -11655,7 +11660,7 @@ static __attribute__((noinline)) casim_status ls_steps(const casim_req *rq, walk
     ctx c;
     sstep_t S = {P->k, 0, (P->flags & CASIM_STEPS_ONE_LINE) != 0, o->cap, P->info};
     out_t w = {o->o, o->cap, 0, false}, t;
-    cdset R = {{0}, {0}, 0};
+    cdset R = {{0}, {0}, false, 0};
     tdc D;
     ref e, tb, a, co, one, *u;
     long k;
@@ -12704,7 +12709,7 @@ static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var
     }
     if (c.st == CASIM_OK && !w.full && w.n == 0) puts_(&w, "0");
     if (c.st == CASIM_OK && !w.full && raw_letter(&c, raw, var)) {
-        cdset C = {{0}, {0}, 0};
+        cdset C = {{0}, {0}, false, 0};
         cdwalk W = {&C, var, a, n > 0};                     /* CAS 023: the typed f's conditions at a, as rows; order 0
                                                                is f's value, where a corner is no hole (#9525) */
         c.opaque = c.own_text = false;
@@ -14914,7 +14919,7 @@ static __attribute__((noinline)) casim_status do_limit(const char *eqn, int var,
     ref f = SPARE;
     abn av;
     lv r;
-    lwalk L = {var, side, 0, 0, false, {{0}, {0}, 0}};
+    lwalk L = {var, side, 0, 0, false, {{0}, {0}, false, 0}};
     size_t ocap = cap < SLOT ? cap : SLOT, base;
     int chars = 0, inf = 0;
     out_t w = {out, ocap, 0, false};
@@ -17463,7 +17468,7 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
     ref g0 = grab(c, sizeof(kwork)), b = 0, u = 0, bb = 0;
     kwork *Z;
     rat g = {0, 1}, kmin = {0, 1}, be;
-    bool frac = false, like = true, held = false;
+    bool frac = false, like = true, held = false, cut = false;
     int jb = 1;
     if (!g0 || n > KT) return false;
     Z = (kwork *)(void *)nd(c, g0);
@@ -17498,6 +17503,10 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             else return false;
         }
         Z->co[i] = ib_canon(c, Z->co[i]);
+        if (Z->K[i].cls == KN_EXPO && !contains(c, Z->K[i].u, W->var)) {     /* EXP(X)×EXP(-X): a number */
+            Z->co[i] = ib_canon(c, mul2(c, Z->co[i], Z->K[i].b ? power(c, Z->K[i].b, Z->K[i].u) : fn(c, F_EXP, Z->K[i].u)));
+            Z->K[i].cls = KN_NONE, cut = true;
+        }
         if (Z->K[i].cls == KN_NONE) continue;
         if (Z->K[i].cls == KN_ROOT) frac = true;
         kinds++;
@@ -17506,7 +17515,17 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
         else if (cls == KN_EXPO ? !(b ? Z->K[i].b && cmp(c, b, Z->K[i].b) == 0 : !Z->K[i].b) : cmp(c, u, Z->K[i].u) != 0)
             like = false, two = i;
     }
-    if (c->st != CASIM_OK || first < 0) return false;
+    if (c->st != CASIM_OK || (first < 0 && !cut)) return false;
+    if (first < 0) {                                                    /* every kernel cancelled: L−R is a number */
+        ref S = small(c, C_0);
+        int s;
+        for (int i = 0; i < n; i++) S = add2(c, S, Z->co[i]);
+        S = ib_canon(c, S);
+        if (c->st != CASIM_OK || contains(c, S, W->var) || any_letter(c, S)) return false;
+        s = eq_sgn(c, S);
+        if (s == 2) return c->st = CASIM_UNDECIDED, false;
+        return s || (!W->letters && (W->ident = true));
+    }
     if (cls == KN_ROOT && !frac) return false;
     if (!like && (cls == KN_LN || cls == KN_LOG)) {                     /* Σ m_i LN(u_i) + K = 0: Π u_i^m_i = EXP(-K) */
         ref prod = small(c, C_1), K = small(c, C_0);
@@ -17874,7 +17893,7 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
     if (c->st != CASIM_OK || contains(c, e, 26)) goto no;
     wr = grab(c, sizeof(eqw) + sizeof(eqdom) + 8 + SOLVE_DEG * sizeof(iroot));
     if (c->st != CASIM_OK) goto no;
-    W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, Q = (eqdom *)(W + 1);
+    W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, W->S.eq57 = true, Q = (eqdom *)(W + 1);
     W->rs = wr + (ref)((sizeof(eqw) + sizeof(eqdom) + 7) / 8u);
     W->letters = (nd(c, n)->kind == K_REQ ? raw_letter(c, nd(c, n)->a, var) || raw_letter(c, nd(c, n)->b, var) : raw_letter(c, n, var));
     if (W->letters) {
@@ -17886,7 +17905,7 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
         if (!is_k(c, e, 0, 1) && eq_rational(c, e, var) && eq_plain(c, W, Q, e, base)) return true;
         if (c->st == CASIM_OK && eq_tree(c, W, e)) {
             if (W->ident) {                                             /* EVERY X, where the typed text has a value */
-                cdset S = {{0}, {0}, 0};
+                cdset S = {{0}, {0}, true, 0};
                 tdc D;
                 char name[2] = {(char)('A' + var), '\0'};
                 D.u = Q->u, D.k = Q->k, D.n = Q->n;

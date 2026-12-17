@@ -85,9 +85,9 @@
 | `casim solve 'SQRT(X+A)=B' X RAD` | `SOLVED: X=-A+B^2; B≥0` |
 | `casim solve 'ABS(X-A)=B' X RAD` | `SOLVED: X=A+B; X=A-B; B≥0` |
 | `casim solve 'A×EXP(K×X)=B' X RAD` | `SOLVED: X=LN(B÷A)÷K; A≠0; K≠0; B÷A>0` |
-| `casim solve 'LOG(X)=A' X RAD` | `SOLVED: X=ALOG(A); ALOG(A)>0` |
+| `casim solve 'LOG(X)=A' X RAD` | `SOLVED: X=ALOG(A)` |
 | `casim solve 'LOG(X-A)=LOG(B)' X RAD` | `SOLVED: X=A+B; B>0` |
-| `casim solve 'SQRT(X-A)+LN(B)=1' X RAD` | `SOLVED: X=A+(LN(B)-1)^2; B>0; -LN(B)+1≥0; (LN(B)-1)^2≥0` |
+| `casim solve 'SQRT(X-A)+LN(B)=1' X RAD` | `SOLVED: X=A+(LN(B)-1)^2; B>0; -LN(B)+1≥0` |
 | `casim solve 'EXP(X)=EXP(Y)' X RAD` | `SOLVED: X=Y` |
 | `casim solve 'SQRT(X)=SQRT(B)' X RAD` | `SOLVED: X=B; B≥0` |
 | `casim solve 'ABS(X)=EXP(B)' X RAD` | `SOLVED: X=EXP(B); X=-EXP(B)` |
@@ -115,9 +115,9 @@
 | `casim solve 'ABS(2×X-1)<5' X RAD` | `NOT_POLYNOMIAL` |
 | `casim solve 'ABS(X)=-B^2' X RAD` | `NOT_POLYNOMIAL` |
 
-# - Part 5: after abacus's verdict on 337d1c1 (#25175): identities, a number that is 0 but not shown 0, a function to
-#   a fractional power, and 1.22.0's own lines kept (CAS 040's typed rows; CAS 041's room at 8,800 B; TAN(π÷2)'s
-#   refusal at 1,024 B)
+# - Part 5: after abacus's verdict on 337d1c1 (#25175): identities (round 2: kernels that cancel, abacus #25194), a
+#   number that is 0 but not shown 0, a function to a fractional power, and 1.22.0's own lines kept (CAS 040's typed
+#   rows; CAS 041's room at 8,800 B; TAN(π÷2)'s refusal at 1,024 B)
 
 | Command | Prints |
 |---|---|
@@ -134,15 +134,20 @@
 | `casim solve 'SQRT(X)×(EXP(1)×EXP(-1)-1)=0' X RAD` | `UNDECIDED` |
 | `casim solve 'EXP(X)×EXP(B)=EXP(X+B)' X RAD` | `NOT_POLYNOMIAL` |
 | `casim solve 'EXP(X)×EXP(X)-EXP(2×X)+A×EXP(X)=B' X RAD` | `SOLVED: X=LN(B÷A); A≠0; B÷A>0` |
+| `casim solve 'EXP(X)×EXP(-X)=1' X RAD` | `EVERY X` |
+| `casim solve 'EXP(X)×EXP(-X)=2' X RAD` | `NO SOLUTION` |
+| `casim solve '3^X×3^(-X)=1' X RAD` | `EVERY X` |
+| `casim solve 'EXP(X+1)×EXP(-X)=EXP(1)' X RAD` | `EVERY X` |
+| `casim solve 'EXP(X)×EXP(-X)+EXP(X)=3' X RAD` | `SOLVED: X=LN(2)` |
 | `casim solve 'SQRT(LN(X))=1' X RAD` | `SOLVED: X=EXP(1)` |
 | `casim solve 'LN(X)^(1÷2)=1' X RAD` | `SOLVED: X=EXP(1)` |
 | `casim solve 'SQRT(LOG(X))=1' X RAD` | `SOLVED: X=10` |
 | `casim solve 'SQRT(LN(X))=-1' X RAD` | `NO SOLUTION` |
 | `casim solve 'LN(X)^(3÷2)=8' X RAD` | `SOLVED: X=EXP(4)` |
 | `casim solve 'SQRT(ABS(X))=2' X RAD` | `SOLVED: X=-4; X=4` |
-| `casim solve 'SQRT(LN(X))=A' X RAD` | `SOLVED: X=EXP(A^2); A≥0; EXP(A^2)>0` |
+| `casim solve 'SQRT(LN(X))=A' X RAD` | `SOLVED: X=EXP(A^2); A≥0` |
 | `casim solve 'SQRT(LN(X))+LN(X)=6' X RAD` | `NOT_POLYNOMIAL` |
-| `casim solve 'LN(X)=A' X RAD` | `SOLVED: X=EXP(A); EXP(A)>0` |
+| `casim solve 'LN(X)=A' X RAD` | `SOLVED: X=EXP(A)` |
 | `casim solve 'X×C×D×(LN(EXP(A))-A+1)+5=π' X RAD` | `SOLVED: X=(π-5)÷C÷D; C≠0; D≠0; EXP(A)>0` |
 | `casim solve '(LOG(ALOG(A))-A+C)×X=1' X RAD` | `SOLVED: X=1÷C; C≠0; ALOG(A)>0` |
 | `casim solve 'A×X^2+(2×A)×X+(-3)=(-B)×X' X RAD` | `SOLVED: X=-(A+B÷2-SQRT(12×A+4×A^2+B^2+4×A×B)÷2)÷A; X=-(A+B÷2+SQRT(12×A+4×A^2+B^2+4×A×B)÷2)÷A; A≠0; 12×A+4×A^2+B^2+4×A×B≥0` |
