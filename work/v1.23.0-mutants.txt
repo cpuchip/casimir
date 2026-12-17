@@ -1,0 +1,69 @@
+# The mutant count at the v1.23.0 tag: 846 of 855 caught at the tag's tree (2026-12-17), one not built there and caught
+# once rewritten (lq041-off, below); the eight survivors are 1.22.0's eight, named below.
+#
+# The tree: b20f874, the version commit on de31e27 (CAS 057, src GO at de31e27, abacus #25250). The commit changes
+# README.md, idf_component.yml and src/casim.h's version text, so the code is de31e27's. The bench's code size (493,953
+# B, scripts/device.sh --build at 16,384 B) was measured on that code (b20f874's README). 2752772, after the run,
+# changes scripts/mutants.py's lq041-off alone.
+#
+# The control: a worktree made at b20f874 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.23.0" and 10,822 checks, the doc examples
+# 2,132 commands (2026-12-17 13:03:22Z to 13:12:53Z, 325,316 KiB resident at most). The run used that worktree as its
+# tree, so every copy (cp -a, which keeps timestamps) starts from objects built from b20f874's own sources, and make
+# rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (13:13:05Z to 18:17:51Z, 10 shards of 85 or 86, scripts/mutants.py on copies of that tree with python3 -u,
+# so a killed shard keeps its log, nice 19, a 9 h timeout per shard; any docker run inside went through a shim holding
+# a casim-* name and a 1 GiB cap): every shard ended on its own with every result logged, the last at 18:17:51Z, 5 h
+# 5 min after the start (1.22.0's took 4 h 23 min for 821; this tree's make test takes 9 min 31 s, 1.22.0's 8 min 3 s).
+# A shard's exit is 1 where it holds a survivor or a mutant that didn't build (shards 2, 3, 4, 6, 7 and 9).
+#   855 of 855 reached: 846 caught, 8 survived, 1 not built; none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   NOT BUILT lq041-off: its replacement was `goto no;`, and CAS 057 moved the loop it sits in from ls_solve, which has
+#     the label, to ls_poly, which returns false where ls_solve went to it (ls_solve's frame, 272 B to 80 B on the S3,
+#     work/057-equations.md §14). 2752772 makes the replacement `return false;`, which reaches ls_solve's `no:` as the
+#     goto did. Run alone at 2752772 (18:19:21Z to 18:22:00Z, 325,416 KiB at most), it is caught by
+#     tests/golden/corpus.txt:598, :599 and :1656, the three lines that caught it at 1.22.0's tree.
+#   Searched again at this tree (host only, 1,758 jobs, 18:24:02Z to 18:25:40Z, none failing), with 1.17.0's inputs
+#     (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the eight, and
+#     1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved at 1.22.0's
+#     tree (each mutant's diff file identical to 1.22.0's): div-letter-off the same 16 sum lines, ser-ln-no-value the
+#     same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.22.0's in 4 of the 2,250,409 and 0 of the 1,011,613. The 4 are
+#     CAS 041 quadratics whose root is a perfect power of a function, which CAS 057's root of a perfect power (lq_froot,
+#     work/057-equations.md §15) now takes, as it takes the reviewer's accepted `X^2=EXP(B)^2` (#25129):
+#       SIN(A)×X^2=SIN(A)        SOLVED: X=SQRT(SIN(A)^2)÷SIN(A); X=-SQRT(SIN(A)^2)÷SIN(A); SIN(A)≠0; SIN(A)^2≥0
+#                             -> SOLVED: X=-1; X=1; SIN(A)≠0
+#       SIN(A)×X^2=4×SIN(A)      SOLVED: X=-2×SQRT(SIN(A)^2)÷SIN(A); X=2×SQRT(SIN(A)^2)÷SIN(A); SIN(A)≠0; SIN(A)^2≥0
+#                             -> SOLVED: X=-2; X=2; SIN(A)≠0
+#       SIN(A)×X^2=A^2×SIN(A)    SOLVED: X=SQRT(A^2×SIN(A)^2)÷SIN(A); X=-SQRT(A^2×SIN(A)^2)÷SIN(A); SIN(A)≠0; A^2×SIN(A)^2≥0
+#                             -> SOLVED: X=A; X=-A; SIN(A)≠0
+#       SIN(A)×X^2=4×A^2×SIN(A)  SOLVED: X=-2×SQRT(A^2×SIN(A)^2)÷SIN(A); X=2×SQRT(A^2×SIN(A)^2)÷SIN(A); SIN(A)≠0; A^2×SIN(A)^2≥0
+#                             -> SOLVED: X=-2×A; X=2×A; SIN(A)≠0
+#     Each before and after is the same pair of roots wherever SIN(A)≠0 (2,000 random A each, none apart), and the row
+#     dropped is the before's ≥ 0 on the square under its root, which always holds. Every one is in the search's
+#     inputs (in41's q-00.tsv, q-02.tsv and q-04.tsv, CAS 041's aimed letter quadratics, added at 1.8.0),
+#     none in the corpus, the docs or the reviewer's sets.
+#   The 34 new since 1.22.0, CAS 057's, are caught, each by the first stage of make test that fails:
+#     work/057-examples.txt's rows for 21: -a-unchecked :132 and :176; -cancel-coef :136; -cancel-kernel :137, :138
+#       and :140; -const-sign :138; -every-off :65 to :67, :124 to :128 and :175; -expo-step :71 and :136;
+#       -factor-unchecked :133 and :134; -fn-root :142 to :146, :148 and :177; -froot-any :100 and :101; -froot-room
+#       :153 to :156; -identity-plain :124 to :128; -letter-row (with docs/language.md:357) :82, :84 to :87, :90, :116,
+#       :136 and :148; -log-off-by-one :35, :36, :39, :40 and :74; -mark-early :171; -neg-taken :58 and :145;
+#       -order-digits :69; -plain-off :18, :20, :60, :61 and :63; -room-undecided :71; -rows-filtered :151 and :152;
+#       -rows-kept :88, :90, :148 and :150; -steps-mark :164 to :169, :171, :175 and :177; and with docs/language.md's
+#       solve rows: -conds-off (:352, :354) :43 to :45 and :48; -cross-term (:347, :348) 12 rows; -depth-2 (:354, :358)
+#       12 rows; -grab-first (:346 to :349, :352, :355, :359) 37 rows; -kept-unchecked (:347, :355) :21, :24, :57, :59,
+#       :62 and :73; -logsum-k (:352) :43 to :45 and :131; -lsgn-all (:357) 14 rows;
+#     -relation-in by work/050-examples.txt:78 and :79 and work/057-examples.txt:115;
+#     -dom-off and -gcd-off by tests/golden/corpus.txt:606, :607 and :1660;
+#     -bit-beyond, -sign-digits and -twobase-log by scripts/eq-check.py.
+#   eq057-cancel-coef survives the reviewer's hidden sets at de31e27 and is caught by work/057-examples.txt:136 alone
+#     (abacus #25250), as the build record says (work/057-equations.md §15).
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 3,631,832 KiB at most (13:18:44Z). /tmp and /dev/shm read together every 60 s through the run: 8,387,552
+# KiB at most (16:31:30Z: /tmp 656, /dev/shm 8,386,896), the /dev/shm part there before the run (1.22.0's read through
+# its run: /dev/shm 8,386,876). The copies on disk weren't sampled.

@@ -177,7 +177,7 @@ gzipped), most of it the decimal library's tables.
     check reached by spoiling a term;
   - check-abn;
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    1,986 commands, each again with the series route compiled out).
+    2,132 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -210,10 +210,12 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 821 deliberate faults, each of which the tests must
-  catch, but eight named. At 1.22.0's tree (8f359c2) `make test` caught 813 of 821 (work/v1.22.0-mutants.txt): the
-  eight are 1.21.0's, and searched again there each moves exactly the lines it moved at 1.21.0's tree; CAS 056's 27
-  are caught. The records of the releases between are work/v1.18.0-mutants.txt to work/v1.21.0-mutants.txt.
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 855 deliberate faults, each of which the tests must
+  catch, but eight named. At 1.23.0's tree (b20f874) `make test` caught 846 of 855 (work/v1.23.0-mutants.txt): the
+  eight are 1.22.0's, and searched again there each moves exactly the lines it moved at 1.22.0's tree; CAS 057's 34
+  are caught, and lq041-off, which didn't build there, is caught once rewritten (2752772). At 1.22.0's tree (8f359c2)
+  `make test` caught 813 of 821 (work/v1.22.0-mutants.txt). The records of the releases between are
+  work/v1.18.0-mutants.txt to work/v1.21.0-mutants.txt.
   At CAS 051's accepted tree (f9fef1d) `make test` caught its 12 new and the four it re-anchored; at 131e748 the three
   of abacus's condition (1), bq051-bound-off, -bound-zero and -bound-im-off, by
   tests/incheck_check.c (work/051-biquadratics.md §14). At 1.17.0's tree (deeeab7) `make test` caught 700 of 708 (work/v1.17.0-mutants.txt):
@@ -289,7 +291,7 @@ gzipped), most of it the decimal library's tables.
   need the developer tests.
 - **Acceptance.** Each unit of work was accepted against hidden test sets that a separate reviewer ran, comparing
   against other systems as black boxes. Every unit's sets are rerun at each acceptance.
-- **The S3 bench** (scripts/device.sh) runs 1,412 cases on the chip, through the ESP-IDF component, and requires every
+- **The S3 bench** (scripts/device.sh) runs 1,636 cases on the chip, through the ESP-IDF component, and requires every
   answer to be byte-identical to the host's.
 
 ## How it was made
