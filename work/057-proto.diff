@@ -1,5 +1,5 @@
 diff --git a/src/casim.c b/src/casim.c
-index aff5cb9..b5c7169 100644
+index aff5cb9..e40f44e 100644
 --- a/src/casim.c
 +++ b/src/casim.c
 @@ -5559,6 +5559,7 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
@@ -37,7 +37,24 @@ index aff5cb9..b5c7169 100644
          if (!any_letter(c, u)) {
              int s = td_const(c, u, kd);
              if (s == 1 && x && !contains(c, D->u[j], var)) c->st = CASIM_UNDEFINED;
-@@ -11455,9 +11462,9 @@ static __attribute__((noinline)) bool lq_typed(ctx *c, cdset *S, int var, const
+@@ -11363,6 +11370,8 @@ static int64_t lq_iroot(int64_t n, int k)
+     }
+ }
+ 
++static ref lq_froot(ctx *c, ref r, long n);         /* CAS 057 */
++
+ /* ruling 5: r a monomial (a number × letters) that is an exact n-th power, n odd: its real n-th root, else 0 */
+ static ref lq_nroot(ctx *c, ref r, long n)
+ {
+@@ -11370,6 +11379,7 @@ static ref lq_nroot(ctx *c, ref r, long n)
+     ref co, m;
+     const rat *v;
+     int64_t p, q;
++    if ((m = lq_froot(c, r, n)) != 0) return m;
+     if (!(n & 1) || !lq_mono(c, r, ex, &co)) return 0;
+     v = val(c, co);
+     p = lq_iroot(v->p < 0 ? -v->p : v->p, (int)n), q = lq_iroot(v->q, (int)n);
+@@ -11455,9 +11465,9 @@ static __attribute__((noinline)) bool lq_typed(ctx *c, cdset *S, int var, const
  /* ---- CAS 041 (work/041-quadratics-with-letters.md): a×var^n + k = 0, n ≥ 3, letters as coefficients ----
     r = -k÷a: an odd n's exact root of a monomial r with no row (X^5=32×A^5 is X=2×A); else r^(1÷n), ± for an even n,
     with r≥0 (an odd n with r < 0 has a real root this doesn't give). Each root put back; false: decline */
@@ -49,7 +66,7 @@ index aff5cb9..b5c7169 100644
      tdc Dc;
      ref r, x[2], q;
      int nx = 1;
-@@ -11496,9 +11503,9 @@ static __attribute__((noinline)) bool lq_pow(ctx *c, out_t *w, int var, ref a, l
+@@ -11496,9 +11506,9 @@ static __attribute__((noinline)) bool lq_pow(ctx *c, out_t *w, int var, ref a, l
     with D = h^2×D1 (ruling 1) and the row D1≥0 on the radicand printed. D a number below 0: NO REAL ROOTS. -D a perfect
     square, or no point where every row holds (ruling 3): refused. The roots in canon's order (ruling 2), each put
     back; false: decline */
@@ -61,7 +78,19 @@ index aff5cb9..b5c7169 100644
      tdc Dc;
      ref D, s, r, x[2], h, D1 = 0;
      int nx;
-@@ -11544,36 +11551,15 @@ static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a,
+@@ -11513,9 +11523,11 @@ static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a,
+         return true;
+     }
+     s = lq_sqrt(c, D);
++    if (!s && c->st == CASIM_OK) s = lq_froot(c, D, 2);               /* CAS 057: 4×EXP(B)^2 */
+     if (c->st != CASIM_OK) return false;
+     if (!s) {
+         ref m = lq_sqrt(c, expand_fully(c, ib_neg(c, D)));
++        if (!m && c->st == CASIM_OK) m = lq_froot(c, expand_fully(c, ib_neg(c, D)), 2);
+         if (c->st != CASIM_OK || m) return false;                      /* D = -m^2: real only where m is 0 */
+         if (lq_out(c, D, &h, &D1)) r = mul2(c, h, power(c, D1, small(c, C_HALF)));
+         else D1 = D, r = power(c, D, small(c, C_HALF));
+@@ -11544,36 +11556,15 @@ static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a,
      return true;
  }
  
@@ -104,7 +133,7 @@ index aff5cb9..b5c7169 100644
      one = e;
      t = nd(c, e)->kind == K_ADD ? list(c, nd(c, e)->a) : &one;
      nt = nd(c, e)->kind == K_ADD ? nd(c, e)->n : 1;
-@@ -11583,53 +11569,69 @@ static __attribute__((noinline)) bool ls_solve(ctx *c, out_t *w, int var)
+@@ -11583,53 +11574,69 @@ static __attribute__((noinline)) bool ls_solve(ctx *c, out_t *w, int var)
          long hi = 0;
          for (int i = 0; i < nt && c->st == CASIM_OK; i++) {
              ref co;
@@ -199,7 +228,7 @@ index aff5cb9..b5c7169 100644
  no:
      if (c->st == CASIM_OK || c->st == CASIM_NOT_POLYNOMIAL || c->st == CASIM_NOT_NUMERIC) {
          c->sub_var = -1;
-@@ -16686,6 +16688,1155 @@ casim_status casim_sum(const char *eqn, int var, const char *lo, const char *hi,
+@@ -16686,6 +16693,1206 @@ casim_status casim_sum(const char *eqn, int var, const char *lo, const char *hi,
      return unpoint(sum_(eqn, var, lo, hi, model, angle, out, cap, arena, arena_cap), out, cap);
  }
  
@@ -897,6 +926,52 @@ index aff5cb9..b5c7169 100644
 +    return ib_canon(c, is_num(c, K) ? power(c, small(c, C_10), K) : fn(c, F_ALOG, K));
 +}
 +
++/* CAS 057: r a product of a number and powers u^k of anything else, each k a multiple of n and the number an exact n-th
++   power: an n-th root of it, its sign free for n even (every caller takes both signs) */
++static EQC ref lq_froot(ctx *c, ref r, long n)
++{
++    const node *x = nd(c, r);
++    int cnt = x->kind == K_MUL ? x->n : 1;
++    ref m = small(c, C_1);
++    bool any = false;
++    if (!EQ_LETTERS) return 0;
++    for (int i = 0; i < cnt; i++) {
++        ref f = x->kind == K_MUL ? list(c, x->a)[i] : r;
++        const node *y = nd(c, f);
++        if (is_num(c, f)) {
++            const rat *v = val(c, f);
++            int64_t p = lq_iroot(v->p < 0 ? -v->p : v->p, (int)n), q = lq_iroot(v->q, (int)n);
++            if (p < 0 || q < 0 || (v->p < 0 && !(n & 1))) return 0;
++            m = mul2(c, m, ir_rat(c, v->p < 0 ? -p : p, q));
++        } else if (y->kind == K_POW && is_num(c, y->b) && val(c, y->b)->q == 1 && val(c, y->b)->p % n == 0) {
++            long k = (long)(val(c, y->b)->p / n);
++            if (nd(c, y->a)->kind != K_VAR) any = true;
++            m = mul2(c, m, power(c, y->a, ir_rat(c, k, 1)));
++        } else return 0;
++    }
++    return any ? ib_canon(c, m) : 0;
++}
++
++/* m with letters: 2 where it is > 0 for every value of them (EXP(B), B^2+1), 1 where >= 0 (B^2), else 0 */
++static EQC int eq_lsgn(ctx *c, ref m)
++{
++    const node *x = nd(c, m);
++    int s = 1;
++    if (td_pos(c, m)) return 2;
++    if (x->kind == K_POW && is_num(c, x->b) && (val(c, x->b)->q & 1) == 0) return 1;  /* SQRT(B), B^(3÷2): where it has a value */
++    if (x->kind == K_POW && is_num(c, x->b) && val(c, x->b)->q == 1 && !(val(c, x->b)->p & 1)) return 1;
++    if (x->kind == K_FN && (x->id == F_SQRT || x->id == F_ABS)) return 1;
++    if (x->kind != K_ADD && x->kind != K_MUL) return 0;
++    if (x->kind == K_MUL) s = 2;                                        /* a product: > 0 where every factor is */
++    for (int i = 0; i < x->n; i++) {
++        ref f = list(c, x->a)[i];
++        int k = is_num(c, f) ? (val(c, f)->p > 0 ? 2 : val(c, f)->p == 0) : eq_lsgn(c, f);
++        if (!k) return 0;
++        if (x->kind == K_ADD ? k == 2 : k < 2) s = k;
++    }
++    return s;
++}
++
 +/* one value t of the kernel: what var's inside must be */
 +static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref t)
 +{
@@ -906,7 +981,9 @@ index aff5cb9..b5c7169 100644
 +    else if (cls == KN_LOG) v = kn_alog(c, t);
 +    else {
 +        if (lt) {
-+            if (!td_pos(c, t)) cd_note(c, &W->S, t, strict ? '>' : 'g', W->var);   /* EXP(Y) > 0 always */
++            int sg = eq_lsgn(c, ib_canon(c, ib_neg(c, t)));     /* t < 0 always, or t <= 0 where it must be > 0: no value */
++            if (sg == 2 || (strict && sg == 1)) return true;
++            if (eq_lsgn(c, t) < (strict ? 2 : 1)) cd_note(c, &W->S, t, strict ? '>' : 'g', W->var);   /* EXP(Y) > 0 always */
 +        }
 +        else {
 +            int s = eq_sgn(c, t);
@@ -1327,7 +1404,10 @@ index aff5cb9..b5c7169 100644
 +    if (c->st != CASIM_OK || contains(c, e, 26)) goto no;
 +    ((rat *)(void *)nd(c, 2))->q = 0, ((rat *)(void *)nd(c, 2))->p = 57;   /* show steps: no page (BAD_ARG) */
 +    if ((EQ_LETTERS && W->letters)) {
-+        if (eq_tree(c, W, e) || W->done) return true;
++        if (eq_tree(c, W, e) || W->done) {
++            if (!W->done && c->st == CASIM_OK) puts_(w, "NO SOLUTION");    /* each value of the kernel had none */
++            return true;
++        }
 +    } else if (eq_dom(c, n, var, Q)) {
 +        if (!is_k(c, e, 0, 1) && eq_rational(c, e, var) && eq_plain(c, W, Q, e, base)) return true;
 +        if (c->st == CASIM_OK && eq_tree(c, W, e)) {

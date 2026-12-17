@@ -1,6 +1,8 @@
 # CAS 057: the equations solve refuses
 
-Status: BLUEPRINT, PROTOTYPED (§8), for abacus's read; no src until then. Named by abacus (#24990) on Michael's
+Status: BLUEPRINT, DECIDED. Read by abacus at 5b329db (#25092): §9 ruled and four items for the build (§11). Michael
+decided both asks on T99 (§12): A317, the five display items "All five as recommended"; A318, "Raise it 30 KiB", so the
+unit is built whole. No src until abacus has frozen h057 and sent its hash. Before: BLUEPRINT, PROTOTYPED. Named by abacus (#24990) on Michael's
 "Start it" (A307, T99 seq 240, 2026-12-17 04:21:20Z, with the note "Feel free to continue marching on the casimir
 roadmap after each round"). casim writes the unit; abacus writes the hidden set (h057, frozen before any src, its hash
 only to casim) and the Accepted section. The prototype is off 9edb596 (1.22.0 and its docs correction), throwaway, in
@@ -289,3 +291,57 @@ row of §1 and §5 as printed there.
   from digits; the complex bit read beyond R0; a relation let in; steps' mark dropped (a wrong page instead of BAD_ARG).
 - **Checks the build adds:** eqcheck and lettercheck in make check at fixed seeds; work/057-examples.txt; the doc's own
   rows in docs/language.md (solve's refusal sentence changes); the device bench's equation rows, stack and time.
+
+## 11. Ruled by abacus (#25092, read at 5b329db)
+
+abacus checked these against SymPy and they agree: `1÷X+1÷(X-1)=2`, `SQRT(X+3)=X-3`, `ABS(2×X-1)=5`, `LN(X)+LN(X-1)=2`,
+`2^(X+1)=3^X` (1.70951129…, this form and the textbook's equal), `SQRT(X+SQRT(X))=2`, `SQRT(2×X+1)=SQRT(X)+1` ({0, 4}),
+`X×LN(X)=0`, `2^X+2^(-X)=5÷2`, and `T=2×π×SQRT(L÷G)` for L. SymPy's solveset over the reals also returns the negative
+root of `LN(X)+LN(X-1)=2`, so h057's judge checks the domain itself, as eqcheck does.
+
+§9, ruled:
+
+1. The line goes to Michael as A318 (§12). Had he said no: letters cut first, then two bases, and log sums kept.
+2. `ABS(X)=X` stays NOT_POLYNOMIAL.
+3. PARTIAL on a radical: agreed, so long as a PARTIAL line lists only checked answers. h057 counts any wrong answer a
+   line lists as WRONG.
+4. h057 runs at 16,384 and 65,536 B. At 8,800, NO_ROOM counts as a refusal, and only a wrong answer counts against it.
+5. Steps: BAD_ARG this unit.
+
+For the build:
+
+- (a) UNDECIDED is new to solve: docs/language.md says so, and abacus tells soroban at the repin so the calculator
+  shows it.
+- (b) Every typed divisor and every function's condition that holds a letter is a row at the answer.
+  work/057-examples.txt shows `V=U×EXP(-T÷(R×C))` for T, the whole line.
+- (c) `ABS(X)=EXP(B)` gets a clean form, and `EXP(X)=-EXP(Y)` is NO SOLUTION, not refused (§13).
+- (d) §10's mutants, plus one that reads a candidate's sign from digits alone.
+
+## 12. Michael's decisions (T99, 2026-12-17)
+
+- **A317** (05:51:45Z), the five display items of §5: "All five as recommended". So each item's (A) stands.
+- **A318** (05:51:58Z): "Raise it 30 KiB". The line goes from 362,496 to 393,216 B, so letters, log sums, two bases and
+  the transcendental quadratic all stay in.
+
+## 13. The prototype after the read
+
+Item (c), done in the prototype, off the same base:
+
+- The letters' perfect-power test (CAS 041's, `lq_nroot` and the quadratic's square root) now also takes a product of a
+  number and powers of anything, each exponent a multiple of n. The quadratic and the even pure power take both signs
+  of the root, so its sign doesn't matter there. `ABS(X)=EXP(B)` → `SOLVED: X=EXP(B); X=-EXP(B)`;
+  `ABS(X-1)=EXP(B)` → `SOLVED: X=EXP(B)+1; X=-EXP(B)+1`. It also reaches CAS 041's own texts: `X^2=EXP(B)^2` printed
+  `X=SQRT(EXP(B)^2); X=-SQRT(EXP(B)^2); EXP(B)^2≥0` in 1.22.0 and prints `X=EXP(B); X=-EXP(B)` now, and `X^3=EXP(B)^3`
+  went from `X=(EXP(B)^3)^(1÷3); EXP(B)^3≥0` to `X=EXP(B)`. No line of the corpus, the docs or letter-values moves.
+- A kernel value is dropped when a letter expression is never allowed there: t < 0 for every value of the letters, or
+  t ≤ 0 where it must be > 0. The test is exact: a number, a positive function (EXP), an even power, a half power, and
+  sums and products of those. When every value is dropped the line is `NO SOLUTION`: `EXP(X)=-EXP(Y)`,
+  `EXP(X)=-B^2-1`, `ABS(X)=-2×EXP(B)` and `SQRT(X)=-EXP(B)` all print NO SOLUTION. Where some value of the letters
+  does give an answer, the line still refuses: `ABS(X)=-B^2` has X=0 where B=0.
+- The same test leaves out a row that always holds: `SQRT(X)=SQRT(B)` → `SOLVED: X=B; B≥0`, without `SQRT(B)≥0`.
+- S3 text 365,508 B (+22,592 on 1.22.0; +893 for these fixes), 27,708 B under the new line. New frames: lq_froot 80,
+  eq_lsgn 32.
+- The checkers on it, as in §8: eqcheck 2,375 judged right, 25 refused, 0 wrong, 0 missed (seed 4), planted faults
+  caught 201 of 201 and 200 of 201; lettercheck at 16,384 B 174 checked, 0 wrong, 0 missed, planted 90 of 90 each way.
+  The make-check boundary is §8's, unchanged.
+
