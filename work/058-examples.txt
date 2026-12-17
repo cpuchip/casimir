@@ -1,0 +1,15 @@
+# CAS 058's examples (work/058-status.md; abacus #25301): a limit whose check of the point runs into the depth guard
+# keeps NO_ROOM, where 1.23.0 printed UNDECIDED (taylor_hole wrote it over the guard's NO_ROOM). Found among the mutant
+# search's inputs (in-29 and in-32); the same at 8,800, 16,384 and 65,536 B, since the guard counts depth, not bytes.
+# Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again with the series route compiled out (CAS 021),
+# and through the value check's build. put_ineq's own write (the depth guard while a pure power's root is valued) is
+# reached by no input; tests/incheck_check.c reaches it by construction.
+
+
+# - Part 1: the depth guard's NO_ROOM kept
+
+| Command | Prints |
+|---|---|
+| `casim limit "1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+X)))))))))))))))))))))" X "π÷2" "" RAD` | `NO_ROOM` |
+| `casim limit "SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+(X^2))))))))))))))))))))))" X "π÷2" "" RAD` | `NO_ROOM` |
+| `casim limit "LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(X)))))))))))))))))))))))))))))))))))))))))))" X "2" "" RAD` | `NO_ROOM` |
