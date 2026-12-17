@@ -1595,7 +1595,7 @@ MUTANTS = {
     # points, ≥ read as =), the radicand's row (off, on D), the square content, the order, the odd exact root and its
     # row, NO REAL ROOTS, the typed conditions, steps, rows ÷ a constant, and the numeric pass (off, its count, its
     # reduction, a negative c)
-    "lq041-off": [("src/casim.c", "            } else if (k == 2) a2 = add2(c, a2, co);", "            } else if (k == 2) goto no;")],
+    "lq041-off": [("src/casim.c", "            } else if (k == 2) a2 = add2(c, a2, co);", "            } else if (k == 2) return false;")],
     "lq041-pow-off": [("src/casim.c", "    if (ls_zero(c, a)) return false;\n    r = ib_canon(c, mul2(c, ib_neg(c, k), power(c, a, small(c, C_M1))));", "    if (1 || ls_zero(c, a)) return false;\n    r = ib_canon(c, mul2(c, ib_neg(c, k), power(c, a, small(c, C_M1))));")],
     "lq041-sign": [("src/casim.c", "        x[i] = ib_canon(c, mul2(c, add2(c, ib_neg(c, b), i ? r : ib_neg(c, r)),", "        x[i] = ib_canon(c, mul2(c, add2(c, b, i ? r : ib_neg(c, r)),")],
     "lq041-check-d-off": [("src/casim.c", "        ref z = expand_fully(c, ib_canon(c, add2(c, power(c, r, small(c, C_2)), ib_neg(c, D))));\n        if (c->st != CASIM_OK || !is_k(c, z, 0, 1)) return false;", "        ref z = expand_fully(c, ib_canon(c, add2(c, power(c, r, small(c, C_2)), ib_neg(c, D))));\n        if (c->st != CASIM_OK) return false;\n        (void)z;")],
