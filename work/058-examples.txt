@@ -3,7 +3,8 @@
 # search's inputs (in-29 and in-32); the same at 8,800, 16,384 and 65,536 B, since the guard counts depth, not bytes.
 # Each row is run by scripts/doc-examples.py at the CLI's 8,800 B, again with the series route compiled out (CAS 021),
 # and through the value check's build. put_ineq's own write (the depth guard while a pure power's root is valued) is
-# reached by no input; tests/incheck_check.c reaches it by construction.
+# reached by no input; tests/incheck_check.c reaches it by construction. The TAN rows are abacus's, from h058 after
+# acceptance (#25344): they reach taylor_hole's other write, TAN's COS at the point (limit and taylor alike).
 
 
 # - Part 1: the depth guard's NO_ROOM kept
@@ -13,3 +14,5 @@
 | `casim limit "1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+1÷(2+X)))))))))))))))))))))" X "π÷2" "" RAD` | `NO_ROOM` |
 | `casim limit "SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+SQRT(1+(X^2))))))))))))))))))))))" X "π÷2" "" RAD` | `NO_ROOM` |
 | `casim limit "LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(LN(X)))))))))))))))))))))))))))))))))))))))))))" X "2" "" RAD` | `NO_ROOM` |
+| `casim limit "TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(X)))))))))))))))))))))))))))))))))))))))))))" X "1" "" RAD` | `NO_ROOM` |
+| `casim taylor "TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(TAN(X)))))))))))))))))))))))))))))))))))))))))))" X 1 2 RAD` | `NO_ROOM` |

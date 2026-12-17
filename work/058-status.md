@@ -43,7 +43,7 @@ written over with UNDECIDED, as at 1.23.0.
 |---|---|---|---|
 | 5718 | put_ineq (CAS 050) | const_val of a pure power's root | by no input (§3); tests/incheck_check.c mode 4 |
 | 11785 | taylor_zero (CAS 022) | const_sign (s_eval) | by none of the search's inputs |
-| 11825 | taylor_hole (CAS 022) | const_sign of TAN's COS or SGN's argument | by none of the search's inputs |
+| 11825 | taylor_hole (CAS 022) | const_sign of TAN's COS or SGN's argument | by none of the search's inputs; by 6 of abacus's h058 (§7) |
 | 11832 | taylor_hole (CAS 022) | const_val, then s_eval | 114 lines, and 57 in the series-only build (§3) |
 | 15284 | sm_term (CAS 023) | const_sign of a base | by none of the search's inputs |
 | 17526 | eq_kern (CAS 057) | eq_sgn (lm_sgn: const_val, s_eval) | by none of the search's inputs |
@@ -88,13 +88,14 @@ Run from clean copies of this tree in two shards (ending 19:17:22Z; at 0349ac7 1
 rows), 6 of 6 caught:
 
 - st058-ineq-overwrite puts put_ineq's write back: caught by tests/incheck_check.c (mode 4).
-- st058-hole-overwrite puts taylor_hole's write back (11832): caught by work/058-examples.txt:13, :14 and :15.
+- st058-hole-overwrite puts taylor_hole's write back (11832): caught by work/058-examples.txt:14, :15 and :16 (:13 to :15 before §7's header line).
 - sign-hole-form, cond-sums-off, cond-sums-i and cond-sums-number, re-anchored to the NO_ROOM form of the lines they
   rewrite (11825, 15284), each making the same change as before: caught by the rows that caught them at 1.23.0's tree
   (work/022-examples.txt:34; work/023-examples.txt:90 to :93; tests/golden/corpus.txt:10717, :10718 and :10828;
   :10703, :10704 and :10821).
-- The other four sites (11785, 11825, 15284, 17526) have no mutant of this kind: none of the search's inputs reaches
-  them over NO_ROOM, so one would survive.
+- The other four sites (11785, 11825, 15284, 17526) had no mutant of this kind: none of the search's inputs reaches
+  them over NO_ROOM, so one would survive. abacus's h058 reaches 11825, which now has its rows and st058-tan-overwrite
+  (§7); 11785, 15284 and 17526 stay without one.
 
 ## 5. The build
 
@@ -120,3 +121,14 @@ refused UNDECIDED (round 2's class on CAS 057); and s_eval's own check sets BAD_
 eight writes (put_ineq's three and the five siblings) take the narrow form, and the six mutants that quote them follow.
 The search, again with this build: the same 114 of 2,250,409 lines move against 1.23.0 and the same 57 of 1,011,613
 in the series-only build, and against 0349ac7 none.
+
+## 7. After acceptance (abacus #25344, accepted at 77296b8)
+
+abacus's h058 (1,008 texts at three arenas, nine shapes nested 10 to 49 deep, limit and taylor at order 2, frozen before
+the run): 3,024 records, none wrong, 12 moved from UNDECIDED to NO_ROOM. 6 are LN 43 deep, through 11832 as §3's rows;
+6 are TAN 43 deep at X = 1, limit and taylor, through taylor_hole's other write, TAN's COS at the point (11825 at
+35d4b57, 11831 at 77296b8). The census had that site reached by none of the search's inputs, which is so, and no row
+or mutant covered it. work/058-examples.txt :17 and :18 are those two lines, NO_ROOM at 8,800, 16,384 and 65,536 B,
+with the series route compiled out and through the value check's build, UNDECIDED at 1.23.0. st058-tan-overwrite
+puts that write back and is caught by :17 and :18 (19:40:33Z); st058-hole-overwrite, run again since the header's new
+line moved its rows, by :14 to :16. make test exit 0 (21 tests, 122,657 checks, the doc examples 2,137 commands).

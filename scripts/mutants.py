@@ -1951,9 +1951,10 @@ MUTANTS = {
     "eq057-rows-kept": [("src/casim.c", "W->w = w, W->S.eq57 = true, Q", "W->w = w, W->S.eq57 = false, Q")],
     "eq057-every-off": [("src/casim.c", "    if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;", "    if (ipz(&f)) return false;")],
     # CAS 058 (work/058-status.md): the depth guard's NO_ROOM written over with UNDECIDED again, in put_ineq (reached by
-    # tests/incheck_check.c's mode 4 alone) and in taylor_hole (work/058-examples.txt's rows)
+    # tests/incheck_check.c's mode 4 alone) and in taylor_hole's two writes (work/058-examples.txt's rows)
     "st058-ineq-overwrite": [("src/casim.c", "                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */", "                c->st = CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */")],
     "st058-hole-overwrite": [("src/casim.c", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = CASIM_UNDECIDED;")],
+    "st058-tan-overwrite": [("src/casim.c", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = CASIM_UNDECIDED;")],
 }
 
 
