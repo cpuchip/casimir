@@ -41,7 +41,10 @@ typedef enum {
     CASIM_NO_ROOM,              /* CAS 004: the arena ran out, or the depth guard stopped a walk (the stack's
                                    bound); out is "". TOO_LONG before CAS 004. CAS 005: past solve's bounds */
     CASIM_NOT_POLYNOMIAL,       /* CAS 005, solve: var inside a function, under a root, in a denominator, or to a
-                                   power not a whole number >= 0; out is "" */
+                                   power not a whole number >= 0, where CAS 057 doesn't answer: a denominator, at most
+                                   two square roots or ABS, and one function of var (EXP, ALOG, a base power, LN,
+                                   LOG, ABS, u^(p÷q)) are solved, each candidate kept only where the equation as typed
+                                   is shown to be 0 there; out is "" */
     CASIM_NOT_NUMERIC,          /* CAS 005, solve: a coefficient not an exact rational number (another letter,
                                    π, SQRT(2), a draw), where CAS 038 doesn't answer: an equation linear in var with
                                    letters or π as typed is solved, with its rows, unless its coefficient reads 0
@@ -58,7 +61,9 @@ typedef enum {
                                    (or within 1E-20 of it), so the integral is improper there; out is "" */
     CASIM_UNDECIDED,            /* CAS 015, limit: the walk couldn't decide (past 12 L'Hôpital steps, an ∞-∞ the
                                    rewrites don't resolve, a damped oscillation, a form not covered). Never "no limit"
-                                   (that is UNDEFINED). CAS 016, taylor: an SGN(0) it can't decide; out is "" */
+                                   (that is UNDEFINED). CAS 016, taylor: an SGN(0) it can't decide. solve: a sign, a
+                                   condition or the order its bound can't decide (CAS 050, CAS 051, CAS 057); out is
+                                   "" */
     CASIM_NO_CLOSED_FORM,       /* CAS 018, sum: no closed form this unit finds (a class that doesn't telescope, a
                                    function of var, a letter in a ratio), and the bounds aren't integers at most 64
                                    apart; out is "" */
@@ -156,7 +161,8 @@ casim_status casim_run(const casim_req *rq, char *out, size_t cap, void *arena, 
    root's result is the last step and is the op's own answer (never a "+C"), with or without CASIM_STEPS_ONE_LINE,
    which leaves out the template lines (abacus #6252: one rule for the firmware). Solve's steps are the equation as
    it stands, "...=0", at depth 0 (moved, cleared, each factor divided out) and each factor set to 0, "F=0: X=...",
-   at depth 1; its last step is solve's answer (ANSWER). A solve answered with letters as coefficients (CAS 038) pages
+   at depth 1; its last step is solve's answer (ANSWER). One of CAS 057's equations has no pages (BAD_ARG). A solve
+   answered with letters as coefficients (CAS 038) pages
    as BOTH SIDES (or POLYNOMIAL), L-R gathered as collect prints it, LINEAR at depth 1 with the answer and the rows of
    var's coefficient, and ANSWER (CAS 039). Partfrac's are the working a student writes: the common
    factor out, the polynomial part, d's factors, the form with unknown numerators, the form cleared of d, then at depth

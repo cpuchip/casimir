@@ -715,6 +715,25 @@ def all_cases():
                               ("eig56 4x4 biquadratic", "EIGENVECTORS([[0,1,0,0],[0,0,1,0],[0,0,0,1],[1,0,10,0]])", "RAD+C"),
                               ("eig56 rooted", "EIGENVECTORS([[1,1],[1,1]]×NORM([[1,1]]))", "RAD")]:
         rows.append((name, expr, "X", angle, "matrix", None, "35"))
+    # CAS 057 (work/057-equations.md §7): the equations solve used to refuse. The inverse's recursion at its deepest, a
+    # norm of degree 12 left PARTIAL, two square roots, the slowest found on the host per class, the letters' rows, and
+    # a refusal
+    for name, expr, var in [("eq57 ln 5 deep", "LN(LN(LN(LN(LN(X)))))=0", "X"),
+                            ("eq57 sqrt 4 deep", "SQRT(1+SQRT(1+SQRT(1+SQRT(X))))=2", "X"),
+                            ("eq57 abs 4 deep", "ABS(ABS(ABS(ABS(X)-1)-1)-1)=1", "X"),
+                            ("eq57 degree 12", "SQRT(X^2+X+1)+SQRT(X^3-X+2)=X^3", "X"),
+                            ("eq57 two roots", "SQRT(2×X+3)×SQRT(2×X-5)=9÷4", "X"),
+                            ("eq57 two roots nested", "SQRT(SQRT(X^3+X+1)+X^2)=X^2-X", "X"),
+                            ("eq57 rational", "1÷(X^3-2)+1÷(X^4+X-1)=1÷(X^2+3)", "X"),
+                            ("eq57 control 1", "1÷X+1÷(X-1)=2", "X"), ("eq57 control 2", "SQRT(X+3)=X-3", "X"),
+                            ("eq57 control 3", "ABS(2×X-1)=5", "X"),
+                            ("eq57 expo cubic", "EXP(3×X)-6×EXP(2×X)+11×EXP(X)-6=0", "X"),
+                            ("eq57 base quartic", "2^(4×X)-5×2^(3×X)+5×2^(2×X)+5×2^X-6=0", "X"),
+                            ("eq57 two bases", "2^(X+1)=3^X", "X"), ("eq57 log sum", "LN(X)+LN(X-1)=2", "X"),
+                            ("eq57 power", "X^(-1÷2)=8÷3", "X"), ("eq57 every", "1÷X=1÷X", "X"),
+                            ("eq57 letters exp", "V=U×EXP(-T÷(R×C))", "T"), ("eq57 letters root", "T=2×π×SQRT(L÷G)", "L"),
+                            ("eq57 letters none", "EXP(X)=-EXP(Y)", "X"), ("eq57 refused", "X×EXP(X)=3", "X")]:
+        rows.append((name, expr, var, "RAD", "solve", None, "35"))
     rows = [r if len(r) == 7 else r + ("35",) for r in rows + SHAPES003]
     # CAS 004: the heavy shapes again, read as STU (^ right to left), and STU's right chains across the guard
     for r in rows[:]:

@@ -91,10 +91,10 @@ static void exact(void)
           "solve X^3^2-1 (35): \"%s\"", out);
     /* the refusals */
     refused("SIN(X)-1", CASIM_NOT_POLYNOMIAL);
-    refused("1÷X-2", CASIM_NOT_POLYNOMIAL);
-    refused("SQRT(X)-2", CASIM_NOT_POLYNOMIAL);
-    refused("X^0.5-2", CASIM_NOT_POLYNOMIAL);
-    refused("X^(-1)+1", CASIM_NOT_POLYNOMIAL);
+    is("1÷X-2", "SOLVED: X=1÷2");                         /* CAS 057: X in a denominator, under a root, a power */
+    is("SQRT(X)-2", "SOLVED: X=4");
+    is("X^0.5-2", "SOLVED: X=4");
+    is("X^(-1)+1", "SOLVED: X=-1");
     refused("X^Y-1", CASIM_NOT_POLYNOMIAL);
     is("Y×X-1", "SOLVED: X=1÷Y; Y≠0");                   /* CAS 038: letters, linear in X (letters()) */
     is("π×X-1", "SOLVED: X=1÷π");
@@ -199,12 +199,12 @@ static void as_typed(void)
 {
     static unsigned char small[8800];
     char out[OUT];
-    refused("X^2÷X", CASIM_NOT_POLYNOMIAL);               /* X in a denominator, though it cancels */
-    refused("X^(-1)×X^2", CASIM_NOT_POLYNOMIAL);
-    refused("LN(X)×0+X", CASIM_NOT_POLYNOMIAL);           /* X inside a function, though times 0 */
-    refused("SQRT(X)^2+4", CASIM_NOT_POLYNOMIAL);
-    refused("(X^2-1)÷(X-1)", CASIM_NOT_POLYNOMIAL);
-    refused("2^X-1", CASIM_NOT_POLYNOMIAL);
+    is("X^2÷X", "NO SOLUTION");                           /* CAS 057: X=0 cancels, but X^2÷X has no value there */
+    is("X^(-1)×X^2", "NO SOLUTION");
+    is("LN(X)×0+X", "NO SOLUTION");                       /* X=0, where LN(X) has none, though times 0 */
+    is("SQRT(X)^2+4", "NO SOLUTION");                     /* X=-4, where SQRT(X) has none */
+    is("(X^2-1)÷(X-1)", "SOLVED: X=-1");                  /* X=1 cancels */
+    is("2^X-1", "SOLVED: X=0");
     refused("X÷0+1", CASIM_NOT_NUMERIC);                  /* 1÷0 is no exact rational */
     refused("2^0.5×X-1", CASIM_NOT_NUMERIC);              /* a constant, but not a rational */
     refused("X^13-X^13+X", CASIM_NO_ROOM);                /* degree 13 midway */

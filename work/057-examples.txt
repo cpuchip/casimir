@@ -1,0 +1,128 @@
+# CAS 057's examples (work/057-equations.md; abacus #24990 and #25092, h057 frozen 20929402, Michael's A317 and A318):
+# the equations solve refused, with the variable in a denominator, under a square root, in ABS, or in EXP, ALOG, LN, LOG
+# or a base power. On 2026-12-17 each SOLVED, NO SOLUTION, NO REAL ROOTS and EVERY X row without the complex bit was
+# judged by scripts/eq-check.py's parser and evaluator (each answer put back in the equation as typed, at 110 digits,
+# and no root its scan finds left out), and each row with letters by scripts/eq-letters.py at random values where its
+# rows hold; the complex rows by hand (X+1÷X=0 is X^2=-1; 1÷X^4=4 is X^4=1÷4). Each row is run by
+# scripts/doc-examples.py at the CLI's 8,800 B (4 at the calculator's 16,384, NO_ROOM at 8,800), again with the
+# series route compiled out (CAS 021), and through the value check's build.
+
+
+# - Part 1: §1 and abacus's controls: each shape of the table, as Michael decided its forms (A317)
+
+| Command | Prints |
+|---|---|
+| `casim solve '1÷X+1÷(X-1)=2' X RAD` | `SOLVED: X=(2-SQRT(2))÷2; X=(2+SQRT(2))÷2` |
+| `casim solve 'X÷(X-2)=2÷(X-2)' X RAD` | `NO SOLUTION` |
+| `casim solve '(X^2-1)÷(X-1)=0' X RAD` | `SOLVED: X=-1` |
+| `casim solve '(X-1)^2÷X=0' X RAD` | `SOLVED: X=1 (MULT 2)` |
+| `casim solve 'X^2÷X=0' X RAD` | `NO SOLUTION` |
+| `casim solve '1÷X^4=4' X RAD` | `SOLVED, 2 CPLX: X=-SQRT(2)÷2; X=SQRT(2)÷2` |
+| `casim solve 'SQRT(X+3)=X-3' X RAD` | `SOLVED: X=6` |
+| `casim --arena 16384 solve 'SQRT(X+5)-SQRT(X)=1' X RAD` | `SOLVED: X=4` |
+| `casim --arena 16384 solve 'SQRT(2×X+1)=SQRT(X)+1' X RAD` | `SOLVED: X=0; X=4` |
+| `casim solve 'SQRT(X+SQRT(X))=2' X RAD` | `SOLVED: X=(9-SQRT(17))÷2` |
+| `casim solve 'SQRT(1+SQRT(X))=2' X RAD` | `SOLVED: X=9` |
+| `casim solve 'X-5×SQRT(X)+6=0' X RAD` | `SOLVED: X=4; X=9` |
+| `casim solve 'ABS(2×X-1)=5' X RAD` | `SOLVED: X=-2; X=3` |
+| `casim solve 'ABS(X-3)=ABS(2×X+1)' X RAD` | `SOLVED: X=-4; X=2÷3` |
+| `casim solve 'ABS(ABS(X)-2)=1' X RAD` | `SOLVED: X=-3; X=-1; X=1; X=3` |
+| `casim solve 'X^(2÷3)=4' X RAD` | `SOLVED: X=8` |
+| `casim solve 'SQRT(X^3)=2' X RAD` | `SOLVED: X=4^(1÷3)` |
+| `casim --arena 16384 solve 'X^(-1÷2)=8÷3' X RAD` | `SOLVED: X=9÷64` |
+| `casim solve 'EXP(X)=5' X RAD` | `SOLVED: X=LN(5)` |
+| `casim solve 'EXP(2×X)-3×EXP(X)+2=0' X RAD` | `SOLVED: X=0; X=LN(2)` |
+| `casim solve '2^X=8' X RAD` | `SOLVED: X=3` |
+| `casim solve '8^X=4' X RAD` | `SOLVED: X=2÷3` |
+| `casim solve '4^X=5' X RAD` | `SOLVED: X=LN(5)÷LN(4)` |
+| `casim solve '10^X=5' X RAD` | `SOLVED: X=LOG(5)` |
+| `casim solve '2^(X+1)+2^X=12' X RAD` | `SOLVED: X=2` |
+| `casim solve '2^X+2^(-X)=5÷2' X RAD` | `SOLVED: X=-1; X=1` |
+| `casim solve '2^(X+1)=3^X' X RAD` | `SOLVED: X=-LN(2)÷LN(2÷3)` |
+| `casim solve 'LN(X)=0.5' X RAD` | `SOLVED: X=EXP(0.5)` |
+| `casim solve 'LN(X)+LN(X-1)=LN(2)' X RAD` | `SOLVED: X=2` |
+| `casim solve 'LN(X)+LN(X-1)=2' X RAD` | `SOLVED: X=SQRT(4×EXP(2)+1)÷2+1÷2` |
+| `casim solve 'LOG(X)+LOG(X-3)=1' X RAD` | `SOLVED: X=5` |
+| `casim solve 'LOG(X)=1÷2' X RAD` | `SOLVED: X=SQRT(10)` |
+| `casim solve 'LN(LN(X))=0' X RAD` | `SOLVED: X=EXP(1)` |
+| `casim solve 'X×LN(X)=0' X RAD` | `SOLVED: X=1` |
+| `casim solve 'X^2×EXP(X)-4×EXP(X)=0' X RAD` | `SOLVED: X=-2; X=2` |
+
+# - Part 2: §5's other lines: nothing solves, every X, the complex bit (the rational shape only), UNDECIDED (LOG(LOG(X))=4's answer is past a decimal128; LN(3)÷LN(2) and LN(9)÷LN(4) are one root, not shown equal), and NO_ROOM at 8,800 B where 16,384 answers
+
+| Command | Prints |
+|---|---|
+| `casim solve 'SQRT(X)=-2' X RAD` | `NO SOLUTION` |
+| `casim solve 'EXP(X)=-1' X RAD` | `NO SOLUTION` |
+| `casim solve 'ABS(X)=-1' X RAD` | `NO SOLUTION` |
+| `casim solve 'X+1÷X=0' X RAD` | `NO REAL ROOTS` |
+| `casim --complex solve 'X+1÷X=0' X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve 'SQRT(X)=-2' X RAD` | `NO SOLUTION` |
+| `casim --complex solve '1÷X^4=4' X RAD` | `SOLVED: X=-SQRT(2)÷2; X=SQRT(2)÷2; X=-SQRT(2)×0i1÷2; X=SQRT(2)×0i1÷2` |
+| `casim solve '1÷X=1÷X' X RAD` | `EVERY X; X≠0` |
+| `casim solve 'SQRT(X^2)=ABS(X)' X RAD` | `EVERY X` |
+| `casim solve 'ABS(X)^2=X^2' X RAD` | `EVERY X` |
+| `casim solve 'ABS(X-1)=ABS(1-X)' X RAD` | `EVERY X` |
+| `casim solve 'LOG(LOG(X))=4' X RAD` | `UNDECIDED` |
+| `casim solve '(2^X-3)×(4^X-9)=0' X RAD` | `UNDECIDED` |
+| `casim solve '(EXP(X)-3)×(EXP(2×X)-9)=0' X RAD` | `UNDECIDED` |
+| `casim solve '4^(X^2+2×X-5)=6' X RAD` | `NO_ROOM` |
+| `casim --arena 16384 solve '4^(X^2+2×X-5)=6' X RAD` | `SOLVED: X=-SQRT(4×LN(6)÷LN(4)+24)÷2-1; X=SQRT(4×LN(6)÷LN(4)+24)÷2-1` |
+| `casim --model 33 solve 'SQRT(X+3)=X-3' X RAD` | `SOLVED: X=6` |
+| `casim --model STU solve '2^X=8' X RAD` | `SOLVED: X=3` |
+
+# - Part 3: §4 with letters: each typed divisor and each function's condition with a letter is a row at the answer (abacus's (b)); a row that always holds is left out; a value that can never be is NO SOLUTION (abacus's (c))
+
+| Command | Prints |
+|---|---|
+| `casim solve 'V=U×EXP(-T÷(R×C))' T RAD` | `SOLVED: T=-C×R×LN(V÷U); C≠0; R≠0; U≠0; V÷U>0` |
+| `casim solve '1÷F=1÷U+1÷V' V RAD` | `SOLVED: V=-F×U÷(F-U); F≠0; U≠0; -F+U≠0` |
+| `casim solve 'T=2×π×SQRT(L÷G)' L RAD` | `SOLVED: L=G×T^2÷4÷π^2; G≠0; T≥0` |
+| `casim solve 'SQRT(X+A)=B' X RAD` | `SOLVED: X=-A+B^2; B≥0` |
+| `casim solve 'ABS(X-A)=B' X RAD` | `SOLVED: X=A+B; X=A-B; B≥0` |
+| `casim solve 'A×EXP(K×X)=B' X RAD` | `SOLVED: X=LN(B÷A)÷K; A≠0; K≠0; B÷A>0` |
+| `casim solve 'LOG(X)=A' X RAD` | `SOLVED: X=ALOG(A)` |
+| `casim solve 'LOG(X-A)=LOG(B)' X RAD` | `SOLVED: X=A+B; B>0` |
+| `casim solve 'SQRT(X-A)+LN(B)=1' X RAD` | `SOLVED: X=A+(LN(B)-1)^2; B>0; -LN(B)+1≥0` |
+| `casim solve 'EXP(X)=EXP(Y)' X RAD` | `SOLVED: X=Y` |
+| `casim solve 'SQRT(X)=SQRT(B)' X RAD` | `SOLVED: X=B; B≥0` |
+| `casim solve 'ABS(X)=EXP(B)' X RAD` | `SOLVED: X=EXP(B); X=-EXP(B)` |
+| `casim solve 'ABS(X-1)=EXP(B)' X RAD` | `SOLVED: X=EXP(B)+1; X=-EXP(B)+1` |
+| `casim solve 'EXP(X)=-EXP(Y)' X RAD` | `NO SOLUTION` |
+| `casim solve 'ABS(X)=-2×EXP(B)' X RAD` | `NO SOLUTION` |
+| `casim solve 'A÷X=1' X RAD` | `SOLVED: X=A; A≠0` |
+| `casim solve 'X^2=EXP(B)^2' X RAD` | `SOLVED: X=EXP(B); X=-EXP(B)` |
+| `casim solve 'X^3=EXP(B)^3' X RAD` | `SOLVED: X=EXP(B)` |
+| `casim solve 'X^2=EXP(B)^3' X RAD` | `SOLVED: X=SQRT(EXP(B)^3); X=-SQRT(EXP(B)^3); EXP(B)^3≥0` |
+| `casim solve 'X^4=(B-1)^2' X RAD` | `SOLVED: X=((B-1)^2)^(1÷4); X=-((B-1)^2)^(1÷4); (B-1)^2≥0` |
+
+# - Part 4: still refused: trig, var inside and outside a function, two kinds of function, three square roots, a base with a letter, L-R 0 on an interval or nowhere, a relation (§1, §6)
+
+| Command | Prints |
+|---|---|
+| `casim solve 'SIN(X)=1÷2' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'X×EXP(X)=3' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'EXP(X)+LN(X)=1' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'SQRT(X)+SQRT(X+1)+SQRT(X+2)=5' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'P=A×(1+R)^N' N RAD` | `NOT_NUMERIC` |
+| `casim solve 'ABS(X)=X' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'ABS(X-1)+ABS(X+2)=3' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'ABS(2×X-1)<5' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'ABS(X)=-B^2' X RAD` | `NOT_POLYNOMIAL` |
+
+# - Part 5: show steps has no page for these (BAD_ARG, abacus's ruling 5); a refusal is solve's own, and a relation's
+#   is CAS 050's BAD_ARG
+
+| Command | Prints |
+|---|---|
+| `casim steps solve '1÷X+1÷(X-1)=2' X RAD` | `BAD_ARG` |
+| `casim steps solve 'SQRT(X+3)=X-3' X RAD` | `BAD_ARG` |
+| `casim steps solve 'ABS(2×X-1)=5' X RAD` | `BAD_ARG` |
+| `casim steps solve '4^X=5' X RAD` | `BAD_ARG` |
+| `casim steps solve 'LN(X)+LN(X-1)=LN(2)' X RAD` | `BAD_ARG` |
+| `casim steps solve '1÷X=1÷X' X RAD` | `BAD_ARG` |
+| `casim steps solve 'LOG(LOG(X))=4' X RAD` | `UNDECIDED` |
+| `casim steps solve 'V=U×EXP(-T÷(R×C))' T RAD` | `BAD_ARG` |
+| `casim steps solve 'X^2=EXP(B)^2' X RAD` | `BAD_ARG` |
+| `casim steps solve 'ABS(X)=X' X RAD` | `NOT_POLYNOMIAL` |
+| `casim steps solve 'ABS(2×X-1)<5' X RAD` | `BAD_ARG` |

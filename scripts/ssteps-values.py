@@ -728,6 +728,39 @@ def letter_page(e, var, model, rows, pout, rnd):
 RELATION = re.compile(r"[<>≤≥]")
 
 
+def operand(t, i):
+    """the operand of an operator that starts at t[i]: a sign, then a group, a name's call, a number or a letter"""
+    j = i
+    while j < len(t) and t[j] in "+-":
+        j += 1
+    k = j
+    while k < len(t) and (t[k].isalnum() or t[k] in ".π"):
+        k += 1
+    if k < len(t) and t[k] == "(":                     # a group, or a name's call
+        depth = 0
+        for m in range(k, len(t)):
+            depth += {"(": 1, ")": -1}.get(t[m], 0)
+            if depth == 0:
+                return t[i:m + 1]
+    return t[i:k]
+
+
+def shape057(e, var):
+    """CAS 057's shapes, as typed: var in a divisor, in a function's argument, or in an exponent (or under a power
+    that isn't a whole number)"""
+    v = re.compile(rf"(?<![A-Z]){var}(?![A-Z(])")
+    for m in re.finditer(r"÷|\^|(?<![A-Z])(SQRT|ABS|EXP|ALOG|LN|LOG)\(", e):
+        if m.group(0) == "÷" and v.search(operand(e, m.end())):
+            return True
+        if m.group(0) == "^":
+            ex = operand(e, m.end())
+            if v.search(ex) or re.search(r"[÷.]", ex) or ex.startswith("-"):
+                return True
+        if m.group(1) and v.search(operand(e, m.start())):
+            return True
+    return False
+
+
 def check(e, var, angle, model, counts):
     """e through plain solve and both steps; the reasons it fails"""
     pc, pout = run(["--model", model, "solve", e, var, angle])
@@ -736,6 +769,9 @@ def check(e, var, angle, model, counts):
     outs = {}
     letters = pc == 0 and LETTER.search(re.sub(rf"(?<![A-Z]){var}(?![A-Z(])", "", e)) is not None
     deg = 1
+    is057 = False                               # CAS 057: aimed at it, or its shape where steps refuses
+    if pc == 0 and shape057(e, var):
+        is057 = e in EQ057 or run(["--tsv", "--model", model, "steps", "solve", e, var, angle])[0] != 0
     if letters:                                 # CAS 041: a quadratic or a pure power with letters has no page
         sides = top_split(e, "=")
         _, col = run(["--model", model, "collect", f"({sides[0]})-({sides[1]})" if len(sides) > 1 else e, var, angle])
@@ -747,6 +783,10 @@ def check(e, var, angle, model, counts):
             counts["relations"] = counts.get("relations", 0) + (not one)
             if rc == 0 or out.strip() != "BAD_ARG":
                 why.append(f"steps {'one line' if one else 'two lines'} of an inequality: exit {rc} {out.strip()[-60:]!r}")
+        elif is057:
+            counts["eq057"] = counts.get("eq057", 0) + (not one)   # CAS 057: its answers have no page this unit
+            if rc == 0 or out.strip() != "BAD_ARG":
+                why.append(f"steps {'one line' if one else 'two lines'} of a CAS 057 solve: exit {rc} {out.strip()[-60:]!r}")
         elif letters and deg >= 2:
             counts["letters041"] = counts.get("letters041", 0) + (not one)
             if rc == 0 or out.strip() != "BAD_ARG":
@@ -761,7 +801,7 @@ def check(e, var, angle, model, counts):
             why.append(f"steps {'one line' if one else 'two lines'}: exit {rc} {out.strip()[-60:]!r}, solve {pc} {pout!r}")
         if run(["--tsv", "--model", model] + (["--one-line"] if one else []) + ["steps", "solve", e, var, angle])[1] != out:
             why.append("a second run differs")
-    if RELATION.search(e):
+    if RELATION.search(e) or is057:
         return why
     if pc != 0 or why or letters:
         counts["letters"] = counts.get("letters", 0) + letters
@@ -781,6 +821,11 @@ def check(e, var, angle, model, counts):
     return why
 
 
+EQ057_AIMED = [("1÷X+1÷(X-1)=2", "X"), ("SQRT(X+3)=X-3", "X"), ("ABS(2×X-1)=5", "X"), ("2^X=8", "X"), ("X^-1=2", "X"),
+               ("LN(X)+LN(X-1)=LN(2)", "X"), ("X^(2÷3)=4", "X"), ("T=2×π×SQRT(L÷G)", "L"), ("EXP(X)=-1", "X")]
+EQ057 = {e for e, _ in EQ057_AIMED}
+
+
 # solves the corpus lacks: a step line past 191 bytes, bounded by the caller's cap and not by solve's (D5), and
 # quadratics to a power (the hidden set's (MULT 5), abacus #6288), with and without real roots
 LONG = ("(X-1)×(X^11+1234567×X^10-1345678×X^9+1456789×X^8-1567891×X^7+1678912×X^6-1789123×X^5+1891234×X^4-1912345×X^3"
@@ -796,7 +841,9 @@ AIMED = [(LONG, "X", "RAD", "35"), ("X^4-10×X^2+1", "X", "RAD", "35"), ("(X-1)�
          ("A×X+B=C×X+D", "X", "RAD", "35"), ("P×V=N×R×T", "T", "RAD", "35"), ("V=I×R", "R", "RAD", "STU"),
          ("(A^2-1)×X=A+1", "X", "RAD", "35"), ("SQRT(A)×X=1", "X", "RAD", "35"), ("X×Y÷Y=3", "X", "RAD", "35"),
          ("(X+A)÷B=C", "X", "RAD", "35"), ("(1÷2)×X+3=B×X+5", "X", "RAD", "35"), ("A×X+B=0", "X", "RAD", "35"),
-         ("A×X+B", "X", "DEG", "33"), ("(A-1)×(X+B)=LN(C)", "X", "RAD", "35"), ("X=TAN(A)", "X", "DEG", "35")]
+         ("A×X+B", "X", "DEG", "33"), ("(A-1)×(X+B)=LN(C)", "X", "RAD", "35"), ("X=TAN(A)", "X", "DEG", "35"),
+         # CAS 057: the equations solve refused answer, with no page (BAD_ARG), letters or not
+         ] + [(e, v, "RAD" if i % 3 else "DEG", ("35", "33", "STU")[i % 3]) for i, (e, v) in enumerate(EQ057_AIMED)]
 
 
 def known_inputs():
@@ -950,6 +997,9 @@ def main():
     if not counts.get("relations"):
         failed += 1
         print("FAIL scripts/ssteps-values.py: no inequality among the inputs, so CAS 050's BAD_ARG is checked on none")
+    if not counts.get("eq057"):
+        failed += 1
+        print("FAIL scripts/ssteps-values.py: no CAS 057 solve among the inputs, so its BAD_ARG is checked on none")
     if not counts.get("letters"):
         failed += 1
         print("FAIL scripts/ssteps-values.py: no letter solve among the inputs, so CAS 038's BAD_ARG is checked on none")
@@ -970,7 +1020,7 @@ def main():
         print("FAIL scripts/ssteps-values.py: no PURE POWER page among the inputs (CAS 041)")
     print(f"solve steps: {len(cases)} equations ({len(cases) - n} from the corpus, the docs and aimed ones), {counts['lines']} "
           f"steps judged exactly and read back by casim (one line past 191 bytes), {PURE_SEEN[0]} PURE POWER pages, {bq} BIQUADRATIC pages, {counts.get('letters', 0)} letter solves' "
-          f"pages judged by value both ways, {counts.get('relations', 0)} inequalities BAD_ARG; the judge refused its nine planted faults and the letter judge its two\n"
+          f"pages judged by value both ways, {counts.get('relations', 0)} inequalities BAD_ARG, {counts.get('eq057', 0)} CAS 057 solves BAD_ARG; the judge refused its nine planted faults and the letter judge its two\n"
           f"checks: {len(cases)} failed: {failed}")
     sys.exit(1 if failed or control else 0)
 

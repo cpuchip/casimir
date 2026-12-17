@@ -71,6 +71,8 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/eigvec-check.py
 	scripts/log-values.py
 	scripts/letter-values.py
+	scripts/eq-check.py
+	scripts/eq-letters.py
 	scripts/mutants.py --anchors
 	scripts/step-values.py
 	scripts/istep-values.py

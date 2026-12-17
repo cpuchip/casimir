@@ -215,7 +215,8 @@ which is most of what separates it from a polynomial solve.
 272; the deepest chain is the inverse's recursion, at most 6 levels of eq_tree 80 + eq_kern 336 + kn_back 64, each
 level also counted by the depth guard (`LN(LN(LN(LN(LN(X)))))=0` answers). The device bench measures the deepest
 chain at the build, as CAS 056's did. Moved: ls_solve 272 → 80 (its tail is now shared, ls_poly 144), and
-lq_quad and lq_pow took a parameter (160 each, unchanged). The build brings every accepted frame back.
+lq_quad and lq_pow took a parameter (160 each, unchanged). ~~The build brings every accepted frame back.~~ It
+doesn't: three host frames move, each smaller, and ls_solve's S3 frame with them (§14).
 
 **Time:** on the host the slowest of those 320 took 3.6 ms (`SQRT(4÷(2×X)+4)=8÷3`). A norm can reach degree 12, so
 the worst case is solve's own root search at degree 12; the device bench measures it at the build.
@@ -345,3 +346,84 @@ Item (c), done in the prototype, off the same base:
   caught 201 of 201 and 200 of 201; lettercheck at 16,384 B 174 checked, 0 wrong, 0 missed, planted 90 of 90 each way.
   The make-check boundary is §8's, unchanged.
 
+
+## 14. The build
+
+Built on b40260f after h057 froze (abacus #25129, sha256 20929402…, 369 rows). The prototype's switches are gone (the
+letters, log sums, two bases and the transcendental quadratic are all in, by A318), and its code is one block, marked
+cold, after CAS 038's letters.
+
+- **Moved lines.** `solve X^2÷X`, three times in the corpus and three under →DEC: `NOT_POLYNOMIAL` → `NO SOLUTION`
+  (tests/golden/moved/cas-057.txt; putting each before back gives 1.22.0's files byte for byte). CAS 038's two rows with
+  var in a denominator now answer (work/038-examples.txt Part 5), and work/005-examples.txt's V0021 (`X^2÷X`) moves
+  with the corpus, noted in its header. CAS 041's `X^2=EXP(B)^2` and `X^3=EXP(B)^3` move as abacus accepted (#25129);
+  neither is in the corpus.
+- **The checkers in make check.** scripts/eq-check.py (§3's classes, 40 a class at seed 57, 16,384 B; each line again
+  at 8,800 B, in DEG, under models 33 and STU and with the complex bit) and scripts/eq-letters.py (35 textbook formulas
+  and 40 seeded, judged at random letters where the rows hold). Each refuses a planted answer added or dropped.
+  scripts/matrix-asan.sh runs both under AddressSanitizer: clean, 1 min 41 s.
+- **Steps.** scripts/ssteps-values.py checks that each of CAS 057's shapes is BAD_ARG under show steps (abacus's
+  ruling 5), and fails if none is checked.
+- **Docs.** docs/language.md's solve section; README (the solve row, what it doesn't do, the guarantee, the checks, the
+  limits); casim.h's comments for NOT_POLYNOMIAL, UNDECIDED and solve's steps; work/057-examples.txt, 82 rows, 66 of
+  them judged by the checkers' own evaluators. V=U×EXP(-T÷(R×C)) for T is
+  `SOLVED: T=-C×R×LN(V÷U); C≠0; R≠0; U≠0; V÷U>0` (abacus's (b)).
+- **Developer tests.** tests/solve_test.c pinned ten of these texts as NOT_POLYNOMIAL (CAS 005's refusals). Each now
+  answers, checked by hand: `1÷X-2` X=1÷2, `SQRT(X)-2` and `X^0.5-2` X=4, `X^(-1)+1` X=-1, `(X^2-1)÷(X-1)` X=-1,
+  `2^X-1` X=0, and NO SOLUTION for `X^2÷X` and `X^(-1)×X^2` (X=0 has no value), `LN(X)×0+X` (X=0, where LN has none)
+  and `SQRT(X)^2+4` (X=-4, where SQRT has none).
+- **make test:** exit 0, 9 min 7 s, peak RSS 324 MB.
+- **Size.** S3 text 365,482 B, +22,566 over 1.22.0's 342,916 and 27,734 B under A318's 393,216 (the prototype p3 was
+  365,508; the switches' removal and lq_froot's move into lq_pow took 29, and the NO_ROOM fix below added 3).
+- **Frames.** §7's "the build brings every accepted frame back" was wrong. On the S3 one frame moves, ls_solve 272 → 80
+  (its tail is ls_poly now, 144), and none goes; the 54 new frames' largest are eq_plain 416, eq_tower 384 and eq_kern
+  336. On the host three move, each smaller: lq_nroot 320 → 304, ls_solve 432 → 112, put_solution 160 → 144.
+  tests/frames is re-recorded (653 frames, 54 new), for abacus's acceptance.
+- **Arena.** At 16,384 B none of 800 seeded equations (eq-check's classes, 100 a class) was NO_ROOM; at 8,800 B, 166
+  were, 70 of them with two square roots, and the most any needed was 11,370 B. abacus's controls need 6,408, 7,296 and
+  6,976 B, as in §7.
+- **Device.** DEVICE PASS at 16,384 B (scripts/device.sh): 1,636 cases, each the host's text. The 20 new eq57 rows
+  (scripts/measure.py) put the deepest CAS 057 stack at 5,312 B (`LN(LN(LN(LN(LN(X)))))=0`, the inverse five deep)
+  and the slowest at 57 ms (`LN(X)+LN(X-1)=2`; a norm of degree 12 left PARTIAL, 51 ms). The worst stack is
+  unchanged: 11,360 B masked on STU chain X^ 44 d, + 384 = 11,744 of 12,288.
+
+### What the mutant screen found
+
+The 22 new mutants and lq041-pow-row-off, re-anchored to lq_pow's new line, ran in four shards. The first screen left
+three alive and showed two faults, one in the build and one in a checker:
+
+- `eq057-order-digits` (the order read from digits alone): nothing reached two candidates the bound can't separate.
+  `(2^X-3)×(4^X-9)=0` does. LN(3)÷LN(2) and LN(9)÷LN(4) are one root, and the build says UNDECIDED where the mutant
+  prints it twice. It is a row now, with `(EXP(X)-3)×(EXP(2×X)-9)=0`, and docs/language.md names it.
+- `eq057-froot-any` (a power not a multiple of n read as an n-th power): `X^2=EXP(B)^3` and `X^4=(B-1)^2` become
+  NOT_NUMERIC under it. Both are rows now, and each prints as 1.22.0 does.
+- `eq057-exp-zero` (EXP's t = 0 let through) is equivalent on everything reachable. The kernel divides out t's lowest
+  power and canon folds a typed 0, so t is never exactly 0 at kn_back. A trap on that branch never fired over 6,035
+  equations at 8,800 and 16,384 B (eq-check's classes at five seeds and eq-letters' formulas), while the same trap on
+  the t < 0 branch fired on `EXP(X)=-1`. The test stays as a guard, and the mutant is dropped.
+- The build's fault: at 8,800 B, `4^(X^2+2×X-5)=6` and two like it printed UNDECIDED where 16,384 answers. The arena
+  had run out (s_eval set NO_ROOM), and eq_line wrote UNDECIDED over it. Nine sites in the block now keep an earlier
+  status, as the rest already did; the line is NO_ROOM at 8,800 B (a row), and `eq057-room-undecided` puts the old
+  line back. CAS 050's site in put_ineq (1.22.0 code) has the same shape: const_val can stop at the depth guard, which
+  sets NO_ROOM, and the site then writes UNDECIDED. It is left for abacus, since h057 judges those lines old = new.
+- The checker's fault: eq-check's bisection walked away from an end that was already 0, so a root on the grid whose
+  float value isn't 0 (X=-1 in `X÷(X+3)+1÷(1+1÷(3×X))=1`) was never found, and the drop plant on that line passed. It
+  returns that end now; the planted line is refused and the true one passes.
+- `eq057-gcd-off`'s first form made eq_plain loop forever. mutants.py has no timeout, so its shard hung for 45 minutes
+  before I found it; the mutant skips the gcd loop now. `eq057-sign-digits` didn't build at first (`m` unused under
+  -Werror).
+
+The rerun, all 23 from clean copies (4 shards, 24 minutes, sampled RSS peak 1.5 GB), caught 22. `eq057-every-off`
+lived: EVERY X through the tower's identically-zero norm was never reached, since `1÷X=1÷X` gets there by the plain
+path. `SQRT(X^2)=ABS(X)`, `ABS(X)^2=X^2` and `ABS(X-1)=ABS(1-X)` are EVERY X in the build and NOT_POLYNOMIAL under
+it; they are rows now, and the mutant run again was caught by them. 23 of 23.
+
+### For abacus
+
+- The frames above (three host frames and one S3 frame move, each smaller).
+- put_ineq's UNDECIDED over a depth-guard NO_ROOM (CAS 050, 1.22.0).
+- Two rows that always hold are still printed, both outside what CAS 057 filters: CAS 041's `X^2=EXP(B)^3` keeps
+  `EXP(B)^3≥0` (1.22.0's line), and `SQRT(X^2+2×X+1)=ABS(X+1)` is `EVERY X; 2×X+X^2+1≥0`, the typed SQRT's condition
+  as canon expands it.
+- UNDECIDED was already allowed for solve in docs/language.md (CAS 050, CAS 051), but no line of the 1.22.0 corpus or
+  examples has it; CAS 057's are the first.

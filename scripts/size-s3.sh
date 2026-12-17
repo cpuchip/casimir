@@ -3,13 +3,14 @@
 # optimization (-O2, CONFIG_COMPILER_OPTIMIZATION_PERF in the core's sdkconfig.defaults) and
 # ESP-IDF's section flags, under the frame guard (no frame over 1 KB, a planted control proving it), then
 # the three largest frames and the size table. Runs in the espressif/idf:v5.4.2 container.
-# What a feature costs is this table's difference across its commit. The text total must stay within decision 106's
-# 362,496 B (decision 105's 331,776 plus 30 KiB, Michael's, abacus 313ab94, for vectors and then eigenvalues; decision
-# 105 added 30 KiB to decision 94's 301,056, abacus 6003681, and decision 94 30 KiB to decision 92's 270,336, abacus
-# b0f27fc). Decision 92's rule holds: each unit brings its measured cost, the room isn't a budget to spend, and a unit's
-# scope still goes to Michael. S3_TEXT_MAX lowers the line for a control run.
+# What a feature costs is this table's difference across its commit. The text total must stay within A318's 393,216 B
+# (decision 106's 362,496 plus 30 KiB, Michael's, T99 2026-12-17, for CAS 057 whole; decision 106 added 30 KiB to
+# decision 105's 331,776, abacus 313ab94, for vectors and then eigenvalues; decision 105 added 30 KiB to decision 94's
+# 301,056, abacus 6003681, and decision 94 30 KiB to decision 92's 270,336, abacus b0f27fc). Decision 92's rule
+# holds: each unit brings its measured cost, the room isn't a budget to spend, and a unit's scope still goes to Michael.
+# S3_TEXT_MAX lowers the line for a control run.
 set -euo pipefail
-max=${S3_TEXT_MAX:-362496}
+max=${S3_TEXT_MAX:-393216}
 cd "$(dirname "$0")/.."
 shopt -s nullglob
 srcs=(src/*.c)
@@ -35,7 +36,7 @@ printf '%s\n' "$out"
 text=$(printf '%s\n' "$out" | awk '/\(TOTALS\)/ {print $1}')
 [ -n "$text" ] || { echo "size-s3: no TOTALS line in the size table" >&2; exit 1; }
 if [ "$text" -gt "$max" ]; then
-    echo "size-s3: S3 text $text B is over $max B (decision 106)" >&2
+    echo "size-s3: S3 text $text B is over $max B (A318)" >&2
     exit 1
 fi
-echo "S3 text $text of $max B (decision 106), $((max - text)) left"
+echo "S3 text $text of $max B (A318), $((max - text)) left"

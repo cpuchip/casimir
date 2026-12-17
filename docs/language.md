@@ -154,11 +154,11 @@ Statuses: TOO_LONG (the answer is past 191 bytes; expand stops before building m
 | `casim collect "A×X+B×X^2+C×X+SIN(X)" X RAD` | `B×X^2+(A+C)×X+SIN(X)` |
 | `casim subst "X^2+X" X "Y+1" RAD` | `Y+(Y+1)^2+1` |
 
-### solve: real roots of a polynomial equation
+### solve: real roots of an equation
 
-`L=R` is read as L−R=0, and an expression as expr=0. The polynomial is read as typed: a variable in a denominator or
-inside a function is refused even where it would cancel. The coefficients must be exact rationals, except in an
-equation linear in var (letters as coefficients, below). out is one line, its result first:
+`L=R` is read as L−R=0, and an expression as expr=0. The polynomial is read as typed; a text that isn't one, with var in
+a denominator, under a root, in ABS or in EXP, ALOG, LN, LOG or a base power, is read again (CAS 057, below). The
+coefficients must be exact rationals, except where letters are coefficients (below). out is one line, its result first:
 - SOLVED: every root, each found by exact division, with any multiplicity above 1 as (MULT k);
 - PARTIAL, DEGREE n LEFT: a factor of degree 3 or more is left, with the roots found so far;
 - NO REAL ROOTS, NO SOLUTION (for a nonzero constant), or EVERY X (for 0).
@@ -244,11 +244,44 @@ interval's sign is checked at a point inside it the same way; where either isn't
 A chain (1<X<2) is SYNTAX, as two = are, and so is a relation in any other operation; show steps has no page for
 one (BAD_ARG).
 
+**The equations solve used to refuse** (CAS 057, work/057-equations.md). Where the text isn't a polynomial in var, L−R
+is read canonically, so SQRT(X)^2 is X, and the typed text gives the conditions, each side of the = (CAS 035: each
+divisor ≠ 0, LN's and LOG's argument > 0, SQRT's ≥ 0, a fractional power's base ≥ 0). An answer prints only where the
+typed text has a value. The shapes it reads:
+- var only through + − × ÷ and whole powers: cleared to one polynomial, each factor it shares with a typed divisor taken
+  out exactly, then solved as above, MULT, the CPLX note and the complex bit included. 1÷X+1÷(X-1)=2 is
+  `SOLVED: X=(2-SQRT(2))÷2; X=(2+SQRT(2))÷2`, and X÷(X-2)=2÷(X-2) is NO SOLUTION (2 has no value there).
+- at most two square roots, ABS(u) counting as SQRT(u^2) and u^(k÷2) as a power of one, nested or not: L−R times its
+  conjugates is a polynomial whose real roots are the candidates, and each is kept only where L−R is shown to be 0
+  there exactly, dropped only where it is shown not 0. SQRT(X+3)=X-3 is `SOLVED: X=6` (1 is dropped: SQRT(4) isn't
+  −2), and ABS(2×X-1)=5 is `SOLVED: X=-2; X=3`. A dropped candidate isn't printed (Michael's A317).
+- one function t of var, EXP, ALOG, a base power b^u (b a positive number), LN, LOG, ABS or u^(p÷q), L−R a polynomial
+  in t: each root of it is put back through the function's inverse, where the inverse has a value (EXP's needs t > 0),
+  and u = that value is solved again by these rules, at most six deep. EXP(2×X)-3×EXP(X)+2=0 is
+  `SOLVED: X=0; X=LN(2)`. A sum of logs is one log of a product (LN(X)+LN(X-1)=LN(2) is `SOLVED: X=2`), and two
+  unlike bases with no other term are solved by logs (2^(X+1)=3^X is `SOLVED: X=-LN(2)÷LN(2÷3)`).
+- a product is 0 where a factor is: X×LN(X)=0 is `SOLVED: X=1`.
+An exponential's answer is LN over LN in its base as typed, exact where it is a rational and LOG for base 10: 4^X=5
+is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solves, it is NO SOLUTION (SQRT(X)=-2,
+EXP(X)=-1); where every X with a value solves it, EVERY X with the typed conditions as rows (1÷X=1÷X is
+`EVERY X; X≠0`). MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape
+only: elsewhere roots, ABS and logs are real, and SQRT(X)=-2 is NO SOLUTION either way. With letters as
+coefficients, the rational shape cleared of every denominator and one function with one value of t are solved as
+above for letters, with rows at the answer: each typed divisor, each function's condition and t's own (EXP's t > 0)
+where it holds a letter (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`); a row that always holds is left out.
+Each answer is ordered as CAS 050 orders roots; where a candidate's sign, a condition or the order can't be decided,
+the line is UNDECIDED (LOG(LOG(X))=4, whose answer 10^10000 is past a decimal128's range, and (2^X-3)×(4^X-9)=0,
+whose two candidates LN(3)÷LN(2) and LN(9)÷LN(4) are one root that the bound can't show equal). Still refused: trig, var
+both inside and outside a function (X×EXP(X)=3), two functions of different kinds, three or more square roots, a
+base holding a letter, and the shape where L−R is 0 on a whole interval or nowhere (ABS(X)=X). A relation with these
+is refused as before (ABS(2×X-1)<5), and show steps has no page for them (BAD_ARG).
+
 Statuses: NOT_POLYNOMIAL, NOT_NUMERIC (a coefficient that is not an exact rational, where letters as coefficients
-don't answer: degree 3 or more with a letter but a pure power, a mix of degree 2 and above, var inside a function or a denominator, var dropping out, a condition no
-row writes (ASIN's ABS(u)≤1, ATANH's ABS(u)<1), model 33's i, a coefficient that reads 0 (CAS 040), rows with no
-witness point (CAS 041), or a constant
-with neither a letter nor π, SQRT(2) or SIN(1)), NO_ROOM (degree past 12, or a coefficient past 10^7 once the polynomial is cleared to integers), TOO_LONG.
+don't answer: degree 3 or more with a letter but a pure power, a mix of degree 2 and above, var inside a function or a
+denominator outside CAS 057's shapes, var dropping out, a condition no row writes (ASIN's ABS(u)≤1, ATANH's
+ABS(u)<1), model 33's i, a coefficient that reads 0 (CAS 040), rows with no witness point (CAS 041), or a constant
+with neither a letter nor π, SQRT(2) or SIN(1)), UNDECIDED (CAS 050, CAS 051, CAS 057), NO_ROOM (degree past 12, or a
+coefficient past 10^7 once the polynomial is cleared to integers), TOO_LONG.
 
 | Command | Prints |
 |---|---|
@@ -304,6 +337,21 @@ with neither a letter nor π, SQRT(2) or SIN(1)), NO_ROOM (degree past 12, or a 
 | `casim solve "X^2+1>0" X RAD` | `EVERY X` |
 | `casim solve "X^3+X+1>0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
 | `casim solve "A×X>2" X RAD` | `NOT_NUMERIC` |
+| `casim solve "1÷X+1÷(X-1)=2" X RAD` | `SOLVED: X=(2-SQRT(2))÷2; X=(2+SQRT(2))÷2` |
+| `casim solve "X÷(X-2)=2÷(X-2)" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X+3)=X-3" X RAD` | `SOLVED: X=6` |
+| `casim solve "ABS(2×X-1)=5" X RAD` | `SOLVED: X=-2; X=3` |
+| `casim solve "EXP(2×X)-3×EXP(X)+2=0" X RAD` | `SOLVED: X=0; X=LN(2)` |
+| `casim solve "4^X=5" X RAD` | `SOLVED: X=LN(5)÷LN(4)` |
+| `casim solve "10^X=5" X RAD` | `SOLVED: X=LOG(5)` |
+| `casim solve "LN(X)+LN(X-1)=LN(2)" X RAD` | `SOLVED: X=2` |
+| `casim solve "2^(X+1)=3^X" X RAD` | `SOLVED: X=-LN(2)÷LN(2÷3)` |
+| `casim solve "X×LN(X)=0" X RAD` | `SOLVED: X=1` |
+| `casim solve "SQRT(X)=-2" X RAD` | `NO SOLUTION` |
+| `casim solve "1÷X=1÷X" X RAD` | `EVERY X; X≠0` |
+| `casim solve "T=2×π×SQRT(L÷G)" L RAD` | `SOLVED: L=G×T^2÷4÷π^2; G≠0; T≥0` |
+| `casim solve "LOG(LOG(X))=4" X RAD` | `UNDECIDED` |
+| `casim solve "ABS(X)=X" X RAD` | `NOT_POLYNOMIAL` |
 
 ### integrate: an antiderivative
 
@@ -1100,13 +1148,13 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 | 3 | TOO_LONG | the answer does not fit: past cap, or past 191 bytes where the operation has that bound | "" |
 | 4 | BAD_ARG | an argument out of range, or an equation where an expression is needed | "" |
 | 5 | NO_ROOM | the arena ran out, the depth guard stopped a walk, or a bound (degree, coefficient) was passed | "" |
-| 6 | NOT_POLYNOMIAL | solve, factor and the polynomial operations (partfrac too): not a polynomial in var as typed | "" |
+| 6 | NOT_POLYNOMIAL | solve, factor and the polynomial operations (partfrac too): not a polynomial in var as typed (solve: nor one of CAS 057's shapes) | "" |
 | 7 | NOT_NUMERIC | the same: a coefficient that is not an exact rational (solve answers letters as coefficients where linear, CAS 038) | "" |
 | 8 | NOT_INTEGRABLE | integrate and defint: not a form in the table, or the check did not close | "" |
 | 9 | PARTIAL | factor: a correct factorization with one factor unproven | the factorization |
 | 10 | UNDEFINED | an exact 0 under a negative power, a division by 0, a pole (TAN(π÷2), LN(0)), a bound with no value | "", or limit's condition rows (CAS 023) |
 | 11 | IMPROPER | defint: a pole or domain edge on the interval | "" |
-| 12 | UNDECIDED | limit: the walk couldn't decide (past 12 L'Hôpital steps, a damped oscillation, a form not covered), nor the series route; never "no limit". taylor: an SGN(0) it can't decide, nor the series route a sign. taylor, limit and sum: a constant whose sign or zero the error bound can't decide, or whose value is past the range (CAS 022). matrix: INVERSE's or LINSOLVE's answer failed its read-back (CAS 053; not seen on a right build) | "" |
+| 12 | UNDECIDED | limit: the walk couldn't decide (past 12 L'Hôpital steps, a damped oscillation, a form not covered), nor the series route; never "no limit". taylor: an SGN(0) it can't decide, nor the series route a sign. taylor, limit and sum: a constant whose sign or zero the error bound can't decide, or whose value is past the range (CAS 022). matrix: INVERSE's or LINSOLVE's answer failed its read-back (CAS 053; not seen on a right build). solve: a sign, condition or order the bound can't decide (CAS 050, CAS 051, CAS 057) | "" |
 | 13 | NO_CLOSED_FORM | sum: no closed form found (Σ 1÷K, Σ SIN(K)), and the bounds aren't whole numbers at most 64 apart | "" |
 | 14 | DECIMAL_FORM | casim_run: the answer, in →DEC's form, because its fractions passed cap or the arena, and it holds a decimal (CAS 019) | the answer |
 | 15 | SIZE_MISMATCH | matrix: sizes that don't fit the operation, rows of different lengths, or more than 4 rows or columns (CAS 052) | "" |

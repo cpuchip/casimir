@@ -83,21 +83,22 @@
 # - Part 5: still refused, as 1.5.0 refuses them: the variable drops out (ruling 3), degree 2, the variable inside a
 #   function or a denominator, a condition no row here writes (ABS(u)≤1, ABS(u)<1), model 33's i (as a sum refuses
 #   it), and an answer where the typed text has no value (at X = A, X×(X-A)÷(X-A) has none, and the text has one
-#   at every other X). pw's first refusal decides whether letters are read at all: X^2÷X×A=1 stops at ÷X, before A
+#   at every other X). pw's first refusal decided whether letters were read at all: X^2÷X×A=1 stopped at ÷X, before
+#   A. CAS 057 answers the two with var in a denominator (work/057-equations.md): A÷X=1 and X^2÷X×A=1
 
 | Command | Prints |
 |---|---|
 | `casim solve 'A×(X-1)=A×X' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'X^2=A' X RAD` | `SOLVED: X=SQRT(A); X=-SQRT(A); A≥0` |
 | `casim solve 'A×SIN(X)=B' X RAD` | `NOT_NUMERIC` |
-| `casim solve 'A÷X=1' X RAD` | `NOT_NUMERIC` |
+| `casim solve 'A÷X=1' X RAD` | `SOLVED: X=A; A≠0` |
 | `casim solve 'X=ASIN(A)' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'X=ATANH(A)' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'i×X=A' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'X×A=i' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'X=i×A' X RAD` | `NOT_NUMERIC` |
 | `casim solve 'X×(X-A)÷(X-A)=A' X RAD` | `NOT_NUMERIC` |
-| `casim solve 'X^2÷X×A=1' X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve 'X^2÷X×A=1' X RAD` | `SOLVED: X=1÷A; A≠0` |
 
 # - Part 6: show steps. CAS 038 refused them (ruling 5: BAD_ARG, at every arena where solve answered); CAS 039 pages
 #   them (work/039-examples.txt). A refusal is solve's own. Where the steps have no room, NO_ROOM, as for numbers

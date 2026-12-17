@@ -2,9 +2,10 @@
 # CAS 052's ASan run (abacus #22228): golden_check built with AddressSanitizer and 8 poisoned bytes after each wide
 # integer (CASIM_WZ_REDZONE), then scripts/matrix-values.py, CAS 053's scripts/matrix-solve.py, CAS 054's
 # scripts/vector-check.py, CAS 055's scripts/eigen-check.py and CAS 056's scripts/eigvec-check.py (with the command line
-# built the same way, for its pages) through it at 16,384 B (the redzones move the arena's figures, so its other arenas aren't
-# judged here). The real build must be clean and right. Its control first: the room check made a no-op and each value
-# one limb short must be stopped by ASan, or ASan sees nothing.
+# built the same way, for its pages) through it at 16,384 B, then CAS 057's scripts/eq-check.py and scripts/eq-letters.py
+# through that command line (the redzones move the arena's figures, so its other arenas aren't judged here). The real
+# build must be clean and right. Its control first: the room check made a no-op and each value one limb short must be
+# stopped by ASan, or ASan sees nothing.
 #
 #   scripts/matrix-asan.sh [MUTANT ...]   mutants named in scripts/mutants.py, applied to the real build's copy only
 #
@@ -58,3 +59,5 @@ python3 scripts/matrix-solve.py "$D/golden_check"
 python3 scripts/vector-check.py "$D/golden_check"
 python3 scripts/eigen-check.py "$D/golden_check"
 python3 scripts/eigvec-check.py "$D/casim" "$D/golden_check"
+CASIM_CLI="$D/casim" python3 scripts/eq-check.py
+CASIM_CLI="$D/casim" python3 scripts/eq-letters.py

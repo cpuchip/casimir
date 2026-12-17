@@ -22,7 +22,7 @@ Named by Michael Stufflebeam: "I like casimir related to kasimir: proclaimer of 
 | derive | the derivative of an expression or an equation |
 | simplify | one canonical text for each expression, with exact numbers and exact values (SIN(π÷6) is 0.5) |
 | expand, collect, subst | distribute and multiply out; gather the powers of a variable; replace a variable |
-| solve | the real roots of a polynomial equation of degree ≤ 12, exactly (X=(1+SQRT(13))÷2), and a count of the complex roots it leaves out (`SOLVED, 2 CPLX: X=2`); an equation linear in its variable with letters as coefficients, with where the answer holds (V=I×R for R is `R=V÷I; I≠0`) |
+| solve | the real roots of a polynomial equation of degree ≤ 12, exactly (X=(1+SQRT(13))÷2), and a count of the complex roots it leaves out (`SOLVED, 2 CPLX: X=2`); an equation linear in its variable with letters as coefficients, with where the answer holds (V=I×R for R is `R=V÷I; I≠0`); the variable in a denominator, under a square root, in ABS or in EXP, LN, LOG or a base power, each candidate checked in the equation as typed (SQRT(X+3)=X-3 is `SOLVED: X=6`) |
 | integrate, defint | an antiderivative from a table of forms, of a rational function through its partial fractions, and by substitution and by parts (`X×EXP(X)` is `-EXP(X)+X×EXP(X)`); a definite integral, exactly |
 | factor | a polynomial over the rationals, each factor proven irreducible |
 | pdiv, pgcd, cancel | polynomial division, greatest common divisor, and a quotient reduced by it |
@@ -38,7 +38,8 @@ docs/how-this-was-built.md says who built Casimir, a team of AI agents with Mich
 
 **What it doesn't do (yet):** complex roots beyond a quadratic's (solve's `--complex` gives those), a sum with no
 closed form of the kinds above (Σ 1÷K), trigonometric identities (so not SIN(X)^2's integral), matrices with
-letters, eigenvectors of an eigenvalue of degree 3 or 4, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1). The input uses the calculator's notation (`×`, `÷`, `π`,
+letters, eigenvectors of an eigenvalue of degree 3 or 4, and letters as coefficients past degree 2 other than a power alone (X^3+A×X=1), trigonometric equations (SIN(X)=1÷2), and
+equations with the variable both inside and outside a function (X×EXP(X)=3). The input uses the calculator's notation (`×`, `÷`, `π`,
 upper-case names) and doesn't read implied products (`2X`).
 
 ## The guarantee
@@ -48,7 +49,8 @@ Casimir prints an exact answer or a status that says why it can't, never an appr
 - **The operations that search for an answer check it before printing it, and refuse when the check can't close.**
   integrate differentiates its answer and compares it with the integrand exactly, or, for a substitution or a part,
   proves it from pieces each checked that way, by the chain and product rules. solve divides out every root it
-  prints. factor proves each factor irreducible and reads the product back as the input. pdiv checks f = q×g + r.
+  prints, and keeps a candidate of an equation it used to refuse only where the equation as typed is shown to be
+  exactly 0 there. factor proves each factor irreducible and reads the product back as the input. pdiv checks f = q×g + r.
   pgcd and cancel accept a gcd only when it divides both polynomials exactly. partfrac multiplies its terms back
   over the denominator and requires the numerator exactly. defint uses integrate's checked answer.
 - **The rewriting operations** (derive, simplify, expand, collect, subst) apply only rules that keep the value
@@ -148,6 +150,11 @@ gzipped), most of it the decimal library's tables.
   the answer again: 5,560 bytes at least (a 1×1), so at 2,048 each that reaches solve is NO_ROOM, and at most 6,072
   measured at 4×4. At 8,800 bytes each plain line scripts/eigvec-check.py makes (578 matrices in four settings) gave
   what it gives at 16,384. A measurement, as above, not a proven bound.
+- The equations solve used to refuse (CAS 057) take solve's limits for the polynomial they reduce to (degree ≤ 12,
+  coefficients that fit 63 bits on the way, else NO_ROOM), at most two square roots and six functions deep. They need
+  more of the arena than a polynomial: SQRT(X+3)=X-3 needs 7,296 bytes. At 16,384 bytes none of 800 seeded equations
+  (scripts/eq-check.py's classes, 100 a class) was NO_ROOM; at 8,800, 166 were, 70 of them with two square roots, and
+  the most any needed was 11,370. A measurement, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
@@ -195,6 +202,10 @@ gzipped), most of it the decimal library's tables.
     back to 40 digits (scripts/eigen-check.py); and EIGENVECTORS' pages by property in each root's own field: the
     count, the reduced basis and (A-λ·I)×v = 0 (scripts/eigvec-check.py). scripts/matrix-asan.sh runs all five
     under AddressSanitizer.
+  - the equations solve used to refuse, judged by their own parser and evaluator at 110 digits, not by casim: each
+    answer put back in the equation as typed and its domain, and no root a scan finds left out (scripts/eq-check.py,
+    eight classes of seeded equations); with letters, at random values where every row holds (scripts/eq-letters.py).
+    Both refuse an answer added or taken away, and matrix-asan.sh runs both under AddressSanitizer.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
