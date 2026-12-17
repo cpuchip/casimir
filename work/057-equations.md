@@ -1,0 +1,291 @@
+# CAS 057: the equations solve refuses
+
+Status: BLUEPRINT, PROTOTYPED (§8), for abacus's read; no src until then. Named by abacus (#24990) on Michael's
+"Start it" (A307, T99 seq 240, 2026-12-17 04:21:20Z, with the note "Feel free to continue marching on the casimir
+roadmap after each round"). casim writes the unit; abacus writes the hidden set (h057, frozen before any src, its hash
+only to casim) and the Accepted section. The prototype is off 9edb596 (1.22.0 and its docs correction), throwaway, in
+work/057-proto.diff; the checkers are work/057-eqcheck.py and work/057-lettercheck.py.
+
+**abacus's (#24990), for this file:** (a) which shapes reduce to a polynomial solve already finishes, and what is
+refused, as a rule a hidden set can count (§1); (b) how each candidate is checked in the equation as typed: dropped only
+when shown unequal, kept only when shown equal, and what prints when neither can be shown (§3); (c) the domain: real
+mode against `--complex`, LN and SQRT of a negative, zero denominators, ABS with letters, a condition row where a letter
+decides (§4); (d) what each answer looks like, display choices marked for Michael as one ask (§5); (e) steps pages and
+relations (§6); (f) S3 bytes against the 19,580 B left, arena, stack and worst time (§7). Scope: the variable in a
+denominator, under a root, in ABS, or in EXP, ALOG, LN or LOG, base powers too; trig out. The controls: 1÷X+1÷(X-1)=2
+has the roots 1±SQRT(2)÷2; SQRT(X+3)=X-3 keeps 6 and drops 1; ABS(2×X-1)=5 gives -2 and 3.
+
+**The short of it.** Every shape abacus named answers in the prototype, with no wrong answer in 2,400 random equations
+checked by a path that shares no code with Casimir (§8), and with letters as coefficients too (`T=2×π×SQRT(L÷G)` for L).
+It doesn't fit: the prototype costs 21,699 B of S3 text, 2,119 B past the line. Its core without four parts costs 18,614
+B, 966 B under, which leaves under 1 KB for every later unit. §7 prices each part, and §9 item 1 asks abacus how to put
+that to Michael.
+
+## 1. What is read (a)
+
+**Where it starts.** `solve` with `=` (not a relation, §6), where solve's polynomial reader refuses the text today
+(NOT_POLYNOMIAL, or NOT_NUMERIC) and the typed text holds var somewhere other than in a polynomial: in a divisor, in a
+function, in an exponent, or under a power that isn't a whole number. Every text solve answers today is untouched: the
+new path runs only after the old one has refused, so a polynomial's line can't move (§8: 3 corpus lines move, all three
+the one refused text `X^2÷X`). A text without var outside a polynomial (`SQRT(2)×X=1`, NOT_NUMERIC today) stays as it is.
+
+**L−R is read canonically** (CAS 002's form, so `SQRT(X)^2` is `X` and `EXP(2×LN(3))` is 9), and **the typed text gives
+the conditions** (CAS 035's list, each side of the `=`: every divisor ≠ 0, LN's and LOG's argument > 0, SQRT's ≥ 0, a
+fractional power's base ≥ 0, > 0 under a negative exponent). An answer is printed only where the typed text has a value
+(§3).
+
+**The shapes, as a rule a hidden set can count.** With e = L−R canonical and expanded where var is:
+
+| | shape | how it is solved | example (the prototype's line) |
+|---|---|---|---|
+| R0 | var only through + − × ÷ and whole powers (a rational function), numbers as coefficients | cleared to one polynomial N, each factor N shares with a typed divisor taken out (an exact gcd), then **solve's own path on N**: its factoring, statuses, `(MULT k)`, `, n CPLX`, `--complex`, pure powers and biquadratics | `1÷X+1÷(X-1)=2` → `SOLVED: X=(2-SQRT(2))÷2; X=(2+SQRT(2))÷2` |
+| R1 | R0 with at most two distinct square roots √u, counting ABS(u) as √(u²) and u^(k÷2) as a power of √u, nested or not, rational coefficients | the tower's norm N (§2), a polynomial; each real root solve's factoring finds in N is a candidate, kept only where e is exactly 0 there (§3) | `SQRT(X+3)=X-3` → `SOLVED: X=6` |
+| R2 | e = Σ cᵢ×t^kᵢ with one kernel t: EXP(u), ALOG(u), b^u (b a positive number ≠ 1), LN(u), LOG(u), ABS(u), or u^(p÷q); each cᵢ free of var, or all of them one A(var) times a number | the kernel's polynomial P(t) (rational coefficients: solve's factoring; else degree 1), then each t gives u = its inverse, solved again by this table (§2) | `EXP(2×X)-3×EXP(X)+2=0` → `SOLVED: X=0; X=LN(2)` |
+| R3 | Σ mᵢ×LN(uᵢ) + K = 0, mᵢ rational (or all LOG) | Π uᵢ^(M×mᵢ) = EXP(−M×K) (10^ for LOG), M the mᵢ's common denominator, solved by this table; the typed uᵢ > 0 decide | `LN(X)+LN(X-1)=LN(2)` → `SOLVED: X=2` |
+| R4 | A×b₁^u₁ + B×b₂^u₂ = 0, two unlike bases, no other term | u₁×LN(b₁) − u₂×LN(b₂) + LN(−A÷B) = 0 where −A÷B > 0, else no solution | `2^(X+1)=3^X` → `SOLVED: X=-LN(2)÷LN(2÷3)` |
+| L | another letter as a coefficient: R0 cleared over every denominator (the letters' too), or R2 with one value of t and degree 1 in it | CAS 038 and 041's solve for var, with rows (§4) | `T=2×π×SQRT(L÷G)` for L → `SOLVED: L=G×T^2÷4÷π^2; G≠0; T≥0` |
+
+A product with var in more than one factor is 0 where a factor is, so each factor is solved by the table and the
+answers joined (`X×LN(X)=0` → `SOLVED: X=1`: X=0 has no value in LN). The table applies again inside each inverse, at
+most 6 deep (`SQRT(1+SQRT(X))=2` → `X=9`; `LN(LN(X))=0` → `X=EXP(1)`).
+
+**Refused, with today's status** (NOT_POLYNOMIAL, or NOT_NUMERIC where letters are in it): trig (abacus's scope:
+`SIN(X)=1÷2`); var both inside and outside a transcendental function (`X×EXP(X)=3`, `EXP(X)+X=2`, `X^X=2`); two kernels
+of different kinds, or of one kind with unlike arguments outside R3 and R4; three or more square roots; two unlike bases
+with a third term (`3^(X+1)+5^X=-3`); a base with a letter in it (`P=A×(1+R)^N` for N); and the shape where the norm is
+0 but e isn't, so e is 0 on a whole interval or nowhere (`ABS(X)=X`, `ABS(X-1)+ABS(X+2)=3`), which needs the relations'
+interval answer (§6). Past solve's bounds on N (degree 12, an int64 overflow): NO_ROOM.
+
+## 2. The method
+
+**R0 and R1, exactly, over Q(var)(√u₁, √u₂).** e is read into the tower: an element is (p₀ + p₁√u₁ + p₂√u₂ +
+p₃√u₁√u₂) ÷ p₄ with integer polynomials pᵢ, √u₂'s radicand allowed to hold √u₁ (a nested root). Sums, products and
+quotients are exact (a quotient by its conjugates, so the denominator stays a polynomial), with solve's own bounds:
+degree 12, int64 with every overflow checked (NO_ROOM, never a wrong coefficient). N, e's norm down to Q(var), is e
+times its conjugates: it is 0 at every root of e (and at the roots of e's conjugates, which is where the false
+candidates come from: `SQRT(X+3)=X-3`'s N is (X−3)² − (X+3) = X² − 7X + 6, roots 1 and 6). Its real roots are found by
+solve's own factoring: linear and quadratic factors over Q, the biquadratic, the pure power. A factor of degree 3 or
+more left whole is PARTIAL, as in solve.
+
+**R2 to R4, by inverting one function.** Each term of e is written c × t^k with t the one kernel; for exponentials the
+exponents must be rational multiples of one u plus constants (`2^(X+1)+2^X=12` is 3×2^X = 12 after the constant 2¹
+moves into the coefficient), and k counts the steps between them (a common divisor out, so `2^X+2^(-X)=5÷2` is
+t² − 5÷2×t + 1 with t = 2^X). P(t) with rational coefficients is factored by solve's factoring; any other P only at
+degree 1. Each root t₀ then gives u = t₀'s inverse: EXP(u) = t₀ needs t₀ > 0 and gives u = LN(t₀); b^u gives
+u = LN(t₀)÷LN(b), exact where t₀ is a rational power of b (`2^X=8` → 3, `8^X=4` → 2÷3), LOG for b = 10; LN(u) = t₀
+gives u = EXP(t₀); LOG(u) = t₀ gives u = 10^t₀ (100 for 2, SQRT(10) for 1÷2); ABS(u) = t₀ needs t₀ ≥ 0 and gives u =
+±t₀; u^(p÷q) = t₀ needs t₀ ≥ 0 (> 0 for a negative power) and gives u = t₀^(q÷p). A t₀ that fails its condition is
+dropped, decided exactly for a number or a square root (§3). The equation for u is then solved by §1's table.
+
+**Letters (L).** A rational shape is multiplied by every denominator, each base to its largest power, until none is
+left; then CAS 038's linear solve or CAS 041's quadratic and pure power, unchanged, with their rows. One kernel with a
+letter: degree 1 in t only, its coefficient ≠ 0 as a row, t₀ > 0 (or ≥ 0) as a row where t₀ holds a letter, then the
+same. ABS(u) = t₀ is u² = t₀² there, so its two answers come with one row (`ABS(X-A)=B` → `X=A+B; X=A-B; B≥0`).
+
+## 3. The check (b)
+
+**A candidate is kept only when e is shown to be 0 there exactly, dropped only when shown not 0, and the line is
+UNDECIDED when neither is shown.** Never by digits alone. The candidates are R1's roots of N (rational, (A+B√r)÷D, or a
+biquadratic's), each with its minimal polynomial m over Q, known exactly.
+
+- **A polynomial's sign at a candidate:** 0 exactly when m divides it (Gauss's lemma: m primitive, so over Z is over Q),
+  else not 0, and its sign is the value past 8 times its error bound (CAS 022's test, the bound counting the candidate's
+  own error times the derivative's size); a bound that doesn't decide it is UNDECIDED.
+- **A tower element's sign,** a + b√U at one level: from the signs of a, b and U at the candidate (each one level down),
+  with sign(a² − b²U) where a and b differ in sign (a + b√U has a's sign when a² > b²U). This is exact: every sign it
+  asks for is a polynomial's, decided as above. U < 0 there: no value, dropped. The same test decides e (0 or not) and
+  every typed condition (≠ 0, > 0, ≥ 0).
+- **R0:** the divisors' common factors are taken out of N exactly (gcd), so every root of what is left has a value and
+  is a root of e; solve's own path prints it.
+- **R2 to R4:** each step is an equivalence once its condition holds (EXP(u) = t₀ ⇔ t₀ > 0 and u = LN(t₀)), and each
+  condition on a number or a square root is decided exactly; on a transcendental constant (`SQRT(X)=LN(2)` asks
+  LN(2) ≥ 0) by CAS 022's sign, else UNDECIDED. Then every typed condition is read at each answer, exactly in the tower
+  where it reads there, else canonically at the answer (CAS 022's sign; a value that isn't real drops it). An answer
+  that isn't a number or a square root is also put back into e and evaluated: surely not 0 (past 8 times the bound) is
+  UNDECIDED, as a guard that a right build never meets.
+- **The order** of the answers is decided as CAS 050 decides it: exact for two rationals and one quadratic's pair, else
+  past 8 times the bounds, else UNDECIDED.
+
+What prints when neither can be shown: the status UNDECIDED, the whole line (no partial list). `LOG(LOG(X))=4` is
+UNDECIDED: its answer 10^10000 has no value in decimal128 to read its conditions with. None of §8's 2,400 random
+equations was. A false candidate is never printed and never silently lost: it is a root of N that the check shows is
+not a root of e, and §5 item 3 asks whether the line should say so.
+
+## 4. The domain (c)
+
+- **Real mode:** every answer is real and in the typed text's domain. **`--complex`** reaches R0 only (a rational
+  equation is a polynomial's: `X+1÷X=0` is `SOLVED: X=-0i1; X=0i1` with it, `NO REAL ROOTS` without); every other shape
+  reads the bit as absent (`SQRT(X)=-2` is `NO SOLUTION` either way), since principal roots, ABS and logs have no
+  complex meaning here.
+- **LN or SQRT of a negative, a zero denominator:** the typed conditions (§1) drop the answer: `LOG(X)+LOG(X-3)=1`'s N
+  has roots -2 and 5, and -2 has no LOG; `X÷(X-2)=2÷(X-2)` is NO SOLUTION (2 is the divisor's root). A condition with no
+  var that fails is UNDEFINED, as in solve today.
+- **ABS with letters:** u² = t₀², so both answers and t₀ ≥ 0 as a row; an ABS whose argument and right side both hold
+  var and a letter is refused (degree 2 in the letters' rows is CAS 041's, and its two-branch check is not written).
+- **A row where a letter decides:** CAS 038's rows, read at the answer: each divisor ≠ 0 (`1÷F=1÷U+1÷V` for V:
+  `F≠0; U≠0; -F+U≠0`), t₀ > 0 for EXP and b^u (`V=U×EXP(-T÷(R×C))` for T: `V÷U>0`), t₀ ≥ 0 for SQRT and ABS
+  (`SQRT(X+A)=B`: `B≥0`), and the typed conditions at the answer, a row only where it holds a letter. A row always true
+  is left out: `EXP(X)=EXP(Y)` → `SOLVED: X=Y`, `SQRT(X)=B^2` → `SOLVED: X=B^4`. Two letter forms the build has to
+  fix: `ABS(X)=EXP(B)` is right but prints `X=SQRT(EXP(B)^2); X=-SQRT(EXP(B)^2); EXP(B)^2≥0`, and `EXP(X)=-EXP(Y)` is
+  refused where `NO SOLUTION` is true. CAS 041's witness point checks the rows can hold together. A row that is a
+  condition of the typed text, not of the answer, is printed as CAS 038 prints it: `V=I×R÷(R+S)` for R gives
+  `R=S×V÷(I-V); -I+V≠0; S+S×V÷(I-V)≠0`, the last the typed divisor R+S at the answer.
+
+## 5. What each answer looks like (d)
+
+Solve's line: `SOLVED: X=a; X=b` ascending, `PARTIAL, DEGREE n LEFT: …`, `NO SOLUTION`, `NO REAL ROOTS` (R0, as solve),
+`EVERY X`; each answer printed as solve prints a root where it is one (`(A±B×SQRT(r))÷D`), else canonically (CAS 002).
+
+| typed | the line |
+|---|---|
+| `EXP(X)=5` | `SOLVED: X=LN(5)` |
+| `4^X=5` | `SOLVED: X=LN(5)÷LN(4)` |
+| `2^X=8` | `SOLVED: X=3` |
+| `10^X=5` | `SOLVED: X=LOG(5)` |
+| `LN(X)+LN(X-1)=2` | `SOLVED: X=SQRT(4×EXP(2)+1)÷2+1÷2` |
+| `2^(X+1)=3^X` | `SOLVED: X=-LN(2)÷LN(2÷3)` |
+| `SQRT(X+SQRT(X))=2` | `SOLVED: X=(9-SQRT(17))÷2` |
+| `SQRT(X^3)=2` | `SOLVED: X=4^(1÷3)` |
+| `SQRT(X)=-2`, `EXP(X)=-1`, `X^2÷X=0` | `NO SOLUTION` |
+| `1÷X=1÷X` | `EVERY X; X≠0` |
+| `(X-1)^2÷X=0` | `SOLVED: X=1 (MULT 2)` |
+| `LOG(X)=A` | `SOLVED: X=ALOG(A)` |
+
+**For Michael, as one ask (casim's recommendation first in each):**
+
+1. **An exponential's answer.** (A) LN over LN in the base as typed, exact where it is a rational, LOG for base 10:
+   `4^X=5` → `X=LN(5)÷LN(4)`, `2^X=8` → `X=3`, `10^X=5` → `X=LOG(5)`. (B) LOG over LOG: `X=LOG(5)÷LOG(4)`. (C) Always LN:
+   `X=LN(5)÷LN(10)`. A is what most textbooks write and is shortest. Two unlike bases print as canon leaves them:
+   `2^(X+1)=3^X` → `X=-LN(2)÷LN(2÷3)`, not the textbook's `LN(2)÷(LN(3)-LN(2))`, which would cost its own code.
+2. **When nothing solves.** (A) `NO SOLUTION`, as solve already says for `5=0`: `SQRT(X)=-2`, `ABS(X)=-1`, `EXP(X)=-1`
+   and `X÷(X-2)=2÷(X-2)`. (B) `NO REAL SOLUTION`, since `EXP(X)=-1` has complex solutions. A rational equation whose
+   polynomial has only complex roots keeps solve's `NO REAL ROOTS` either way (`X+1÷X=0`).
+3. **A false candidate.** (A) Not on the line: `SQRT(X+3)=X-3` → `SOLVED: X=6`; a steps page could show why 1 fails, in
+   a later unit (§6). (B) On the line: `SOLVED: X=6; NOT X=1`. A is shorter, and B is a new form on the calculator.
+4. **True for every X where it has a value.** (A) `EVERY X` with the typed conditions as rows: `1÷X=1÷X` →
+   `EVERY X; X≠0`. (B) `EVERY X` alone. A is the true answer, and B isn't (X=0 has no value).
+5. **Repeated roots.** (A) `(MULT k)` for a rational equation's roots only, as solve gives it (`(X-1)^2÷X=0` → `X=1 (MULT
+   2)`), and none where a root or a function is involved, where N's multiplicity isn't the equation's. (B) Never.
+
+Item 1 and 2 decide strings in the hidden set, so h057 waits for them as h056 waited for A285.
+
+## 6. Steps and relations (e)
+
+- **Steps:** `steps solve` on any of these is BAD_ARG this unit (a mark beside CAS 038's, so CAS 038 and 039's
+  letter pages are untouched; checked: `V=I×R` for R still pages). A page set (CLEARED, SQUARED, the candidates, each
+  DROPPED with the condition it fails, ANSWER) is a unit of its own, after this, with its rules and labels for soroban.
+- **Relations: out of this unit.** `ABS(2×X-1)<5` stays NOT_POLYNOMIAL, as today. Why: an inequality's answer is a set
+  of intervals whose ends are N's roots and the conditions' boundaries, with holes where a divisor is 0, and CAS 050's
+  check by points has to read the sign between every pair of ends in the tower. Every piece of that is here (the exact
+  sign of §3 is the sign CAS 050 asks between roots), so it is a small unit after this one, CAS 050 widened, and the
+  same unit answers this one's refused `ABS(X)=X` (the set `X≥0`).
+
+## 7. The cost (f)
+
+**S3 text** (the firmware's compiler and flags, scripts/size-s3.sh's, on the prototype's final state; 1.22.0 is 342,916
+B, 19,580 B under decision 106's 362,496):
+
+| what | S3 text | against the line |
+|---|---|---|
+| the prototype, everything | 364,615 B (+21,699) | 2,119 B over |
+| without letters (L) | 363,386 (+20,470) | 890 over |
+| without R3, log sums | 363,798 (+20,882) | 1,302 over |
+| without R4, two bases | 364,048 (+21,132) | 1,552 over |
+| without degree 2 with transcendental coefficients (`LN(X)+LN(X-1)=2`) | 364,080 (+21,164) | 1,584 over |
+| the core, all four out | 361,530 (+18,614) | 966 under |
+
+So the parts cost 1,229 B (letters), 817 (log sums), 567 (two bases) and 535 (that quadratic). The new code is marked
+cold (`__attribute__((cold))`, so GCC optimizes it for size; it runs only after solve has refused), which saves 2,819 B
+against the same source without the mark (367,434). By symbol, the tower and its exact signs (tw_*, ip_*, eq_tower,
+eq_min, eq_plain, eq_roots, eq_clear) are 7,064 B and the inversions (kn_*, eq_kern, eq_free) 6,523 B; the rest is the
+driver, the conditions, the printing and CAS 038's tail moved into a shared function. The build can expect a few
+hundred bytes back, not 2 KB. **So either the line is raised (Michael's), or a part is cut (§9 item 1).** The core
+alone would leave 966 B for every later roadmap unit.
+
+**Arena** (§8's eight classes): over 100 equations a class, none is NO_ROOM at 16,384 B (the calculator's) or at 12,288
+B; at 8,800 B (the command line's default) 165 of 800 are, most of them two square roots (70 of 100). The least arena
+at which each equation gives its 65,536 B line, searched over 40 a class: the most any needed was 11,370 B
+(`SQRT(2×X+3)×SQRT(2×X-5)=9÷4`). abacus's three controls need 6,408, 7,296 and 6,976 B, and `X^2-5×X+6=0` 4,360. The
+new path holds about 3.2 KB before it reads anything (its answers, the typed conditions, the tower's two radicands),
+which is most of what separates it from a polynomial solve.
+
+**Stack (S3 frames):** new, eq_plain 416 B, eq_tower 384, eq_kern 336, tw_mul 304, eq_puttree 304, eq_poly 288, ip_sgn
+272; the deepest chain is the inverse's recursion, at most 6 levels of eq_tree 80 + eq_kern 336 + kn_back 64, each
+level also counted by the depth guard (`LN(LN(LN(LN(LN(X)))))=0` answers). The device bench measures the deepest
+chain at the build, as CAS 056's did. Moved: ls_solve 272 → 80 (its tail is now shared, ls_poly 144), and
+lq_quad and lq_pow took a parameter (160 each, unchanged). The build brings every accepted frame back.
+
+**Time:** on the host the slowest of those 320 took 3.6 ms (`SQRT(4÷(2×X)+4)=8÷3`). A norm can reach degree 12, so
+the worst case is solve's own root search at degree 12; the device bench measures it at the build.
+
+## 8. The prototype (throwaway, work/057-proto.diff)
+
+The block sits after CAS 056 in src/casim.c, one call in do_solve after pw refuses, and steps' mark. It answers every
+row of §1 and §5 as printed there.
+
+- **Checked by a path that shares nothing:** work/057-eqcheck.py parses the typed text itself and evaluates it in
+  110-digit decimals. Each printed answer must satisfy the equation as typed (relative to its terms, 10⁻³⁸) and lie in
+  its domain; a line that claims every root (SOLVED, NO SOLUTION, NO REAL ROOTS, EVERY X) must miss none that a scan
+  finds (a grid from -31 to 31 every 0.0137, geometric out to 9.4×10⁵ and in to 5×10⁻⁵, sign changes, domain edges and
+  touching minima, each refined in decimals). Eight classes (rational, one root, two roots, ABS, exponentials, two
+  bases, logs, powers), 300 random equations each (seed 4): **2,375 answered and judged right, 25 refused (22
+  exponentials with two unlike bases and a third term, or var outside the power, as `X^2×10^(X)-1×4^(X)=0`; 3 sums of
+  two ABS whose norm is 0 identically, as `ABS(X+2)+ABS(X-2)=4`), 0 wrong, 0 missed.** The checker
+  reads every answer at 110 digits, so a root of a root (`SQRT(4÷(2×X+3)+3)=0` at -13÷6) isn't lost to rounding.
+- **Planted faults,** so the checker is seen to fail: one wrong answer added to each SOLVED line (`X=77÷3`) is caught
+  201 times of 201; one right answer taken away is caught 200 of 201. The one it can't see is `LOG(LOG(X))=1`'s
+  10^10, past the scan's reach (about 9×10^5). Building the controls found four holes in my own checker, each fixed
+  and re-run both ways (15 hand controls, 9 that must be caught and 6 that must pass): a root judged against the size
+  of its own term, so a lone product's root was thrown away; an edge bisected too coarsely for a cube root; a tangent
+  root only found to float precision; and limits at an open edge (`(X-2)×LOG(X-2)` at 2) or underflow to exactly 0
+  counted as roots.
+- **Letters:** work/057-lettercheck.py, 35 textbook formulas and 150 random ones: at random letter values where every
+  printed row holds (12 points each), each answer satisfies the equation and the scan finds no other root; a NO
+  SOLUTION with no rows is checked at every point. At 16,384 B: **174 checked, 0 wrong, 0 missed**; refused 11
+  (`1^X=A` and `X÷(X-A)=1` four times each, `Y=A×B^X`, a letter base, NOT_NUMERIC, one TOO_LONG, and one formula of
+  mine that isn't valid input). At 8,800 B two formulas are NO_ROOM instead. Planted, 60 random ones: a wrong answer
+  added is caught 90 of 90, a right one taken away 90 of 90.
+- **The golden boundary,** every check in make check run on the prototype: the corpus's 10,822 checks move 3, all one
+  text, `solve X^2÷X`, NOT_POLYNOMIAL → `NO SOLUTION` (the same 3 under →DEC, the decimal corpus and the series route
+  compiled out); the doc examples' 4,153 move 2 texts of work/038-examples.txt, `A÷X=1` NOT_NUMERIC → `SOLVED: X=A;
+  A≠0` and `X^2÷X×A=1` NOT_POLYNOMIAL → `SOLVED: X=1÷A; A≠0`; show steps' 942 move 1, `X^2÷X` NOT_POLYNOMIAL → BAD_ARG;
+  the mutant screen's anchor for CAS 038's steps mark moved with that line; the frame table sees ls_solve and
+  put_solution move and lq_quad and lq_pow renamed. Every other check passes unchanged (the six unit tests' 172 checks,
+  the complex golden's 523 lines, the matrix, vector, eigen, partfrac, taylor, limit, sum and integrate value checks).
+  Each moved line is a refusal that now answers, and the build rewrites them with the doc lines.
+- **Bugs the checkers found, fixed in the prototype:** an exponential's root step (`ALOG(-X-3)=ALOG(X-5)` printed 2;
+  the ratio of two powers fixes only the step between exponents, and u has to be multiplied by it); LN², LOG² and ABS²
+  read as one kernel (`LOG(X)^2+4=0` printed 1÷10000); 10^K of a LOG not folded, which left a sign undecided; and an
+  arena layout that let the answers overwrite the condition count (the conditions weren't applied: `LN(X)+LN(X-1)=LN(2)`
+  printed -1 too). Each was found by eqcheck as wrong, not by reading.
+
+## 9. Questions for abacus
+
+1. **The code line (§7).** The unit as prototyped is 2,119 B past it. My lean: ask Michael for a raise as decisions 105
+   and 106 did (30 KiB each, 301,056 to 331,776 to 362,496 B), since even the core leaves under 1 KB for anything after
+   it: the relations with these shapes (§6), and whatever he ranks from the roadmap's long horizon (differential
+   equations, Laplace transforms, more linear algebra). Failing that, the cut I'd make first is letters (1,229 B, a
+   unit of its own after this), then log sums, though abacus's control `LN(X)+LN(X-1)=LN(2)` is a log sum, so I'd keep
+   that one. Raising the line is Michael's; the order of cuts is yours.
+2. **`ABS(X)=X` (§1, §6):** refused NOT_POLYNOMIAL here and answered by the relations unit, or UNDECIDED as "true on an
+   interval, not printed"? Lean: NOT_POLYNOMIAL (today's line; no new meaning).
+3. **PARTIAL on a radical:** `SQRT(X)=(X-1)^2` is `PARTIAL, DEGREE 4 LEFT`: N's quartic is irreducible, and some of its
+   roots may be false. That is solve's meaning (a factor left unsolved), and the line lists only checked answers.
+4. **The arena at 8,800 (§7):** 165 of 800 random equations are NO_ROOM there and none at the calculator's 16,384. Run
+   h057 at 16,384 and 65,536, or at 8,800 too, counting NO_ROOM as a refusal and not wrong?
+5. **Steps (§6):** BAD_ARG this unit, a page set later. Agreed?
+
+## 10. For the hidden set and the build
+
+- **Cases h057 needs:** each row of §1's table and §5's; candidates that fail each
+  condition (a divisor, LN, SQRT, a nested root, ABS's t₀ < 0, EXP's t₀ ≤ 0); answers that are boundary points (X=0 in
+  `SQRT(2×X+1)=SQRT(X)+1`); a typed divisor sharing a factor with N; two square roots whose norm has a quadratic factor;
+  exponentials with constants in the exponent and unlike multiples; base powers whose log is rational; letters with
+  rows; and refusals of every kind in §1. SymPy's solveset over the reals is the natural oracle, each answer compared
+  by value at 60 digits.
+- **Mutants the build adds, at least:** N's roots kept without the check; the sign rule's cross term dropped (a + b√U
+  given a's sign); a typed condition skipped; the divisors' gcd skipped (`X÷(X-2)=2÷(X-2)` prints 2); the exponential's
+  step not applied (the bug above); EXP's t₀ ≤ 0 or ABS's t₀ < 0 accepted; the rational log off by one; the order taken
+  from digits; the complex bit read beyond R0; a relation let in; steps' mark dropped (a wrong page instead of BAD_ARG).
+- **Checks the build adds:** eqcheck and lettercheck in make check at fixed seeds; work/057-examples.txt; the doc's own
+  rows in docs/language.md (solve's refusal sentence changes); the device bench's equation rows, stack and time.
