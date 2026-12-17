@@ -1099,7 +1099,7 @@ MUTANTS = {
                          "(cv == CV_OK && 0 && (s_eval(c, u, &x, &b, 0) != CV_OK || (!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))")],
     "sign-hole-depth-deep": [("src/casim.c", "(cv == CV_OK && (s_eval(c, u, &x, &b, 0) != CV_OK",
                               "(cv == CV_OK && (s_eval(c, u, &x, &b, S_DEEP) != CV_OK")],
-    "sign-hole-form": [("src/casim.c", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;",
+    "sign-hole-form": [("src/casim.c", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;",
                         "            (void)0;")],
     # (taylor_zero's undecided test is left out, as unreachable: taylor_hole's SGN test refuses first, and the corner
     # path's const_sign refuses after it; work/022-signs.md "As built". Its guard stays.)
@@ -1161,12 +1161,12 @@ MUTANTS = {
                               "    if (c->st != CASIM_OK || contains(c, e, var)) return;")],
     "cond-rows-on-refusal": [("src/casim.c", "    if (L.C.n && r.k != L_UND) {", "    if (L.C.n) {")],
     # rule 6, the sums: the refusal off, and applied to i^K and to a number base
-    "cond-sums-off": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;",
+    "cond-sums-off": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;",
                        "            (void)0;")],
-    "cond-sums-i": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;",
-                     "            if (!is_num(c, base) && !any_letter(c, base)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;")],
-    "cond-sums-number": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;",
-                          "            if (!any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;")],
+    "cond-sums-i": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;",
+                     "            if (!is_num(c, base) && !any_letter(c, base)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;")],
+    "cond-sums-number": [("src/casim.c", "            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;",
+                          "            if (!any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;")],
     # CAS 024 (work/024-ratio-shift.md; abacus #9560, #9572): a ratio in two letters or more not shifted; rule 2's cap
     # off (the largest s_L, past lo); the cap for one letter too; a letter at a negative power read as positive (X÷Y);
     # s below a row-free letter's s_L (the clamp, as #9572 restated it); lo < 0 not shifted; a shift to ∞ too. A mutant
@@ -1952,8 +1952,8 @@ MUTANTS = {
     "eq057-every-off": [("src/casim.c", "    if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;", "    if (ipz(&f)) return false;")],
     # CAS 058 (work/058-status.md): the depth guard's NO_ROOM written over with UNDECIDED again, in put_ineq (reached by
     # tests/incheck_check.c's mode 4 alone) and in taylor_hole (work/058-examples.txt's rows)
-    "st058-ineq-overwrite": [("src/casim.c", "                c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;    /* the depth guard's NO_ROOM stays */", "                c->st = CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */")],
-    "st058-hole-overwrite": [("src/casim.c", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = CASIM_UNDECIDED;")],
+    "st058-ineq-overwrite": [("src/casim.c", "                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */", "                c->st = CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */")],
+    "st058-hole-overwrite": [("src/casim.c", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = CASIM_UNDECIDED;")],
 }
 
 

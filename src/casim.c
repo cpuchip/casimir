@@ -5721,7 +5721,7 @@ static __attribute__((noinline)) void put_ineq(ctx *c, out_t *w, iroot *rs, int 
             iroot z = {3, 0, 1, 0, 0, 0, 1, 1, {{0}}};
             CASIM_IN_DEPTH(c);
             if (const_val(c, x[i], &z.v) != CV_OK) {
-                c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;    /* the depth guard's NO_ROOM stays */
+                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */
                 return;
             }
             W->x[nr] = x[i], W->r[nr++] = z;
@@ -5735,7 +5735,7 @@ static __attribute__((noinline)) void put_ineq(ctx *c, out_t *w, iroot *rs, int 
         while (j > 0) {
             W->r[j] = t, W->e[j] = te;
             if ((k = in_cmp(W, j - 1, j)) == 0) {
-                c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
+                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
                 return;
             }
             if (k < 0) break;
@@ -5755,7 +5755,7 @@ static __attribute__((noinline)) void put_ineq(ctx *c, out_t *w, iroot *rs, int 
         else if (in_pair(W, i - 1, i)) t = abn_of(W->r[i].A), one = abn_of(W->r[i].D), abn_div(&t, &t, &one);   /* A/D */
         else abn_add(&t, &W->r[i - 1].v, &W->r[i].v), abn_div(&t, &t, &two);
         if (in_sign(g, &t) != W->sg[i]) {
-            c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
+            c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
             return;
         }
     }
@@ -11788,7 +11788,7 @@ static __attribute__((noinline)) bool taylor_zero(ctx *c, ref u, int var, ref a)
     c->sub_val = 0, c->sub_var = -1;
     z = c->st == CASIM_OK && is_k(c, u, 0, 1);
     if (!z && c->st == CASIM_OK && !any_letter(c, u) && !const_sign(c, u))
-        c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;    /* CAS 022: not 0 by form, not decided either */
+        c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* CAS 022: not 0 by form, not decided either */
     if (c->st == CASIM_UNDEFINED) c->st = CASIM_OK;
     taylor_drop(c, mark);
     return z;
@@ -11828,14 +11828,14 @@ static bool taylor_hole(ctx *c, ref r, int var, ref a)
         if (c->st == CASIM_UNDEFINED) c->st = CASIM_OK, h = true;
         else if (c->st == CASIM_OK && (tan || sgn)) {
             h = is_k(c, u, 0, 1);                       /* CAS 022: not 0 by form, and not decided: UNDECIDED */
-            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
+            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
         } else if (c->st == CASIM_OK && !any_letter(c, u)) {     /* no letters left: its value, by the core's arithmetic */
             cv = const_val(c, u, &x);
             h = cv == CV_UNDEF || cv == CV_NOTREAL;
             /* CAS 022: a value only past its bound (rule 1; 8 levels here, rule 4), and none computed (past the range)
                decides nothing (rule 2) */
             if (cv == CV_NO || (cv == CV_OK && (s_eval(c, u, &x, &b, 0) != CV_OK || (!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))
-                c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
+                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
         }
         taylor_drop(c, mark);
     }
@@ -15287,7 +15287,7 @@ static bool sm_term(ctx *c, ref t, int var, ref *coef, int *j, ref *B)
         if (base && const_sign(c, base) == 0 && !sm_letter(c, base)) {
             /* CAS 023 rule 6 (abacus #9480): a real constant base whose sign isn't decided refuses here, not as partfrac's
                NO_ROOM; a number (0^(K+1)) and i^K are the shapes this rule names */
-            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
+            if (!is_num(c, base) && !any_letter(c, base) && !contains(c, base, 26)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
             return false;
         }
         a = num(c, &lin[1]), b = num(c, &lin[0]);
@@ -17529,7 +17529,7 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
         S = ib_canon(c, S);
         if (c->st != CASIM_OK || contains(c, S, W->var) || any_letter(c, S)) return false;
         s = eq_sgn(c, S);
-        if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
+        if (s == 2) return c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED, false;
         return s || (!W->letters && (W->ident = true));
     }
     if (cls == KN_ROOT && !frac) return false;
