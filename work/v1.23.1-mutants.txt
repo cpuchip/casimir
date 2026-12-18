@@ -1,0 +1,47 @@
+# The mutant count at the v1.23.1 tag: 850 of 858 caught at the tag's tree (2026-12-17 to 12-18); the eight survivors
+# are 1.23.0's eight, named below.
+#
+# The tree: 456cf21, the version commit on 57fe209 (CAS 058, accepted at 77296b8, abacus #25344; 57fe209 adds the
+# reviewer's TAN rows and their mutant, read in #25363). The commit changes README.md, idf_component.yml and
+# src/casim.h's version text, so the code is 57fe209's. The bench's code size (493,983 B, scripts/device.sh --build at
+# 16,384 B) was measured on that code (456cf21's README).
+#
+# The control: a worktree made at 456cf21 with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.23.1" and 10,822 checks, the doc examples
+# 2,137 commands (2026-12-17 19:42:44Z to 19:52:25Z, 324,936 KiB resident at most). The run used that worktree as its
+# tree, so every copy (cp -a, which keeps timestamps) starts from objects built from 456cf21's own sources, and make
+# rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (19:52:27Z to 00:56:41Z, 10 shards of 85 or 86, scripts/mutants.py on copies of that tree with python3 -u,
+# so a killed shard keeps its log, nice 19, a 9 h timeout per shard; any docker run inside went through a shim holding
+# a casim-* name and a 1 GiB cap): every shard ended on its own with every result logged, the last at 00:56:41Z, 5 h
+# 4 min after the start (1.23.0's took 5 h 5 min for 855; this tree's make test takes 9 min 41 s, 1.23.0's 9 min 31 s).
+# A shard's exit is 1 where it holds a survivor (shards 2, 3, 4, 6 and 7).
+#   858 of 858 reached: 850 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   lq041-off, not built at 1.23.0's tree and rewritten after its run (2752772), builds and is caught here by
+#     tests/golden/corpus.txt:598, :599 and :1656, as in that record's run of it alone.
+#   Searched again at this tree (host only, 1,758 jobs, 2026-12-18 00:59:50Z to 01:01:27Z, none failing), with 1.17.0's
+#     inputs (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the
+#     eight, and 1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved
+#     at 1.23.0's tree (each mutant's diff file identical to 1.23.0's): div-letter-off the same 16 sum lines,
+#     ser-ln-no-value the same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.23.0's in 114 of the 2,250,409 and 57 of the 1,011,613, each a
+#     limit from UNDECIDED to NO_ROOM and nothing else: CAS 058's moves, the 17 texts nested 21 to 43 deep that
+#     work/058-status.md §3 lists, where taylor_hole's value of the text at the point is stopped by the depth guard.
+#   The 3 new since 1.23.0, CAS 058's, are caught, each by the first stage of make test that fails:
+#     st058-ineq-overwrite by tests/incheck_check.c (mode 4, the guard's depth set before put_ineq values a root);
+#     st058-hole-overwrite by work/058-examples.txt:14, :15 and :16;
+#     st058-tan-overwrite by work/058-examples.txt:17 and :18 (the reviewer's TAN row, #25344).
+#   The 4 that CAS 058 re-anchored (each quotes a line CAS 058 changed, and makes the same change as before) are caught
+#     by the rows that caught them at 1.23.0's tree: sign-hole-form by work/022-examples.txt:34 (and now
+#     work/058-examples.txt:17 and :18 as well); cond-sums-off by work/023-examples.txt:90 to :93; cond-sums-i by
+#     tests/golden/corpus.txt:10717, :10718 and :10828; cond-sums-number by tests/golden/corpus.txt:10703, :10704 and
+#     :10821.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 3,708,180 KiB at most (19:55:22Z). /tmp and /dev/shm read together every 60 s through the run: 8,387,552
+# KiB at most (21:45:34Z: /tmp 656, /dev/shm 8,386,896), the /dev/shm part not the run's (read again after the run
+# ended: 8,386,876, as through 1.22.0's run). The copies on disk weren't sampled.
