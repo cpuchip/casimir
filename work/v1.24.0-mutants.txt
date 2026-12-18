@@ -1,0 +1,46 @@
+# The mutant count at the v1.24.0 tag: 862 of 870 caught at the tag's tree (2026-12-18); the eight survivors are
+# 1.23.1's eight, named below.
+#
+# The tree: 8799abb, the version commit on 0949c07 (CAS 059, accepted at 0949c07, abacus #25650). The commit changes
+# README.md, idf_component.yml and src/casim.h's version text, so the code is 0949c07's. The bench's code size
+# (494,993 B, scripts/device.sh at 16,384 B) was measured on 8799abb's tree (its README).
+#
+# The control: a worktree made at 8799abb with no build folder, then make test there with the firmware's core at
+# CORE_PIN: all green, 21 tests, 122,657 checks, golden reporting "Casimir 1.24.0" and 10,822 checks, the doc examples
+# 2,162 commands (2026-12-18 13:38:07Z to 13:47:49Z, 325,188 KiB resident at most). The run used that worktree as its
+# tree, so every copy (cp -a, which keeps timestamps) starts from objects built from 8799abb's own sources, and make
+# rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (13:47:51Z to 19:11:11Z, 10 shards of 87, scripts/mutants.py on copies of that tree with python3 -u, so a
+# killed shard keeps its log, nice 19, a 9 h timeout per shard; any docker run inside went through a shim holding a
+# casim-* name and a 1 GiB cap): every shard ended on its own with every result logged, the last at 19:11:11Z, 5 h
+# 23 min after the start (1.23.1's took 5 h 4 min for 858; this tree's make test takes 9 min 42 s, 1.23.1's 9 min 41 s).
+# A shard's exit is 1 where it holds a survivor (shards 2, 3, 4, 6 and 7).
+#   870 of 870 reached: 862 caught, 8 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   Searched again at this tree (host only, 1,758 jobs, 2026-12-18 13:58:43Z to 14:00:29Z, none failing), with 1.17.0's
+#     inputs (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the
+#     eight, and 1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines it moved
+#     at 1.23.1's tree (each mutant's diff file identical to 1.23.1's): div-letter-off the same 16 sum lines,
+#     ser-ln-no-value the same one limit line in the series-only build, the other six none.
+#   The unmutated build's own lines moved against 1.23.1's in none of the 2,250,409 and none of the 1,011,613: CAS 059
+#     changes the answer of no line in those inputs.
+#   scripts/mutants.py gains only the 12 below, and the text each older mutant quotes is still in the source, so all 858
+#     of 1.23.1's built and ran here.
+#   The 12 new since 1.23.1, CAS 059's, are caught, each by the first stage of make test that fails:
+#     nr059-sign-steps, nr059-gcd-const and nr059-count-ends by tests/nrcheck_check.c (the count against
+#       tests/nreal-cases.txt);
+#     nr059-status-kept and nr059-arena-kept by tests/nrcheck_check.c (the status, the starved mark and the arena as
+#       they were after every count, the ones cut short included);
+#     nr059-free-reset by work/059-examples.txt:13 to :24;
+#     nr059-split-product by work/059-examples.txt:41;
+#     nr059-split-held by work/059-examples.txt:42;
+#     nr059-tower-any and nr059-tower-nocount by work/059-examples.txt:43 and :44;
+#     nr059-kern-any and nr059-kern-nocount by work/059-examples.txt:46.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 3,457,740 KiB at most (13:50:45Z). /tmp and /dev/shm read together every 60 s through the run: 8,387,548
+# KiB at most (15:57:59Z: /tmp 652, /dev/shm 8,386,896), the /dev/shm part not the run's (read again after the run
+# ended: 8,386,876, as through 1.23.1's run). The copies on disk weren't sampled.
