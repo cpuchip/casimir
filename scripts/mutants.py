@@ -1955,6 +1955,18 @@ MUTANTS = {
     "st058-ineq-overwrite": [("src/casim.c", "                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */", "                c->st = CASIM_UNDECIDED;    /* the depth guard's NO_ROOM stays */")],
     "st058-hole-overwrite": [("src/casim.c", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;", "(!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))\n                c->st = CASIM_UNDECIDED;")],
     "st058-tan-overwrite": [("src/casim.c", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;", "            if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = CASIM_UNDECIDED;")],
+    "nr059-sign-steps": [("src/casim.c", '            if (!(wzp(c, b[nb])->neg && steps & 1))', '            if (!(wzp(c, b[nb])->neg))')],
+    "nr059-gcd-const": [("src/casim.c", "            g = wz_gcd(c, p[0], p[np]);                                 /* |gcd|, a constant's too */\n            for (int i = 1; i < np; i++) g = wz_gcd(c, g, p[i]);", "            g = p[0];                                 /* |gcd|, a constant's too */\n            for (int i = 1; i <= np; i++) g = wz_gcd(c, g, p[i]);")],
+    "nr059-count-ends": [("src/casim.c", '        if (nb == 0) {\n            n = vm - vp;', '        if (nb == 0) {\n            n = vp - vm;')],
+    "nr059-status-kept": [("src/casim.c", '    c->st = st, c->starved = starved, c->used = mark;', '    (void)st, (void)starved, c->used = mark;')],
+    "nr059-arena-kept": [("src/casim.c", '    c->st = st, c->starved = starved, c->used = mark;', '    c->st = st, c->starved = starved, (void)mark;')],
+    "nr059-tower-any": [("src/casim.c", '    real = was && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;', '    real = f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;')],
+    "nr059-kern-any": [("src/casim.c", '            real = (cls == KN_ROOT || cls == KN_ABS) && f.n >= 4', '            real = f.n >= 4')],
+    "nr059-split-product": [("src/casim.c", '            W->split++;                                                 /* CAS 059: factors solved apart */\n', '')],
+    "nr059-split-held": [("src/casim.c", '            W->split = (uint8_t)(W->split + 2);\n', '')],
+    "nr059-free-reset": [("src/casim.c", 'W->n = n0, W->left = l0, W->free = 0;', 'W->n = n0, W->left = l0;')],
+    "nr059-tower-nocount": [("src/casim.c", '    if (!real) W->free = (uint8_t)(W->free + left);', '    if (real <= 0) W->free = (uint8_t)(W->free + left);')],
+    "nr059-kern-nocount": [("src/casim.c", '            if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));', '            if (real <= 0) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));')],
 }
 
 

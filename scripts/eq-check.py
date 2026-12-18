@@ -2,7 +2,8 @@
 """CAS 057 (make check; work/057-equations.md §8): solve's answers to the equations it used to refuse, judged by a path
 that shares nothing with casim. The text is parsed and evaluated here (110-digit decimals, and floats for the scan).
 Every printed answer must satisfy the equation as typed and lie in its domain; a line that claims all of them (SOLVED,
-NO SOLUTION, NO REAL ROOTS, EVERY X) must miss no root the scan finds. Eight classes of seeded equations, judged at the
+NO SOLUTION, NO REAL ROOTS, EVERY X) must miss no root the scan finds. Ten classes of seeded equations (root
+quartics is CAS 059's: a root line whose squared polynomial may have no real root, NO SOLUTION then), judged at the
 calculator's 16,384 B; at the command line's 8,800 B the same line or NO_ROOM (h057's ruling 4); the same line in DEG,
 under models 33 and STU, and with the complex bit where the line isn't a rational equation's (§4: the bit reaches those
 only, and only they print NO REAL ROOTS or n CPLX). Its controls: an answer added to SOLVED lines and one taken away, each judged wrong or missed.
@@ -315,6 +316,11 @@ G = {
     lambda: f'{F}({lin(r)})-{F}({lin(r)})={F}({r.randint(1,9)})', lambda: f'{F}({quad(r)})={r.choice(["0", F+"(3)", "1"])}',
     lambda: f'{F}(X)^2{r.randint(-4,4):+}×{F}(X){r.randint(-4,4):+}=0', lambda: f'2×{F}({lin(r)})={F}({lin(r)})', lambda: f'({lin(r)})×{F}({lin(r)})=0',
     lambda: f'{F}({lin(r)})={F}({lin(r)})', lambda: f'{F}(ABS({lin(r)}))={num(r,2)}', lambda: f'{F}({F}(X))={num(r,1)}'])())(r.choice(['LN', 'LOG'])),
+ 'root quartics': lambda r: r.choice([
+    lambda: f'SQRT({lin(r)})={quad(r)}', lambda: f'SQRT(X)=X^2{r.randint(-6,6):+}', lambda: f'SQRT({quad(r)})={quad(r)}',
+    lambda: f'SQRT({lin(r)})=X^3{r.randint(-6,6):+}', lambda: f'SQRT(X+SQRT({lin(r)}))={lin(r)}',
+    lambda: f'SQRT({lin(r)})+SQRT({lin(r)})={quad(r)}', lambda: f'ABS({lin(r)})=X^4{r.randint(-6,6):+}',
+    lambda: f'X^(1÷2)={quad(r)}', lambda: f'({lin(r)})×SQRT({lin(r)})={quad(r)}'])(),
  'powers': lambda r: r.choice([
     lambda: f'X^({r.choice([1,2,3,4,5])}÷{r.choice([2,3,4,5])})={num(r)}', lambda: f'({lin(r)})^(1÷{r.choice([2,3,4])})={num(r)}',
     lambda: f'X^(2÷3){r.randint(-4,4):+}×X^(1÷3){r.randint(-6,6):+}=0', lambda: f'X{r.randint(-5,5):+}×SQRT(X){r.randint(-6,6):+}=0',

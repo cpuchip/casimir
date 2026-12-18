@@ -229,6 +229,7 @@ interval_walk	64
 ip_add.constprop	16
 ip_int	8
 ip_mul	16
+ip_nreal	160
 ip_sgn	320
 ipmul	160
 ipoly_tree	256

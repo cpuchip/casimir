@@ -1,0 +1,47 @@
+# CAS 059's examples (work/059-status.md; abacus #25624, rulings #25626): a root line that 1.23.1 left PARTIAL, whose
+# polynomial after the square roots are squared away (the norm, or the polynomial in t = √u or ABS(u)) has no real
+# root, counted exactly, is NO SOLUTION. Only where the line is one polynomial (no product's factors solved apart, no
+# A(X)×P(t)) and no root was found; a polynomial with a real root stays PARTIAL even where every root is extraneous.
+# Lines other than root and ABS lines stay as they were. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B
+# unless it says otherwise, again with the series route compiled out (CAS 021), and through the value check's build.
+
+
+# - Part 1: no real root, so NO SOLUTION
+
+| Command | Prints |
+|---|---|
+| `casim solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
+| `casim solve "X^(1÷2)=X^2+1" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(3×X-4)=X^2+5×X+1" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X+1)=X^2+3×X+5" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X)=X^3+2" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X+1)=X^3+3" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X+SQRT(X))=X^2+1" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X)+SQRT(X+1)=X^2+X+4" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "SQRT(3×X-3)+SQRT(-2×X+2)=X^2-4" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X)=X^4+1" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X-1)=X^4+X^2+2" X RAD` | `NO SOLUTION` |
+
+
+# - Part 2: as at 1.23.1
+
+A real root (the first has an answer near 1.49 that isn't found exactly; the second's two are extraneous), a cubic
+left, a root found, a product's factors solved apart (one with a root, one without), A(X)×P(t), and lines that aren't
+root lines (logs that leave a quartic in a quotient, a divisor, EXP, a polynomial).
+
+| Command | Prints |
+|---|---|
+| `casim solve "SQRT(X)=X^2-1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "SQRT(X+6)=3×X-X^2" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "SQRT(2×X+5)=X^3-X+4" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim solve "SQRT(3×X-2)=X^2-3×X" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "X^(5÷2)-X+X^(1÷2)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=0` |
+| `casim solve "(SQRT(X)-X^2-1)×(X-2)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=2` |
+| `casim solve "(SQRT(X)-X^2-1)×(X+5)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --arena 16384 solve "(X+5)×(X-3)^(4÷5)+(X+5)×(X-3)^(1÷5)+X+5=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "LN(X^4+1)-LN(X)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "LOG(X^4+1)=LOG(X)" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "X^3+1÷X=-1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "EXP(4×X)+EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "X^4+X+1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |

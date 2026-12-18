@@ -16718,6 +16718,8 @@ typedef struct {
     tw U[2];
     bool letters, done, ident, refuse;
     uint8_t lvl;                                /* the most surds a solved tower held */
+    uint8_t free;                               /* CAS 059: the degree left that is shown to have no real root */
+    uint8_t split;                              /* CAS 059: factors solved apart (a product's, A(X)×P(t) as 2) */
     out_t *w;
     cdset S;
     ref rs;                                     /* iroot[SOLVE_DEG]: irr 3 is a tree, x[i] */
@@ -17121,6 +17123,9 @@ static EQF int eq_roots(ctx *c, eqw *W, ipoly *f, iroot *out, int *nr, ref pw_[2
     c->used = mark;
     return f->n;
 }
+/* CAS 059: f's distinct real roots, exactly; -1 where the count can't finish (after the wide integers, CAS 052) */
+static EQF int ip_nreal(ctx *c, const ipoly *f);
+
 static bool eq_clear(ctx *c, ipoly *f)                  /* primitive, positive lead, within solve's bound */
 {
     int64_t g = 0;
@@ -17142,7 +17147,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, const tw *E)
     ref out, pw_[2];
     iroot *o;
     ipoly f, m;
-    int nr, npw, left, was = W->ns;
+    int nr, npw, left, real, was = W->ns;
     if (!nm || !tw_normal(c, W, E, nm, NULL)) return false;
     f = nm->p[0], c->used = mark;                       /* the norm's work given back before the search */
     if (W->n) {
@@ -17152,11 +17157,13 @@ static EQF bool eq_tower(ctx *c, eqw *W, const tw *E)
     if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;
     if (!eq_clear(c, &f)) return false;
     if (was > W->lvl) W->lvl = (uint8_t)was;
+    real = was && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* CAS 059: an even norm with no real root */
     left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
     if (c->st != CASIM_OK) return false;
     if (npw && was) return false;                       /* a pure power's root in a surd: not read exactly here */
     if (f.n < 3) left = left >= 3 ? left : 0;
     W->left += left;
+    if (!real) W->free = (uint8_t)(W->free + left);
     for (int i = 0; i < nr && c->st == CASIM_OK; i++) {
         int s = 0;
         if (was) {
@@ -17626,6 +17633,7 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
                     Z->d[i] = ib_canon(c, mul2(c, Z->d[i], power(c, A, small(c, C_M1))));
                     if (!is_num(c, Z->d[i])) return false;
                 }
+            W->split = (uint8_t)(W->split + 2);
             if (!eq_tree(c, W, A)) return false;
         }
         if (cnt == 1) {                                                 /* A × t^k = 0, A shown not 0 first */
@@ -17664,11 +17672,13 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
         {
             ref out = grab(c, SOLVE_DEG * sizeof(iroot)), pw_[2];
             iroot *o;
-            int nr, npw, left;
+            int nr, npw, left, real;
             if (!out) return false;
             o = (iroot *)(void *)nd(c, out);
+            real = (cls == KN_ROOT || cls == KN_ABS) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* kmin ≤ 0 here */
             left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
             W->left += left >= 3 ? left : 0;
+            if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));
             for (int i = 0; i < npw; i++) if (!kn_back(c, W, cls, b, u, &g, pw_[2 - npw + i])) return false;
             for (int i = 0; i < nr; i++) {
                 if (o[i].irr > 1) return false;
@@ -17703,6 +17713,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
                 if (val(c, x->b)->p < 0) continue;
                 f = x->a;
             }
+            W->split++;                                                 /* CAS 059: factors solved apart */
             ok = eq_tree(c, W, f);
         }
         return W->depth--, c->depth--, ok;
@@ -17725,7 +17736,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
             ok = pass == 1 ? eq_kern(c, W, e) : E && tw_read(c, W, e, E) && eq_tower(c, W, E);
             if (c->st == CASIM_NO_ROOM && !c->starved) c->st = CASIM_OK;
             if (ok && pass == 0 && W->left > l0) ok = false;                /* left over: the kernel may do better */
-            if (!ok && c->st == CASIM_OK) td_drop(c, mark), W->n = n0, W->left = l0;
+            if (!ok && c->st == CASIM_OK) td_drop(c, mark), W->n = n0, W->left = l0, W->free = 0;   /* CAS 059: free counts on one polynomial, so nothing came before */
         }
     }
     W->depth--, c->depth--;
@@ -17878,7 +17889,8 @@ static EQF void eq_line(ctx *c, eqw *W, ref e)
         }
     }
     if (c->st != CASIM_OK) return;
-    if (W->left) puts_(w, "PARTIAL, DEGREE "), put_int(w, W->left), puts_(w, " LEFT");
+    if (W->left && (W->n || W->split > 1 || W->free != W->left))     /* CAS 059: all of it rootless, one polynomial */
+        puts_(w, "PARTIAL, DEGREE "), put_int(w, W->left), puts_(w, " LEFT");
     else puts_(w, W->n ? "SOLVED" : "NO SOLUTION");
     for (int i = 0; i < W->n; i++) puts_(w, i ? "; " : ": "), puts_(w, name), puts_(w, "="), in_put(c, w, V, i);
 }
@@ -18176,6 +18188,72 @@ static ref wz_gcd(ctx *c, ref ra, ref rb)
     }
     c->used = mark;
     return g;
+}
+
+/* CAS 059: f's distinct real roots, counted exactly by Sturm's chain: f, f', then each pseudo-remainder negated, in
+   the wide integers above, each member divided by the gcd of its coefficients (a positive factor keeps every sign).
+   The count is the signs' changes at −∞ less those at +∞. -1 where it can't finish: the arena, or a wide integer past
+   its bound; then the status, the starved mark and the arena are as they were, so the line prints as it would without
+   the count. */
+static void wz_pack(ctx *c, size_t base, ref *v, int n);
+static EQF int ip_nreal(ctx *c, const ipoly *f)
+{
+    enum { W_ = SOLVE_DEG + 1 };
+    casim_status st = c->st;
+    bool starved = c->starved;
+    size_t mark = c->used, base;
+    ref vr = grab(c, 3 * W_ * sizeof(ref)), *v, *a, *b, *r, g;
+    int na = f->n, nb = f->n - 1, nr, vp = 0, vm = 0, sp = 0, sm = 0, n = -1;
+    if (st != CASIM_OK || !vr || f->n < 1) goto out;
+    v = (ref *)(void *)nd(c, vr), a = v, b = v + W_, r = v + 2 * W_, base = c->used;
+    for (int i = 0; i <= na; i++) a[i] = wz_int(c, f->a[i]);
+    for (int i = 1; i <= na; i++) b[i - 1] = wz_int(c, (int64_t)i * f->a[i]);
+    for (int k = 0; c->st == CASIM_OK; k++) {
+        ref *p = k == 0 ? a : b;
+        int np = k == 0 ? na : nb, s, t;
+        if (k > 0) {                                                    /* p ÷ the gcd of its coefficients */
+            g = wz_gcd(c, p[0], p[np]);                                 /* |gcd|, a constant's too */
+            for (int i = 1; i < np; i++) g = wz_gcd(c, g, p[i]);
+            if (!g) break;
+            if (wz_bits(wzp(c, g)) > 1) for (int i = 0; i <= np; i++) p[i] = wz_div(c, p[i], g);
+            wz_pack(c, base, v, 3 * W_);
+            if (c->st != CASIM_OK) break;
+        }
+        s = wzp(c, p[np])->neg ? -1 : 1, t = np & 1 ? -s : s;           /* its sign at +∞ and at −∞ */
+        vp += sp && s != sp, vm += sm && t != sm, sp = s, sm = t;
+        if (k == 0) continue;
+        if (nb == 0) {
+            n = vm - vp;
+            break;
+        }
+        {
+            int steps = 0;
+            for (int i = 0; i <= na; i++) r[i] = a[i];                  /* r = lc(b)^steps a − q b */
+            nr = na;
+            while (nr >= nb && c->st == CASIM_OK) {
+                ref lr = r[nr];
+                int d = nr - nb;
+                for (int i = 0; i < nr; i++) r[i] = wz_mul(c, r[i], b[nb]);
+                for (int i = 0; i < nb; i++) r[i + d] = wz_add(c, r[i + d], wz_mul(c, lr, b[i]), true);
+                r[nr--] = 0, steps++;
+                while (nr > 0 && r[nr] && !wzp(c, r[nr])->n) r[nr--] = 0;
+                wz_pack(c, base, v, 3 * W_);
+                if (c->st != CASIM_OK || !r[0] || (nr == 0 && !wzp(c, r[0])->n)) break;
+            }
+            if (c->st != CASIM_OK) break;
+            if (nr == 0 && !wzp(c, r[0])->n) {                          /* the last is the gcd: repeated roots */
+                n = vm - vp;
+                break;
+            }
+            if (!(wzp(c, b[nb])->neg && steps & 1))
+                for (int i = 0; i <= nr; i++) if (wzp(c, r[i])->n) wzp(c, r[i])->neg ^= 1;
+            for (int i = 0; i < W_; i++) a[i] = i <= nb ? b[i] : 0, b[i] = i <= nr ? r[i] : 0, r[i] = 0;
+            na = nb, nb = nr;
+        }
+    }
+out:
+    c->st = st, c->starved = starved, c->used = mark;
+    return n;
 }
 
 /* A value: a matrix, r rows of cc entries, or (r 0) a number in e[0]. mk: CAS 019's mark, a bit for each entry. */

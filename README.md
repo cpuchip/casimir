@@ -177,7 +177,7 @@ gzipped), most of it the decimal library's tables.
     check reached by spoiling a term;
   - check-abn;
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    2,137 commands, each again with the series route compiled out).
+    2,162 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -204,9 +204,13 @@ gzipped), most of it the decimal library's tables.
     under AddressSanitizer.
   - the equations solve used to refuse, judged by their own parser and evaluator at 110 digits, not by casim: each
     answer put back in the equation as typed and its domain, no root a scan finds left out, and an identity read as
-    one (scripts/eq-check.py, nine classes of seeded equations); with letters, at random values where every row holds
+    one (scripts/eq-check.py, ten classes of seeded equations, the tenth CAS 059's root quartics); with letters, at
+    random values where every row holds
     (scripts/eq-letters.py). Both refuse an answer added or taken away, and matrix-asan.sh runs both under
     AddressSanitizer.
+  - CAS 059's count of a polynomial's real roots, against 3,259 polynomials within solve's bound whose counts
+    scripts/nreal-cases.py makes two ways apart from casim, Sturm's chain over fractions and Descartes' rule with
+    bisection (tests/nrcheck_check.c), each again in too little room, where it must give no count and change nothing.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
