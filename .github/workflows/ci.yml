@@ -83,3 +83,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # the S3 bench, built on the component in Espressif's image; no chip here (scripts/device.sh runs it on one)
       - run: scripts/device.sh --build
+
+  p4:
+    name: riscv gcc (5.4.2, ESP32-P4)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # compile only, as the firmware's panel builds casim.c, with its planted control
+      - run: scripts/p4-compile.sh

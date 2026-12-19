@@ -158,8 +158,8 @@ gzipped), most of it the decimal library's tables.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
   for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
   for 12 KB.
-- Built and tested with gcc and clang on Linux, emscripten, and ESP-IDF 5.4 on the ESP32-S3. macOS and MSVC are
-  untested. Intel's library needs a different configuration on Windows.
+- Built and tested with gcc and clang on Linux, emscripten, and ESP-IDF 5.4 on the ESP32-S3. Compiled, not run, with
+  ESP-IDF 5.4's riscv gcc for the ESP32-P4 at -Werror (scripts/p4-compile.sh). macOS and MSVC are untested. Intel's library needs a different configuration on Windows.
 
 ## How it's tested
 
