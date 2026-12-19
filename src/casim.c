@@ -16951,8 +16951,8 @@ static EQF bool tw_read(ctx *c, eqw *W, ref r, tw *o)
             if (!(t = tw_new(c)) || !(q = tw_new(c))) break;
             *t = e.q == 1 ? *o : W->U[W->ns - 1];
             if (e.q != 1) for (int i = 0; i < W->ns; i++) if (!ipz(&o->p[1 << i])) *t = W->U[i];
+            for (long k = 0; k < m && ok; k++) if ((ok = tw_mul(c, W, q, o, t))) *o = *q;
         }
-        for (long k = 0; k < m && ok; k++) if ((ok = tw_mul(c, W, q, o, t))) *o = *q;
         if (ok && e.p < 0) ok = tw_inv(c, W, o);
         break;
     }
