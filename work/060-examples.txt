@@ -1,0 +1,67 @@
+# CAS 060's examples (work/060-status.md; abacus #25965, rulings #25967 and #25969): a line 1.24.0 left PARTIAL where the
+# solver already holds a polynomial with no real root, counted exactly (CAS 059's count), answers. Plain solve's
+# polynomial (put_solution) prints its own text for that state: NO REAL ROOTS, or SOLVED, n CPLX with the roots it found,
+# n by put_left_out's rule (CAS 028: each non-real root with its multiplicity). A LN or LOG line's polynomial (the tower
+# with no square root) and an exponential's P(t) (t = b^X > 0) print NO SOLUTION, as their degree-2 lines do. The count is
+# off under the complex bit, for a relation, and where it can't finish; those lines print as at 1.24.0. Each row is run
+# by scripts/doc-examples.py at the CLI's 8,800 B unless it says otherwise, again with the series route compiled out
+# (CAS 021), and through the value check's build.
+
+
+# - Part 1: plain solve, no root found and what factoring left has no real root, so NO REAL ROOTS
+
+| Command | Prints |
+|---|---|
+| `casim solve "X^4+X+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "X^4-X+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "X^3+1÷X=-1" X RAD` | `NO REAL ROOTS` |
+| `casim solve "X^6+X+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "(X^4+X+1)×(X^4+3)=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "(X^4+X+1)^2=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "(X^2+1)×(X^4+X+1)=0" X RAD` | `NO REAL ROOTS` |
+| `casim solve "8648640×X^12+X^11+X+8648640=0" X RAD` | `NO REAL ROOTS` |
+| `casim --one-line steps solve "X^4+X+1=0" X RAD` | `LEFT: X^4+X+1=0: DEGREE 4 LEFT / ANSWER: NO REAL ROOTS` |
+
+# - Part 2: plain solve, roots found and the rest has no real root, so SOLVED, n CPLX (n as the rows at the end, which
+#   1.24.0 already printed so)
+
+| Command | Prints |
+|---|---|
+| `casim solve "(X-1)×(X^4+X+1)=0" X RAD` | `SOLVED, 4 CPLX: X=1` |
+| `casim solve "(X-1)×(X^4+X+1)^2=0" X RAD` | `SOLVED, 8 CPLX: X=1` |
+| `casim solve "(X-1)^2×(X^4+X+1)=0" X RAD` | `SOLVED, 4 CPLX: X=1 (MULT 2)` |
+| `casim solve "(X-1)×(X^2+1)×(X^4+X+1)=0" X RAD` | `SOLVED, 6 CPLX: X=1` |
+| `casim solve "(X^2-2)×(X^4+X+1)=0" X RAD` | `SOLVED, 4 CPLX: X=-SQRT(2); X=SQRT(2)` |
+| `casim solve "X×(X^4+X+1)=0" X RAD` | `SOLVED, 4 CPLX: X=0` |
+| `casim solve "(X-1)×(X^4+3)=0" X RAD` | `SOLVED, 4 CPLX: X=1` |
+| `casim --one-line steps solve "(X-1)×(X^4+X+1)=0" X RAD` | `BOTH SIDES: X^5-X^4+X^2-1=0 / LINEAR FACTOR: (X-1)×(X^4+X+1)=0 /   LINEAR: X-1=0: X=1 /   LEFT: X^4+X+1=0: DEGREE 4 LEFT / ANSWER: SOLVED, 4 CPLX: X=1` |
+| `casim solve "(X-1)×(X^4+X^2+1)=0" X RAD` | `SOLVED, 4 CPLX: X=1` |
+| `casim solve "(X-1)×(X^2+1)^2=0" X RAD` | `SOLVED, 4 CPLX: X=1` |
+
+# - Part 3: a LN or LOG line (the tower with no square root) or an exponential (P(t), t = e^X or b^X), so NO SOLUTION
+
+| Command | Prints |
+|---|---|
+| `casim solve "LN(X^4+1)-LN(X)=0" X RAD` | `NO SOLUTION` |
+| `casim solve "LOG(X^4+1)=LOG(X)" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(4×X)+EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "2^(4×X)+2^X+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(3×X)+8×EXP(-X)=1" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(5×X)+EXP(2×X)+EXP(X)=0" X RAD` | `NO SOLUTION` |
+
+# - Part 4: as at 1.24.0: the complex bit (rule 6), a real root (rule 4), a relation, P(t) whose real roots are all
+#   t < 0 (rule 3, Not-yet), a root found beside a rootless factor on the eq_* paths and a kernel t = LN(X) (Not-yet),
+#   and steps on a LN line (BAD_ARG, as before)
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "X^4+X+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --complex solve "(X-1)×(X^4+X+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=1` |
+| `casim --complex solve "LN(X^4+1)-LN(X)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --complex solve "EXP(4×X)+EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "X^4-X-1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "X^4+X+1>0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --arena 16384 solve "EXP(4×X)-5×EXP(3×X)+4×EXP(2×X)+6×EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "(EXP(X)-2)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=LN(2)` |
+| `casim solve "LN(X)^4+LN(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --one-line steps solve "LN(X^4+1)-LN(X)=0" X RAD` | `BAD_ARG` |

@@ -122,7 +122,8 @@ static void exact(void)
 static void edges(void)
 {
     /* a true linear factor at the bound (p, q near 10^7) beside a near-coincident root (9999973/9999991 by 1) */
-    is("9999991×X^12-9999973×X^11+9999991×X-9999973", "PARTIAL, DEGREE 10 LEFT: X=-1; X=9999973÷9999991");
+    /* CAS 060: (X^11+1)÷(X+1), the rest, has no real root */
+    is("9999991×X^12-9999973×X^11+9999991×X-9999973", "SOLVED, 10 CPLX: X=-1; X=9999973÷9999991");
     is("(9999991×X-9999973)×(X+1)", "SOLVED: X=-1; X=9999973÷9999991");
     refused("(9999991×X-9999973)×(X-1)", CASIM_NO_ROOM);        /* its middle coefficient is past 10^7 */
     /* two rational roots 2E-7 apart, every coefficient under 10^7: ordered by value */
@@ -670,8 +671,8 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "X^3-2", "SOLVED, 2 CPLX: X=2^(1÷3)"},
         {CASIM_MODEL_35, 0, "X^4+X^2=0", "SOLVED, 2 CPLX: X=0 (MULT 2)"},
         /* the widest statuses: degree left + n <= 12 (soroban #10154: the report's row is 31 cells) */
-        {CASIM_MODEL_35, 0, "(X^2+1)×(X^10+X+1)", "PARTIAL, DEGREE 10 LEFT, 2 CPLX"},
-        {CASIM_MODEL_35, 0, "(X^2+1)^4×(X^4+X+1)", "PARTIAL, DEGREE 4 LEFT, 8 CPLX"},
+        {CASIM_MODEL_35, 0, "(X^2+1)×(X^10+X-1)", "PARTIAL, DEGREE 10 LEFT, 2 CPLX"},      /* the rest has real roots */
+        {CASIM_MODEL_35, 0, "(X^2+1)^4×(X^4+X-1)", "PARTIAL, DEGREE 4 LEFT, 8 CPLX"},
         {CASIM_MODEL_35, 0, "(X-1)×(X^2+1)^5", "SOLVED, 10 CPLX: X=1"},
         /* the boundary: 183 B today, 191 B with the note; 184 B today, which keeps its bytes (192 B with it) */
         {CASIM_MODEL_35, 0, "(4×X^2+4×X-6)×(8×X^2-7×X-9)×(4×X^2-2×X-7)×(3×X^2-2×X-9)×(X^2+1)×(3×X+2)×(7×X-9)",
@@ -680,6 +681,12 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "(7×X-2)×(3×X^2-9×X-7)×(8×X^2+3×X-2)×(8×X-3)×(X^2-3×X+8)×(8×X^2+6×X-1)×(1×X^2+9×X+3)",
          "SOLVED: X=(-9-SQRT(69))÷2; X=(-3-SQRT(17))÷8; X=(-3-SQRT(73))÷16; X=(9-SQRT(165))÷6; X=(-9+SQRT(69))÷2; "
          "X=(-3+SQRT(17))÷8; X=2÷7; X=(-3+SQRT(73))÷16; X=3÷8; X=(9+SQRT(165))÷6"},
+        /* CAS 060, after the boundary rows (ex[15], ex[16]): a rest with no real root joins the count, every root with its multiplicity */
+        {CASIM_MODEL_35, 0, "(X^2+1)×(X^10+X+1)", "NO REAL ROOTS"},
+        {CASIM_MODEL_35, 0, "(X^2+1)^4×(X^4+X+1)", "NO REAL ROOTS"},
+        {CASIM_MODEL_35, 0, "(X-1)×(X^2+1)^2×(X^4+X+1)", "SOLVED, 8 CPLX: X=1"},
+        {CASIM_MODEL_35, 0, "(X-1)×(X^10+X+1)", "SOLVED, 10 CPLX: X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)×(X^4+X+1)", "PARTIAL, DEGREE 4 LEFT: X=1"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
         char out[OUT];

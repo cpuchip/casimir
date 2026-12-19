@@ -5495,6 +5495,8 @@ static __attribute__((noinline)) void put_root_(out_t *w, const iroot *x)
     put_root(w, x);
 }
 
+static __attribute__((noinline, cold)) int ip_nreal(ctx *c, const ipoly *f);
+
 static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, int var, solve_ws *s, int32_t *dq)
 {
     char name[2] = {(char)('A' + var), '\0'};
@@ -5534,6 +5536,11 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
         int ncx = 0;
         if (bq_roots(rs, &nr, f, (c->nm & NM_CX) && REL(c) < 4, &ncx)) f->n = 0, s->bqcx = (uint8_t)ncx;
     }
+    /* CAS 060: what factoring left, of even degree, with no real root (counted exactly): its roots join the CPLX count
+       and nothing is left, so the line is NO REAL ROOTS or SOLVED. Not with the bit, which owes those roots, nor for
+       a relation (put_ineq's) */
+    if (f->n >= 4 && !(f->n & 1) && !(c->nm & NM_CX) && REL(c) < 4 && ip_nreal(c, f) == 0)
+        s->bqcx = (uint8_t)(s->bqcx + f->n), f->n = 0;
     if (zero) rational_root(rs, &nr, 0, 1, zero);
     f->n += fac_roots(s, rs, &nr, (c->nm & NM_CX) && REL(c) < 4);
     if (REL(c) >= 4) {
@@ -17157,7 +17164,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, const tw *E)
     if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;
     if (!eq_clear(c, &f)) return false;
     if (was > W->lvl) W->lvl = (uint8_t)was;
-    real = was && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* CAS 059: an even norm with no real root */
+    real = (was || !(c->nm & NM_CX)) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* CAS 059, and 060 with no surd */
     left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
     if (c->st != CASIM_OK) return false;
     if (npw && was) return false;                       /* a pure power's root in a surd: not read exactly here */
@@ -17675,7 +17682,8 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             int nr, npw, left, real;
             if (!out) return false;
             o = (iroot *)(void *)nd(c, out);
-            real = (cls == KN_ROOT || cls == KN_ABS) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* kmin ≤ 0 here */
+            real = (cls == KN_ROOT || cls == KN_ABS || (cls == KN_EXPO && !(c->nm & NM_CX))) && f.n >= 4 && !(f.n & 1)
+                       ? ip_nreal(c, &f) : -1;  /* kmin ≤ 0 for a root or ABS; b^X > 0, so an exponential's shift drops only t = 0 */
             left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
             W->left += left >= 3 ? left : 0;
             if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));

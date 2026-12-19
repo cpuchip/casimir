@@ -163,7 +163,7 @@ gzipped), most of it the decimal library's tables.
 
 ## How it's tested
 
-- **The developer tests** (`make test`; 21 programs, 122,657 checks) read every answer back through an
+- **The developer tests** (`make test`; 21 programs, 122,662 checks) read every answer back through an
   independent evaluator and compare values. That evaluator is the calculator firmware's own core
   (cpuchip/stu32-firmware), so these tests need its clone (CORE_REPO, default ../stu32-firmware) at the commit in
   CORE_PIN. They are bq, collect, core_link, defint, derive, exact, examples, expand, factor, fuzz, integrate, opaque,
@@ -177,7 +177,7 @@ gzipped), most of it the decimal library's tables.
     check reached by spoiling a term;
   - check-abn;
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    2,162 commands, each again with the series route compiled out).
+    2,197 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at

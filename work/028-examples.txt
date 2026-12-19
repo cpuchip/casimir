@@ -39,7 +39,7 @@
 
 | Command | Prints |
 |---|---|
-| `casim solve '(X^2+1)×(X^10+X+1)' X RAD` | `PARTIAL, DEGREE 10 LEFT, 2 CPLX` |
+| `casim solve '(X^2+1)×(X^10+X-1)' X RAD` | `PARTIAL, DEGREE 10 LEFT, 2 CPLX` |
 | `casim solve '(X-1)×(X^2+1)^5' X RAD` | `SOLVED, 10 CPLX: X=1` |
 
 # - The cap (abacus #10148): 183 B at 1.0.1 and 191 B with the note; 184 B at 1.0.1, which keeps its bytes, since the
