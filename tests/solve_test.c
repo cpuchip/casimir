@@ -696,6 +696,14 @@ static void left_out(void)
     }
     CHECK(strlen(ex[15].want) == 191 && strlen(ex[16].want) == 184, "the boundary rows: %zu and %zu B, want 191 and 184",
           strlen(ex[15].want), strlen(ex[16].want));
+    /* CAS 060: at 5,120 B the solve fits and the count doesn't; a count that can't finish leaves the rest PARTIAL
+       (this degree 8 has two real roots; abacus #26007) */
+    {
+        char out[OUT];
+        casim_status st = casim_solve("4×X^8-X^7-4×X^6-X^5+8×X^3+9×X^2+7×X-7=0", 'X' - 'A', CASIM_MODEL_35, CASIM_RAD, out,
+                                      OUT, arena, 5120);
+        CHECK(st == CASIM_OK && strcmp(out, "PARTIAL, DEGREE 8 LEFT") == 0, "solve at 5,120 B: %d \"%s\"", (int)st, out);
+    }
 }
 
 /* work/005-examples.txt at the device's 8,800 B arena: each answer's exact text, or its status. */

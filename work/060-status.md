@@ -28,6 +28,21 @@ room); where the polynomial has a real root, even when every root is outside the
 where a root was found beside a rootless rest. Steps (ruling Q3): the ANSWER page follows solve, so
 `steps solve X^4+X+1=0` ends ANSWER: NO REAL ROOTS after its LEFT page; no page shows the count.
 
+Every command that reaches put_solution's count (each call of do_solve in the source, each observed on a logging build;
+this section was added at the reviewer's acceptance, #26007, which found the second and third):
+
+- solve, and steps solve's ANSWER page.
+- EIGENVALUES and EIGENVECTORS (CAS 055 and 056): a matrix's characteristic polynomial is solved by do_solve, so a 4×4
+  with no real eigenvalue goes from PARTIAL, DEGREE 4 LEFT; <its polynomial>=0 to NO REAL ROOTS, the text a 2×2 with
+  no real eigenvalue already prints. A 3×3 or 2×2 can't move (odd degree has a real root; degree 2 isn't counted).
+- integrate and steps integrate, through CAS 013's rule 8 (ir_hole): where partfrac cancelled a factor A from the top
+  and bottom, integrate refuses (NOT_INTEGRABLE) if a real root of A is a hole. It asks solve whether A=0 has real
+  roots and refuses unless solve says NO REAL ROOTS. A rootless A of degree 4 or more now gets that answer, so the
+  integrand ((X^4+X+1)×X)÷((X^4+X+1)×(X^2+1)), which equals X÷(X^2+1) at every real X, integrates to LN(X^2+1)÷2
+  where 1.24.0 refused it. defint doesn't reach rule 8 and is unchanged.
+
+No other command calls do_solve.
+
 ## 2. Each step to the polynomial keeps every real solution
 
 The count says NO SOLUTION (or NO REAL ROOTS, or no further real root) soundly only if every real solution of the line
@@ -86,6 +101,26 @@ with was = 0, in the seeded sets, the golden corpus, the docs and eq-check's 400
 and log classes, docs' LN(X^4+1)-LN(X)=0 and LOG(X^4+1)=LOG(X), eq-check's logs class with 13 visits and none rootless);
 no root, ABS, rational or plain line reaches it.
 
+The other commands (cmd60.py, seeds cas060m and cas060i, at 65,536 B and 8,800 B, the same at both):
+
+| Set | each command | moved |
+|---|---|---|
+| 4×4 random, entries -4..4 (300) | EIGENVALUES, EIGENVECTORS | 55 each |
+| 4×4 companions of quartics with no real root (100) | EIGENVALUES, EIGENVECTORS | 97 each |
+| 4×4 companions of quartics with real roots (100) | EIGENVALUES, EIGENVECTORS | 0 |
+| 3×3 and 2×2 random (50 each) | EIGENVALUES, EIGENVECTORS | 0 |
+| ((A)×(N))÷((A)×(D)), A of degree 4 or 6 with no real root (200) | integrate, steps integrate | 192 each |
+| the same, A with real roots (100) | integrate, steps integrate | 0 |
+
+Each moved matrix line goes from PARTIAL to NO REAL ROOTS, and its characteristic polynomial (Faddeev-LeVerrier over
+fractions, apart from casim) has 0 real roots by Sturm and by Descartes. Each moved integrate line goes from
+NOT_INTEGRABLE to an answer; A has 0 real roots both ways, and the answer's derivative equals N÷D at 7 points (central
+differences in a float evaluator of the judge's own; eq-check's evaluator has no ATAN, and its verdicts on the 134 lines
+with ATAN were the instrument's, not casim's). The judges' controls: a halved answer fails on its derivative, an A with
+a real root is refused. The 3 rootless companions and 8 rootless integrands that don't move were already answered by
+1.24.0 (the quartic splits into rational quadratics) or still refuse for a real hole (A×(X+2) over A×(X+2) at -2).
+These rows are in work/060-moved.txt.
+
 The golden corpus: 22 lines (21 inputs), each PARTIAL, DEGREE n LEFT to NO REAL ROOTS, and the same 22 under →DEC;
 re-recorded, listed in tests/golden/moved/cas-060.txt with the sha256 of 1.24.0's files, which putting every before
 back restores byte for byte.
@@ -112,7 +147,7 @@ move at 65,536 B but not at 8,800 B are NO_ROOM at 8,800 B in both builds.
 
 ## 6. The checks
 
-- make test at this tree: green, 21 programs and 122,662 checks (5 more than 1.24.0's: CAS 060's rows in
+- make test at this tree: green, 21 programs and 122,663 checks (6 more than 1.24.0's: CAS 060's rows in
   tests/solve_test.c); make check's standalone programs 7 and 9,955 checks; the golden corpus 10,822, none failed, after
   the re-record; the doc examples 2,197 commands (35 more: work/060-examples.txt); eq-check 400 in 10 classes, 395
   judged right and 5 refused, 220 of 220 planted lines caught, as before.
@@ -120,8 +155,9 @@ move at 65,536 B but not at 8,800 B are NO_ROOM at 8,800 B in both builds.
   aren't root lines (Part 2), now NO SOLUTION or NO REAL ROOTS; work/028-examples.txt's widest-status row, whose
   X^10+X+1 has no real root, now (X^2+1)×(X^10+X-1) for the same 31 cells (X^10+X-1 has two real roots); and
   tests/solve_test.c's same two widest-status rows, and the edge 9999991×X^12-9999973×X^11+9999991×X-9999973 (now
-  SOLVED, 10 CPLX: its rest, (X^11+1)÷(X+1), has no real root). Five rows added there: NO REAL ROOTS twice, SOLVED, 8
-  and 10 CPLX, and the complex bit's PARTIAL.
+  SOLVED, 10 CPLX: its rest, (X^11+1)÷(X+1), has no real root). Six rows added there: NO REAL ROOTS twice, SOLVED, 8
+  and 10 CPLX, the complex bit's PARTIAL, and a degree 8 with two real roots at 5,120 B, where the solve fits and the
+  count doesn't, so the line stays PARTIAL (added at the acceptance, #26007; it catches nr060-put-zero, §8).
 - The golden corpus moved 22 lines and →DEC's 22, re-recorded with tests/golden/moved/cas-060.txt (registered in the
   seven scripts that put every unit's moves back and check the older files byte for byte).
 - Two of CAS 059's mutants quoted lines this unit changed and were re-anchored, each making the same kind of change:
@@ -137,8 +173,12 @@ move at 65,536 B but not at 8,800 B are NO_ROOM at 8,800 B in both builds.
 
 ## 8. Mutants
 
-Eleven in scripts/mutants.py: nine new, and CAS 059's two re-anchored (§6). The screen has not run yet: it is held
-until the build machine is free for it, and its result will be added here.
+Eleven in scripts/mutants.py: nine new, and CAS 059's two re-anchored (§6). The screen at f5c55bc (two shards, 31 min)
+caught 10 of 11; nr060-put-zero survived. The reviewer's acceptance (#26007) caught all 11 on its sets and found the
+row that reaches it: at 5,120 B the solve of 4×X^8-X^7-4×X^6-X^5+8×X^3+9×X^2+7×X-7=0 fits and the count runs out of
+room, so the mutant prints NO REAL ROOTS for a polynomial with two real roots. tests/solve_test.c now has that row, and
+nr060-put-zero run again on this tree is caught by it (build/solve_test). With the mutant applied by hand the row fails
+("NO REAL ROOTS") and passes without it.
 
 - nr060-put-gone: put_solution's count never runs.
 - nr060-put-cx: put_solution counts under the complex bit too.
@@ -152,5 +192,6 @@ until the build machine is free for it, and its result will be added here.
 - nr059-tower-any (re-anchored): every tower counts, the complex bit's too.
 - nr059-kern-any (re-anchored): every kernel class counts (a kernel t = LN(X) too).
 
-nr060-put-zero may survive: no line in the sets makes the count fail where the line itself runs (§4, the least arena),
-so a row that reaches it may not exist; if it survives, that is the reason to examine.
+~~nr060-put-zero may survive: no line in the sets makes the count fail where the line itself runs (§4, the least arena),
+so a row that reaches it may not exist; if it survives, that is the reason to examine.~~ Wrong, and struck: the least
+arena can't see a count that fails on a line that stays PARTIAL either way, which is exactly the row the reviewer found.

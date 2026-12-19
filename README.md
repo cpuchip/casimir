@@ -163,7 +163,7 @@ gzipped), most of it the decimal library's tables.
 
 ## How it's tested
 
-- **The developer tests** (`make test`; 21 programs, 122,662 checks) read every answer back through an
+- **The developer tests** (`make test`; 21 programs, 122,663 checks) read every answer back through an
   independent evaluator and compare values. That evaluator is the calculator firmware's own core
   (cpuchip/stu32-firmware), so these tests need its clone (CORE_REPO, default ../stu32-firmware) at the commit in
   CORE_PIN. They are bq, collect, core_link, defint, derive, exact, examples, expand, factor, fuzz, integrate, opaque,
