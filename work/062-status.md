@@ -17,6 +17,12 @@ out, the answer is as at 1.25.0, byte for byte. Rulings: abacus #26312; the hidd
   was > 0) and the root kernel's (KN_ROOT) are off there. ABS keeps its count with the bit (it stays real).
 - **Real candidates get the principal-branch test too** (ruling 2), not the real domain: LN(X)=LN(X^2-2) is
   `SOLVED: X=-1; X=2` with the bit, since LN(-1) = iπ on both sides.
+- **A kernel's complex t** (ruling 6 as amended at #26403): under the bit, a LN, LOG or SQRT kernel's P(t) is solved
+  with complex on, and each complex t is counted left (X = EXP(t), or t² for a SQRT kernel not in X, has no text yet),
+  so LN(X)^2+1=0 is `PARTIAL, DEGREE 2 LEFT`, not 1.25.0's NO SOLUTION (X = EXP(±i) solves it). A root kernel with
+  an odd denominator (t = X^(1÷3)) keeps the bit off: its complex t would be read on the principal cube root, and
+  Casimir reads the real one, so those lines stay as at 1.25.0 (§7). eq-check found the difference when the kernel
+  change first counted them.
 - **Output** in CAS 028's order and forms (reals first, then each pair, the minus first); no new text (ruling 7).
 
 ## 2. The checks, exactly
@@ -60,6 +66,14 @@ answer with the bit; without the bit every line prints as before.
 - **PARTIAL where 1.25.0 said SOLVED**: LN(X^3+π)=0 was `SOLVED: X=-(π-1)^(1÷3)`, but its two complex roots are
   solutions too (the argument is 1 there), so it is `PARTIAL, DEGREE 2 LEFT: X=-(π-1)^(1÷3)`; a symbolic polynomial's
   complex roots aren't written, and are counted left.
+- **A LN kernel's complex t, now PARTIAL**: LN(X)^2+1=0 and LN(X)^2+LN(X)+1=0 were NO SOLUTION; LN(X)^4-1=0 was
+  `SOLVED: X=EXP(-1); X=EXP(1)` and is `PARTIAL, DEGREE 2 LEFT: X=EXP(-1); X=EXP(1)` (t = ±i too). Pure powers move
+  the same way: LN(X)^3+1=0 was `SOLVED: X=EXP(-1)` and is `PARTIAL, DEGREE 2 LEFT: X=EXP(-1)`, because t =
+  EXP(±iπ÷3) has Im inside (-π, π] and so solves the line too. Of 784 LN and LOG kernel lines (pure powers 2 to 6,
+  quadratics and cubics in t, over X, X+1 and 2×X) at 8,800 B and 65,536 B, 436 moved at both arenas: 232 from NO
+  SOLUTION to PARTIAL, 204 from SOLVED to PARTIAL with the same roots printed. None moved without the bit. PARTIAL is
+  sound but weaker where every complex t has |Im| > π (LN(X)^3+64=0: t = 2 ± 2√3 i, so X = EXP(-4) is the only
+  solution and 1.25.0's SOLVED was complete); telling those apart needs Im(t) against π, which is new work.
 - **Unchanged with the bit**: LN(X)+LN(X+1)=0 (its negative root fails, π + π), SQRT(X^2+X+4)=-1 (B = -1),
   X+SQRT(X)=-1 (t has Re < 0), SQRT(X+3)=X+1.
 - One row of an earlier unit's file moved: work/059-examples.txt's `--complex` SQRT(X)=X^2+1 (NO SOLUTION, now PARTIAL,
@@ -94,7 +108,9 @@ answer with the bit; without the bit every line prints as before.
   file checked newer than the run): every one of the 653 as at 1.25.0, eq_tower 384 and eq_kern 352 among them. Text
   373,159 B, 5,486 more than 1.25.0's 367,673, and 20,057 B under decision 107's 393,216 B. Two fixes came after that
   compile (eq_twneg's zero denominator and eq_sg's give-back); both are inside new functions marked noinline (EQF), so
-  no existing frame can see them, but the S3 text above is the earlier source's.
+  no existing frame can see them, but the S3 text above is the earlier source's. The kernel change (#26403) is in
+  eq_kern itself, so it had three S3 compiles of its own: a shape that moved eq_kern to 336 was set aside, and the
+  one in the tree, with the odd-root line below, holds all 653, text 373,173 B (5,500 more than 1.25.0's).
 - Getting there took seven S3 compiles. The first build moved eq_kern (352 to 336) and eq_tower (384 to 400) on the S3
   where the host showed only host moves; the shapes that held both were: eq_tower's surd check through one call
   (eq_twlf) that also counts an undecided candidate left, eq_kern's cx gate written cls != KN_EXPO && cls != KN_ABS,
@@ -102,11 +118,11 @@ answer with the bit; without the bit every line prints as before.
 
 ## 6. The checks
 
-- make test at this tree: green, 21 programs and 122,725 checks (53 more than 1.25.0's: CAS 062's rows in
-  tests/solve_test.c, most lines with and without the bit, two for the zero denominator and three that hold the
-  mutants of §8); make check's standalone
+- make test at this tree: green, 21 programs and 122,727 checks (55 more than 1.25.0's: CAS 062's rows in
+  tests/solve_test.c, most lines with and without the bit, two for the zero denominator, three that hold the mutants
+  of §8, and two for the kernel follow-up); make check's standalone
   programs 8 and 173,231 checks (148,680 more: tests/cxcheck_check.c); the golden corpus 10,822, none moved; the complex
-  golden's 10,299 lines and 523 solve lines, none moved; the doc examples 2,245 commands (29 more:
+  golden's 10,299 lines and 523 solve lines, none moved; the doc examples 2,246 commands (30 more:
   work/062-examples.txt); eq-check 400 in 10 classes, 395 judged right and 5 refused, 220 of 220 planted lines caught.
 - **tests/cxcheck_check.c** holds cx_j and cx_pow to a reference made another way: every nonzero pair a, b =
   p + q√r i with |p|, |q| ≤ 6 and r in {1, 2, 3, 5, 7} (141,120 pairs: j = -1 in 15,730, 0 in 105,840, 1 in 19,550)
@@ -124,41 +140,52 @@ answer with the bit; without the bit every line prints as before.
   agree; SQRT(A)=B by B's exact signs and cmath.sqrt. With the bit at 8,800 B, 16,384 B with the 192 B cap and 65,536 B
   each answer had to be SOLVED with exactly the valid roots, NO SOLUTION only where there are none, PARTIAL with only
   valid roots printed, or NO_ROOM. Without the bit, at those three and 16,384 B, every line had to print as 1.25.0's
-  binary does; so did 300 more lines with the bit, 240 of them out of 062 (a LN kernel with complex t, EXP, ABS, the
-  constant LN(-4)) and 60 two-surd sums SQRT(X+c)+SQRT(X+b)=c, which 062 may move and none did. First shape, 1,400 lines: 4,200 judged answers, 0 failures, the two judges
-  never apart; 5,600 runs without the bit and 1,200 runs of those 300, all as 1.25.0. Second shape, 2,400 lines with
+  binary does; so did 300 more lines with the bit, 180 of them out of 062 (EXP, ABS, the constant LN(-4)), 60 two-surd
+  sums SQRT(X+c)+SQRT(X+b)=c, which 062 may move and none did, and 60 LN kernels LN(X)^2+b×LN(X)+c=0, which had to
+  print as 1.25.0 where t is real and PARTIAL, DEGREE 2 LEFT where it isn't (#26403). First shape, 1,400 lines: 4,200
+  judged answers, 0 failures, the two judges never apart; 5,600 runs without the bit and 1,200 runs of those 300, all
+  as 1.25.0 (before the kernel change). Second shape, 2,400 lines with
   1,000 more whose g has an irreducible cubic factor (so SOLVED or NO SOLUTION would claim roots no one solved): 7,200
   answers, 0 failures; 3,378 exact, 2,181 PARTIAL, 180 NO SOLUTION over a cubic, all SQRT(A) equal to a negative
-  number (no principal root is a negative real), 1,461 NO_ROOM (all at 8,800 B); 9,600 runs without the bit and the same
-  1,200 runs of the 300, all as 1.25.0.
+  number (no principal root is a negative real), 1,461 NO_ROOM (all at 8,800 B); 9,600 runs without the bit, all as
+  1.25.0; of the 300 lines' 1,200 runs, the 46 LN kernels with complex t gave PARTIAL, DEGREE 2 LEFT at all four
+  settings (184 runs) and the other 1,016 runs printed as 1.25.0 (at the kernel change's tree).
 
 ## 7. Not yet
 
-- **The root kernel's complex t** (ruling 4 asked which): PARTIAL. A kernel t = SQRT(X) whose P(t) has complex roots
-  counts them left and doesn't put X = t² back. A draft that did (principal t, X = t² in the field) moved eq_kern's
+- **The root kernel's complex t** (ruling 4 asked which): PARTIAL. A kernel t = SQRT(u) whose P(t) has complex roots
+  counts them left and doesn't put u = t² back. A draft that did (principal t, X = t² in the field) moved eq_kern's
   frame, so it waits.
-- **A LN kernel with complex t** (ruling 6): out. LN(X)^2+1=0 with the bit prints 1.25.0's NO SOLUTION, as the freeze
-  asks, though X = EXP(±i) solves it on the principal branch (LN(EXP(i)) = i). Answering it needs EXP of a complex
-  number, which is new text.
+- **A LN or LOG kernel's complex t**: PARTIAL (above). Answering it needs EXP of a complex number, which is new text.
+  Of the 436 kernel lines in §3 that moved, 350 are corrected: some complex t lies in the principal strip, so X =
+  EXP(t) is a root 1.25.0 missed (186 were NO SOLUTION, 164 SOLVED). The other 86 are only weakened: every complex t
+  lies outside the strip, so 1.25.0's answer was complete and PARTIAL says less (46 were NO SOLUTION, as
+  LN(X)^2+16=0; 40 SOLVED, as LN(X)^3+64=0). The split is from a double-precision script over the 784 lines (worst
+  root residual 7e-16, nearest |Im(t)| to the strip's edge more than 1e-6 away). A later unit (abacus #26412) keeps a
+  complex t only when Im(t) is in (-π, π] for LN, and in (-π÷LN(10), π÷LN(10)] for LOG (π÷LN(10) ≈ 1.364): Im(t) is
+  algebraic and nonzero, so it never equals the bound, and a bounded π decides every case.
 - **The constant LN(-4)** (ruling 6): UNDEFINED with the bit, as at 1.25.0.
 - **Mixed LN and LOG, two bases**: undecided, PARTIAL (ruling 3).
 - **EXP, ALOG and base powers**: real, as before; the complex exponential family (A331) is the next unit. Under the
   bit, EXP(2×X)+EXP(X)+1=0 prints 1.25.0's NO SOLUTION, though complex X solve it.
 - **Biquadratic candidates**: PARTIAL (ruling 5).
 - **Odd roots**: a power with an odd denominator (X^(1÷3)) carries no ≥ 0 condition, so the bit doesn't reach its
-  line, which prints as at 1.25.0. With the bit, X^(2÷3)-X^(1÷3)+1=0 is NO SOLUTION, though X = -1 solves it on the
-  principal branch ((-1)^(1÷3) = EXP(iπ÷3)). X^(1÷3)=-1 is rightly NO SOLUTION.
+  line, which prints as at 1.25.0. With the bit, X^(2÷3)-X^(1÷3)+1=0 is NO SOLUTION. X = -1 holds on the principal
+  cube root ((-1)^(1÷3) = EXP(iπ÷3)), not on the real one Casimir reads (`--complex solve "X^3=-2"` gives
+  X=-2^(1÷3) first), where X = -1 gives 1 + 1 + 1 = 3. Which cube root the bit means is a question A330 didn't ask, so
+  it stays out of 062 (abacus #26403).
 - **A root of an exponential**: SQRT(EXP(X)) reads as an exponential, so EXP(X)-SQRT(EXP(X))+1=0 stays real with the
   bit (NO SOLUTION, though complex X solve it); the exponential unit takes it.
 
 ## 8. Mutants
 
-Thirty-two in scripts/mutants.py touch this unit: 27 new, and 5 of CAS 057's, 059's and 060's re-anchored onto the
-lines it changed, each making the same kind of change as before. A first screen (two shards, 1.5 h) caught 23; three
+Thirty-five in scripts/mutants.py touch this unit: 30 new, and 5 of CAS 057's, 059's and 060's re-anchored onto the
+lines it changed, each making the same kind of change as before. Three of the new ones came with the kernel follow-up
+(#26403); a screen of those and the re-anchored kern-left (15 min) caught the three. A first screen (two shards, 1.5 h) caught 23; three
 didn't build (each left a variable or a function unused under -Werror) and six survived. The three were rewritten so
 they build, and the survivors were each built as a CLI and compared with this build over 2,267 lines (eq-check's
 classes, six seeds each): three differed on some line, which is now a row (ABS(2×X+5)=SQRT(X+2), SQRT(X+2)-SQRT(-X-6)=2,
-and ABS(ABS(3×X+2)-2)=-3 at 8,800 B). The rescreen of those nine caught six. At this tree, 29 of the 32 are caught;
+and ABS(ABS(3×X+2)-2)=-3 at 8,800 B). The rescreen of those nine caught six. At this tree, 32 of the 35 are caught;
 the new ones by tests/cxcheck_check.c (the four Arg-rule faults), tests/solve_test.c and work/062-examples.txt.
 
 Three survive, each a guard no line reaches:
@@ -170,8 +197,8 @@ Three survive, each a guard no line reaches:
   complex candidate is the tower's own denominator, which eq_twcx fails first (no value there). Neither mutant, nor
   both together, moved a line of the census's 2,400 or the 2,267 above. Reasoned for the general case, observed on
   those lines.
-- **cx062-kern-left** (a SQRT kernel's complex t counted left under the bit when its P(t) is below degree 3). A SQRT
-  line with a quadratic P(t) is answered by the tower first (X-SQRT(X)+1=0, one surd), so it never reaches eq_kern's
-  count. The kernel itself is reached when the tower can't read the line: over an exponential SQRT(EXP(X)) reads as
-  an exponential (real, §7), over LN the line is refused (NOT_POLYNOMIAL), and an odd root doesn't set the bit. No
-  line tried reaches it. It stays, so that a SQRT kernel under the bit can't say NO SOLUTION over roots it didn't read.
+- **cx062-kern-left** (a kernel's unsolved degree counted under the bit even below 3). Since the kernel follow-up the
+  kernel's complex t come back as roots and are counted one by one, so the count eq_roots returns under the bit holds
+  only what it couldn't write: a biquadratic's complex roots (always 4, so 3 or more anyway) or a pure power's roots
+  that don't fit the line (LN(X)^5=32's and LN(X)^4+1=0's all fit). No line tried leaves fewer than 3 there. It stays,
+  so a kernel under the bit can't say NO SOLUTION over roots it didn't write.

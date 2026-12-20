@@ -41,17 +41,20 @@
 | `casim --complex solve "LN(X)=LN(X^2-2)" X RAD` | `SOLVED: X=-1; X=2` |
 | `casim --complex solve "LN(X-3)=LN(X^2-9)" X RAD` | `SOLVED: X=-2` |
 
-# - Part 4: PARTIAL under the bit: a quartic that doesn't split, roots outside the exact forms (X^2 = e - 4), a cubic
+# - Part 4: PARTIAL under the bit: a quartic that doesn't split, roots outside the exact forms (X^2 = e - 4), a cubic,
+#   and a LN kernel whose t is complex (t = ±i, so X = EXP(±i), which has no text yet; abacus #26403)
 
 | Command | Prints |
 |---|---|
 | `casim --complex solve "SQRT(X)=X^2+1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim --complex solve "LN(X^2+4)=1" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
 | `casim --complex solve "LN(X^3+X+3)=LN(2)" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "LN(X)^2+1=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "LN(X)^4-1=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=EXP(-1); X=EXP(1)` |
 
 # - Part 5: as at 1.25.0: the same lines without the bit (and one that fits 8,800 B only because the solve's arena is
-#   1.25.0's: work/062-status.md §4), and under it a LN kernel with complex t, an exponential line, ABS, and the
-#   constant LN(-4) (each out of 062: work/062-status.md §7)
+#   1.25.0's: work/062-status.md §4), and under it an exponential line, ABS, and the constant LN(-4) (each out of
+#   062: work/062-status.md §7)
 
 | Command | Prints |
 |---|---|
@@ -60,7 +63,6 @@
 | `casim solve "2×LN(X)=LN(2×X^2+1)" X RAD` | `NO SOLUTION` |
 | `casim solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
 | `casim solve "ABS(ABS(3×X+2)-2)=-3" X RAD` | `NO SOLUTION` |
-| `casim --complex solve "LN(X)^2+1=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "EXP(2×X)+EXP(X)+1=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "ABS(X^2+1)=X" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "LN(X^2)=LN(-4)" X RAD` | `UNDEFINED` |

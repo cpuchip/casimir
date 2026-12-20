@@ -700,7 +700,8 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(3×X)+EXP(X)+1", "PARTIAL, DEGREE 3 LEFT"},
         /* CAS 062: LN, LOG and SQRT lines under the bit, each answer on the principal branch (Arg in (-π, π], √ with
            Re > 0 or Re = 0 and Im ≥ 0); without the bit, as at 1.25.0. 2×LN(X)=LN(2×X^2+1): X = -i fails (the Args
-           add to -π); SQRT(X)=X^2+1: the quartic doesn't split; LN(X)^2+1=0: a LN kernel with t = ±i is out of 062 */
+           add to -π); SQRT(X)=X^2+1: the quartic doesn't split; LN(X)^2+1=0: a LN kernel's t = ±i, counted left
+           (X = EXP(±i) is new text; abacus #26403) */
         {CASIM_MODEL_35, 0, "LN(X^2+1)=LN(X)", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X^2+1)=LN(X)", "SOLVED: X=(1-SQRT(3)×0i1)÷2; X=(1+SQRT(3)×0i1)÷2"},
         {CASIM_MODEL_35, 0, "LOG(X^2+2)=LOG(X)", "NO SOLUTION"},
@@ -726,7 +727,9 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "X×SQRT(X)=-8", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X×SQRT(X)=-8", "SOLVED: X=-2-2×SQRT(3)×0i1; X=-2+2×SQRT(3)×0i1"},
         {CASIM_MODEL_35, 0, "LN(X)^2+1=0", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^2+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^2+1=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^4-1=0", "PARTIAL, DEGREE 2 LEFT: X=EXP(-1); X=EXP(1)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)-X^(1÷3)+1=0", "NO SOLUTION"},     /* an odd root: as at 1.25.0 */
         {CASIM_MODEL_35, 0, "ABS(X^2+1)=X", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X^2+1)=X", "NO SOLUTION"},
         /* CAS 062: a SQRT equal to an imaginary root (2i is principal, -2i isn't); zero arguments at ±i; a tower's
