@@ -97,8 +97,15 @@ answer with the bit; without the bit every line prints as before.
   of 8, which holds because an iroot holds int64 fields; that one was reasoned, not measured. Packing the flags into
   split's padding byte as bit-fields kept eqw's size but moved eq_tower's S3 frame in every one of 30 shapes tried.
 - **The checks' own room.** Under the bit, 17 lines in the census's first shape, and 23 in its second, are NO_ROOM at
-  8,800 B where 1.25.0 answered. All 40 were wrong at 1.25.0 (a false NO SOLUTION, or roots missing), judged by the
-  census's own two judges. One line that was right at 1.25.0, LN(X+2)+LN(2)=LN(-X^2-X+2), needed 8,664 B at least with
+  8,800 B where 1.25.0 answered. All 40 of the census's were wrong at 1.25.0 (a false NO SOLUTION, or roots missing),
+  judged by its own two judges; at the final tree the second shape's 23 are 6 and 17 of those. Lines outside the census
+  can be right at 1.25.0 and run out of room now: abacus's acceptance (#26423) found 2×LN(X)=LN(-2×X^2-2×X-2) and
+  2×LN(X)=LN(-X^2-2×X-2), each a correct NO SOLUTION at 8,800 B in 1.25.0 and NO_ROOM there now. Their polynomials
+  (3×X^2+2×X+2 and X^2+X+1) have no real root, so 1.25.0 stopped there. Under the bit their complex roots become
+  candidates, and each is evaluated and Arg-checked before the rule rejects it (at X = EXP(±2πi÷3), 2×Arg(X) is ±4π÷3
+  and Arg(-X^2-2×X-2) is ∓2π÷3). That work raises the arena each needs with the bit from 8,576 B and 8,768 B at 1.25.0
+  to 8,936 B and 8,848 B (measured to 8 B). From those sizes up, 16,384 B included, both print NO SOLUTION again, and
+  without the bit both print as at 1.25.0 at every size. One line that was right at 1.25.0, LN(X+2)+LN(2)=LN(-X^2-X+2), needed 8,664 B at least with
   the bit until each log argument's sign gave its work back (eq_sg); it is a row in the examples, at 8,800 B.
 
 ## 5. Frames
@@ -186,7 +193,10 @@ didn't build (each left a variable or a function unused under -Werror) and six s
 they build, and the survivors were each built as a CLI and compared with this build over 2,267 lines (eq-check's
 classes, six seeds each): three differed on some line, which is now a row (ABS(2×X+5)=SQRT(X+2), SQRT(X+2)-SQRT(-X-6)=2,
 and ABS(ABS(3×X+2)-2)=-3 at 8,800 B). The rescreen of those nine caught six. At this tree, 32 of the 35 are caught;
-the new ones by tests/cxcheck_check.c (the four Arg-rule faults), tests/solve_test.c and work/062-examples.txt.
+the new ones by tests/cxcheck_check.c (the four Arg-rule faults), tests/solve_test.c and work/062-examples.txt. On
+abacus's sets (#26423), cx062-twcx-lev2 shows only as a weakening: SQRT(X^2-2×X-2)=SQRT(-X-5) and SQRT(X^2-3)=SQRT(-X-6)
+go from SOLVED (both complex roots, at 16,384 B and up; NO_ROOM at 8,800 B) to PARTIAL; it is caught here by
+tests/solve_test.c.
 
 Three survive, each a guard no line reaches:
 
