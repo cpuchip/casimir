@@ -61,7 +61,13 @@ stay):
   PARTIAL, DEGREE 4 LEFT;
 - bases 2 and 3, ALOG, and negative exponents (kmin < 0): 2^(3×X)+2^X+1=0, ALOG(3×X)+ALOG(X)+1=0 and
   EXP(2×X)+EXP(-X)+1=0, each PARTIAL, DEGREE 3 LEFT;
-- a found negative root in one polynomial, and a P(0) = 0 from cancelled terms, as in §1 and §2.
+- a found negative root in one polynomial (§1); and a P(0) = 0 from cancelled terms where what's left has degree 3 or
+  more: EXP(X)×EXP(X)-EXP(2×X)+EXP(6×X)+EXP(4×X)+EXP(3×X)=0 is t(t^3+t+1), PARTIAL, DEGREE 3 LEFT at 16,384 B.
+
+Two of work/061-examples.txt's Part 1 rows were NO SOLUTION at 1.25.0 already, so they show the answer, not a move
+(abacus's acceptance, #26320): EXP(3×X)+3×EXP(2×X)+3×EXP(X)+1=0, which is (t+1)^3, and the cancelled-terms row, whose
+rest t^2+t+1 is quadratic and was solved exactly. The same holds for tests/solve_test.c's cancelled-terms row
+(t^2 (t^2+t+1)), which is there for the count's t^m step, not for a move.
 
 The census (§6) moved 244 lines at 65,536 B, from PARTIAL, DEGREE 3 LEFT (75), 4 (58), 5 (61) and 6 (50). Every move
 is to exactly NO SOLUTION.
@@ -96,15 +102,15 @@ is to exactly NO SOLUTION.
 - Six of CAS 059's and 060's mutants quoted lines this unit changed and were re-anchored, each making the same kind of
   change (§8); seven more quoted ip_nreal's calls and changed only in the new argument.
 
-- The census (a script outside the tree; seed cas061): 950 lines built from a known P(t), at 8,800 B, 16,384 B
-  with the 192 B cap, 16,384 B and 65,536 B, and with the complex bit at 65,536 B, through 1.25.0's code and this tree.
+- The census (a script outside the tree; seed cas061): 950 lines built from a known P(t), at 8,800 B, 16,384 B with
+  the 192 B cap, 16,384 B and 65,536 B, and with the complex bit at 65,536 B, through 1.25.0's code and this tree.
   Classes: P with real roots all below 0, some with a negative rational root found (200); P with real roots all below
-  0 and no rational root (200); no real root (50); a root above 0, irrational, near 0 (1/997), repeated or found (150);
-  each typed in e^X, 2^X, 3^X, ALOG(X) or with negative exponents; the same P in X, LN(X) and SQRT(X) (100 each);
-  typed products (50). A move had to be exactly NO SOLUTION, in a class whose P has no root above 0 by the two counts
-  apart from casim, and never with the bit. 745 moves, all judged right: 244 at each of 16,384 B with and without the
-  cap and 65,536 B, 13 at 8,800 B (the others NO_ROOM there, as at 1.25.0). None with the bit; none in the classes
-  that must stay.
+  0 and no rational root (200); no real root (50); a root above 0, irrational, near 0 (1/997), repeated or found
+  (150); each typed in e^X, 2^X, 3^X, ALOG(X) or with negative exponents; the same P in X, LN(X) and SQRT(X) (100
+  each); typed products (50). A move had to be exactly NO SOLUTION, in a class whose P has no root above 0 by the two
+  counts apart from casim, and never with the bit. 745 moves, all judged right: 244 at each of 16,384 B with and
+  without the cap and 65,536 B, 13 at 8,800 B, where the other 387 lines of the two negative classes print as at
+  1.25.0 (350 NO_ROOM, 37 already NO SOLUTION). None with the bit; none in the classes that must stay.
 
 ## 7. Cost
 
@@ -139,3 +145,11 @@ moved row.
 - nr059-count-ends: the real count's sign flipped at a constant last member (now the difference dn).
 - nr059-status-kept: the status not put back (now CASIM_OK).
 - nr059-arena-kept: the arena not put back.
+
+nr061-pos-fail is caught only by tests/nrcheck_check.c's direct test, where a count that can't start (64 bytes) must
+give −1 and one cut short (1,024 bytes) its count or −1. At the CLI, a count that can't finish for room is followed by
+the solve's own NO_ROOM, so the partial tally never reaches an answer: no line tried shows it. abacus's sets (h061,
+h060, a060, and a061's arenas every 512 B from 2,048) moved 0 records under it (#26320), and so did these scans of
+mine: 120 exponential lines of degree 3 to 12 stepped by 256 B from 4,096 B, 40 stepped by 16 B from 3,072 B, and
+150 with coefficients to 10^8 at 65,536 B (81 of them reach the count, and none fails there). The mutant stays in the
+set for the direct test; a line where it surfaces at the CLI would be the first.
