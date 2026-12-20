@@ -111,13 +111,14 @@ answer with the bit; without the bit every line prints as before.
 ## 5. Frames
 
 - Host (scripts/frame-table.py): 654 frames as recorded, none moved; the 17 new functions recorded with this commit.
-- S3 (espressif/idf:v5.4.2, size-s3.sh's flags, one container compiling 1.25.0's source beside this code, each frame
-  file checked newer than the run): every one of the 653 as at 1.25.0, eq_tower 384 and eq_kern 352 among them. Text
-  373,159 B, 5,486 more than 1.25.0's 367,673, and 20,057 B under decision 107's 393,216 B. Two fixes came after that
+- S3 (espressif/idf:v5.4.2, size-s3.sh's flags, one container compiling CAS 061's source (7ff05ad) beside this code,
+  each frame file checked newer than the run): every one of the 653 as at 7ff05ad, whose frames are all 1.25.0's
+  (work/061-status.md §7), eq_tower 384 and eq_kern 352 among them. Text 373,159 B, 5,486 more than 7ff05ad's 367,673
+  (1.25.0's is 367,471), and 20,057 B under decision 107's 393,216 B. Two fixes came after that
   compile (eq_twneg's zero denominator and eq_sg's give-back); both are inside new functions marked noinline (EQF), so
   no existing frame can see them, but the S3 text above is the earlier source's. The kernel change (#26403) is in
   eq_kern itself, so it had three S3 compiles of its own: a shape that moved eq_kern to 336 was set aside, and the
-  one in the tree, with the odd-root line below, holds all 653, text 373,173 B (5,500 more than 1.25.0's).
+  one in the tree, with the odd-root line below, holds all 653, text 373,173 B (5,500 more than 7ff05ad's, 5,702 more than 1.25.0's).
 - Getting there took seven S3 compiles. The first build moved eq_kern (352 to 336) and eq_tower (384 to 400) on the S3
   where the host showed only host moves; the shapes that held both were: eq_tower's surd check through one call
   (eq_twlf) that also counts an undecided candidate left, eq_kern's cx gate written cls != KN_EXPO && cls != KN_ABS,
@@ -125,7 +126,7 @@ answer with the bit; without the bit every line prints as before.
 
 ## 6. The checks
 
-- make test at this tree: green, 21 programs and 122,727 checks (55 more than 1.25.0's: CAS 062's rows in
+- make test at this tree: green, 21 programs and 122,727 checks (55 more than CAS 061's 122,672 at 7ff05ad: CAS 062's rows in
   tests/solve_test.c, most lines with and without the bit, two for the zero denominator, three that hold the mutants
   of §8, and two for the kernel follow-up); make check's standalone
   programs 8 and 173,231 checks (148,680 more: tests/cxcheck_check.c); the golden corpus 10,822, none moved; the complex
