@@ -25,9 +25,17 @@ OUT="$ROOT/build/intel"
 CC="${CC:-cc}"
 
 mkdir -p "$DEST" "$OUT"
+# CASIM_INTEL_OFFLINE=true (CI, on a cache hit): the tarball must already be here; never a request to netlib.
 if [ ! -f "$TARBALL" ]; then
+    if [ "${CASIM_INTEL_OFFLINE:-}" = true ]; then
+        echo "fetch-intel-dfp: CASIM_INTEL_OFFLINE is set and ${TARBALL#"$ROOT"/} is missing; no fetch" >&2
+        exit 1
+    fi
+    echo "fetch-intel-dfp: fetching $URL"
     curl -fsSL -o "$TARBALL.part" "$URL"
     mv "$TARBALL.part" "$TARBALL"
+else
+    echo "fetch-intel-dfp: ${TARBALL#"$ROOT"/} is here, no fetch"
 fi
 got_size=$(wc -c < "$TARBALL" | tr -d ' ')
 got_sha=$(sha256sum "$TARBALL" 2>/dev/null | cut -d' ' -f1 || shasum -a 256 "$TARBALL" | cut -d' ' -f1)

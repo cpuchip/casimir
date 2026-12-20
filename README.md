@@ -175,7 +175,8 @@ gzipped), most of it the decimal library's tables.
     where one is;
   - a gcd check on small primes, partfrac's rule-7 check reached by spoiling a numerator, and the rational integrals'
     check reached by spoiling a term;
-  - check-abn;
+  - check-abn, and check-intel: a valid copy of Intel's tarball with one source byte changed is refused by the fetch
+    script and by CMake on its pinned SHA-256 (scripts/intel-tgz-control.sh);
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
     2,197 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
@@ -326,7 +327,9 @@ layer below. solve and factor find candidate roots in binary floating point and 
   It's vendored unedited from the calculator firmware, which owns it. `make check-abn` verifies it against the SHA-256s
   in third_party/abn/PIN (and, with a firmware clone, byte for byte against the firmware).
 - Intel's Decimal Floating-Point Math Library is fetched from Intel's distribution at netlib, by URL and SHA-256
-  (scripts/fetch-intel-dfp.sh; cmake/intel-dfp.cmake). It isn't committed here.
+  (scripts/fetch-intel-dfp.sh; cmake/intel-dfp.cmake). It isn't committed here. CI keeps the tarball in its cache, keyed on that SHA-256 and
+  checked against it like a download; on a cache hit the jobs run with CASIM_INTEL_OFFLINE=true, under which the
+  fetch script, CMake and make test's copy for the firmware's core refuse to fetch.
 
 ## Licences
 

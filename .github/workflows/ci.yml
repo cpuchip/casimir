@@ -23,13 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tgz
         with:
           path: build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
-          key: intel-dfp-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
+          key: intel-dfp-tgz-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
       - run: ${{ matrix.cc }} --version | head -1
       # the library, CLI and example at -Werror; the golden corpus; the frame and symbol gates; the small-primes
       # gcd check; check-abn (the recorded SHA-256s) and its planted-byte control; docs/language.md's examples
       - run: make check
+        env:
+          CASIM_INTEL_OFFLINE: ${{ steps.tgz.outputs.cache-hit }}
 
   test:
     name: make test (the firmware at CORE_PIN)
@@ -37,12 +40,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tgz
         with:
           path: build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
-          key: intel-dfp-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
+          key: intel-dfp-tgz-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
       # CAS 016 rule 5: cpuchip/stu32-firmware fetched by sha at exactly CORE_PIN (failing if it can't be), then the
       # developer tests, which read every answer back through its core
       - run: scripts/ci-test.sh
+        env:
+          CASIM_INTEL_OFFLINE: ${{ steps.tgz.outputs.cache-hit }}
 
   cmake:
     name: cmake (${{ matrix.cc }})
@@ -55,16 +61,22 @@ jobs:
       CC: ${{ matrix.cc }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      # the make jobs' cached copy of Intel's tarball: netlib's fetch at configure time timed out here (run 49478379308)
-      # and failed alike on two other runs. CASIM_INTEL_TARBALL checks it against the same SHA-256; a miss fetches
+      # Every job that builds Intel's library takes the tarball from the cache, keyed on its SHA-256: netlib's fetch timed
+      # out on runs 49478379308, 50499225529 and 50505227726. A miss fetches once and saves; a hit runs with
+      # CASIM_INTEL_OFFLINE=true, so scripts/fetch-intel-dfp.sh, the core's seed (Makefile) and cmake/intel-dfp.cmake
+      # fail rather than ask netlib. What comes from the cache is checked against the same SHA-256 as a download
+      # (scripts/intel-tgz-control.sh, in make check, plants a byte and requires the refusal).
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tgz
         with:
           path: build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
-          key: intel-dfp-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
+          key: intel-dfp-tgz-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
       - run: |
           t=build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
           if [ -f "$t" ]; then tgz="-DCASIM_INTEL_TARBALL=$PWD/$t"; fi
           cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release ${tgz:-}
+        env:
+          CASIM_INTEL_OFFLINE: ${{ steps.tgz.outputs.cache-hit }}
       - run: cmake --build build-cmake -j4
       - run: ctest --test-dir build-cmake --output-on-failure
 
@@ -73,16 +85,30 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tgz
+        with:
+          path: build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
+          key: intel-dfp-tgz-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
       # the module and its JavaScript wrapper, then the golden corpus through them under node, with its control
       - run: scripts/wasm.sh
+        env:
+          CASIM_INTEL_OFFLINE: ${{ steps.tgz.outputs.cache-hit }}
 
   esp-idf:
     name: ESP-IDF component (5.4.2, ESP32-S3)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tgz
+        with:
+          path: build/intel-dfp/IntelRDFPMathLib20U5.tar.gz
+          key: intel-dfp-tgz-85dafd70f0fe2a8da218ade4233fca9d3228b0b04cd6d8527f7499926be01037
       # the S3 bench, built on the component in Espressif's image; no chip here (scripts/device.sh runs it on one)
       - run: scripts/device.sh --build
+        env:
+          CASIM_INTEL_OFFLINE: ${{ steps.tgz.outputs.cache-hit }}
 
   p4:
     name: riscv gcc (5.4.2, ESP32-P4)

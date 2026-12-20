@@ -7,6 +7,7 @@
 #   make test          check, plus the developer tests: they read every answer back through the calculator
 #                      firmware's own evaluator, so they need its clone (CORE_REPO) at CORE_PIN
 #   make check-abn     the vendored number layer is the firmware's, unedited (third_party/abn/PIN)
+#   make check-intel   Intel's tarball refused on its pinned SHA-256 with one byte changed (CI's cache rests on it)
 #   make wasm          the WebAssembly module and its JavaScript wrapper (emscripten; README.md)
 #
 # Intel's library is fetched by URL and SHA-256 (scripts/fetch-intel-dfp.sh, BSD-3-Clause) and built with its own
@@ -33,11 +34,11 @@ CORE_INTEL_SRC := $(CB)/third_party/intel-dfp/IntelRDFPMathLib20U5/LIBRARY/src
 TESTS := $(patsubst tests/%.c,build/%,$(wildcard tests/*_test.c))
 CORE_LIBS := build/libcore.a $(CB)/build/intel/libbid.a -lm
 
-.PHONY: all check test check-abn size wasm clean matrix-asan
+.PHONY: all check test check-abn check-intel size wasm clean matrix-asan
 all: $(LIB) build/casim build/hello build/golden_check
 
 check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_check build/pfcheck_check build/ircheck_check \
-       build/ibcheck_check build/smcheck_check build/incheck_check build/nrcheck_check check-abn build/casim-ser0 build/casim-ser2 build/golden_check-ser0 \
+       build/ibcheck_check build/smcheck_check build/incheck_check build/nrcheck_check check-abn check-intel build/casim-ser0 build/casim-ser2 build/golden_check-ser0 \
        build/casim-vcheck build/golden_check-vcheck
 	scripts/run-tests.sh build/gcdprimes_check build/pfcheck_check build/ircheck_check build/ibcheck_check \
 	    build/smcheck_check build/incheck_check build/nrcheck_check
@@ -131,6 +132,10 @@ check-abn:
 	scripts/check-abn.sh
 	scripts/check-abn-control.sh
 
+# Intel's tarball refused on its pinned SHA-256 when a byte is changed (CI caches the tarball on that check)
+check-intel: build/intel/libbid.a
+	scripts/intel-tgz-control.sh
+
 # CAS 010's gcd on small primes: one translation unit with src/casim.c (its prime list swapped)
 build/gcdprimes_check: tests/gcdprimes_check.c $(CASIM_SRC) $(CASIM_HDRS) build/abn_intel.o
 	$(CC) $(CFLAGS) -I$(ABN) -Isrc -Itests -o $@ $< build/abn_intel.o build/intel/libbid.a -lm
@@ -209,14 +214,20 @@ build/clang.ok: $(CASIM_SRC) $(CASIM_HDRS) tests/clang_control.c scripts/clang-c
 # ---- the developer tests (the firmware core as the oracle) ----
 
 # The pinned core, exported fresh whenever CORE_PIN changes. The tarball is seeded from the core clone when it
-# has one; the core's fetch script verifies it against its pin either way.
-build/core/.pin: CORE_PIN
+# has one, else from casim's own copy (verified by scripts/fetch-intel-dfp.sh, which runs first: the same tarball and
+# pin), so a fresh clone (CI) makes no second request to netlib; the core's fetch script verifies it against its pin
+# either way. Under CASIM_INTEL_OFFLINE=true a core left unseeded is an error, never a fetch.
+build/core/.pin: CORE_PIN | build/intel/libbid.a
 	@git -C $(CORE_REPO) cat-file -e $(CORE_PIN)^{commit} 2>/dev/null || { \
 	    echo "make test needs the firmware's clone at $(CORE_REPO) (CORE_REPO=...); make check runs without it"; exit 1; }
 	rm -rf $(CB) && mkdir -p $(CB)
 	git -C $(CORE_REPO) archive $(CORE_PIN) | tar -x -C $(CB)
-	if [ -f $(CORE_REPO)/$(CORE_INTEL_TGZ) ]; then mkdir -p $(CB)/third_party/intel-dfp && \
-	    cp $(CORE_REPO)/$(CORE_INTEL_TGZ) $(CB)/$(CORE_INTEL_TGZ); fi
+	mkdir -p $(CB)/third_party/intel-dfp
+	if [ -f $(CORE_REPO)/$(CORE_INTEL_TGZ) ]; then cp $(CORE_REPO)/$(CORE_INTEL_TGZ) $(CB)/$(CORE_INTEL_TGZ); \
+	elif [ -f build/intel-dfp/IntelRDFPMathLib20U5.tar.gz ]; then \
+	    cp build/intel-dfp/IntelRDFPMathLib20U5.tar.gz $(CB)/$(CORE_INTEL_TGZ); echo "core: tarball seeded from build/intel-dfp"; fi
+	if [ "$${CASIM_INTEL_OFFLINE:-}" = true ] && [ ! -f $(CB)/$(CORE_INTEL_TGZ) ]; then \
+	    echo "core: CASIM_INTEL_OFFLINE is set and the core's tarball is unseeded; no fetch" >&2; exit 1; fi
 	CC="$(CC)" $(CB)/scripts/fetch-intel-dfp.sh
 	echo $(CORE_PIN) > $@
 
