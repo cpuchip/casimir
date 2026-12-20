@@ -14,7 +14,7 @@ Casimir 1.25.0: a polynomial with no real root says so (CAS 060). Where a line e
 
 ## The known wrong answers
 
-None. CAS 060's hidden set (h060, 2,296 records, frozen before the build) was judged by the reviewer apart from this repository: none wrong and no row left PARTIAL that the unit should answer; a060 (1,160 records of lines with real roots, at 2,048 B to 8,800 B), none unsound; the earlier units' sets, as above, none wrong. The reviewer checked the matrix and integrate rows of work/060-moved.txt again in exact arithmetic: none bad.
+None. CAS 060's hidden set (h060, 2,296 records, frozen before the build) was judged by the reviewer apart from this repository: none wrong and no row left PARTIAL that the unit should answer; a060 (1,160 records of lines with real roots, at 2,048 B to 8,800 B and at 16,384 B with the 192 B cap), none unsound; the earlier units' sets, as above, none wrong. The reviewer checked the matrix and integrate rows of work/060-moved.txt again: each root count exactly, and each integrate answer's derivative against the integrand at 8 rational points at 50 digits; none bad.
 
 ## How it's tested (at this tag)
 
@@ -41,7 +41,7 @@ New with CAS 060, each PARTIAL where NO SOLUTION or NO REAL ROOTS is true, never
 - **Two texts for one state:** plain solve prints `NO REAL ROOTS` and the LN, LOG and exponential lines `NO SOLUTION`, as each already did at degree 2 (`X^2+1=0`, `EXP(2×X)+EXP(X)+1=0`). Making them one would change earlier units' lines.
 - **Room:** where the count runs out of room, the line is as at 1.24.0: `casim --arena 5120 solve '4×X^8-X^7-4×X^6-X^5+8×X^3+9×X^2+7×X-7=0' X RAD` is `PARTIAL, DEGREE 8 LEFT` (it has two real roots, and at 5,120 B the count can't tell).
 
-CAS 060 changes only lines that 1.24.0 printed PARTIAL (solve, steps solve, EIGENVALUES, EIGENVECTORS) or NOT_INTEGRABLE (integrate and steps integrate, through rule 8). Every code span in the items below was run again at this tag through 1.24.0's binary and this one, as the command it names (a line with = or a relation through solve, with the complex bit and without; a matrix through matrix; the rest through integrate), and the polynomials of solve's items through solve: two items move, each struck where it moves. Everything else prints as at 1.24.0.
+CAS 060 changes only lines that 1.24.0 printed PARTIAL (solve, steps solve, EIGENVALUES, EIGENVECTORS) or NOT_INTEGRABLE (integrate and steps integrate, through rule 8). Every code span in the items below was run again at this tag through 1.24.0's binary and this one, as the command it names (a line with = or a relation through solve, with the complex bit and without; a matrix through matrix; the rest through integrate), and every span with no = through solve as well, with the complex bit and without: three items move, each struck where it moves. Everything else prints as at 1.24.0. (The first version of these notes said two: it sent the spans with no = through integrate, and through solve only a list of polynomials chosen by hand, which missed 1.17.0's `X^4+X^3+X^2+X+1`. The reviewer's check found it; every such span now goes through solve, and the third item is struck.)
 
 Carried from 1.24.0, with CAS 059, each PARTIAL where NO SOLUTION is true, never a wrong value:
 
@@ -118,7 +118,7 @@ Carried from 1.17.0, with CAS 051, each a refusal, as at 1.17.0:
 
 - **Cubics aren't solved by formula:** `X^3-2×X-5` is `PARTIAL, DEGREE 3 LEFT`, as at 1.16.0.
 - **A complex Y with a×c not a square, under `--complex`:** `X^4+X^2+2` is `PARTIAL, DEGREE 4 LEFT`, since its roots need a fourth root of a complex number; without `--complex` it is `NO REAL ROOTS`.
-- **Only a×X^4+b×X^2+c is read:** two biquadratics that factoring leaves as one degree-8 factor stay whole, `(X^4-10×X^2+1)×(X^4-4×X^2+2)` is `PARTIAL, DEGREE 8 LEFT`; a quadratic in X^3 too, `X^6-4×X^3+1` is `PARTIAL, DEGREE 6 LEFT`; and a quartic with an odd term, `X^4+X^3+X^2+X+1`, is `PARTIAL, DEGREE 4 LEFT`.
+- **Only a×X^4+b×X^2+c is read:** two biquadratics that factoring leaves as one degree-8 factor stay whole, `(X^4-10×X^2+1)×(X^4-4×X^2+2)` is `PARTIAL, DEGREE 8 LEFT`; a quadratic in X^3 too, `X^6-4×X^3+1` is `PARTIAL, DEGREE 6 LEFT`; and ~~a quartic with an odd term, `X^4+X^3+X^2+X+1`, is `PARTIAL, DEGREE 4 LEFT`~~ fixed by CAS 060 for this example, which has no real root: it is `NO REAL ROOTS` (a quartic with an odd term and real roots, `X^4-X-1`, is still `PARTIAL, DEGREE 4 LEFT`).
 - **Large coefficients can pass the line:** `9999991×X^4-9999973×X^2+1` is TOO_LONG, its four nested roots longer than 191 bytes.
 
 Carried from 1.16.0, with CAS 050, each a refusal, as at 1.16.0:
