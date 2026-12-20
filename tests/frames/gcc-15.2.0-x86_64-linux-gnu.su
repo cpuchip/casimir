@@ -84,8 +84,15 @@ content_of	48
 copy_up	96
 cterm_product	128
 cv_fn	96
+cx_conj	32
 cx_den.isra	8
+cx_el	64
+cx_eq	32
+cx_ev	96
 cx_fix	592
+cx_j	64
+cx_mul	64
+cx_pow	96
 decimal_len	8
 decimal_of.isra	112
 dep	16
@@ -128,6 +135,9 @@ eq_at	208
 eq_clear	8
 eq_coefs.constprop	112
 eq_conds	80
+eq_cxat.constprop	64
+eq_cxk	8
+eq_cxlog	272
 eq_dom	352
 eq_free	64
 eq_ipoly	240
@@ -143,8 +153,14 @@ eq_puttree	320
 eq_rational	48
 eq_roots	160
 eq_run	176
+eq_sg	32
+eq_sg1	208
 eq_tower	448
 eq_tree	128
+eq_twat	64
+eq_twcx	96
+eq_twlf	32
+eq_twneg	144
 esym	32
 expand	32
 expand_	80
@@ -652,4 +668,5 @@ wz_mul	80
 wz_new	32
 wz_pack	64
 wz_rat	48
+wz_sg.part.0.isra	8
 wz_subm	8

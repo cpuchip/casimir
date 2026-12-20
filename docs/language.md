@@ -267,8 +267,16 @@ is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solv
 EXP(X)=-1); where every X with a value solves it, EVERY X with the typed conditions as rows (1÷X=1÷X is
 `EVERY X; X≠0`, (X^2-1)÷(X-1)=X+1 is `EVERY X; X≠1` and EXP(X)×EXP(-X)=1 is `EVERY X`). A number in the
 equation that is 0 but not shown 0 makes the line UNDECIDED, as it would hide an identity: EXP(X)×EXP(1)-EXP(X+1)=0.
-MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape only: elsewhere
-roots, ABS and logs are real, and SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
+MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape and, since CAS 062
+(work/062-status.md), the LN, LOG and SQRT lines: there the same polynomial's complex roots are candidates too, and
+every candidate, real or complex, is kept only where the typed line holds on the principal branch, each LN or LOG
+argument nonzero with their Args (in (−π, π]) adding up as the line says, and a SQRT equal to the root whose real part
+is above 0, or 0 with the imaginary part 0 or above. With the bit, LN(X^2+1)=LN(X) is
+`SOLVED: X=(1-SQRT(3)×0i1)÷2; X=(1+SQRT(3)×0i1)÷2`, LN(X)=LN(X^2-2) is `SOLVED: X=-1; X=2` (LN(-1) on both sides),
+and 2×LN(X)=LN(2×X^2+1) is `SOLVED: X=0i1` (at -i the Args add to -π). A candidate it can't decide (most lines with
+two square roots, a biquadratic's roots, a SQRT kernel's complex t) leaves the line PARTIAL, and no count of real
+roots makes NO SOLUTION there. ABS and the exponentials stay real, a LN kernel with a complex t is as before, and
+SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
 (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is

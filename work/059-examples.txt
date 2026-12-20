@@ -6,12 +6,13 @@
 # unless it says otherwise, again with the series route compiled out (CAS 021), and through the value check's build.
 
 
-# - Part 1: no real root, so NO SOLUTION
+# - Part 1: no real root, so NO SOLUTION (the --complex row: CAS 062 counts the complex roots under the bit, and this
+#   quartic doesn't split, so it is PARTIAL there: work/062-examples.txt)
 
 | Command | Prints |
 |---|---|
 | `casim solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
-| `casim --complex solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "SQRT(X)=X^2+1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim solve "X^(1÷2)=X^2+1" X RAD` | `NO SOLUTION` |
 | `casim solve "SQRT(3×X-4)=X^2+5×X+1" X RAD` | `NO SOLUTION` |
 | `casim solve "SQRT(X+1)=X^2+3×X+5" X RAD` | `NO SOLUTION` |
