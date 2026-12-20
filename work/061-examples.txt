@@ -1,0 +1,39 @@
+# CAS 061's examples (work/061-status.md; abacus #26185, rulings #26253 and #26260): an exponential line, t = e^X, b^X
+# or ALOG(X), whose polynomial P(t) has no root above 0, answers NO SOLUTION, since t is never 0 or below. P's roots in
+# (0, ∞) are counted exactly on CAS 059's Sturm chain (the signs at 0 less those at +∞), at any degree from 3 (CAS 060
+# counted every real root, at an even degree from 4). A found negative root beside a rest with no root above 0 moves
+# when the line is one polynomial in t; a typed product keeps CAS 059's factor rule. Off under the complex bit, for a
+# relation, and where the count can't finish; those lines print as at 1.25.0. Each row is run by scripts/doc-examples.py
+# at the CLI's 8,800 B unless it says otherwise, again with the series route compiled out (CAS 021), and through the
+# value check's build.
+
+# - Part 1: an exponential line (t = e^X, b^X or ALOG) whose P(t) has real roots, all below 0, or none; any degree from
+#   3, so NO SOLUTION
+
+| Command | Prints |
+|---|---|
+| `casim solve "EXP(3×X)+EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(5×X)+EXP(3×X)+2×EXP(X)+3=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(4×X)-5×EXP(3×X)+4×EXP(2×X)+6×EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "2^(3×X)+2^X+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "3^(3×X)+2×3^X+5=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ALOG(3×X)+ALOG(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(2×X)+EXP(-X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(5×X)+EXP(4×X)+EXP(2×X)+2×EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)×EXP(X)-EXP(2×X)+EXP(5×X)+EXP(4×X)+EXP(3×X)=0" X RAD` | `NO SOLUTION` |
+| `casim solve "EXP(3×X)+3×EXP(2×X)+3×EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+
+# - Part 2: as at 1.25.0: a root above 0 (found, irrational or repeated), the same P in X, in LN(X) and in SQRT(X), a
+#   typed product (059's factor rule), the complex bit, and a relation
+
+| Command | Prints |
+|---|---|
+| `casim solve "EXP(3×X)-EXP(X)-1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "EXP(3×X)-3×EXP(2×X)+4=0" X RAD` | `SOLVED: X=LN(2)` |
+| `casim solve "(EXP(X)-2)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=LN(2)` |
+| `casim solve "X^3+X+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "LN(X)^3+LN(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "SQRT(X)^3+SQRT(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "(EXP(X)+1)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --complex solve "EXP(3×X)+EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "EXP(3×X)+EXP(X)+1>0" X RAD` | `NOT_POLYNOMIAL` |

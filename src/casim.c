@@ -5495,7 +5495,7 @@ static __attribute__((noinline)) void put_root_(out_t *w, const iroot *x)
     put_root(w, x);
 }
 
-static __attribute__((noinline, cold)) int ip_nreal(ctx *c, const ipoly *f);
+static __attribute__((noinline, cold)) int ip_nreal(ctx *c, const ipoly *f, bool pos);
 
 static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, int var, solve_ws *s, int32_t *dq)
 {
@@ -5539,7 +5539,7 @@ static __attribute__((noinline)) void put_solution(ctx *c, out_t *w, ipoly *f, i
     /* CAS 060: what factoring left, of even degree, with no real root (counted exactly): its roots join the CPLX count
        and nothing is left, so the line is NO REAL ROOTS or SOLVED. Not with the bit, which owes those roots, nor for
        a relation (put_ineq's) */
-    if (f->n >= 4 && !(f->n & 1) && !(c->nm & NM_CX) && REL(c) < 4 && ip_nreal(c, f) == 0)
+    if (f->n >= 4 && !(f->n & 1) && !(c->nm & NM_CX) && REL(c) < 4 && ip_nreal(c, f, false) == 0)
         s->bqcx = (uint8_t)(s->bqcx + f->n), f->n = 0;
     if (zero) rational_root(rs, &nr, 0, 1, zero);
     f->n += fac_roots(s, rs, &nr, (c->nm & NM_CX) && REL(c) < 4);
@@ -17131,7 +17131,7 @@ static EQF int eq_roots(ctx *c, eqw *W, ipoly *f, iroot *out, int *nr, ref pw_[2
     return f->n;
 }
 /* CAS 059: f's distinct real roots, exactly; -1 where the count can't finish (after the wide integers, CAS 052) */
-static EQF int ip_nreal(ctx *c, const ipoly *f);
+static EQF int ip_nreal(ctx *c, const ipoly *f, bool pos);   /* CAS 061: pos, the roots in (0, ∞) */
 
 static bool eq_clear(ctx *c, ipoly *f)                  /* primitive, positive lead, within solve's bound */
 {
@@ -17164,7 +17164,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, const tw *E)
     if (ipz(&f)) return tw_is0(E) ? (W->ident = true) : false;
     if (!eq_clear(c, &f)) return false;
     if (was > W->lvl) W->lvl = (uint8_t)was;
-    real = (was || !(c->nm & NM_CX)) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f) : -1;   /* CAS 059, and 060 with no surd */
+    real = (was || !(c->nm & NM_CX)) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f, false) : -1;   /* CAS 059, and 060 with no surd */
     left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
     if (c->st != CASIM_OK) return false;
     if (npw && was) return false;                       /* a pure power's root in a surd: not read exactly here */
@@ -17682,8 +17682,9 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             int nr, npw, left, real;
             if (!out) return false;
             o = (iroot *)(void *)nd(c, out);
-            real = (cls == KN_ROOT || cls == KN_ABS || (cls == KN_EXPO && !(c->nm & NM_CX))) && f.n >= 4 && !(f.n & 1)
-                       ? ip_nreal(c, &f) : -1;  /* kmin ≤ 0 for a root or ABS; b^X > 0, so an exponential's shift drops only t = 0 */
+            real = (cls == KN_ROOT || cls == KN_ABS) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f, false) : -1;  /* kmin ≤ 0 */
+            if (cls == KN_EXPO && !(c->nm & NM_CX) && f.n >= 3)   /* CAS 061: b^X > 0, so only P's roots above 0 count */
+                real = ip_nreal(c, &f, true);
             left = eq_roots(c, W, &f, o, &nr, pw_, &npw);
             W->left += left >= 3 ? left : 0;
             if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));
@@ -18202,20 +18203,27 @@ static ref wz_gcd(ctx *c, ref ra, ref rb)
    the wide integers above, each member divided by the gcd of its coefficients (a positive factor keeps every sign).
    The count is the signs' changes at −∞ less those at +∞. -1 where it can't finish: the arena, or a wide integer past
    its bound; then the status, the starved mark and the arena are as they were, so the line prints as it would without
-   the count. */
+   the count.
+   CAS 061: with pos, f's distinct roots in (0, ∞) instead (-1 the same way): the signs' changes at 0 (each member's
+   constant term, a 0 skipped) less those at +∞. Sturm's count over (a, b] needs f(a) ≠ 0, so f is taken without its
+   factor t^m first. A member's signs at ±∞ are read again from a, the member before it, and the status put back is
+   CASIM_OK, which it was on the way in; both keep the frame as it was (tests/frames, and the S3's). */
 static void wz_pack(ctx *c, size_t base, ref *v, int n);
-static EQF int ip_nreal(ctx *c, const ipoly *f)
+static EQF int ip_nreal(ctx *c, const ipoly *f, bool pos)
 {
     enum { W_ = SOLVE_DEG + 1 };
-    casim_status st = c->st;
     bool starved = c->starved;
     size_t mark = c->used, base;
-    ref vr = grab(c, 3 * W_ * sizeof(ref)), *v, *a, *b, *r, g;
-    int na = f->n, nb = f->n - 1, nr, vp = 0, vm = 0, sp = 0, sm = 0, n = -1;
-    if (st != CASIM_OK || !vr || f->n < 1) goto out;
+    ref vr, *v, *a, *b, *r, g;
+    int m = 0, na, nb, nr, dn = 0, dz = 0, s0 = 0, n = -1;
+    if (c->st != CASIM_OK) return -1;                                   /* so the status to put back is CASIM_OK */
+    if (pos) while (m < f->n && !f->a[m]) m++;
+    na = f->n - m, nb = na - 1;
+    vr = grab(c, 3 * W_ * sizeof(ref));
+    if (!vr || na < 1) goto out;
     v = (ref *)(void *)nd(c, vr), a = v, b = v + W_, r = v + 2 * W_, base = c->used;
-    for (int i = 0; i <= na; i++) a[i] = wz_int(c, f->a[i]);
-    for (int i = 1; i <= na; i++) b[i - 1] = wz_int(c, (int64_t)i * f->a[i]);
+    for (int i = 0; i <= na; i++) a[i] = wz_int(c, f->a[i + m]);
+    for (int i = 1; i <= na; i++) b[i - 1] = wz_int(c, (int64_t)i * f->a[i + m]);
     for (int k = 0; c->st == CASIM_OK; k++) {
         ref *p = k == 0 ? a : b;
         int np = k == 0 ? na : nb, s, t;
@@ -18228,10 +18236,17 @@ static EQF int ip_nreal(ctx *c, const ipoly *f)
             if (c->st != CASIM_OK) break;
         }
         s = wzp(c, p[np])->neg ? -1 : 1, t = np & 1 ? -s : s;           /* its sign at +∞ and at −∞ */
-        vp += sp && s != sp, vm += sm && t != sm, sp = s, sm = t;
+        if (k > 0) {                                                    /* against a's, the member before it */
+            int q = wzp(c, a[na])->neg ? -1 : 1, u = na & 1 ? -q : q;
+            dn += (t != u) - (s != q), dz -= s != q;
+        }
+        if (wzp(c, p[0])->n) {                                          /* its sign at 0 */
+            int z = wzp(c, p[0])->neg ? -1 : 1;
+            dz += s0 && z != s0, s0 = z;
+        }
         if (k == 0) continue;
         if (nb == 0) {
-            n = vm - vp;
+            n = dn;
             break;
         }
         {
@@ -18250,7 +18265,7 @@ static EQF int ip_nreal(ctx *c, const ipoly *f)
             }
             if (c->st != CASIM_OK) break;
             if (nr == 0 && !wzp(c, r[0])->n) {                          /* the last is the gcd: repeated roots */
-                n = vm - vp;
+                n = dn;
                 break;
             }
             if (!(wzp(c, b[nb])->neg && steps & 1))
@@ -18260,7 +18275,8 @@ static EQF int ip_nreal(ctx *c, const ipoly *f)
         }
     }
 out:
-    c->st = st, c->starved = starved, c->used = mark;
+    if (pos && n >= 0) n = dz;
+    c->st = CASIM_OK, c->starved = starved, c->used = mark;
     return n;
 }
 

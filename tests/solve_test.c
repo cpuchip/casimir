@@ -687,6 +687,17 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "(X-1)×(X^2+1)^2×(X^4+X+1)", "SOLVED, 8 CPLX: X=1"},
         {CASIM_MODEL_35, 0, "(X-1)×(X^10+X+1)", "SOLVED, 10 CPLX: X=1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)×(X^4+X+1)", "PARTIAL, DEGREE 4 LEFT: X=1"},
+        /* CAS 061: an exponential's P(t) with no root above 0 (t = b^X > 0), at any degree from 3 */
+        {CASIM_MODEL_35, 0, "EXP(3×X)+EXP(X)+1", "NO SOLUTION"},
+        {CASIM_MODEL_35, 0, "2^(3×X)+2^X+1", "NO SOLUTION"},
+        {CASIM_MODEL_35, 0, "EXP(2×X)+EXP(-X)+1", "NO SOLUTION"},
+        {CASIM_MODEL_35, 0, "EXP(5×X)+EXP(4×X)+EXP(2×X)+2×EXP(X)+1", "NO SOLUTION"},
+        {CASIM_MODEL_35, 0, "EXP(X)×EXP(X)-EXP(2×X)+EXP(X)×EXP(2×X)-EXP(3×X)+EXP(4×X)+EXP(5×X)+EXP(6×X)",
+         "NO SOLUTION"},                                                    /* P(t) = t^2 (t^2+t+1) */
+        {CASIM_MODEL_35, 0, "EXP(3×X)-EXP(X)-1", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "(EXP(X)+1)×(EXP(4×X)+EXP(X)+1)", "PARTIAL, DEGREE 4 LEFT"},
+        {CASIM_MODEL_35, 0, "LN(X)^3+LN(X)+1", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(3×X)+EXP(X)+1", "PARTIAL, DEGREE 3 LEFT"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
         char out[OUT];

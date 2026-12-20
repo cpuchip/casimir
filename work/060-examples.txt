@@ -49,9 +49,9 @@
 | `casim solve "EXP(3×X)+8×EXP(-X)=1" X RAD` | `NO SOLUTION` |
 | `casim solve "EXP(5×X)+EXP(2×X)+EXP(X)=0" X RAD` | `NO SOLUTION` |
 
-# - Part 4: as at 1.24.0: the complex bit (rule 6), a real root (rule 4), a relation, P(t) whose real roots are all
-#   t < 0 (rule 3, Not-yet), a root found beside a rootless factor on the eq_* paths and a kernel t = LN(X) (Not-yet),
-#   and steps on a LN line (BAD_ARG, as before)
+# - Part 4: as at 1.24.0: the complex bit (rule 6), a real root (rule 4), a relation, a root found beside a rootless
+#   factor on the eq_* paths and a kernel t = LN(X) (Not-yet), steps on a LN line (BAD_ARG, as before); and P(t) whose
+#   real roots are all t < 0 (rule 3, Not-yet here), which CAS 061 answers (work/061-examples.txt)
 
 | Command | Prints |
 |---|---|
@@ -61,7 +61,7 @@
 | `casim --complex solve "EXP(4×X)+EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim solve "X^4-X-1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim solve "X^4+X+1>0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
-| `casim --arena 16384 solve "EXP(4×X)-5×EXP(3×X)+4×EXP(2×X)+6×EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --arena 16384 solve "EXP(4×X)-5×EXP(3×X)+4×EXP(2×X)+6×EXP(X)+1=0" X RAD` | `NO SOLUTION` |
 | `casim solve "(EXP(X)-2)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=LN(2)` |
 | `casim solve "LN(X)^4+LN(X)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim --one-line steps solve "LN(X^4+1)-LN(X)=0" X RAD` | `BAD_ARG` |

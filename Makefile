@@ -157,7 +157,7 @@ build/incheck_check: tests/incheck_check.c $(CASIM_SRC) $(CASIM_HDRS) build/abn_
 	$(CC) $(CFLAGS) -I$(ABN) -Isrc -Itests -o $@ $< build/abn_intel.o build/intel/libbid.a -lm
 
 # CAS 059's count of real roots, against tests/nreal-cases.txt (two counts made apart from casim): one translation unit
-build/nrcheck_check: tests/nrcheck_check.c tests/nreal-cases.txt $(CASIM_SRC) $(CASIM_HDRS) build/abn_intel.o
+build/nrcheck_check: tests/nrcheck_check.c tests/nreal-cases.txt tests/npos-cases.txt $(CASIM_SRC) $(CASIM_HDRS) build/abn_intel.o
 	$(CC) $(CFLAGS) -I$(ABN) -Isrc -Itests -o $@ $< build/abn_intel.o build/intel/libbid.a -lm
 
 # CAS 018's antidifference check, reached by spoiling F: one translation unit with src/casim.c
