@@ -19,7 +19,7 @@ Casimir 1.26.0: an exponential line with no root above 0 says so (CAS 061), and 
 
 ## The known wrong answers
 
-None. CAS 061's hidden set (h061) and CAS 062's (h062, 365 rows, frozen before the build and amended once, at #26403, before any result was read) were judged by the reviewer apart from this repository, with none wrong (abacus #26320, #26423); h062 v2's 1,095 records: 441 right, 552 as at 1.25.0, 102 out of room, no failure, and all 181 rows in scope answer exactly at 65,536 B and at 16,384 B with the 192 B cap. The reviewer's follow-up set a062 (300 rows), 900 records, no failure. Of the reviewer's older sets, 808 records move: 708 are CAS 061's, each as in its own acceptance, and 100 are CAS 062's, all under the bit and all sound.
+None. CAS 061's hidden set (h061) and CAS 062's (h062, 365 rows, frozen before the build and amended once, at #26403, before any result was read) were judged by the reviewer apart from this repository, with none wrong (abacus #26320, #26423). h061: 1,496 records, 583 moved and judged right, 913 as at 1.25.0, no failure; its follow-up a061, 2,380 records, 80 moved and right, 2,300 as at 1.25.0. h062 v2's 1,095 records: 441 right, 552 as at 1.25.0, 102 out of room, no failure, and all 181 rows in scope answer exactly at 65,536 B and at 16,384 B with the 192 B cap. The reviewer's follow-up set a062 (300 rows), 900 records, no failure. Of the reviewer's older sets, 808 records move: 708 are CAS 061's, each as in its own acceptance, and 100 are CAS 062's, all under the bit and all sound.
 
 ## How it's tested (at this tag)
 
@@ -72,7 +72,7 @@ Carried from 1.24.0, with CAS 059, each PARTIAL where NO SOLUTION is true, never
 
 - **A real root that solves nothing:** the count is of the polynomial's real roots, not the line's, so `SQRT(X+6)=3×X-X^2` is `PARTIAL, DEGREE 4 LEFT`, though both of its polynomial's real roots fail the line.
 - **Real roots only where the kernel can't be:** `X^2+X×SQRT(X)+2×SQRT(X)+1=0` is `PARTIAL, DEGREE 4 LEFT`. In t = SQRT(X) it is t^4+t^3+2×t+1, whose two real roots are below 0, where SQRT(X) never is.
-- **Factors solved apart:** `(SQRT(X)-X^2-1)×(X+5)=0` is `PARTIAL, DEGREE 4 LEFT`. The first factor has no real solution and X=-5 has no value in the second; joining the factors' answers, each with its own domain, is a question of its own.
+- **Factors solved apart:** `(SQRT(X)-X^2-1)×(X+5)=0` is `PARTIAL, DEGREE 4 LEFT`. The first factor has no real solution and X=-5 has no value in the second; joining the factors' answers, each with its own domain, is a question of its own. Under the complex bit it is `PARTIAL, DEGREE 4 LEFT: X=-5` since 1.26.0, since SQRT(-5) has a value there.
 - ~~**Plain solve's polynomials and the lines that reach them:** `X^4+X+1` is `PARTIAL, DEGREE 4 LEFT`, as at 1.23.1, though it has no real root, and so are `LN(X^4+1)-LN(X)=0`, `LOG(X^4+1)=LOG(X)`, `X^3+1÷X=-1` and `EXP(4×X)+EXP(X)+1=0`, which have no solution either. Under `--complex` such a polynomial has complex roots, so its line there couldn't be NO SOLUTION.~~ Fixed by CAS 060 (above): each of these is NO REAL ROOTS or NO SOLUTION; under `--complex` they stay PARTIAL.
 
 Carried from 1.23.0, with CAS 057, each a refusal or a form, as at 1.23.0. CAS 059 changes only lines that 1.23.1 printed PARTIAL, and every example below and in the older items that 1.23.1 printed PARTIAL prints the same at 1.24.0's tag, but the one struck:
