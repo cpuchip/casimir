@@ -2,11 +2,13 @@
 
 A root kernel of u ≠ X (t = SQRT(u), u^(p÷q), or a negative power of u), or an ABS kernel (t = ABS(u), u = X too), now
 reads u's whole powers beside it. Where the line's reading as A(X)×P(t) fails, each coefficient that holds X, a
-polynomial over Q, is written in base u by division over Q and read in t where every digit is a number, and then CAS
-061 and 063's count and the way back to X apply as for u = X. SQRT(X-1)^3+SQRT(X-1)^2+1=0 is t^3+t^2+1 in
-t = SQRT(X-1) and answers NO SOLUTION, where 1.27.0 printed PARTIAL, DEGREE 3 LEFT. Where the new reading runs out of
-room, the line prints as at 1.27.0. Rulings: abacus #27023, #27024, #27025, #27033, #27047; the hidden set h064
-(438 rows) was frozen at #27026, and amended by h064a (106 rows, #27037) and h064b (66 rows, #27050).
+polynomial over Q, is written in base u by division over Q and read in t where every digit is a number, and then CAS 061
+and 063's count and the way back to X apply as for u = X. SQRT(X-1)^3+SQRT(X-1)^2+1=0 is t^3+t^2+1 in t = SQRT(X-1) and
+answers NO SOLUTION, where 1.27.0 printed PARTIAL, DEGREE 3 LEFT. Where the new reading runs out of room, the line
+prints as at 1.27.0. Part 2 (§7, its own commit) mends 1.27.0's known wrong answers under the complex bit: a root line
+that came down to s^p = c lost that equation's complex roots, and now counts them left. Rulings: abacus #27023, #27024,
+#27025, #27033, #27047; the hidden set h064 (438 rows) was frozen at #27026, and amended by h064a (106 rows, #27037) and
+h064b (66 rows, #27050).
 
 ## 1. The unit
 
@@ -30,13 +32,13 @@ room, the line prints as at 1.27.0. Rulings: abacus #27023, #27024, #27025, #270
 - **Negative whole powers.** expand leaves u^-1 as a power, so a coefficient's factor u^m (m whole, either sign) is
   taken into the kernel's power first: SQRT(X-1)^(-3)+(X-1)^(-1)+1=0 is NO SOLUTION at 16,384 B. Beside ABS, m must be
   even.
-- **Room.** kn_baseu's work (two polynomials of 13 rationals, 428 B) is numbers only and is given back before its terms are
-  made, and so is the failed A(X)×P(t) attempt before it (the mark sits in kwork's padding, so kwork's size is
+- **Room.** kn_baseu's work (two polynomials of 13 rationals, 428 B) is numbers only and is given back before its terms
+  are made, and so is the failed A(X)×P(t) attempt before it (the mark sits in kwork's padding, so kwork's size is
   unchanged). The new reading still needs the count's room, which 1.27.0 never reached on these lines: a u = X-1 line
   starts the kernel pass about 750 B higher than its u = X twin, and the count adds about 3 KB (measured with a high
   water mark, this unit's code adds about 64 B). So where the new reading runs out of room, eq_tree's pass loop turns
-  the starved NO_ROOM into a refusal (with the starved mark as it was) and the tower's answer stands: the line prints
-  as at 1.27.0 (ruled #27033 (4), CAS 060's rule).
+  the starved NO_ROOM into a refusal (with the starved mark as it was) and the tower's answer stands: the line prints as
+  at 1.27.0 (ruled #27033 (4), CAS 060's rule).
 
 ## 2. What moves
 
@@ -60,7 +62,7 @@ With the bit: 787 as 1.27.0, 472 moved, each to a PARTIAL (or SOLVED) whose ever
 wrong: --complex (X-1)^(-2)+9×(X-1)^(-1÷2)=0 is NO SOLUTION, where 1.27.0 printed PARTIAL, DEGREE 3 LEFT. That line
 has X ≈ 0.88444 ± 0.20016i on the principal branch. It is 1.27.0's family of wrong answers (its notes, Known wrong
 answers: a line that comes down to s^p = c loses that equation's complex roots), reached now by a u ≠ X line that
-1.27.0 refused before kn_back. Part 2 of this unit (its own commit, §7) fixes the family.
+1.27.0 refused before kn_back. Part 2 of this unit (its own commit, §7) fixes the family, this line included.
 
 One census line answered right at 1.27.0 is weaker: (X^2+1)×SQRT(X^2+1)+2×(X^2+1)+3×SQRT(X^2+1)-2=0 was NO
 SOLUTION (the tower showed its squared polynomial's leftover has no real root) and is PARTIAL, DEGREE 3 LEFT, at
@@ -122,4 +124,41 @@ left kn_ustrip unused and didn't build):
 - bu064-abs-odd (an odd power of u beside ABS read): docs/language.md:376, work/057-examples.txt and 064's;
 - bu064-abs-bit (ABS read under the bit): work/064-examples.txt's (X^2)×ABS(X)+7=0, NOT_POLYNOMIAL under the bit;
 - bu064-strip-odd (u^m beside ABS at an odd m): work/064-examples.txt's ABS(X-1)^3+(X-1)^(-1)+1=0.
+
+## 7. Part 2: the complex roots of s^p = c, under the bit
+
+- **The wrong answers.** Under the complex bit a root kernel's t = u^g, g = p÷q in lowest terms, is the p-th power of
+  s = u^(1÷q), the principal q-th root. kn_back puts back only s = t^(1÷p), the real root, so the roots of s^p = t
+  that aren't real were never counted: X^(3÷2)+9=0 printed NO SOLUTION (X = 9^(2÷3)×EXP(±2×π×i÷3) solves it on the
+  principal branch), and X^(5÷2)=32 printed SOLVED: X=4 (X = 4×EXP(±4×π×i÷5) are missing). Census (pp64.py): 672
+  lines X^(p÷q)=c, or +c=0, or the SQRT form at q = 2, with p and q coprime, q from 2 to 5, |p| from 1 to 7, and c a
+  whole power of 2 or 3 or its negative, each judged against the exact roots of s^|p| = c in the principal range;
+  239 were wrong at 1.27.0 (175 NO SOLUTION, 64 SOLVED missing roots), 433 right.
+- **The count (abacus #27047 (A)).** In kn_back, under the bit and for root kernels only, kn_cxleft takes each root
+  s_j = |t|^(1÷p) e^(iπm÷p) of s^p = t, m in (-p, p] (m even for t > 0, odd for t < 0), and counts it left where it
+  isn't real (m ≠ 0, m ≠ p) and its angle is a principal q-th root's, |m÷p| < 1÷q, decided in whole numbers as
+  |m×q| < p. abacus ruled the bound half-open, (-π÷q, π÷q] for u^(1÷q) and [-π÷q, π÷q) for u^(-1÷q); with g in
+  lowest terms (kn_gcd reduces it) |m×q| = p only where q = 1, at m = ±p, so neither end ever decides and the test is
+  the open one, with m = p excluded by it too. No X is put back: a complex X from s has no text yet, as for a LN
+  kernel's complex t. The class test restates W->cx, which CAS 062 already clears for EXP and ABS kernels, and LN and
+  LOG never reach this branch.
+- **What moves.** Under the bit only: all 239 wrong lines now print a PARTIAL whose count holds their complex X (the
+  real ones still printed), and the 433 right ones print as at 1.27.0 (pp64.py, judged against exact roots of s^p = c
+  on the principal branch; Python's principal power agrees on the examples). The census of §2 under the bit: 1,260
+  lines, 0 failures (476 moved, each sound; 784 as 1.27.0). Without the bit nothing moves. More of the family found
+  while writing rows, each checked by Newton's method on the principal branch: X^5+X^(5÷2)=0 (SOLVED: X=0 at 1.27.0,
+  now PARTIAL, DEGREE 2 LEFT: X=0) and X^(5÷2)-X^5=0 (X=0; X=1, now with 2 left).
+- **Not yet.** kn_cxleft needs only t's sign, so it serves any real t. A complex root t of P is CAS 062's: counted
+  left as one, whatever number of principal X its s^p = t gives. X^3+X^(3÷2)+1=0 is PARTIAL, DEGREE 2 LEFT, where four
+  complex X solve it, and X^(4÷3)+X^(2÷3)+1=0 is PARTIAL, DEGREE 2 LEFT, where X = -1 alone solves it ((-1)^(2÷3) is
+  EXP(2×π×i÷3) on the principal branch). Both are sound and print as at 1.27.0 (each checked by Newton's method);
+  counting a complex t's principal s needs its angle, a later unit.
+- **Frames.** One new function, kn_cxleft (16 B on the host, 32 B on the S3); no existing frame moves on either (S3:
+  675 frames against 1.27.0's 670, the five new ones this unit's). S3 text 375,590 B, 90 more than part 1's and
+  17,626 B under decision 107's line.
+- **Checks.** 15 rows in tests/solve_test.c, Part 5 of work/064-examples.txt (20 rows), and a sentence in
+  docs/language.md. Six mutants (cx064-off, -zero, -sign, -wrap, -real, -range), each moving rows in a pre-check: the
+  t = 0 guard (cx064-zero) by X^5+X^(5÷2)=0's row, the range (cx064-range) by X^(2÷3)+4=0's NO SOLUTION; the
+  screen on copies of this tree (17:51:09Z to 18:01:01Z) caught all six. A seventh, the count for any kernel but ABS,
+  was dropped as equivalent: W->cx is already false for EXP. make test all green, 21 tests, 123,497 checks.
 

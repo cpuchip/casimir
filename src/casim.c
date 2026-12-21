@@ -17467,6 +17467,20 @@ static EQC int eq_lsgn(ctx *c, ref m)
     return s;
 }
 
+/* CAS 064: under the bit, a root kernel's t = s^n, s = u^(1/q) (or u^(-1/q), g = -n/q) principal, t real of sign sg:
+   each root of s^n = t that isn't real, s_j = |t|^(1/n) e^(iπ m/n) with m in (-n, n], is counted left where its angle
+   is a principal root's, |m/n| < 1/q; g is in lowest terms, so |m q| = n only at q = 1, and the bound's two ends never
+   decide. kn_back finds the real s, and puts no complex X back */
+static EQF void kn_cxleft(eqw *W, const rat *g, int sg)
+{
+    int n = (int)(g->p < 0 ? -g->p : g->p), q = (int)g->q;
+    for (int j = 0; j < n && sg; j++) {
+        int m = (2 * j + (sg < 0)) % (2 * n);
+        if (m > n) m -= 2 * n;
+        if (m != 0 && -n < m * q && m * q < n) W->left++;
+    }
+}
+
 /* one value t of the kernel: what var's inside must be */
 static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref t)
 {
@@ -17483,6 +17497,7 @@ static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref
         else {
             int s = eq_sgn(c, t);
             if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
+            if (cls == KN_ROOT && W->cx) kn_cxleft(W, g, s);
             if (s < 0 || (s == 0 && strict)) return true;      /* no real value gives it */
         }
         if (cls == KN_EXPO) v = kn_log(c, b, t);

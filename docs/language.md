@@ -284,8 +284,10 @@ is above 0, or 0 with the imaginary part 0 or above. With the bit, LN(X^2+1)=LN(
 and 2×LN(X)=LN(2×X^2+1) is `SOLVED: X=0i1` (at -i the Args add to -π). A candidate it can't decide (most lines with
 two square roots, a biquadratic's roots, a SQRT kernel's complex t) leaves the line PARTIAL, and no count of real
 roots makes NO SOLUTION there; a LN or LOG kernel's complex t is counted left too (LN(X)^2+1=0 is
-`PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet). ABS and the exponentials stay real, and SQRT(X)=-2 is NO
-SOLUTION either way. With letters as coefficients, the rational
+`PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet), and so is a root kernel's (CAS 064): t = s^n with s a
+principal root of u, and each s of s^n = t that isn't real but lies in a principal root's range is left
+(X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)). ABS and the exponentials stay real, and
+SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
 (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is

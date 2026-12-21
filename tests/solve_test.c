@@ -1604,6 +1604,23 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+X-10=0", "PARTIAL, DEGREE 3 LEFT: X=2"},
         {CASIM_MODEL_35, 0, "ABS(X-1)^3+(X-1)^(-1)+1=0", "PARTIAL, DEGREE 8 LEFT"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X-1)^3+(X-1)^(-1)+1=0", "PARTIAL, DEGREE 8 LEFT"},
+        /* CAS 064, part 2: under the bit, a root kernel's t = s^n, s = u^(1/q) principal: the roots of s^n = t that
+           aren't real are counted left where their angle is a principal root's (1.27.0's known wrong answers) */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(3÷2)+9=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X)^3+9=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(-3÷2)+9=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(-2)+9×X^(-1÷2)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(-1)+9×X^(1÷2)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(4÷3)+16=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷2)=32", "PARTIAL, DEGREE 2 LEFT: X=4"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷2)+32=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(7÷3)+1=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)^(3÷2)+9=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)^(-2)+9×(X-1)^(-1÷2)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^5+X^(5÷2)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷2)-X^5=0", "PARTIAL, DEGREE 2 LEFT: X=0; X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+4=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷3)=32", "SOLVED: X=8"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
         char out[OUT];
