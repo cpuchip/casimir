@@ -7,7 +7,7 @@ line, and only at an even degree of 4 or more. Under the complex bit an odd root
 X^(2÷3)-X^(1÷3)+1=0 is PARTIAL, DEGREE 2 LEFT: the NO SOLUTION it printed was a wrong answer from before 1.26.0
 (X = -1 solves it on the principal cube root). Everything else prints as at 1.26.0. Rulings: abacus #26657, #26665,
 #26667, #26770, #26799; the hidden set h063 (322 rows) was frozen at #26667, and amended by h063a (34 rows, #26770)
-and h063b (10 rows, #26799).
+and h063b (10 rows, #26799). Accepted at fcb1483 (#26848).
 
 ## 1. The unit
 
@@ -93,6 +93,16 @@ moving in any.
 
 - **P(0) = 0 with an X at t = 0** is PARTIAL with that X even where the rest of P has no root at or above 0
   (X^2+X×SQRT(X)+SQRT(X)=0 is PARTIAL, DEGREE 3 LEFT: X=0, though X = 0 is the only answer), as at 1.26.0 (#26799).
+- **An even power of SQRT(u) with u ≠ X**, or SQRT(LN(X))^2 beside SQRT(LN(X)): the line prints as at 1.26.0, since
+  eq_kern reads each term as a coefficient times one kernel and SQRT(u)^2 = u comes back as a polynomial in X (or as
+  a LN term), which it doesn't read in u. SQRT(X-1)^3+SQRT(X-1)^2+1=0 is PARTIAL, DEGREE 3 LEFT, though t^3+t^2+1 has
+  no root at or above 0, and 3×SQRT(LN(X))^4-3×SQRT(LN(X))^3+2×SQRT(LN(X))^2+2×SQRT(LN(X))+4=0 is NOT_POLYNOMIAL.
+  Fifteen of the acceptance rows are this shape (abacus #26846, #26848); reading u's whole powers in t is a unit of
+  its own. With odd powers only (SQRT(X-1)^3+SQRT(X-1)+1=0) the line reaches the count and moves.
+- **Weaker under the bit**: an odd root's complex t that is not a principal root now leaves the line PARTIAL, where
+  1.26.0 printed a right NO SOLUTION: X^(2÷3)+X^(1÷3)+1=0 (t = e^(±2πi÷3)) and 2×X^(1÷3)-X^(2÷3)=5 (t = 1 ± 2i, Arg
+  about ±63.4°, past the principal cube root's ±60°) are PARTIAL, DEGREE 2 LEFT. That is the cost of #26665's ruling;
+  a branch test for odd roots would answer them.
 - **ABS under the bit** at odd degree: PARTIAL, as at 1.26.0, by the rulings.
 - **SQRT(LN(X))^4** and other even powers of a root of a function: the power simplifies to a second kernel
   (LN(X)^2), so the line is NOT_POLYNOMIAL, as at 1.26.0.
