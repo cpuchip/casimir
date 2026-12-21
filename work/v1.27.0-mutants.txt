@@ -1,0 +1,51 @@
+# The mutant count at the v1.27.0 tag: 912 of 922 caught at the tag's tree (2026-12-21); the ten survivors are
+# 1.25.0's eight and two of CAS 062's, named below.
+#
+# The tree: 009414f, the version commit on d95ac31 (CAS 063, accepted at fcb1483, abacus #26848). From fcb1483 to
+# 009414f only README.md, idf_component.yml, src/casim.h's version text and work/063-status.md change, so the code is
+# fcb1483's with the version string. The bench's code size (499,968 B, scripts/device.sh --build at 16,384 B) and the
+# S3 text (373,119 B, scripts/size-s3.sh) were measured on that tree.
+#
+# The control: a worktree made at 009414f with no build folder, then make test there with the firmware's core at
+# CORE_PIN, -j4: all green, 21 tests, 123,435 checks, golden reporting "Casimir 1.27.0" and 10,822 checks, the doc
+# examples 2,271 commands (2026-12-21 05:52:21Z to 06:02:35Z, 325,068 KiB resident at most).
+# The run used that worktree as its tree, so every copy (cp -a, which keeps timestamps) starts from objects built from
+# 009414f's own sources, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run (06:02:36Z to 15:49:32Z, 6 shards of 153 or 154, scripts/mutants.py on copies of that tree with python3 -u,
+# nice 19, -j4, a 12 h timeout per shard, no containers; a shard started only while the box's load was under 16 and 16
+# GB or more was available, so the last started at 06:07:36Z): every shard ended on its own with every result logged,
+# the last at 15:49:32Z, 9 h 47 min after the start (the box was shared). A shard's exit is 1 where it holds a
+# survivor (shards 1 to 5).
+#   922 of 922 reached: 912 caught, 10 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's three, guards no line reaches; work/062-status.md §8 says
+#     what makes each unreachable.
+#   Caught now: cx062-kern-left, the third, which survived at 1.26.0 (work/v1.26.0-mutants.txt): work/063-examples.txt:52
+#     catches it, LN(X)^3=2 under the complex bit.
+#   Searched again at this tree (host only, 2,094 jobs, 2026-12-21 15:51:11Z to 15:53:06Z, none failing), with 1.17.0's
+#     inputs (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and each of the
+#     ten, and 1,011,613 through the series-only build for the two ser-*. Each of the eight moves byte for byte the
+#     lines it moved at 1.26.0's tree (each mutant's diff file identical to 1.26.0's): div-letter-off the same 16 sum
+#     lines, ser-ln-no-value the same one limit line in the series-only build, the other six none. CAS 062's two move
+#     none, as at 1.26.0.
+#   The unmutated build's own lines moved against 1.26.0's in none of the 2,250,409 and none of the 1,011,613: these
+#     inputs are mostly without the complex bit, and CAS 063 changes the answer of no line in them.
+#   scripts/mutants.py gains CAS 063's 5 below. Five of 1.26.0's quoted lines this unit changed, and were re-anchored to
+#     the new text, each making the same kind of change (work/063-status.md): nr060-kern-cx, nr060-kern-expo,
+#     nr061-deg4, nr061-even, and cx062-kern-odd, which puts back CAS 062's odd-root line that CAS 063 removes. The
+#     text every other older mutant quotes is still in the source, so all 917 of 1.26.0's built and ran here.
+#   The 5 new ones, all caught, each by the first stage of make test that fails: nr063-root and nr063-all-real by
+#     work/061-examples.txt:38; nr063-abs by work/063-examples.txt:21; nr063-p0 by work/063-examples.txt:29; nr063-bit
+#     by work/059-examples.txt:15.
+#   The re-anchored five, all caught: nr060-kern-cx by work/059-examples.txt:15; nr060-kern-expo by
+#     work/059-examples.txt:47; nr061-deg4 and nr061-even by work/061-examples.txt:16; cx062-kern-odd by
+#     work/063-examples.txt:47.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 2,101,272 KiB at most (08:38:25Z). /tmp and /dev/shm read together every 60 s through the run: 8,387,544
+# KiB at most (12:02:04Z: /tmp 648, /dev/shm 8,386,896), box-wide totals, the /dev/shm part not the run's (8,386,876
+# after the run, as through 1.25.0's and 1.26.0's runs). The copies on disk weren't sampled. The survivor search:
+# 8,388 KiB at most.
