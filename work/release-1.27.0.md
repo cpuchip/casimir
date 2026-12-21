@@ -1,16 +1,16 @@
-Casimir 1.27.0: a root or ABS line whose polynomial has no root at or above 0 says so (CAS 063), and under the complex bit an odd root's complex values are counted. `casim solve 'X×SQRT(X)+SQRT(X)+1=0' X RAD` was `PARTIAL, DEGREE 3 LEFT` and is `NO SOLUTION`, and `casim --complex solve 'X^(2÷3)-X^(1÷3)+1=0' X RAD`, 1.26.0's one known wrong answer, was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT`.
+Casimir 1.27.0: a root or ABS line whose polynomial has no root at or above 0 says so (CAS 063), and under the complex bit an odd root's complex values are counted. `casim solve 'X×SQRT(X)+SQRT(X)+1=0' X RAD` was `PARTIAL, DEGREE 3 LEFT` and is `NO SOLUTION`, and `casim --complex solve 'X^(2÷3)-X^(1÷3)+1=0' X RAD`, one of 1.26.0's two known wrong answers, was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT`.
 
 ## What's new since 1.26.0
 
 - **NO SOLUTION where a root or ABS kernel's polynomial has no root at or above 0** (CAS 063, accepted at fcb1483, abacus #26848). A line in one kernel t is solved as a polynomial P(t). For a square root, any root u^(p÷q), a negative power, or ABS(u), t is at least 0 for every real X, so without the complex bit only P's roots in [0, ∞) can give an X. Where P has degree 3 or more, is left whole and has none there, the line is now `NO SOLUTION`; 1.26.0 counted P's real roots over the whole line, and only at an even degree of 4 or more. `ABS(X)^3+ABS(X)+1=0`, `X+X^(1÷3)+1=0` and `X^(3÷4)+X^(1÷4)+1=0` were `PARTIAL, DEGREE 3 LEFT` and are `NO SOLUTION`, and so is `X^(-3÷2)+X^(-1÷2)+1=0` at 16,384 B (NO_ROOM at 8,800 B).
   - **t = 0 is solved apart.** Where P(0) = 0, u = 0 is solved for itself: with a real X there the line prints as at 1.26.0 (`X^2+X×SQRT(X)+SQRT(X)=0` is `PARTIAL, DEGREE 3 LEFT: X=0`), and without one the rest of P is counted, so `(X^2+1)^(4÷5)+(X^2+1)^(2÷5)+(X^2+1)^(1÷5)=0` is `NO SOLUTION` at 16,384 B. A negative power's t is never 0 (`X^(-2)+2×X^(-3÷2)+6×X^(-1÷2)=0` is `NO SOLUTION` at 16,384 B; abacus #26770).
-- **Under the complex bit, an odd root's complex t is counted left** (abacus #26665, #26667), as a LN or LOG kernel's has been since 1.26.0. Without the bit, u^(1÷3) has no real value for u < 0, as docs/language.md says, so 1.26.0 had no reason to keep the bit off an odd root:
+- **Under the complex bit, an odd root's complex t is counted left** (abacus #26665, #26667), as a LN or LOG kernel's has been since 1.26.0. 1.26.0 kept the bit off an odd root on a reading that Casimir takes the real cube root, but docs/language.md keeps (-8)^(1÷3) as typed, for its complex value, beside LN(-1) and SQRT(-4), so the root the bit means is the principal one:
   - `--complex solve 'X^(2÷3)-X^(1÷3)+1=0'` was `NO SOLUTION`, a wrong answer, since X = −1 solves it on the principal cube root (e^(2πi÷3) − e^(πi÷3) + 1 = 0), and is `PARTIAL, DEGREE 2 LEFT`. `--complex solve 'X^(4÷3)+X^(1÷3)+1=0'` was `NO SOLUTION` too, also wrong (X ≈ −1.519 ± 0.667i solves it, where t = X^(1÷3) ≈ 0.727 ± 0.934i is the principal root; found after 1.26.0's tag), and is `PARTIAL, DEGREE 4 LEFT`.
   - `--complex solve '(X^2+1)^(4÷5)+(X^2+1)^(2÷5)+(X^2+1)^(1÷5)=0'` adds `X=-0i1; X=0i1` at 16,384 B, where every term is 0^(k÷5) = 0, as the line's SQRT form did at 1.26.0.
   - **Weaker:** a complex t that isn't a principal root is counted left too, so three lines whose 1.26.0 answer was right and complete are now PARTIAL: `--complex solve 'X^(2÷3)+X^(1÷3)+1=0'` and `--complex solve '2×X^(1÷3)-X^(2÷3)=5'` were `NO SOLUTION` (t = e^(±2πi÷3), and t = 1 ± 2i at about ±63.4°, are past the principal cube root's ±60°) and are `PARTIAL, DEGREE 2 LEFT`, and `--complex solve 'X+X^(1÷3)=0'` was `SOLVED: X=0` and is `PARTIAL, DEGREE 2 LEFT: X=0`. That is the cost of the ruling; a branch test for odd roots would answer them (Not yet, below).
   - ABS under the bit keeps 1.26.0's count.
 - **What moves**, against 1.26.0: in the golden corpus, nothing; in the documented examples, work/061-examples.txt's `SQRT(X)^3+SQRT(X)+1=0` (now `NO SOLUTION`); in the tests, tests/solve_test.c's three odd-root rows under the bit (each now `PARTIAL, DEGREE 2 LEFT`). Every line CAS 063 moves without the bit moves from `PARTIAL` to `NO SOLUTION`. Every code span in these notes was run through 1.26.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 49 of 966 runs move, each a line named above or 1.24.0's `X^2+X×SQRT(X)+2×SQRT(X)+1=0`, struck below.
-- **Measured:** S3 code 373,119 bytes, 54 fewer than 1.26.0's 373,173, and 20,097 B under decision 107's 393,216 B line (scripts/size-s3.sh at 009414f). Every frame 1.26.0 had is the same on the S3 (670) and on the host (671). The ESP-IDF component's code is 499,968 bytes (1.26.0: 500,023).
+- **Measured:** S3 code 373,119 bytes, 54 fewer than 1.26.0's 373,173, and 20,097 B under decision 107's 393,216 B line (scripts/size-s3.sh at 009414f). Every frame 1.26.0 had is the same on the S3 (670: 1.25.0's 653 and CAS 062's 17) and on the host (671); the counts differ because the two compilers inline and split off different functions, and each table is judged only against its own compiler's. The ESP-IDF component's code is 499,968 bytes (1.26.0: 500,023).
 
 **The guarantee is unchanged:** an exact answer, or a status that says why not. Never an approximation presented as an answer.
 
@@ -41,17 +41,19 @@ New with CAS 063, each as at 1.26.0 or PARTIAL, never a wrong value:
 
 Carried from 1.26.0, with CAS 061, each PARTIAL where NO SOLUTION is true, never a wrong value:
 
+- ~~**The root and ABS kernels:** a kernel t = SQRT(...) or ABS(...) is at least 0, so only P's roots at or above 0 count there too; that is its own unit, since a wrong NO SOLUTION would hide at t = 0. `X^2+X×SQRT(X)+2×SQRT(X)+1=0` is `PARTIAL, DEGREE 4 LEFT`.~~ Fixed by CAS 063 (above): it is `NO SOLUTION`.
 - **A typed product whose factors are solved apart:** `(EXP(X)+1)×(EXP(4×X)+EXP(X)+1)=0` is `PARTIAL, DEGREE 4 LEFT`, by CAS 059's rule for factors solved apart.
 - **A positive root beside a rest with none:** `(EXP(X)-2)×(EXP(4×X)+EXP(X)+1)=0` is `PARTIAL, DEGREE 4 LEFT: X=LN(2)`.
 - **A kernel's narrower range:** EXP(X^2) is at least 1, but its P is counted over (0, ∞), so a root in (0, 1) keeps such a line PARTIAL.
 - **A relation:** `EXP(3×X)+EXP(X)+1>0` is NOT_POLYNOMIAL, as at 1.25.0.
 
-Carried from 1.26.0, with CAS 062, under the complex bit, each PARTIAL or as at 1.25.0, never a wrong value (the odd-root lines are answered by CAS 063, above):
+Carried from 1.26.0, with CAS 062, under the complex bit, each PARTIAL or as at 1.25.0, never a wrong value:
 
 - **EXP of a complex number:** a LN or LOG kernel's complex t is counted left. Where every complex t has |Im t| > π (> π÷LN(10) for LOG), no X comes from it, so 1.25.0's answer was complete: `LN(X)^3+64=0` is `PARTIAL, DEGREE 2 LEFT: X=EXP(-4)` and `LN(X)^2+16=0` `PARTIAL, DEGREE 2 LEFT`. Keeping only the t inside that strip is a later unit (abacus #26412).
 - **A root kernel's complex t:** `X^3-SQRT(X^3)+1=0` is `PARTIAL, DEGREE 6 LEFT`; X = t² isn't put back.
 - **Two square roots other than SQRT(A)=SQRT(B):** a sum or difference of two roots with complex candidates is PARTIAL.
 - **A quartic that doesn't split:** `--complex solve 'SQRT(X)=X^2+1'` is `PARTIAL, DEGREE 4 LEFT`.
+- ~~**Odd roots:** `--complex solve 'X^(2÷3)-X^(1÷3)+1=0'` is `NO SOLUTION`, as at 1.25.0. X = −1 holds on the principal cube root, the one the docs give u^(1÷3) for u < 0, so this NO SOLUTION is a wrong answer, from before 1.26.0 (e^(2πi÷3) − e^(πi÷3) + 1 = 0; abacus #26665).~~ Answered by CAS 063 (above) as `PARTIAL, DEGREE 2 LEFT`, which is sound, though the answer isn't found.
 - **The exponentials, ABS and constant logs stay real:** `--complex solve 'EXP(2×X)+EXP(X)+1=0'` is `NO SOLUTION`, though X = ±2πi÷3 solves it; `LN(X^2)=LN(-4)` prints as at 1.25.0.
 - **Room:** under the bit, a few lines that 1.25.0 answered at 8,800 B, the command line's default, are NO_ROOM there and answer at the calculator's 16,384 B (1.26.0's notes).
 
