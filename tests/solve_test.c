@@ -729,7 +729,7 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "LN(X)^2+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^2+1=0", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^4-1=0", "PARTIAL, DEGREE 2 LEFT: X=EXP(-1); X=EXP(1)"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)-X^(1÷3)+1=0", "NO SOLUTION"},     /* an odd root: as at 1.25.0 */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)-X^(1÷3)+1=0", "PARTIAL, DEGREE 2 LEFT"},  /* CAS 063: odd t counted */
         {CASIM_MODEL_35, 0, "ABS(X^2+1)=X", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X^2+1)=X", "NO SOLUTION"},
         /* CAS 062: a SQRT equal to an imaginary root (2i is principal, -2i isn't); zero arguments at ±i; a tower's
@@ -765,7 +765,8 @@ static void left_out(void)
         /* abacus's h062 (185 rows) and a062 (150), open since 1.26.0 (#26432, #26440): each line with the bit and
            without, at 65,536 B. With the bit each answer was judged against the row's own oracle (h062's exact roots,
            a062's at 15 digits; SOLVED with exactly the valid roots, NO SOLUTION where there are none, PARTIAL printing
-           only valid ones where the row allows it); without the bit, and on the rows that must stay, as 1.25.0 prints. */
+           only valid ones where the row allows it); without the bit, and on the rows that must stay, as 1.25.0 prints.
+           CAS 063 moved three odd-root rows under the bit, each to PARTIAL, DEGREE 2 LEFT (an odd root's complex t). */
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X^2+1)=LN(X)", "SOLVED: X=(1-SQRT(3)×0i1)÷2; X=(1+SQRT(3)×0i1)÷2"},
         {CASIM_MODEL_35, 0, "LN(X^2+1)=LN(X)", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LOG(X^2+2)=LOG(X)", "SOLVED: X=(1-SQRT(7)×0i1)÷2; X=(1+SQRT(7)×0i1)÷2"},
@@ -1469,7 +1470,7 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "SQRT(2×X-6)=SQRT(X^2-X-3)-2", "PARTIAL, DEGREE 4 LEFT"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X+2)-SQRT(-X-6)=2", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, 0, "SQRT(X+2)-SQRT(-X-6)=2", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)-X^(1÷3)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)-X^(1÷3)+1=0", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, 0, "X^(2÷3)-X^(1÷3)+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)=X-1", "PARTIAL, DEGREE 3 LEFT"},
         {CASIM_MODEL_35, 0, "X^(1÷3)=X-1", "PARTIAL, DEGREE 3 LEFT"},
@@ -1479,7 +1480,7 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "X^(1÷5)=-1", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)=-2", "NO SOLUTION"},
         {CASIM_MODEL_35, 0, "X^(1÷3)=-2", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+X^(1÷3)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+X^(1÷3)+1=0", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, 0, "X^(2÷3)+X^(1÷3)+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, 0, "X^(1÷3)+1=0", "NO SOLUTION"},
@@ -1487,7 +1488,7 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "X^(3÷5)=8", "SOLVED: X=32"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)=X", "SOLVED: X=0; X=1"},
         {CASIM_MODEL_35, 0, "X^(1÷3)=X", "SOLVED: X=0; X=1"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "2×X^(1÷3)-X^(2÷3)=5", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "2×X^(1÷3)-X^(2÷3)=5", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, 0, "2×X^(1÷3)-X^(2÷3)=5", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(2×X+5)=SQRT(X+2)", "NO SOLUTION"},
         {CASIM_MODEL_35, 0, "ABS(2×X+5)=SQRT(X+2)", "NO SOLUTION"},
@@ -1509,6 +1510,48 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "ABS(X+2)=SQRT(2×X+7)", "SOLVED: X=-3; X=1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X+4)=ABS(X)-2", "SOLVED: X=-3; X=5"},
         {CASIM_MODEL_35, 0, "SQRT(X+4)=ABS(X)-2", "SOLVED: X=-3; X=5"},
+        /* CAS 063: a root or ABS kernel is >= 0, so without the bit only P's roots in [0, ∞) count, at any degree from
+           3: the twelve below move from PARTIAL to NO SOLUTION (P has no root at or above 0, each checked apart from
+           casim); a root above 0, t = 0 found, P(0) = 0, a root found beside a rootless rest and a typed product stay;
+           under the bit an odd root's complex t is counted left */
+        {CASIM_MODEL_35, 0, "X^2+X×SQRT(X)+2×SQRT(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2+X×SQRT(X)+2×SQRT(X)+1=0", "PARTIAL, DEGREE 4 LEFT"},
+        {CASIM_MODEL_35, 0, "X×SQRT(X)+SQRT(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X×SQRT(X)+SQRT(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X×SQRT(X)-SQRT(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X×SQRT(X)-SQRT(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X×SQRT(X)+3×X+2×SQRT(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X×SQRT(X)+3×X+2×SQRT(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "ABS(X)^3+ABS(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "ABS(X)^4+ABS(X)^3+2×ABS(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^4+ABS(X)^3+2×ABS(X)+1=0", "PARTIAL, DEGREE 4 LEFT"},
+        {CASIM_MODEL_35, 0, "ABS(X-1)^3+ABS(X-1)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X-1)^3+ABS(X-1)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X+X^(1÷3)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X+X^(1÷3)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X^(3÷4)+X^(1÷4)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(3÷4)+X^(1÷4)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X^(-3÷2)+X^(-1÷2)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(-3÷2)+X^(-1÷2)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "SQRT(LN(X))^3+SQRT(LN(X))+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(LN(X))^3+SQRT(LN(X))+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "SQRT(X^2+1)^3+SQRT(X^2+1)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X^2+1)^3+SQRT(X^2+1)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X×SQRT(X)-3×SQRT(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X×SQRT(X)-3×SQRT(X)+1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
+        {CASIM_MODEL_35, 0, "X+X^(1÷3)=0", "SOLVED: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X+X^(1÷3)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
+        {CASIM_MODEL_35, 0, "X^2+X×SQRT(X)+SQRT(X)=0", "PARTIAL, DEGREE 3 LEFT: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2+X×SQRT(X)+SQRT(X)=0", "PARTIAL, DEGREE 3 LEFT: X=0"},
+        {CASIM_MODEL_35, 0, "X^2-X×SQRT(X)+X-1=0", "PARTIAL, DEGREE 3 LEFT: X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2-X×SQRT(X)+X-1=0", "PARTIAL, DEGREE 3 LEFT: X=1"},
+        {CASIM_MODEL_35, 0, "(SQRT(X)+2)×(X×SQRT(X)+SQRT(X)+1)=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(SQRT(X)+2)×(X×SQRT(X)+SQRT(X)+1)=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "X^(1÷3)=X-1", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)=X-1", "PARTIAL, DEGREE 3 LEFT"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
         char out[OUT];

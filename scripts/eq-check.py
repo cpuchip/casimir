@@ -7,7 +7,8 @@ quartics is CAS 059's: a root line whose squared polynomial may have no real roo
 calculator's 16,384 B; at the command line's 8,800 B the same line or NO_ROOM (h057's ruling 4); the same line in DEG,
 under models 33 and STU, and with the complex bit where the line isn't a rational equation's (§4: the bit reaches those
 only, and only they print NO REAL ROOTS or n CPLX; CAS 062 adds LN, LOG, SQRT and half powers, judged with the bit
-by its census and h062, so they're left out of this comparison). Its controls: an answer added to SOLVED lines and one taken away, each judged wrong or missed.
+by its census and h062, and CAS 063 every fractional power (an odd root's complex t, counted left), by h063; so they're
+left out of this comparison). Its controls: an answer added to SOLVED lines and one taken away, each judged wrong or missed.
     scripts/eq-check.py [N] [seed]      N equations a class (default 40), seed 57"""
 import os, sys, re, math, random, subprocess, collections
 from decimal import Decimal as D, getcontext, InvalidOperation, Overflow, DivisionByZero
@@ -352,8 +353,8 @@ def main():
             for alt, args in (("DEG", dict(ang="DEG")), ("the bit", dict(cx=True))):
                 if alt == "the bit" and (name == "rational" or out.startswith("NO REAL ROOTS") or "CPLX" in out):
                     continue                        # a rational equation's: solve's own path, which reads the bit
-                if alt == "the bit" and re.search(r'LN\(|LOG\(|SQRT\(|÷2\)', eq):
-                    continue                        # CAS 062: the bit gives these complex answers (the census, h062)
+                if alt == "the bit" and re.search(r'LN\(|LOG\(|SQRT\(|÷\d+\)', eq):
+                    continue                        # CAS 062, 063: the bit gives these complex answers (h062, h063)
                 o2 = line(C, eq, **args)
                 if o2 != out:
                     why.append(f"{alt}: {o2!r}")

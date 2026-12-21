@@ -25,7 +25,8 @@
 | `casim solve "EXP(3×X)+3×EXP(2×X)+3×EXP(X)+1=0" X RAD` | `NO SOLUTION` |
 
 # - Part 2: as at 1.25.0: a root above 0 (found, irrational or repeated), the same P in X, in LN(X) and in SQRT(X), a
-#   typed product (059's factor rule), the complex bit, and a relation
+#   typed product (059's factor rule), the complex bit, and a relation. CAS 063 answers the SQRT(X) row, a root
+#   kernel being at least 0: NO SOLUTION, since t^3+t+1's one real root is below 0
 
 | Command | Prints |
 |---|---|
@@ -34,7 +35,7 @@
 | `casim solve "(EXP(X)-2)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=LN(2)` |
 | `casim solve "X^3+X+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
 | `casim solve "LN(X)^3+LN(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
-| `casim solve "SQRT(X)^3+SQRT(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "SQRT(X)^3+SQRT(X)+1=0" X RAD` | `NO SOLUTION` |
 | `casim solve "(EXP(X)+1)×(EXP(4×X)+EXP(X)+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim --complex solve "EXP(3×X)+EXP(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
 | `casim solve "EXP(3×X)+EXP(X)+1>0" X RAD` | `NOT_POLYNOMIAL` |

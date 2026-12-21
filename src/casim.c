@@ -17699,10 +17699,9 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             int nr, npw, left, real;
             if (!out) return false;
             o = (iroot *)(void *)nd(c, out);
-            W->cx = W->cx && (cls != KN_ROOT || !(g.q & 1));   /* CAS 062: an odd root stays real (abacus #26403) */
             real = ((cls == KN_ROOT && !W->cx) || cls == KN_ABS) && f.n >= 4 && !(f.n & 1) ? ip_nreal(c, &f, false) : -1;
-            if (cls == KN_EXPO && !(c->nm & NM_CX) && f.n >= 3)   /* CAS 061: b^X > 0, so only P's roots above 0 count */
-                real = ip_nreal(c, &f, true);
+            if ((cls == KN_EXPO || cls == KN_ROOT || cls == KN_ABS) && !(c->nm & NM_CX) && f.n >= 3)
+                real = ip_nreal(c, &f, true);   /* CAS 061: b^X > 0; CAS 063: a root or ABS is >= 0, its t = 0 solved apart */
             left = eq_roots(c, W, &f, o, &nr, pw_, &npw);   /* CAS 062: complex t under the bit, counted left below */
             W->left += left >= 3 || W->cx ? left : 0;
             if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));

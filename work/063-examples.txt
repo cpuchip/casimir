@@ -1,0 +1,53 @@
+# CAS 063's examples (work/063-status.md; abacus rulings #26657, #26665): a root kernel (t = SQRT(u), u^(p÷q) for any
+# q, or a negative power of u) and an ABS kernel (t = ABS(u)) are at least 0, so without the complex bit only P(t)'s
+# roots in [0, ∞) can give an X. Where P has none, at any degree from 3, the line answers NO SOLUTION; 1.26.0 counted
+# P's real roots, and only at an even degree of 4 or more. Where P has a root at or above 0, for a typed product, a
+# relation and degree 1 or 2, the line prints as at 1.26.0. Where P(0) = 0, t = 0 is solved apart (u = 0): with a real
+# X there the line prints as at 1.26.0, and without one the rest of P is counted as above. Under the complex bit an odd
+# root's complex t is counted left (PARTIAL), and the rest is as at 1.26.0. Each row is run by scripts/doc-examples.py
+# at the CLI's 8,800 B (three at the calculator's 16,384 B, where 8,800 B is NO_ROOM), again with the series route
+# compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: NO SOLUTION, where 1.26.0 printed PARTIAL: SQRT(X) at degrees 3 and 4, an even degree whose two real roots
+#   are below 0, ABS of X and of X-1, a cube root, a fourth root, a negative power, SQRT of LN(X) and of X^2+1, and
+#   P(0) = 0 where u = 0 has no real X (t(t^3+t+1) in t = (X^2+1)^(1÷5): t = 0 gives no X, and the rest no t >= 0)
+
+| Command | Prints |
+|---|---|
+| `casim solve "X×SQRT(X)+SQRT(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X×SQRT(X)-SQRT(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X×SQRT(X)+3×X+2×SQRT(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X^2+X×SQRT(X)+2×SQRT(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X)^3+ABS(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X)^4+ABS(X)^3+2×ABS(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X-1)^3+ABS(X-1)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X+X^(1÷3)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X^(3÷4)+X^(1÷4)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "X^(-3÷2)+X^(-1÷2)+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(LN(X))^3+SQRT(LN(X))+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "SQRT(X^2+1)^3+SQRT(X^2+1)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X^2+1)^(4÷5)+(X^2+1)^(2÷5)+(X^2+1)^(1÷5)=0" X RAD` | `NO SOLUTION` |
+
+# - Part 2: as at 1.26.0: P with a root above 0, t = 0 found, P(0) = 0, a root found beside a rest with none at or
+#   above 0, and a typed product (059's factor rule)
+
+| Command | Prints |
+|---|---|
+| `casim solve "X×SQRT(X)-3×SQRT(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "ABS(X)^3+ABS(X)=0" X RAD` | `SOLVED: X=0` |
+| `casim solve "X^2+X×SQRT(X)+SQRT(X)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=0` |
+| `casim solve "X^2-X×SQRT(X)+X-1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=1` |
+| `casim solve "(SQRT(X)+2)×(X×SQRT(X)+SQRT(X)+1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+
+# - Part 3: under the complex bit: an odd root's complex t counted left (1.26.0 printed NO SOLUTION or SOLVED), and
+#   the new count off; and, as at 1.26.0, a LN or LOG kernel's pure power, whose complex t are counted left (CAS 062)
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "X^(2÷3)-X^(1÷3)+1=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "X^(4÷3)+X^(1÷3)+1=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim --complex solve "X+X^(1÷3)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0` |
+| `casim --complex solve "X×SQRT(X)+SQRT(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "ABS(X)^3+ABS(X)+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "LN(X)^3=2" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=EXP(2^(1÷3))` |
+| `casim --complex solve "LOG(X)^4=3" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=ALOG(-3^(1÷4)); X=ALOG(3^(1÷4))` |
