@@ -162,3 +162,52 @@ left kn_ustrip unused and didn't build):
   screen on copies of this tree (17:51:09Z to 18:01:01Z) caught all six. A seventh, the count for any kernel but ABS,
   was dropped as equivalent: W->cx is already false for EXP. make test all green, 21 tests, 123,497 checks.
 
+## 8. Part 3: the review's two findings (abacus #27106)
+
+- **A product out of room.** (SQRT(X-1)+2)×(SQRT(X-1)^3+X+1)=0 at 8,800 B, with and without the bit, was PARTIAL,
+  DEGREE 3 LEFT at 1.27.0 and NO_ROOM at part 2. A typed product's factors are solved apart (CAS 059) on one arena:
+  the second factor's new reading succeeded, NO SOLUTION, but kept about 1 KB more than 1.27.0's tower (5,472 B used
+  against 4,440, traced), and the first factor's tower then ran out of room in a pass that read nothing in base u, so
+  the fallback of §1 never fired. Now W->bu keeps two more bits through the solve: 4, a reading in base u happened, and
+  8, base u is off. Where eq_run's line ends NO_ROOM after a reading in base u, the whole line is solved once more
+  from the start with it off (the held path refuses, as at 1.27.0), with the arena's starved mark as it was at the
+  start (bit 16). The census of products (prod64.py: each of cmp64's 1,260 lines times SQRT(X-1)+2, X-5 or X^2+1, at
+  8,800 B and 16,384 B, with and without the bit, 15,120 lines): part 2 printed NO_ROOM where 1.27.0 answered on 87
+  (69 without the bit, 18 with it), all at 8,800 B; now 0, and the 87 print exactly as at 1.27.0.
+- **A wrong answer under the bit, the same at 1.27.0.** --complex 3×X^(2÷3)+4×X^(-1÷3)=0 printed NO SOLUTION, but
+  X = -4÷3 solves it on principal powers: X^(1÷3) = (4÷3)^(1÷3)×EXP(π×i÷3), on the closed end of the principal range.
+  After the shift by X^(-1÷3) the line is 3×X+4 in t = X, g = 1, and kn_back saw t = -4÷3 as a real t below 0, no
+  real u; part 2's count took only the open range, so the root on its end was neither counted nor put back. A root
+  of s^n = t on the range's end, m×q = ±n, gives u = s^q a negative real. The two ends hold conjugate roots (m = ±n÷q,
+  the same parity, both in (-n, n]), and both give the same u: the end only chooses which s stands for u. kn_cxleft
+  reports it once, and kn_cx puts u = -|t|^(1÷g) back (abacus's three lines: X = -4÷3, X = -2, and
+  X^(1÷2)+X^(-1÷2)=0's X = -1, which CAS 062's SQRT path already answered at 16,384 B). The ruled closed end is the
+  one kn_cxleft names (m×q = n, or -n for a negative power); the other gives the same u. The first form of part 3
+  also carried g over every exponent's common denominator, unreduced; the mutant screen found that change moved
+  nothing (cx064-common survived make test, and pp64b's 2,160 lines printed the same), and it can't: over a
+  denominator k×q, t = s^(k×n), the test |m|×k×q < k×n is |m|×q < n. It is taken out.
+- **Census of two powers** (pp64b.py: a×X^r1+b×X^r2=0, r from k÷q with q from 1 to 4 and |r| ≤ 2, at least one not
+  whole, eight coefficient pairs, 2,160 lines; truth exact over s = X^(1÷Q)): under the bit, 1.27.0 was wrong on 910
+  (330 SOLVED missing an X, 580 NO SOLUTION), part 2 on 64; now 0. Now 965 are right as at 1.27.0 and 64 more right,
+  850 PARTIAL whose degree is exactly the X they don't print, 110 sound PARTIAL with another degree and 83 PARTIAL
+  printing every X, each as at 1.27.0 (CAS 062's complex t, beside the X = 0 a positive r2 gives; and a pure power
+  that eq_roots doesn't try once t = 0 is a root, X^(2÷3)-8×X^(1÷4)=0), and 88 NOT_POLYNOMIAL as at 1.27.0 (a degree
+  over solve's bound). Without the bit no line moves. cmp64 and pp64 print as at part 2.
+- **Frames.** The first form of part 3 moved two released frames on the host: eq_run from 176 B to 192 (the flag for
+  base u off, kept live across the parse and the arena's grab) and kn_back from 96 B to 112 (an early return on the
+  edge's result). Now eq_run carries that flag in the low bit of its arena mark, base: grab rounds every size to 8, so
+  a mark's low 3 bits are never set, and td_drop ignores them. kn_back calls kn_cx, which counts the roots left and
+  solves the edge, at its two exits after the real s instead of before it, so it returns no earlier than at part 2.
+  Both are back at part 2's frames; kn_cx is new, and kn_cxleft, new in part 2 and not released, grows to 32 B on
+  the host. No released function's frame moves. On the S3 (the IDF's compiler, -O2), 1.27.0's 670 frames are all
+  the same and 6 are new (kn_based, kn_baseu, kn_cx, kn_cxleft, kn_qadd, kn_ustrip); text 373,119 B to 376,086.
+- **Mutants.** 14 new or changed (cx064-edge, -edge-abs, -off, -neg, -pos, bu064-retry, -sticky, -offbit, -keep,
+  -start, -mark, td064-mask, eq057-neg-taken re-anchored, and cx064-common), each through make test on its own copy:
+  11 caught. cx064-common survived, and its code is gone (above). bu064-start (the starved mark at the retry set
+  true) survived make test but moved 26 of prod64's lines to NO_ROOM; two rows in Part 6,
+  (SQRT(X-1)+2)×((X+1)+(X+1)^(1÷3)+5)=0 with and without the bit, NOT_POLYNOMIAL as at 1.27.0, now catch it (its
+  build prints NO_ROOM there). td064-mask (td_drop without the mask) survives: grab's refs are used÷8, so an odd
+  mark gives the same refs, and only grab's zeroing moves by one byte; no test, example or census line read that byte. The
+  first form of bu064-keep (the pass loop clearing every bit) made the retry loop forever, a hang a screen with no
+  timeout would wait on; it now clears only bit 4.
+

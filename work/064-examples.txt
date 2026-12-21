@@ -86,3 +86,26 @@
 | `casim solve "X^(3÷2)+9=0" X RAD` | `NO SOLUTION` |
 | `casim solve "X^(5÷2)=32" X RAD` | `SOLVED: X=4` |
 | `casim --arena 16384 solve "(X-1)^(-2)+9×(X-1)^(-1÷2)=0" X RAD` | `NO SOLUTION` |
+
+# - Part 6 (part 3, abacus #27106): under the complex bit, a root of a root kernel's s^n = t on the principal range's
+#   closed end, where u = s^q is a negative real, gives its real X (3×X^(2÷3)+4×X^(-1÷3) is X^(-1÷3)×(3×X+4)).
+#   1.27.0 printed NO SOLUTION or missed the X. Then the same lines without the bit, and typed products whose new
+#   reading ran out of room in another factor: the whole line once more without it, as at 1.27.0
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "3×X^(2÷3)+4×X^(-1÷3)=0" X RAD` | `SOLVED: X=-4÷3` |
+| `casim --complex solve "X^(1÷3)+2×X^(-2÷3)=0" X RAD` | `SOLVED: X=-2` |
+| `casim --complex solve "X^(4÷3)-X^(-2÷3)=0" X RAD` | `SOLVED: X=-1; X=1` |
+| `casim --complex solve "X^(3÷4)+16×X^(-1÷4)=0" X RAD` | `SOLVED: X=-16` |
+| `casim --complex solve "3×(X-1)^(2÷3)+4×(X-1)^(-1÷3)=0" X RAD` | `SOLVED: X=-1÷3` |
+| `casim --complex solve "X^(5÷4)+X^(-7÷4)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=-1` |
+| `casim --complex solve "X^(2÷3)+X^(-4÷3)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim solve "3×X^(2÷3)+4×X^(-1÷3)=0" X RAD` | `NO SOLUTION` |
+| `casim solve "X^(4÷3)-X^(-2÷3)=0" X RAD` | `SOLVED: X=1` |
+| `casim solve "(SQRT(X-1)+2)×(SQRT(X-1)^3+X+1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "(SQRT(X-1)+2)×(SQRT(X-1)^3+X+1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "(X^2+1)×(SQRT(X-1)^3+SQRT(X-1)^2+1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "(X^2+1)×(SQRT(X-1)^3+SQRT(X-1)^2+1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=-0i1; X=0i1` |
+| `casim solve "(SQRT(X-1)+2)×((X+1)+(X+1)^(1÷3)+5)=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "(SQRT(X-1)+2)×((X+1)+(X+1)^(1÷3)+5)=0" X RAD` | `NOT_POLYNOMIAL` |

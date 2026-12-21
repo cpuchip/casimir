@@ -1619,6 +1619,16 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)^(-2)+9×(X-1)^(-1÷2)=0", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^5+X^(5÷2)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷2)-X^5=0", "PARTIAL, DEGREE 2 LEFT: X=0; X=1"},
+        /* CAS 064, part 3: s over every exponent's common denominator, and the range's closed end: a real X */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "3×X^(2÷3)+4×X^(-1÷3)=0", "SOLVED: X=-4÷3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷3)+2×X^(-2÷3)=0", "SOLVED: X=-2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(4÷3)-X^(-2÷3)=0", "SOLVED: X=-1; X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(3÷4)+16×X^(-1÷4)=0", "SOLVED: X=-16"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "3×(X-1)^(2÷3)+4×(X-1)^(-1÷3)=0", "SOLVED: X=-1÷3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷4)+X^(-7÷4)=0", "PARTIAL, DEGREE 2 LEFT: X=-1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+X^(-4÷3)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^(1÷2)+X^(-1÷2)=0", "SOLVED: X=-1"},
+        {CASIM_MODEL_35, 0, "3×X^(2÷3)+4×X^(-1÷3)=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+4=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷3)=32", "SOLVED: X=8"},
     };

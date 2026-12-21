@@ -286,7 +286,8 @@ two square roots, a biquadratic's roots, a SQRT kernel's complex t) leaves the l
 roots makes NO SOLUTION there; a LN or LOG kernel's complex t is counted left too (LN(X)^2+1=0 is
 `PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet), and so is a root kernel's (CAS 064): t = s^n with s a
 principal root of u, and each s of s^n = t that isn't real but lies in a principal root's range is left
-(X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)). ABS and the exponentials stay real, and
+(X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)); one on the range's end, where u is a negative
+real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). ABS and the exponentials stay real, and
 SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter

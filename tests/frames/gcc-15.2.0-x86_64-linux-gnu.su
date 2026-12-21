@@ -286,7 +286,8 @@ kn_alog	32
 kn_back	96
 kn_based	672
 kn_baseu	48
-kn_cxleft	16
+kn_cx	80
+kn_cxleft	32
 kn_gcd	8
 kn_log	144
 kn_of	64

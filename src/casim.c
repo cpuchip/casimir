@@ -8041,7 +8041,7 @@ static __attribute__((noinline)) void td_drop(ctx *c, size_t mark)
     if (c->pi >= mark / 8u) c->pi = 0;
     for (int j = SMALL - 1; j >= 0; j--)
         if (c->small[j] >= mark / 8u) c->small[j] = 0;
-    c->used = mark;
+    c->used = mark & ~(size_t)7;        /* a mark's low 3 bits are free (grab rounds to 8): CAS 064's eq_run keeps one */
 }
 
 static void td_add(ctx *c, tdset *T, ref u, ref e, char k)
@@ -16731,7 +16731,8 @@ typedef struct {
     uint8_t cxb;                                /* CAS 062: the bit, on a line with a LN, LOG or SQRT */
     uint8_t ab;                                 /* CAS 062: the tower read an ABS: the line stays real */
     uint8_t n0;                                 /* CAS 062: the answers a LN line's own reduction starts at */
-    uint8_t bu;                                 /* CAS 064: 1 the kernel read in base u, 2 the arena had run out before */
+    uint8_t bu;                                 /* CAS 064: 1 the kernel read in base u, 2 the arena had run out before;
+                                                   4 read in base u in this solve, 8 base u off, 16 starved at its start */
     out_t *w;
     cdset S;
     ref rs;                                     /* iroot[SOLVE_DEG]: irr 3 is a tree, x[i] */
@@ -17467,18 +17468,32 @@ static EQC int eq_lsgn(ctx *c, ref m)
     return s;
 }
 
-/* CAS 064: under the bit, a root kernel's t = s^n, s = u^(1/q) (or u^(-1/q), g = -n/q) principal, t real of sign sg:
-   each root of s^n = t that isn't real, s_j = |t|^(1/n) e^(iπ m/n) with m in (-n, n], is counted left where its angle
-   is a principal root's, |m/n| < 1/q; g is in lowest terms, so |m q| = n only at q = 1, and the bound's two ends never
-   decide. kn_back finds the real s, and puts no complex X back */
-static EQF void kn_cxleft(eqw *W, const rat *g, int sg)
+/* CAS 064: under the bit, a root kernel's t = s^n, s = u^(1/q) (or u^(-1/q), g = -n/q) principal, t real of sign sg
+   (s over a larger denominator k q, t = s^(k n), counts the same: |m| k q < k n): each root of s^n = t that isn't real,
+   s_j = |t|^(1/n) e^(iπ m/n) with m in (-n, n], is counted left where its angle is a principal root's, inside
+   (-π/q, π/q); true where one is on the range's closed end (m q = n, or -n for a negative power), where u = s^(±q) is
+   a negative real. kn_back finds the real s, and puts no complex X back */
+static EQF bool kn_cxleft(eqw *W, const rat *g, int sg)
 {
     int n = (int)(g->p < 0 ? -g->p : g->p), q = (int)g->q;
+    bool edge = false;
     for (int j = 0; j < n && sg; j++) {
         int m = (2 * j + (sg < 0)) % (2 * n);
         if (m > n) m -= 2 * n;
         if (m != 0 && -n < m * q && m * q < n) W->left++;
+        else if (m * q == (g->p > 0 ? n : -n)) edge = true;
     }
+    return edge;
+}
+/* CAS 064: under the bit, after the real s: the roots left (kn_cxleft), and the one on the range's closed end, if any:
+   u = -|t|^(1/g), a real u, solved for var. Called at kn_back's exits, so kn_back's frame stays */
+static EQF bool kn_cx(ctx *c, eqw *W, ref u, const rat *g, ref t)
+{
+    int sg = eq_sgn(c, t);
+    ref v;
+    if (!kn_cxleft(W, g, sg)) return true;
+    v = power(c, sg < 0 ? ib_neg(c, t) : t, ir_rat(c, g->p < 0 ? -g->q : g->q, g->p < 0 ? -g->p : g->p));
+    return c->st == CASIM_OK && eq_tree(c, W, add2(c, u, ib_canon(c, v)));
 }
 
 /* one value t of the kernel: what var's inside must be */
@@ -17497,8 +17512,7 @@ static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref
         else {
             int s = eq_sgn(c, t);
             if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
-            if (cls == KN_ROOT && W->cx) kn_cxleft(W, g, s);
-            if (s < 0 || (s == 0 && strict)) return true;      /* no real value gives it */
+            if (s < 0 || (s == 0 && strict)) return !(cls == KN_ROOT && W->cx) || kn_cx(c, W, u, g, t);   /* no real value gives it */
         }
         if (cls == KN_EXPO) v = kn_log(c, b, t);
         else if (cls == KN_ABS) {
@@ -17507,7 +17521,8 @@ static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref
             return eq_tree(c, W, add2(c, u, ib_neg(c, t))) && (is_k(c, t, 0, 1) || eq_tree(c, W, add2(c, u, t)));
         } else v = ib_canon(c, power(c, t, ir_rat(c, g->p < 0 ? -g->q : g->q, g->p < 0 ? -g->p : g->p)));
     }
-    return c->st == CASIM_OK && eq_tree(c, W, add2(c, cls == KN_EXPO ? mul2(c, num(c, g), u) : u, ib_neg(c, v)));
+    return c->st == CASIM_OK && eq_tree(c, W, add2(c, cls == KN_EXPO ? mul2(c, num(c, g), u) : u, ib_neg(c, v)))
+        && (lt || !(cls == KN_ROOT && W->cx) || kn_cx(c, W, u, g, t));
 }
 
 #define KT 12
@@ -17784,9 +17799,10 @@ again:                                                                  /* CAS 0
                 if (Z->d[i]) {
                     Z->d[i] = ib_canon(c, mul2(c, Z->d[i], power(c, A, small(c, C_M1))));
                     if (!is_num(c, Z->d[i])) {
+                        if (W->bu & 8) return false;                    /* base u off: as at 1.27.0 */
                         td_drop(c, (size_t)Z->m0 * 8u);                 /* the reading that failed, given back */
                         if ((n = kn_baseu(c, Z, n, cls, u, W->var)) < 0) return false;
-                        W->bu |= 1;
+                        W->bu |= 5;
                         kmin = g = (rat){0, 1}, top = 0, held = false;
                         goto again;
                     }
@@ -17893,7 +17909,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
         int n0 = W->n, l0 = W->left;
         for (int pass = 0; pass < 3 && !ok && c->st == CASIM_OK; pass++) {    /* the tower, the kernel, the tower again */
             tw *E = pass == 1 ? NULL : tw_new(c);
-            W->ns = 0, W->bu = c->starved ? 2 : 0;
+            W->ns = 0, W->bu = (uint8_t)((W->bu & 28) | (c->starved ? 2 : 0));
             ok = pass == 1 ? eq_kern(c, W, e) : E && tw_read(c, W, e, E) && eq_tower(c, W, E);
             if (c->st == CASIM_NO_ROOM && (W->bu & 1))      /* CAS 064: out of room in base u: the line as before */
                 c->st = CASIM_OK, c->starved = W->bu & 2, ok = false;
@@ -18077,6 +18093,7 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
     ref wr, n, e;
     eqw *W;
     eqdom *Q;
+again:
     c->st = CASIM_OK;
     td_drop(c, base);
     n = parse(c);                                       /* whether the text is this path's before it takes room */
@@ -18088,6 +18105,7 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
        not 8 more: eqw's 8 new bytes (host) took that slack, so the solve's arena is what 1.25.0's was */
     if (c->st != CASIM_OK) goto no;
     W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, W->S.eq57 = true, Q = (eqdom *)(W + 1);
+    W->bu = (uint8_t)((base & 1) << 3 | (c->starved ? 16 : 0));
     W->rs = wr + (ref)((sizeof(eqw) + sizeof(eqdom) + 7) / 8u);
     W->letters = (nd(c, n)->kind == K_REQ ? raw_letter(c, nd(c, n)->a, var) || raw_letter(c, nd(c, n)->b, var) : raw_letter(c, n, var));
     if (W->letters) {
@@ -18110,6 +18128,11 @@ static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
             } else if (eq_cxk(W, Q), eq_conds(c, W, Q)) eq_line(c, W, e);
             return true;
         }
+    }
+    if (c->st == CASIM_NO_ROOM && (W->bu & 12) == 4) {    /* CAS 064: out of room after a reading in base u, maybe in
+                                                             another factor: the whole line once more without it */
+        c->starved = W->bu & 16, base |= 1;              /* base's low bit: base u off (td_drop ignores it) */
+        goto again;
     }
     if (c->st != CASIM_OK && c->st != CASIM_NOT_POLYNOMIAL && c->st != CASIM_NOT_NUMERIC) return true;
 no:
@@ -19156,7 +19179,7 @@ static __attribute__((noinline)) void mat_drop(ctx *c, size_t mark)
     if (c->pi >= mark / 8u) c->pi = 0;
     for (int j = SMALL - 1; j >= 0; j--)
         if (c->small[j] >= mark / 8u) c->small[j] = 0;
-    c->used = mark;
+    c->used = mark & ~(size_t)7;        /* as td_drop, so the two stay one function where the compiler folds them */
 }
 
 /* A text without a matrix: its number, with CAS 019's mark; past 2^62 TOO_LONG, else not a number. The arena canon
