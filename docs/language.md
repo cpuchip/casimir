@@ -265,7 +265,10 @@ typed text has a value. The shapes it reads:
   or above (under the complex bit, only an ABS line's, over every real t, at an even degree). With none there, the
   line is NO SOLUTION (EXP(3×X)+EXP(X)+1=0 and X×SQRT(X)+SQRT(X)+1=0, each t^3+t+1, whose one real root is below 0),
   and with one it stays PARTIAL. A root's or ABS's t = 0 is solved apart (u = 0), so X^2+X×SQRT(X)+SQRT(X)=0 is
-  `PARTIAL, DEGREE 3 LEFT: X=0`.
+  `PARTIAL, DEGREE 3 LEFT: X=0`. Whole powers of u beside its root or ABS are read in t too, where u is a polynomial
+  over the rationals and the rest is one in u (CAS 064): SQRT(X-1)^3+SQRT(X-1)^2+1=0 is `NO SOLUTION`, read as
+  t^3+t^2+1 in t = SQRT(X-1). Beside ABS(u) only u's even powers are read (u itself is ±t), and only without the
+  complex bit.
 - a product is 0 where a factor is: X×LN(X)=0 is `SOLVED: X=1`.
 An exponential's answer is LN over LN in its base as typed, exact where it is a rational and LOG for base 10: 4^X=5
 is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solves, it is NO SOLUTION (SQRT(X)=-2,

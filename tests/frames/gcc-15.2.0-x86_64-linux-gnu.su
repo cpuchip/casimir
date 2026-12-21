@@ -284,10 +284,14 @@ irs_zero	8
 is_k	8
 kn_alog	32
 kn_back	96
+kn_based	672
+kn_baseu	48
 kn_gcd	8
 kn_log	144
 kn_of	64
 kn_prim	64
+kn_qadd	112
+kn_ustrip	112
 leaf	8
 level	112
 limit_	32

@@ -29,12 +29,13 @@
 
 A real root (the first has an answer near 1.49 that isn't found exactly; the second's two are extraneous), a cubic
 left, a root found, a product's factors solved apart (one with a root, one without), A(X)×P(t), and lines that aren't
-root lines (logs that leave a quartic in a quotient, a divisor, EXP, a polynomial: CAS 060 answers these five).
+root lines (logs that leave a quartic in a quotient, a divisor, EXP, a polynomial: CAS 060 answers these five). CAS 064
+answers the second, X = t^2-6 read in t = SQRT(X+6): NO SOLUTION, since t^4-15×t^2+t+54 has no root at or above 0.
 
 | Command | Prints |
 |---|---|
 | `casim solve "SQRT(X)=X^2-1" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
-| `casim solve "SQRT(X+6)=3×X-X^2" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
+| `casim solve "SQRT(X+6)=3×X-X^2" X RAD` | `NO SOLUTION` |
 | `casim solve "SQRT(2×X+5)=X^3-X+4" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
 | `casim solve "SQRT(3×X-2)=X^2-3×X" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
 | `casim solve "X^(5÷2)-X+X^(1÷2)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=0` |

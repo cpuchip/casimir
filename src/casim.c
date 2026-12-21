@@ -16731,6 +16731,7 @@ typedef struct {
     uint8_t cxb;                                /* CAS 062: the bit, on a line with a LN, LOG or SQRT */
     uint8_t ab;                                 /* CAS 062: the tower read an ABS: the line stays real */
     uint8_t n0;                                 /* CAS 062: the answers a LN line's own reduction starts at */
+    uint8_t bu;                                 /* CAS 064: 1 the kernel read in base u, 2 the arena had run out before */
     out_t *w;
     cdset S;
     ref rs;                                     /* iroot[SOLVE_DEG]: irr 3 is a tree, x[i] */
@@ -17495,7 +17496,117 @@ static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref
 }
 
 #define KT 12
-typedef struct { ref co[KT], d[SOLVE_DEG + 1]; rat k[KT]; kern K[KT]; } kwork;
+typedef struct { ref co[KT], d[SOLVE_DEG + 1], m0; rat k[KT]; kern K[KT]; } kwork;   /* m0: CAS 064's mark ÷ 8 */
+typedef struct { rat U[PF_N], A[PF_N]; bool done[KT]; } bwork;
+/* CAS 064: co with its factor u^m, m whole and not 0, taken out (expand leaves u^-1, no polynomial); m 0: none */
+static EQF ref kn_ustrip(ctx *c, ref co, ref u, long *m)
+{
+    int nf = nd(c, co)->kind == K_MUL ? nd(c, co)->n : 1;
+    *m = 0;
+    for (int i = 0; i < nf; i++) {
+        ref f = nd(c, co)->kind == K_MUL ? list(c, nd(c, co)->a)[i] : co;
+        if (nd(c, f)->kind == K_POW && cmp(c, nd(c, f)->a, u) == 0 && is_num(c, nd(c, f)->b) &&
+            rat_whole(val(c, nd(c, f)->b), m) && *m)
+            return ib_canon(c, mul2(c, co, power(c, u, ir_rat(c, -*m, 1))));
+    }
+    return co;
+}
+/* CAS 064: e, a polynomial in var over Q, added into A; false when it is not one */
+static EQF bool kn_qadd(ctx *c, ref e, int var, rat *A)
+{
+    ref one = e;
+    int nt = nd(c, e)->kind == K_ADD ? nd(c, e)->n : 1;
+    for (int i = 0; i < nt && c->st == CASIM_OK; i++) {
+        long k;
+        ref co, t = nd(c, e)->kind == K_ADD ? list(c, nd(c, e)->a)[i] : one;
+        if (!as_power(c, t, var, &k, &co) || k < 0 || k > SOLVE_DEG || !is_num(c, (co = ib_canon(c, co))) ||
+            !rat_add(&A[k], &A[k], val(c, co)))
+            return false;
+    }
+    return c->st == CASIM_OK;
+}
+/* CAS 064: a root or ABS kernel of u ≠ var, or ABS(var), beside u's whole powers. The coefficients that hold var, each
+   a polynomial over Q, are summed for each power k of the kernel and written in base u by division over Q (Σ c_j u^j,
+   deg c_j < deg u: unique), and read only where every c_j is a number: the terms are then Σ c_j u^(k+j). An ABS kernel
+   is |u|, so j must be even, and only without the complex bit. After it no coefficient holds var, so it runs once a
+   line. Its work is numbers only and is given back before the new terms are made. The new count of terms, or -1:
+   refused, the terms as they were. */
+static EQF int kn_based(ctx *c, kwork *Z, int n, int cls, ref u, int var, size_t mark)
+{
+    rat nk[KT], nv[KT], inv;
+    int du, m = 0, kept = 0;
+    bool held = false;
+    ref g0;
+    bwork *B;
+    for (int i = 0; i < n; i++) held = held || contains(c, Z->co[i], var);
+    if (!held || !((cls == KN_ABS && !(c->nm & NM_CX)) || (cls == KN_ROOT && nd(c, u)->kind != K_VAR)) ||
+        !(g0 = grab(c, sizeof(bwork))))
+        return -1;                                                      /* u^2 = |u|^2 for a real u only */
+    B = (bwork *)(void *)nd(c, g0);
+    pzero(B->U);
+    if (!kn_qadd(c, u, var, B->U) || (du = rdeg(B->U)) < 1) return -1;
+    if (!rat_make(&inv, B->U[du].q, B->U[du].p)) return -1;
+    for (int i = 0; i < n; i++) {                                       /* u^m beside the kernel: its power k + m */
+        long mm;
+        rat q;
+        if (!contains(c, Z->co[i], var)) continue;
+        Z->co[i] = kn_ustrip(c, Z->co[i], u, &mm);
+        if (!mm) continue;
+        if ((cls == KN_ABS && (mm & 1)) || !rat_add(&Z->k[i], &Z->k[i], (q = (rat){mm, 1}, &q))) return -1;
+    }
+    for (int i = 0; i < n; i++) {
+        if (B->done[i] || !contains(c, Z->co[i], var)) continue;
+        pzero(B->A);
+        for (int j = i; j < n; j++) {                                   /* the coefficients of u^k_i, summed */
+            if (B->done[j] || !contains(c, Z->co[j], var) || rat_cmp(&Z->k[j], &Z->k[i]) != 0) continue;
+            B->done[j] = true;
+            if (!kn_qadd(c, Z->co[j], var, B->A)) return -1;
+        }
+        for (int j = 0; rdeg(B->A) >= 0; j++) {                          /* its digits in base u, the lowest first */
+            rat q, r0;
+            int x;
+            for (x = rdeg(B->A); x >= du; x--) {                      /* in place: the quotient above, the rest below */
+                if (!B->A[x].p) continue;
+                if (!rat_mul(&q, &B->A[x], &inv)) return -1;
+                for (int y = 0; y < du; y++) {
+                    rat t;
+                    if (!rat_mul(&t, &q, &B->U[y])) return -1;
+                    t.p = -t.p;
+                    if (!rat_add(&B->A[x - du + y], &B->A[x - du + y], &t)) return -1;
+                }
+                B->A[x] = q;
+            }
+            for (x = 1; x < du; x++) if (B->A[x].p) return -1;          /* a digit that holds var */
+            r0 = B->A[0];
+            memmove(B->A, B->A + du, (size_t)(PF_N - du) * sizeof(rat));
+            for (x = PF_N - du; x < PF_N; x++) rat_int(&B->A[x], 0);
+            if (!r0.p) continue;
+            if (cls == KN_ABS && (j & 1)) return -1;
+            q = (rat){j, 1};
+            if (!rat_add(&q, &q, &Z->k[i])) return -1;
+            for (x = 0; x < m && rat_cmp(&nk[x], &q) != 0; x++) {}
+            if (x == m) {
+                if (m >= KT) return -1;
+                nk[m] = q, rat_int(&nv[m++], 0);
+            }
+            if (!rat_add(&nv[x], &nv[x], &r0)) return -1;
+        }
+    }
+    for (int i = 0; i < n; i++)
+        if (!contains(c, Z->co[i], var)) Z->co[kept] = Z->co[i], Z->k[kept++] = Z->k[i];
+    if (c->st != CASIM_OK || kept + m > KT) return -1;
+    td_drop(c, mark);                                                   /* numbers only: no tree points into it */
+    for (int x = 0; x < m; x++)
+        if (nv[x].p) Z->co[kept] = num(c, &nv[x]), Z->k[kept++] = nk[x];
+    return c->st == CASIM_OK ? kept : -1;
+}
+static EQF int kn_baseu(ctx *c, kwork *Z, int n, int cls, ref u, int var)
+{
+    size_t mark = c->used;
+    int m = kn_based(c, Z, n, cls, u, var, mark);
+    if (m < 0 && c->st == CASIM_OK) td_drop(c, mark);                /* refused: its work given back */
+    return m;
+}
 static EQF bool eq_cxlog(ctx *c, eqw *W, const kwork *Z, int n, int64_t L);     /* CAS 062 */
 static EQF bool eq_kern(ctx *c, eqw *W, ref e)
 {
@@ -17617,6 +17728,8 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             if (Z->K[i].cls || nd(c, u)->kind != K_VAR) continue;
             if (as_power(c, Z->co[i], W->var, &k, &co) && k) Z->k[i] = (rat){k, 1}, Z->co[i] = co;
         }
+    Z->m0 = (ref)(c->used / 8u);
+again:                                                                  /* CAS 064: once more, in base u */
     for (int i = 0; i < n; i++) {
         if (cls == KN_EXPO && i == 0) kmin = Z->k[i];
         if (rat_cmp(&Z->k[i], &kmin) < 0) kmin = Z->k[i];
@@ -17655,7 +17768,13 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
             for (int i = f0; i <= top; i++)
                 if (Z->d[i]) {
                     Z->d[i] = ib_canon(c, mul2(c, Z->d[i], power(c, A, small(c, C_M1))));
-                    if (!is_num(c, Z->d[i])) return false;
+                    if (!is_num(c, Z->d[i])) {
+                        td_drop(c, (size_t)Z->m0 * 8u);                 /* the reading that failed, given back */
+                        if ((n = kn_baseu(c, Z, n, cls, u, W->var)) < 0) return false;
+                        W->bu |= 1;
+                        kmin = g = (rat){0, 1}, top = 0, held = false;
+                        goto again;
+                    }
                 }
             W->split = (uint8_t)(W->split + 2);
             if (!eq_tree(c, W, A)) return false;
@@ -17759,8 +17878,10 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
         int n0 = W->n, l0 = W->left;
         for (int pass = 0; pass < 3 && !ok && c->st == CASIM_OK; pass++) {    /* the tower, the kernel, the tower again */
             tw *E = pass == 1 ? NULL : tw_new(c);
-            W->ns = 0;
+            W->ns = 0, W->bu = c->starved ? 2 : 0;
             ok = pass == 1 ? eq_kern(c, W, e) : E && tw_read(c, W, e, E) && eq_tower(c, W, E);
+            if (c->st == CASIM_NO_ROOM && (W->bu & 1))      /* CAS 064: out of room in base u: the line as before */
+                c->st = CASIM_OK, c->starved = W->bu & 2, ok = false;
             if (c->st == CASIM_NO_ROOM && !c->starved) c->st = CASIM_OK;
             if (ok && pass == 0 && W->left > l0) ok = false;                /* left over: the kernel may do better */
             if (!ok && c->st == CASIM_OK) td_drop(c, mark), W->n = n0, W->left = l0, W->free = 0;   /* CAS 059: free counts on one polynomial, so nothing came before */

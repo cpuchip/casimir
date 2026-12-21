@@ -1,0 +1,125 @@
+# CAS 064: u's whole powers beside its root or ABS
+
+A root kernel of u ≠ X (t = SQRT(u), u^(p÷q), or a negative power of u), or an ABS kernel (t = ABS(u), u = X too), now
+reads u's whole powers beside it. Where the line's reading as A(X)×P(t) fails, each coefficient that holds X, a
+polynomial over Q, is written in base u by division over Q and read in t where every digit is a number, and then CAS
+061 and 063's count and the way back to X apply as for u = X. SQRT(X-1)^3+SQRT(X-1)^2+1=0 is t^3+t^2+1 in
+t = SQRT(X-1) and answers NO SOLUTION, where 1.27.0 printed PARTIAL, DEGREE 3 LEFT. Where the new reading runs out of
+room, the line prints as at 1.27.0. Rulings: abacus #27023, #27024, #27025, #27033, #27047; the hidden set h064
+(438 rows) was frozen at #27026, and amended by h064a (106 rows, #27037) and h064b (66 rows, #27050).
+
+## 1. The unit
+
+- **Where it reads.** eq_kern reads each term as a coefficient times one kernel. expand_fully has already turned
+  SQRT(u)^2 into u, a polynomial in X, and the step that reads whole powers of the kernel's base ran only for a root of
+  X itself, so with u = X-1 the X terms stayed coefficients holding X. The line then reached the A(X)×P(t) reading
+  (a common factor A(X) of every coefficient), which refused it, and the tower's PARTIAL stood.
+- **The fallback.** Where A(X)×P(t) refuses (a ratio of coefficients that isn't a number), kn_baseu runs once, then
+  the reading starts again from the exponents. Lines A(X)×P(t) answers, like (X-2)×SQRT(X-1)+X-2=0 (SOLVED: X=2),
+  are untouched. kn_baseu runs for a root kernel of u ≠ X, and for ABS(u) with any u, ABS(X) included: the step for
+  whole powers of X never ran for ABS, so ABS(X)^3+X^2+1=0 moves too (ruled #27025).
+- **Base u.** The coefficients holding X are summed for each power k of the kernel, as polynomials over Q, and each
+  sum is written as Σ c_j u^j with deg c_j < deg u by repeated division (in place, over the rationals). The expansion
+  is unique, so "every c_j is a number" is an exact test: a refusal is never a missed reading (#27023). The terms are
+  then c_j × kernel^(k+j). A u of any degree is read (SQRT(X^2+1)^3+X^2+2=0 is t^3+t^2+1, NO SOLUTION); X beside a
+  root of X^2+1 is no polynomial in u, and the line is refused as before.
+- **ABS.** ABS(u) is |u|, so u^j = |u|^j only for even j, and only for a real u: kn_baseu reads only even j for ABS
+  and stays off under the complex bit, where ABS keeps 1.27.0's answer (#27033 (3); (X^2)×ABS(X)+7=0 has X = ±i·7^(1÷3)
+  under the bit). The parity is decided on each power's summed polynomial, so the odd parts of ABS(X-1)^3 expanded
+  (ABS(X-1)×X^2-2×X×ABS(X-1)+ABS(X-1)) cancel before it is read.
+- **Negative whole powers.** expand leaves u^-1 as a power, so a coefficient's factor u^m (m whole, either sign) is
+  taken into the kernel's power first: SQRT(X-1)^(-3)+(X-1)^(-1)+1=0 is NO SOLUTION at 16,384 B. Beside ABS, m must be
+  even.
+- **Room.** kn_baseu's work (two polynomials of 13 rationals, 428 B) is numbers only and is given back before its terms are
+  made, and so is the failed A(X)×P(t) attempt before it (the mark sits in kwork's padding, so kwork's size is
+  unchanged). The new reading still needs the count's room, which 1.27.0 never reached on these lines: a u = X-1 line
+  starts the kernel pass about 750 B higher than its u = X twin, and the count adds about 3 KB (measured with a high
+  water mark, this unit's code adds about 64 B). So where the new reading runs out of room, eq_tree's pass loop turns
+  the starved NO_ROOM into a refusal (with the starved mark as it was) and the tower's answer stands: the line prints
+  as at 1.27.0 (ruled #27033 (4), CAS 060's rule).
+
+## 2. What moves
+
+The census (cmp64.py, seed cas064): 1,260 lines, each a polynomial P(t) made from known factors, typed in one of nine
+kernels (SQRT of X-1, 2×X+1 and X^2+1, a cube root of X+1, a fourth root of X-2, (X-1)^(-1÷2), ABS of X-1, 2×X+1 and
+X), with t's whole powers of u written as polynomials in X, beside the kernel or multiplying it. Each was run through
+1.27.0 and this tree at 8,800 B, 16,384 B and 65,536 B, and with the complex bit at 65,536 B, and judged by its
+construction: 'neg' (every real root of P below 0) must be NO SOLUTION; 'pos' (an irreducible cubic factor with a root
+above 0) must not be, and every X it prints must solve the line (checked in floats); 'zero' (P(0) = 0, the rest as
+neg) must print exactly the real roots of u = 0; 'same' (an odd power of u beside ABS(u), X beside a root of X^2+1, a
+second kernel) must print as 1.27.0.
+
+| class | 16,384 B and 65,536 B, each | 8,800 B |
+|---|---|---|
+| neg (580: 540, and 40 zero lines whose u = 0 has no real X) | 530 to NO SOLUTION, 46 already NO SOLUTION, 4 PARTIAL (over 12 terms) | 64 to NO SOLUTION, 15 already, 105 as 1.27.0 (out of room), 396 NO_ROOM in both |
+| pos (360) | 206 moved (degree, or NOT_POLYNOMIAL to PARTIAL), 154 as 1.27.0, none NO SOLUTION | 23 moved, 90 as 1.27.0, 247 NO_ROOM in both |
+| zero (140) | 93 moved, 47 as 1.27.0, each printing exactly u = 0's X | 16 moved, 13 as 1.27.0, 32 as 1.27.0 (out of room), 79 NO_ROOM in both |
+| same (180) | 180 as 1.27.0 | 63 as 1.27.0, 117 NO_ROOM in both |
+
+With the bit: 787 as 1.27.0, 472 moved, each to a PARTIAL (or SOLVED) whose every new X solves the line, and one
+wrong: --complex (X-1)^(-2)+9×(X-1)^(-1÷2)=0 is NO SOLUTION, where 1.27.0 printed PARTIAL, DEGREE 3 LEFT. That line
+has X ≈ 0.88444 ± 0.20016i on the principal branch. It is 1.27.0's family of wrong answers (its notes, Known wrong
+answers: a line that comes down to s^p = c loses that equation's complex roots), reached now by a u ≠ X line that
+1.27.0 refused before kn_back. Part 2 of this unit (its own commit, §7) fixes the family.
+
+One census line answered right at 1.27.0 is weaker: (X^2+1)×SQRT(X^2+1)+2×(X^2+1)+3×SQRT(X^2+1)-2=0 was NO
+SOLUTION (the tower showed its squared polynomial's leftover has no real root) and is PARTIAL, DEGREE 3 LEFT, at
+16,384 B and 65,536 B: t^3+2×t^2+3×t-2 has a root near 0.5, which is at or above 0 but below 1, where t = SQRT(X^2+1)
+never is. The kernel's reading is taken over the tower's leftover, as for every kernel line, and P is counted over
+[0, ∞), not over u's narrower range (§5). It is sound, and the census's only such line.
+
+Outside the census, one older example moves: work/059-examples.txt's SQRT(X+6)=3×X-X^2, PARTIAL, DEGREE 4 LEFT at
+1.27.0 (CAS 059's "a real root that solves nothing"), is NO SOLUTION: X = t^2-6 in t = SQRT(X+6) gives
+t^4-15×t^2+t+54, whose real roots (-3.13 and -2.32) are below 0. Checked apart from casim: SQRT(X+6) is at least 2.44
+on [0, 3], where 3×X-X^2 is at most 2.25, and 3×X-X^2 is below 0 elsewhere.
+
+## 3. Frames
+
+No existing function's frame moves, on the host or on the S3. The host table (scripts/frame-table.py, gcc 15.2.0)
+holds 671 frames as recorded and records four new ones: kn_based 672 B, kn_baseu 48, kn_qadd 112, kn_ustrip 112 (675
+recorded). On the S3 (xtensa gcc of ESP-IDF 5.4.2, -fstack-usage, 1.27.0's casim.c against this one): 670 frames the
+same, and four new, kn_based 576 B, kn_baseu, kn_qadd and kn_ustrip 64 each. S3 text 375,500 B (scripts/size-s3.sh),
+2,381 more than 1.27.0's 373,119, and 17,716 B under decision 107's 393,216 B line; kn_based is now the S3's
+third-largest frame (do_sum_ 656, ss_walk.constprop 576). The A(X)×P(t) fallback adds no local to eq_kern: kn_baseu
+returns the new count of terms, the mark sits in kwork's padding (kwork's size is unchanged), and the flag for the
+room fallback is a byte of eqw, which lives in the arena.
+
+## 4. The checks
+
+- make test: all green, 21 tests, 123,482 checks (1.27.0: 123,435), golden 10,822 unchanged. The new rows: 47 in
+  tests/solve_test.c (22 lines and their bit twins, each judged by hand against 1.27.0, and two lines that guard the
+  ABS parity tests), and work/064-examples.txt's 27, run by scripts/doc-examples.py at 8,800 B (some at 16,384 B), with
+  the series route compiled out, and through the value check's build. One older example moves (§2), and
+  docs/language.md gains a sentence with a checked example.
+- The census (§2), and its judge's controls: the float check of printed X's accepts (±7^(1÷3)-1)÷2 for
+  (4×X^2+4×X+1)×ABS(2×X+1)-7=0 and refuses X=3 for SQRT(X-1)+X-3=0; a neg line that stays PARTIAL is counted as a
+  miss, not as the same (CAS 063's census gap).
+- A high water mark (an instrumented build, not in the tree) for the room in §1.
+
+## 5. Not yet
+
+- **More than 12 terms.** eq_kern reads at most 12 terms (KT), so a line whose expansion in X has more is refused
+  before any reading, as at 1.27.0: (X^6-6×X^5+15×X^4-20×X^3+15×X^2-6×X+1)+4×(X^4-4×X^3+6×X^2-4×X+1)×ABS(X-1)+
+  12×ABS(X-1)^4+23×(X^2-2×X+1)×ABS(X-1)+34×ABS(X-1)^2+36×ABS(X-1)+16=0 is PARTIAL, DEGREE 6 LEFT. The census's four
+  such lines are each PARTIAL at 16,384 B and 65,536 B.
+- **Room at 8,800 B.** Lines the new reading answers at 16,384 B but not at 8,800 B print as at 1.27.0 there.
+- **u's narrower range.** u = X^2+1 is at least 1, so t = SQRT(u) at least 1, but P is counted over [0, ∞) (as
+  EXP(X^2) in CAS 061). One line 1.27.0 answered NO SOLUTION through the tower is PARTIAL for it (§2).
+- **SQRT(LN(X)) beside LN(X):** the classes differ (a root of LN(X) and LN itself), so SQRT(LN(X))^3+LN(X)+1=0 is
+  NOT_POLYNOMIAL, as at 1.27.0.
+- **ABS under the complex bit, and an odd power of u beside ABS(u),** print as at 1.27.0.
+
+## 6. Mutants
+
+scripts/mutants.py gains eleven, each caught by the first stage of make test that fails (a screen of the eleven on
+copies of this tree, 17:14:56Z to 17:25:08Z, and bu064-strip again at 17:25:23Z to 17:28:32Z, after its first text
+left kn_ustrip unused and didn't build):
+
+- bu064-off (kn_baseu never runs), bu064-held (the retry keeps the first reading's held), bu064-group (each term in
+  base u alone, so ABS's odd parts don't cancel), bu064-drop (the failed reading kept: more room), bu064-digit (a
+  digit that holds X taken as a number), bu064-strip (u^m not taken into the kernel's power), bu064-room and
+  bu064-mark (the room fallback off): work/064-examples.txt or work/059-examples.txt;
+- bu064-abs-odd (an odd power of u beside ABS read): docs/language.md:376, work/057-examples.txt and 064's;
+- bu064-abs-bit (ABS read under the bit): work/064-examples.txt's (X^2)×ABS(X)+7=0, NOT_POLYNOMIAL under the bit;
+- bu064-strip-odd (u^m beside ABS at an odd m): work/064-examples.txt's ABS(X-1)^3+(X-1)^(-1)+1=0.
+

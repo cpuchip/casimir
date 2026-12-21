@@ -1,0 +1,60 @@
+# CAS 064's examples (work/064-status.md; abacus rulings #27023, #27024, #27025, #27033, #27047): a root kernel of u ≠ X
+# (t = SQRT(u), u^(p÷q), or a negative power of u), or an ABS kernel (t = ABS(u), u = X too), beside u's whole powers.
+# Where the line's reading as A(X)×P(t) fails, each coefficient that holds X, a polynomial over Q, is written in base u
+# by division over Q and read in t where every digit is a number; for ABS only u's even powers, and only without the
+# complex bit (u^2 = |u|^2 for a real u). Then CAS 061 and 063's count and the way back to X apply as for u = X. Where
+# the new reading runs out of room, the line prints as at 1.27.0. Each row is run by scripts/doc-examples.py at the
+# CLI's 8,800 B (some at the calculator's 16,384 B, where 8,800 B prints as at 1.27.0), again with the series route
+# compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: NO SOLUTION, where 1.27.0 printed PARTIAL or NOT_POLYNOMIAL: a square root of X-1, of 2×X+1 and of X^2+1
+#   (u of degree 2), ABS of X-1, of 2×X+1 and of X, a cube root, and negative whole powers of u beside its root or ABS
+
+| Command | Prints |
+|---|---|
+| `casim solve "SQRT(X-1)^3+SQRT(X-1)^2+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "(X-1)×SQRT(X-1)+X+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "(2×X+1)^(3÷2)+2×X+3=0" X RAD` | `NO SOLUTION` |
+| `casim solve "SQRT(X^2+1)^3+X^2+2=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X-1)^3+(X-1)^2+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(2×X+1)^3+4×X^2+4×X+2=0" X RAD` | `NO SOLUTION` |
+| `casim solve "ABS(X)^3+X^2+1=0" X RAD` | `NO SOLUTION` |
+| `casim solve "(X+1)^(2÷3)-X-2=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "SQRT(X-1)^(-3)+(X-1)^(-1)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "ABS(X-1)^(-3)+(X-1)^(-2)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "ABS(X-1)^3+4×(X^2-2×X+1)+7=0" X RAD` | `NO SOLUTION` |
+
+# - Part 2: other answers the new reading gives: |u|^3 = 7 solved, and P with a root at or above 0 that isn't found
+#   (1.27.0 printed a higher degree, or NOT_POLYNOMIAL)
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 solve "(4×X^2+4×X+1)×ABS(2×X+1)-7=0" X RAD` | `SOLVED: X=-7^(1÷3)÷2-1÷2; X=7^(1÷3)÷2-1÷2` |
+| `casim solve "ABS(X-1)^3-(X-1)^2-2=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "(X+1)^(1÷3)+X=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+
+# - Part 3: as at 1.27.0: an odd power of u beside ABS(u) (u itself is ±t), and an odd negative power, X beside a
+#   root of X^2+1 (no polynomial in u), a line the A(X)×P(t) reading answers, u = 0 found, the room fallback at
+#   8,800 B, and ABS under the complex bit
+
+| Command | Prints |
+|---|---|
+| `casim solve "ABS(X-1)^3+X+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim solve "ABS(X)^3+X+1=0" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim solve "ABS(X)^3+X-10=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=2` |
+| `casim solve "ABS(X-1)^3+(X-1)^(-1)+1=0" X RAD` | `PARTIAL, DEGREE 8 LEFT` |
+| `casim solve "SQRT(X^2+1)^3+X+2=0" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim solve "(X-2)×SQRT(X-1)+X-2=0" X RAD` | `SOLVED: X=2` |
+| `casim solve "X×ABS(X-1)-X=0" X RAD` | `SOLVED: X=0; X=2` |
+| `casim solve "(X^2-2×X+1)+4×(X-1)+2×SQRT(X-1)=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=1` |
+| `casim solve "ABS(X-1)^3+4×(X^2-2×X+1)+7=0" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim --complex solve "(X^2)×ABS(X)+7=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "ABS(X-1)^3+(X-1)^2+1=0" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+
+# - Part 4: under the complex bit, a root of u ≠ X: nothing new is counted, so the line is PARTIAL as for u = X (the
+#   second at a lower degree than 1.27.0's)
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "SQRT(X-1)^3+SQRT(X-1)^2+1=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
+| `casim --complex solve "SQRT(X^2+1)^3+X^2+2=0" X RAD` | `PARTIAL, DEGREE 3 LEFT` |
