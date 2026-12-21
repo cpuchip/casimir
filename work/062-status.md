@@ -20,8 +20,9 @@ out, the answer is as at 1.25.0, byte for byte. Rulings: abacus #26312; the hidd
 - **A kernel's complex t** (ruling 6 as amended at #26403): under the bit, a LN, LOG or SQRT kernel's P(t) is solved
   with complex on, and each complex t is counted left (X = EXP(t), or t² for a SQRT kernel not in X, has no text yet),
   so LN(X)^2+1=0 is `PARTIAL, DEGREE 2 LEFT`, not 1.25.0's NO SOLUTION (X = EXP(±i) solves it). A root kernel with
-  an odd denominator (t = X^(1÷3)) keeps the bit off: its complex t would be read on the principal cube root, and
-  Casimir reads the real one, so those lines stay as at 1.25.0 (§7). eq-check found the difference when the kernel
+  an odd denominator (t = X^(1÷3)) keeps the bit off: its complex t would be read on the principal cube root, ~~and
+  Casimir reads the real one~~ which this unit didn't take on (without the bit, u^(1÷3) has no real value for u < 0,
+  docs/language.md), so those lines stay as at 1.25.0 (§7). eq-check found the difference when the kernel
   change first counted them.
 - **Output** in CAS 028's order and forms (reals first, then each pair, the minus first); no new text (ruling 7).
 
@@ -179,9 +180,11 @@ answer with the bit; without the bit every line prints as before.
 - **Biquadratic candidates**: PARTIAL (ruling 5).
 - **Odd roots**: a power with an odd denominator (X^(1÷3)) carries no ≥ 0 condition, so the bit doesn't reach its
   line, which prints as at 1.25.0. With the bit, X^(2÷3)-X^(1÷3)+1=0 is NO SOLUTION. X = -1 holds on the principal
-  cube root ((-1)^(1÷3) = EXP(iπ÷3)), not on the real one Casimir reads (`--complex solve "X^3=-2"` gives
+  cube root ((-1)^(1÷3) = EXP(iπ÷3)), ~~not on the real one Casimir reads (`--complex solve "X^3=-2"` gives
   X=-2^(1÷3) first), where X = -1 gives 1 + 1 + 1 = 3. Which cube root the bit means is a question A330 didn't ask, so
-  it stays out of 062 (abacus #26403).
+  it stays out of 062 (abacus #26403).~~ the one the docs give u^(1÷3) for u < 0 (X^3=-2's X=-2^(1÷3) is a printed
+  root, -(2^(1÷3)), not a reading of u^(1÷3)), so this NO SOLUTION is a wrong answer, from before 062 (abacus
+  #26665). CAS 063 takes it on: under the bit an odd-root kernel's non-real t is counted left.
 - **A root of an exponential**: SQRT(EXP(X)) reads as an exponential, so EXP(X)-SQRT(EXP(X))+1=0 stays real with the
   bit (NO SOLUTION, though complex X solve it); the exponential unit takes it.
 
