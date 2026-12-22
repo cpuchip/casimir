@@ -287,8 +287,15 @@ roots makes NO SOLUTION there; a LN or LOG kernel's complex t is counted left to
 `PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet), and so is a root kernel's (CAS 064): t = s^n with s a
 principal root of u, and each s of s^n = t that isn't real but lies in a principal root's range is left
 (X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)); one on the range's end, where u is a negative
-real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). ABS and the exponentials stay real, and
-SQRT(X)=-2 is NO SOLUTION either way. With letters as coefficients, the rational
+real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). SQRT(X)=-2 is NO SOLUTION either way. ABS and the
+exponentials stay real: their own complex answers aren't searched, so EXP(X)=-1 is NO SOLUTION and EXP(X)=2 is
+`SOLVED: X=LN(2)` with the bit too. A polynomial factor beside them keeps its complex roots (CAS 065,
+work/065-status.md), typed as a product or not: (EXP(X)-2)×(X^2+1)=0 is `SOLVED: X=LN(2); X=-0i1; X=0i1` and
+X^2×EXP(X)+EXP(X)=0 is `SOLVED: X=-0i1; X=0i1`. The typed conditions are read at each complex root, with ABS(u) the
+exact modulus of its u: (X^2+4)÷(ABS(X)-1)=0 is `SOLVED: X=-2×0i1; X=2×0i1`, and (X^2+1)÷(ABS(X)-1)=0 is
+NO SOLUTION, as ABS(0i1) is 1. A root where a condition can't be decided is counted left:
+(X^2+1)÷(EXP(X)-1)=0 is `PARTIAL, DEGREE 2 LEFT`, and so are a SQRT factor's
+multiplied through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=0`). With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
 (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is

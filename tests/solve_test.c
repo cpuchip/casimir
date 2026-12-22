@@ -1631,6 +1631,26 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "3×X^(2÷3)+4×X^(-1÷3)=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(2÷3)+4=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷3)=32", "SOLVED: X=8"},
+        /* CAS 065: under the bit, a polynomial factor keeps its complex roots beside an EXP or ABS, and a condition is
+           read at them */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)+1)×(X^2+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)×(EXP(X)+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(X)+EXP(X)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2+EXP(2×X)+1=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)×(X^3-2)=0", "PARTIAL, DEGREE 2 LEFT: X=0; X=2^(1÷3)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(LN(X)-1)×(ABS(X)-3)×(X^2+1)=0", "SOLVED: X=-3; X=EXP(1); X=3; X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(ABS(X)-3)×(SQRT(X^2+X+5)-2)=0", "SOLVED: X=-3; X=3; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(X-π)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+4)÷(ABS(X)-1)=0", "SOLVED: X=-2×0i1; X=2×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷LN(ABS(X))=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(EXP(X)-1)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0; X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2×EXP(X)+X^2+EXP(2×X)+EXP(X)+1=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, 0, "(EXP(X)+1)×(X^2+1)=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, 0, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
         char out[OUT];
