@@ -113,3 +113,12 @@
 | `casim --complex solve "(SQRT(X-1)+2)×((X+1)+(X+1)^(1÷3)+5)=0" X RAD` | `NOT_POLYNOMIAL` |
 | `casim --arena 10240 solve "(ABS(X-1)^3+(X-1)^2+1)×(4×SQRT(2×X+3)+12×X^2+44×X+43)=0" X RAD` | `PARTIAL, DEGREE 10 LEFT` |
 | `casim --arena 11264 solve "(X^2+1)×(3×(2×X+3)^(5÷2)+2×(2×X+3)^(3÷2)+3×SQRT(2×X+3)+12×X^2+38×X+33)=0" X RAD` | `PARTIAL, DEGREE 5 LEFT` |
+
+# - Part 7 (1.28.0's mutant run): products of two factors that both need the new reading, at arenas where only the
+#   second runs out of room in it. That factor alone goes back to 1.27.0's reading, and the first keeps the new one, so
+#   less is left than with the whole line read as at 1.27.0 (PARTIAL, DEGREE 12 LEFT and NOT_POLYNOMIAL there)
+
+| Command | Prints |
+|---|---|
+| `casim --arena 9856 solve "(ABS(X-1)^3+(X-1)^2+1)×(ABS(X)^3+X^2+1)=0" X RAD` | `PARTIAL, DEGREE 9 LEFT` |
+| `casim --arena 10368 solve "((X-1)^2+SQRT(X-1)+3)×((X+1)+(X+1)^(1÷3)+5)=0" X RAD` | `PARTIAL, DEGREE 7 LEFT` |

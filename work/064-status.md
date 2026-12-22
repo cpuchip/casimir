@@ -214,6 +214,12 @@ left kn_ustrip unused and didn't build):
   put back on the 8-byte boundary, the mutant prints as the tree does on both lines below at 41 arenas from 6,144 B to
   16,384 B, with and without the bit (164 runs, 16 of which it moves otherwise). Two rows at the end of Part 6 now
   catch it, at 10,240 B and 11,264 B. The mask is needed.
+- **bu064-room, survived and caught again.** §6's screen caught it, but part 3's second solve of the whole line then
+  answered those rows too, and this part's screen left it out. 1.28.0's mutant run at 74353dc found it surviving. The
+  fallback it takes out is still needed: where two factors both need base u and only the second runs out of room, it
+  sends that factor alone back to 1.27.0's reading, and the second solve would send both. Over 9,600 runs of such
+  products (8,704 B to 16,384 B, with and without the bit) the mutant moves 200, each time leaving more or refusing.
+  Two rows, Part 7 of work/064-examples.txt, now catch it (make test green with them, and the mutant alone caught).
 - **A mutant that never ended.** The first form of bu064-keep (the pass loop clearing every bit of W->bu) made the
   retry loop forever: on (X^2+1)×(SQRT(X-1)^3+SQRT(X-1)^2+1)=0 at 8,800 B, with and without the bit, its retry ran
   over 700,000 times in 10 s, where this tree's runs once and the line answers. The mutant now clears only bit 4. In
