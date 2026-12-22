@@ -7,10 +7,11 @@ Casimir 1.29.0: 1.28.0's known family of wrong answers under the complex bit is 
   - Summed, with no product typed: `--complex solve 'X^2×EXP(X)+EXP(X)=0'` was `NO SOLUTION` and is `SOLVED: X=-0i1; X=0i1`, and `--complex solve 'X^2×ABS(X)+ABS(X)=0'` was `SOLVED: X=0` and is `SOLVED: X=0; X=-0i1; X=0i1`.
   - Divided: `--complex solve '(X^2+4)÷(ABS(X)-1)=0'` was `NO SOLUTION` and is `SOLVED: X=-2×0i1; X=2×0i1`. ABS(u) at a complex X is the modulus of u, worked exactly, so `--complex solve '(X^2+1)÷(ABS(X)-1)=0'` stays `NO SOLUTION`: ABS(0i1) is 1.
   - Where a condition can't be decided at a complex root, the root is counted left: `--complex solve '(X^2+1)÷(EXP(X)-1)=0'` was `NO SOLUTION`, which was wrong, and is `PARTIAL, DEGREE 2 LEFT`.
-- **Weaker, two kinds of line, both under the bit:**
-  - **A SQRT factor multiplied through an ABS** may count a degree left where nothing is missing. At 16,384 B, `--complex solve 'SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0'` was `SOLVED: X=0`, which left out two complex X, and is `PARTIAL, DEGREE 2 LEFT: X=0`. With + for −, `--complex solve 'SQRT(X^2+X+5)×ABS(X)+2×ABS(X)=0'` was `SOLVED: X=0`, which was right and complete, and is `PARTIAL, DEGREE 2 LEFT: X=0` too.
+- **Weaker, three kinds of line, all under the bit:**
+  - **A condition that can't be decided at a complex root,** where that root is in truth excluded. The root is counted left, so an answer that was right and complete is now PARTIAL: `--complex solve '(X^2+π^2)÷(EXP(X)+1)=0'` was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT` (EXP(X)+1 is 0 at both roots, X = ±πi), and so is `--complex solve '(X^2+1)÷(ABS(EXP(X))-1)=0'` (ABS(EXP(X)) is 1 at X=0i1).
+  - **A SQRT factor multiplied through an ABS** may count a degree left where nothing is missing. At 16,384 B, `--complex solve 'SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0'` was `SOLVED: X=0`, which left out two complex X, and is `PARTIAL, DEGREE 2 LEFT: X=0`. With + for −, `--complex solve 'SQRT(X^2+X+5)×ABS(X)+2×ABS(X)=0'` was `SOLVED: X=0`, which was right and complete, and is `PARTIAL, DEGREE 2 LEFT: X=0` too. (At 8,800 B both lines are `NO_ROOM`, as at 1.28.0.)
   - **Room:** the new work needs some, so a few lines that 1.28.0 answered rightly in a small arena are `NO_ROOM` there now. Of 900 lines sampled from the unit's sweep that is 1 at 8,800 B (the command line's default), 3 at 10,240 B, 1 at 12,288 B, and none at 16,384 B (the calculator's arena) or 24,576 B. The reviewer's sweep of 14 arenas has none at 13,312 B or above.
-- **What moves**, against 1.28.0: only lines under the complex bit. In the golden corpus and the older documented examples, nothing. Of 69,376 older records the reviewer keeps, 4 moved, on 2 lines, both for the better. Every code span in these notes was run through 1.28.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 31 of 1,131 runs move, each a line named here.
+- **What moves**, against 1.28.0: only lines under the complex bit. In the golden corpus and the older documented examples, nothing. Of 69,376 older records the reviewer keeps, 4 moved, on 2 lines, both for the better. Every code span in these notes was run through 1.28.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 37 of 1,161 runs move, each a line named here.
 - **Measured:** S3 code 379,285 bytes, 3,199 more than 1.28.0's 376,086, and 13,931 B under decision 107's 393,216 B line (scripts/size-s3.sh's flags, at e9c161d's code). Every frame 1.28.0 had is the same on the S3 (676) and on the host (677). Ten functions are new on the S3 and nine on the host: the two compilers inline and split off different functions, and each table is judged only against its own compiler's. The ESP-IDF component's code is 505,228 bytes (1.28.0: 502,666).
 
 **The guarantee is unchanged:** an exact answer, or a status that says why not. Never an approximation presented as an answer. The lines below break it, and are listed for that reason.
@@ -22,7 +23,7 @@ Three families, found by the reviewer while checking CAS 065 (abacus #27778). Al
 **1. A real root is dropped over a divisor that is a sum with a LN, LOG or SQRT in it, where that function is of a number below 0.** Under the bit LN(-2) has a value, so the divisor does too, and the root stands:
 
 - `--complex solve '(X+2)÷(LN(X)-2)=0'` is `NO SOLUTION`. X=-2 solves it: LN(-2)-2 is a complex number, not 0.
-- `--complex solve '(X^2-3)÷(SQRT(X)-3)=0'` is `SOLVED: X=SQRT(3)`, and leaves out X=-SQRT(3).
+- `--complex solve '(X^2-3)÷(SQRT(X)-3)=0'` is `SOLVED: X=SQRT(3)` at 16,384 B, and leaves out X=-SQRT(3). (At 8,800 B it is `NO_ROOM`.)
 - `--complex solve '(X-2)÷(LN(-X)-2)=0'` is `NO SOLUTION`, and X=2 solves it.
 
 The reviewer tried 85 lines over 17 such divisors, among them LN(X)±2, LOG(X)+1, SQRT(X)+2, X±SQRT(X), LN(X)^2-4, ABS(X)+SQRT(X) and EXP(X)+SQRT(X): all 85 are wrong, and so are 6 of 10 over LN(-X)-2 and SQRT(-X)-3 at a positive root. A divisor that is the function alone, or a product of them, is right (`--complex solve '(X+2)÷LN(X)=0'` is `SOLVED: X=-2`), and so is the same sum as a factor (`--complex solve '(X+2)×(LN(X)-2)=0'` is `SOLVED: X=-2; X=EXP(2)`).
@@ -32,6 +33,8 @@ The reviewer tried 85 lines over 17 such divisors, among them LN(X)±2, LOG(X)+1
 - `SQRT(X^2)=ABS(X)`, `ABS(X)^4=X^4`, `ABS(X)×ABS(X)=X×X`, `ABS(X)^2+1=X^2+1` and `X×ABS(X)^2=X^3`
 - `LN(X^2)=2×LN(ABS(X))` (`EVERY X; X≠0; ABS(X)>0`)
 - `LN(EXP(X))=X`, `LOG(ALOG(X))=X` and `SQRT(EXP(2×X))=EXP(X)`
+
+Three more turned up while the fix was being planned (abacus #27845): `EXP(X)^(1÷2)=EXP(X÷2)` and `(2^X)^(1÷2)=2^(X÷2)` are `EVERY X`, and `ABS(X)^2×SQRT(2-X^2)=X^2×SQRT(2-X^2)` is `EVERY X; ABS(X)≤SQRT(2)`, a row that X=0i1 meets, where the line says SQRT(3) = -SQRT(3) (at 8,800 B that one is `NO_ROOM`).
 
 **3. The complex X where an ABS is 0.** ABS(u) is 0 exactly where u is, but these four are `NO SOLUTION`:
 
@@ -59,14 +62,14 @@ Each example 1.28.0's notes gave is right now: `--complex solve '(EXP(X)+1)×(X^
 - The docs: every `casim` row of docs/language.md and the units' example files is run, each again through the value check's build: 2,391 commands, 54 more than 1.28.0's (work/065-examples.txt).
 - The equations solve used to refuse, judged by scripts/eq-check.py's own parser and evaluator at 110 digits: 400 equations in 10 classes, 395 judged right and 5 refused, and 220 of 220 planted wrong lines caught.
 - CI on every push: `make check` under gcc and clang, `make test`, CMake under gcc and clang, WebAssembly, the ESP-IDF component for the ESP32-S3, and the ESP32-P4 compile with riscv gcc at -Werror.
-- Mutants (scripts/mutants.py): 968 deliberate faults, 19 of them new with CAS 065. **This release is tagged before the full run,** so that 1.28.0's wrong answers aren't left standing for the 13 hours or so it takes. On this release's code `make test` caught all 20 of the unit's (its 19, and CAS 062's cx062-tower-abs, whose text it changed). The 53 older faults in the functions this unit changed are running on it now, and their result goes here before the tag. The other 895 were last run at 1.28.0's version commit, 74353dc. Ten survivors are known, the same ten since 1.27.0 (work/v1.28.0-mutants.txt). The full run starts on the tagged commit, and its result will be added here. Those ten were searched again at 3f97242 with 1.17.0's inputs: each moves byte for byte the lines it moved at 1.28.0's tree, and the build itself moves none of the 2,250,409 lines and 1,011,613 series-only lines against 1.28.0's.
+- Mutants (scripts/mutants.py): 968 deliberate faults, 19 of them new with CAS 065. **This release is tagged before the full run,** so that 1.28.0's wrong answers aren't left standing for the 13 hours or so it takes. On this release's code `make test` caught all 20 of the unit's (its 19, and CAS 062's cx062-tower-abs, whose text it changed). The 53 older faults in the functions the unit changed were run on it too: it caught 52, and the one left, cx062-log-zero, is one of the ten below. The other 895 were last run at 1.28.0's version commit, 74353dc. Ten survivors are known, the same ten since 1.27.0 (work/v1.28.0-mutants.txt). The full run starts on the tagged commit, and its result will be added here. Those ten were searched again at 3f97242 with 1.17.0's inputs: each moves byte for byte the lines it moved at 1.28.0's tree, and the build itself moves none of the 2,250,409 lines and 1,011,613 series-only lines against 1.28.0's.
 - Hidden sets kept by the project's reviewer, independent of this repository, rerun at each unit's acceptance (above).
 
 ## Not yet, after 1.29.0
 
 New with CAS 065, each PARTIAL, never a wrong value:
 
-- **An EXP in a condition at a complex X** isn't decided: `--complex solve '(X^2+1)÷(EXP(X)-1)=0'` is `PARTIAL, DEGREE 2 LEFT`, though X=-0i1 and X=0i1 solve it.
+- **An EXP in a condition at a complex X** isn't decided: `--complex solve '(X^2+1)÷(EXP(X)-1)=0'` is `PARTIAL, DEGREE 2 LEFT`, though X=-0i1 and X=0i1 solve it, and so is `--complex solve '(X^2+π^2)÷(EXP(X)+1)=0'`, though nothing solves it.
 - **A SQRT factor multiplied through an ABS** has its complex roots counted, not solved, and may count too many (above).
 - **A SQRT in a condition beside an ABS:** `--complex solve '(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0'` is `PARTIAL, DEGREE 2 LEFT`, as at 1.28.0 (but for 8,800 B, where 1.28.0 was `NO_ROOM`). A root of a number below 0 is itself complex, so the condition isn't read as two real parts.
 
