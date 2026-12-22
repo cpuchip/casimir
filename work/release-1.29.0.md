@@ -11,14 +11,14 @@ Casimir 1.29.0: 1.28.0's known family of wrong answers under the complex bit is 
   - **A condition that can't be decided at a complex root,** where that root is in truth excluded. The root is counted left, so an answer that was right and complete is now PARTIAL: `--complex solve '(X^2+π^2)÷(EXP(X)+1)=0'` was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT` (EXP(X)+1 is 0 at both roots, X = ±πi), and so is `--complex solve '(X^2+1)÷(ABS(EXP(X))-1)=0'` (ABS(EXP(X)) is 1 at X=0i1).
   - **A SQRT factor multiplied through an ABS** may count a degree left where nothing is missing. At 16,384 B, `--complex solve 'SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0'` was `SOLVED: X=0`, which left out two complex X, and is `PARTIAL, DEGREE 2 LEFT: X=0`. With + for −, `--complex solve 'SQRT(X^2+X+5)×ABS(X)+2×ABS(X)=0'` was `SOLVED: X=0`, which was right and complete, and is `PARTIAL, DEGREE 2 LEFT: X=0` too. (At 8,800 B both lines are `NO_ROOM`, as at 1.28.0.)
   - **Room:** the new work needs some, so a few lines that 1.28.0 answered rightly in a small arena are `NO_ROOM` there now. Of 900 lines sampled from the unit's sweep that is 1 at 8,800 B (the command line's default), 3 at 10,240 B, 1 at 12,288 B, and none at 16,384 B (the calculator's arena) or 24,576 B. The reviewer's sweep of 14 arenas has none at 13,312 B or above.
-- **What moves**, against 1.28.0: only lines under the complex bit. In the golden corpus and the older documented examples, nothing. Of 69,376 older records the reviewer keeps, 4 moved, on 2 lines, both for the better. Every code span in these notes was run through 1.28.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 37 of 1,161 runs move, each a line named here.
+- **What moves**, against 1.28.0: only lines under the complex bit. In the golden corpus and the older documented examples, nothing. Of 69,376 older records the reviewer keeps, 4 moved, on 2 lines, both for the better. Every code span in these notes was run through 1.28.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 37 of 1,194 runs move, each a line named here.
 - **Measured:** S3 code 379,285 bytes, 3,199 more than 1.28.0's 376,086, and 13,931 B under decision 107's 393,216 B line (scripts/size-s3.sh's flags, at e9c161d's code). Every frame 1.28.0 had is the same on the S3 (676) and on the host (677). Ten functions are new on the S3 and nine on the host: the two compilers inline and split off different functions, and each table is judged only against its own compiler's. The ESP-IDF component's code is 505,228 bytes (1.28.0: 502,666).
 
 **The guarantee is unchanged:** an exact answer, or a status that says why not. Never an approximation presented as an answer. The lines below break it, and are listed for that reason.
 
 ## The known wrong answers
 
-Three families, found by the reviewer while checking CAS 065 (abacus #27778). All are older than this release: 1.26.0, 1.27.0 and 1.28.0 give the same answers. All need the complex bit (`--complex`): without it X is real, and the same lines are right. No X printed in them is wrong; what is wrong is an X left out with nothing said, or an `EVERY X` that is too wide. The fix is the next unit, CAS 067.
+Four families. The reviewer found the first three while checking CAS 065 (abacus #27778); soroban, who keeps the calculator's firmware, found the fourth in one of this unit's own examples after the release (#27934). All are older than this release: 1.26.0, 1.27.0 and 1.28.0 give the same answers. All need the complex bit (`--complex`): without it X is real, and the same lines are right. No X printed in them is wrong; what is wrong is an X left out with nothing said, or an `EVERY X` that is too wide. The fix is the next unit, CAS 067.
 
 **1. A real root is dropped over a divisor that is a sum with a LN, LOG or SQRT in it, where that function is of a number below 0.** Under the bit LN(-2) has a value, so the divisor does too, and the root stands:
 
@@ -40,6 +40,15 @@ Three more turned up while the fix was being planned (abacus #27845): `EXP(X)^(1
 
 - `--complex solve 'ABS(X^2+1)=0'`, `--complex solve 'ABS(X^2+1)×EXP(X)=0'` and `--complex solve 'ABS(X^2+1)^2+ABS(X^2+1)=0'`, though X=-0i1 and X=0i1 solve each.
 - `--complex solve 'ABS(X^2+X+1)=0'`, though both roots of X^2+X+1 solve it.
+
+Two more since the release, `NO SOLUTION` too, and at 1.24.0, 1.26.0, 1.27.0 and 1.28.0: `--complex solve 'ABS(X^4+1)=0'`, though the four roots of X^4+1 solve it, and `--complex solve 'ABS(X^2+1)+ABS(X^4-1)=0'`, where both ABSs are 0 at X=-0i1 and X=0i1.
+
+**4. A real root of an ABS is dropped where a SQRT beside it is of a number below 0.** The line has to be a sum that holds both; with the two factors typed as a product this release prints the root. At 16,384 B (at 8,800 B the first and the third are `NO_ROOM`), and the same at 1.24.0, 1.26.0, 1.27.0 and 1.28.0:
+
+- `--complex solve 'SQRT(X)×ABS(X)-2×ABS(X)-3×SQRT(X)+6=0'` is `SOLVED: X=3; X=4`. It is (ABS(X)-3)×(SQRT(X)-2), and X=-3 solves it too.
+- `--complex solve 'SQRT(X)×ABS(X)-3×SQRT(X)=0'` is `SOLVED: X=0; X=3`, and `--complex solve 'SQRT(X)×(ABS(X)-3)+ABS(X)=3'` is `SOLVED: X=3`. Both leave out X=-3.
+
+The first of these is a line of work/065-examples.txt, which records the wrong answer as right. It passed the unit's own check and the reviewer's. A LN or LOG in the SQRT's place is refused (`NOT_POLYNOMIAL`).
 
 These counts are for lines made to show the fault, not a rate for lines in general.
 
