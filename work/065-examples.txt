@@ -48,7 +48,7 @@
 | `casim --complex solve "(X^2-2×X+5)÷(ABS(X^2-2×X)-5)=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "LN(ABS(X))×(X^2+4)=0" X RAD` | `SOLVED: X=-1; X=1; X=-2×0i1; X=2×0i1` |
 | `casim --complex solve "(X^2+1)÷(EXP(X)-1)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
-| `casim --complex solve "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0" X RAD` | `SOLVED: X=SQRT(2)×0i1` |
 
 # - Part 3: a sum holding an ABS. The polynomial its terms share is solved apart, and each complex root is kept only
 #   where the line itself is 0 there: ABS(X)^2 is X^2 for a real X only, so ABS(X)^2+4=0 has none.
@@ -63,7 +63,7 @@
 | `casim --complex solve "X^2×ABS(X)×SQRT(X)+ABS(X)×SQRT(X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0` |
 | `casim --arena 16384 --complex solve "SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0` |
 | `casim --arena 16384 --complex solve "SQRT(X^2+3)×ABS(X)-2×ABS(X)=0" X RAD` | `SOLVED: X=-1; X=0; X=1` |
-| `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-2×ABS(X)-3×SQRT(X)+6=0" X RAD` | `SOLVED: X=3; X=4` |
+| `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-2×ABS(X)-3×SQRT(X)+6=0" X RAD` | `SOLVED: X=-3; X=3; X=4` |
 | `casim --complex solve "ABS(X)^2+4=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "ABS(X)^3+ABS(X)=0" X RAD` | `SOLVED: X=0` |
 | `casim --complex solve "X^2×ABS(X)+ABS(X)^2+ABS(X)+1=0" X RAD` | `NO SOLUTION` |

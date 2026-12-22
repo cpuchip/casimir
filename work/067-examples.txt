@@ -1,0 +1,123 @@
+# CAS 067's examples (work/067-status.md; abacus #27778, #27845, #27946; soroban #27934): older wrong answers under the
+# complex bit. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B (some at the calculator's 16,384 B), again
+# with the series route compiled out (CAS 021), and through the value check's build.
+
+# - Part 1: a real root over a divisor holding a LN, LOG or SQRT of a number below 0. The divisor has a complex value
+#   there, so the root stays, unless that value is 0 or there is none. LOG(X)×LN(10)-LN(X) is 0 for every X, which isn't
+#   shown: that root is counted left. Without the bit the root goes, as before
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "(X+3)÷(LN(X)-2)=0" X RAD` | `SOLVED: X=-3` |
+| `casim solve "(X+3)÷(LN(X)-2)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "(X+3)÷(LOG(X)-1)=0" X RAD` | `SOLVED: X=-3` |
+| `casim --complex solve "(X+1)÷(SQRT(X)-2)=0" X RAD` | `SOLVED: X=-1` |
+| `casim --complex solve "(X^2-1)÷(LN(X)+3)=0" X RAD` | `SOLVED: X=-1; X=1` |
+| `casim --arena 16384 --complex solve "(X^4-10×X^2+1)÷(SQRT(X)-3)=0" X RAD` | `SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)` |
+| `casim --complex solve "(X+4)÷(SQRT(X)×SQRT(-X)-1)=0" X RAD` | `SOLVED: X=-4` |
+| `casim --complex solve "(X+9)÷(ABS(SQRT(X))-3)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "(X+3)÷(LN(X)^2+1)=0" X RAD` | `SOLVED: X=-3` |
+| `casim --complex solve "(X^2-2)÷(LN(X)-1)=0" X RAD` | `SOLVED: X=-SQRT(2); X=SQRT(2)` |
+| `casim --complex solve "(X+2)÷(1÷(X+2)+LN(X))=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "((X+2)×(X+5))÷(1÷(X+2)+LN(X))=0" X RAD` | `SOLVED: X=-5` |
+| `casim --complex solve "(X+2)÷(LOG(X)×LN(10)-LN(X))=0" X RAD` | `PARTIAL, DEGREE 1 LEFT` |
+| `casim --complex solve "(X+1)÷(LN(X)^2+π^2)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "(X+3)÷(5+LN(X)×(LOG(2)×LN(10)-LN(2)))=0" X RAD` | `SOLVED: X=-3` |
+| `casim --complex solve "(X+1)÷(LOG(X)^2×LN(10)^2+π^2)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "(X+1)÷(X^(3÷2)+SQRT(X))=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "(X+1)÷(X^(3÷2)-SQRT(X))=0" X RAD` | `SOLVED: X=-1` |
+
+# - Part 2: ABS(u)=0 has u's complex roots, inside a power, a root or an EXP too, and a sum of ABSs has the common ones
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "ABS(X^2+1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim solve "ABS(X^2+1)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "ABS(X^2+X+1)=0" X RAD` | `SOLVED: X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2` |
+| `casim --complex solve "ABS(X^2+1)^2=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "SQRT(ABS(X^2+1))=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "EXP(ABS(X^2+1))-1=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(X^2+1)+ABS(X^4-1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(X^2+1)×(EXP(X)-2)=0" X RAD` | `SOLVED: X=LN(2); X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(X^2+1)+(X^2+1)^2=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(X^2+1)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "ABS(X^2-4)=0" X RAD` | `SOLVED: X=-2; X=2` |
+| `casim --complex solve "ABS(ABS(X^2+1))=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "LN(ABS(X^2+1)+1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(SQRT(X^2+1))=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "EXP(SQRT(X^2+1))-1=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "ABS(X^2+1)×(X^2+4)=0" X RAD` | `SOLVED: X=-0i1; X=0i1; X=-2×0i1; X=2×0i1` |
+| `casim --complex solve "ABS(X^2+1)^(-1)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "ABS(X^2+π)^2+ABS(X^2+π)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "(LOG(2)×LN(10)-LN(2)+ABS(X))^(-1)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "ABS(X^5+X+1)^(-1)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "ABS(X^3-2)+(X^3-2)^2=0" X RAD` | `PARTIAL, DEGREE 11 LEFT: X=2^(1÷3)` |
+
+# - Part 3: a real root of a sum holding a SQRT and an ABS, where the SQRT is of a number below 0. ABS's own complex
+#   answers aren't searched: |X|=3 at X=3×0i1 too
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-3×SQRT(X)=0" X RAD` | `SOLVED: X=-3; X=0; X=3` |
+| `casim --complex solve "SQRT(X)×ABS(X)-3×SQRT(X)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT: X=0; X=3` |
+| `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-2×ABS(X)-3×SQRT(X)+6=0" X RAD` | `SOLVED: X=-3; X=3; X=4` |
+| `casim --arena 16384 --complex solve "SQRT(X-1)×ABS(X)-2×SQRT(X-1)=0" X RAD` | `SOLVED: X=-2; X=1; X=2` |
+| `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)+4×SQRT(X)=0" X RAD` | `SOLVED: X=0` |
+
+# - Part 4: EVERY X only where the rule in work/067-status.md shows it for every complex X. The first six with the bit are
+#   false at some complex X; the next four are true and refused all the same. Without the bit nothing is refused
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "ABS(X)^2=X^2" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "SQRT(X^2)=ABS(X)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim solve "SQRT(X^2)=ABS(X)" X RAD` | `EVERY X` |
+| `casim --complex solve "LN(X^2)=2×LN(ABS(X))" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "SQRT(X^2+2×X+1)=ABS(X+1)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "LN(EXP(X))=X" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "LN(X^2+1)+LN(X^2+4)=LN((X^2+1)×(X^2+4))" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "SQRT(X^2)=SQRT(X^2)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "ABS(X-1)=ABS(1-X)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "(-8)^X=(-8)^X" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "(X^2+1)^(1÷3)=(X^2+1)^(1÷3)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "EXP(X)×EXP(-X)=1" X RAD` | `EVERY X` |
+| `casim --complex solve "2^X×2^(-X)=1" X RAD` | `EVERY X` |
+| `casim --complex solve "SQRT(X^2+4)^2=X^2+4" X RAD` | `EVERY X` |
+| `casim --complex solve "EXP(X)+LN(X)=LN(X)+EXP(X)" X RAD` | `EVERY X; X>0` |
+| `casim --complex solve "LN(X)+LN(X)=2×LN(X)" X RAD` | `EVERY X; X>0` |
+| `casim --complex solve "EXP(LN(X))=X" X RAD` | `EVERY X; X>0` |
+| `casim --complex solve "LN(X)+ABS(X)=ABS(X)+LN(X)" X RAD` | `EVERY X; X>0` |
+
+# - Part 5: EVERY X with a row for each complex X where the line has no value. Where a condition's zeros are all real the
+#   rows are as they were
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "(X^2+1)÷(X^2+1)=1" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --arena 16384 --complex solve "(X^4-1)÷(X^2+1)=X^2-1" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "1÷(X^2+1)=1÷(X^2+1)" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "LN(X^2+1)=LN(1+X^2)" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "LN(X^2+1)+LOG(X^2+1)=LOG(X^2+1)+LN(X^2+1)" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "LN((X^2+1)÷(X^2+4))=LN((X^2+1)÷(X^2+4))" X RAD` | `EVERY X; (X^2+1)÷(X^2+4)>0; X^2+4≠0` |
+| `casim --complex solve "1÷LN(X^2+1)^2=LN(X^2+1)^(-2)" X RAD` | `EVERY X; X≠0; X^2+1≠0` |
+| `casim --complex solve "LN(π×(X^2+1))=LN(π×(X^2+1))" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "1÷LN((X^2+1)^2+1)=1÷LN((X^2+1)^2+1)" X RAD` | `EVERY X; (X^2+1)^2≠0; (X^2+1)^2+1>0` |
+| `casim --complex solve "1÷LN((X-1)×(X^2+1)+1)=1÷LN((X-1)×(X^2+1)+1)" X RAD` | `EVERY X; (X-1)×(X^2+1)≠0; (X-1)×(X^2+1)+1>0` |
+| `casim --complex solve "(EXP(X)×(X^2+1))^(-2)=(EXP(X)×(X^2+1))^(-2)" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "EXP(LN(X^2+1))=X^2+1" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "SQRT(X^2+1)÷(X^2+1)=1÷SQRT(X^2+1)" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "X÷(X^4-1)=X÷(X^4-1)" X RAD` | `EVERY X; X^4-1≠0` |
+| `casim --complex solve "X÷((X^2+1)×(X-1))=X÷((X^2+1)×(X-1))" X RAD` | `EVERY X; X≠1; X^2+1≠0` |
+| `casim --complex solve "X÷(X^2-1)=X÷(X^2-1)" X RAD` | `EVERY X; X≠-1; X≠1` |
+| `casim --complex solve "1÷(X^64-1)=1÷(X^64-1)" X RAD` | `EVERY X; X^64-1≠0` |
+| `casim --complex solve "X÷(X^2+X+1)=X÷(X^2+X+1)" X RAD` | `EVERY X; X+X^2+1≠0` |
+| `casim --complex solve "1÷LN(X^4+2)=1÷LN(X^4+2)" X RAD` | `EVERY X; X^4+1≠0; X^4+2≠0` |
+| `casim --complex solve "1÷(LN(X^2+1)-1)=1÷(LN(X^2+1)-1)" X RAD` | `EVERY X; LN(X^2+1)-1≠0; X^2+1≠0` |
+| `casim --complex solve "1÷(SQRT(X^2+1)+2)=1÷(SQRT(X^2+1)+2)" X RAD` | `EVERY X; SQRT(X^2+1)+2≠0` |
+| `casim --complex solve "1÷(EXP(X)+1)=1÷(EXP(X)+1)" X RAD` | `EVERY X; EXP(X)+1≠0` |
+| `casim --complex solve "1÷EXP(X)=EXP(-X)" X RAD` | `EVERY X` |
+| `casim --complex solve "(X^2+1)^(-2)=1÷(X^2+1)^2" X RAD` | `EVERY X; X^2+1≠0` |
+| `casim --complex solve "LN(X^2-1)=LN(X^2-1)" X RAD` | `EVERY X; ABS(X)>1` |
+| `casim --complex solve "LN(3×X^4+2)=LN(2+3×X^4)" X RAD` | `EVERY X; 3×X^4+2≠0` |
+| `casim --complex solve "LN(X^2+1)÷LN(X^2+1)=1" X RAD` | `EVERY X; X≠0; X^2+1≠0` |
+| `casim --complex solve "1÷SQRT(X^4-1)=SQRT(X^4-1)÷(X^4-1)" X RAD` | `EVERY X; ABS(X)≥1; X^4-1≠0` |

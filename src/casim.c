@@ -16721,7 +16721,10 @@ casim_status casim_sum(const char *eqn, int var, const char *lo, const char *hi,
 #define EQC __attribute__((cold))
 typedef struct { ipoly p[5]; } tw;              /* (p0 + p1 s1 + p2 s2 + p3 s1 s2) ÷ p4, s_i = √U_i ≥ 0 */
 typedef struct {
-    int var, ns, n, left, depth;
+    int var, ns, n, left;
+    int8_t depth;
+    uint8_t cxs;                                /* CAS 067: bit d: cx as eq_tree's caller had it, at depth d */
+    ref typed;                                  /* CAS 067: the line as typed */
     tw U[2];
     bool letters, done, ident;
     uint8_t abd;                                /* CAS 065: bit d: ab where eq_tree began at depth d */
@@ -16987,7 +16990,9 @@ static EQF bool tw_read(ctx *c, eqw *W, ref r, tw *o)
 #define CXB(c) (((c)->nm & NM_CX) && REL(c) < 4)
 static EQF int eq_twat(ctx *c, eqw *W, const tw *E, int was, const iroot *x, const ipoly *m);
 static EQF int eq_twlf(ctx *c, eqw *W, const tw *E, int was, const iroot *x, const ipoly *m);
+static EQF int eq_twmn(ctx *c, eqw *W, const tw *E, int was, const iroot *x);
 static EQF int eq_cxnz(ctx *c, eqw *W, ref g, char k, const iroot *x, tw *t);
+static EQF int eq_twim(ctx *c, eqw *W, const tw *E, int lev, const iroot *x, const ipoly *m);
 
 /* root x's minimal polynomial over Q, primitive; false where it isn't known */
 static EQF bool eq_min(const eqw *W, const iroot *x, ipoly *m)
@@ -17166,7 +17171,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, tw *E)
     tw *nm = tw_new(c);
     ref out, pw_[2];
     iroot *o;
-    ipoly f, m;
+    ipoly f;
     int nr, npw, left, real, was = W->ns;
     if (!nm || !tw_normal(c, W, E, nm, NULL)) return false;
     f = nm->p[0], c->used = mark;                       /* the norm's work given back before the search */
@@ -17187,11 +17192,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, tw *E)
     W->left += left;
     if (!real) W->free = (uint8_t)(W->free + left);
     for (int i = 0; i < nr && c->st == CASIM_OK; i++) {
-        int s = 0;
-        if (was) {
-            if (!eq_min(W, &o[i], &m) && !W->cx) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
-            s = W->cx ? eq_twlf(c, W, E, was, &o[i], &m) : tw_sgn(c, W, E, was, &o[i], &m);
-        }
+        int s = was ? eq_twmn(c, W, E, was, &o[i]) : 0;
         if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
         if (s == 0) {
             if (o == eq_rs(c, W)) W->x[W->n] = 0, o[W->n++] = o[i], o[W->n - 1].mult = 1;
@@ -17204,7 +17205,7 @@ static EQF bool eq_tower(ctx *c, eqw *W, tw *E)
 }
 
 /* p, not 0, into f: primitive with a positive lead, as int_gcd takes them; then g = gcd(g, f), a g of 0 being f */
-typedef struct { ipoly g, h, f, n; } twgw;
+typedef struct { ipoly k, g, h, f, n; } twgw;
 static EQF bool eq_shgcd(ctx *c, twgw *G, const ipoly *p)
 {
     size_t mark = c->used;
@@ -17246,37 +17247,70 @@ static EQF bool eq_twsq(ctx *c, eqw *W, const tw *E)
     return c->used = mark, c->st == CASIM_OK;
 }
 
+static EQF bool ip_diff(const ipoly *f, ipoly *d)       /* f' */
+{
+    ip_int(d, 0), d->n = f->n > 0 ? f->n - 1 : 0;
+    for (int i = 1; i <= f->n; i++) if (__builtin_mul_overflow(f->a[i], i, &d->a[i - 1])) return false;
+    return true;
+}
 /* CAS 065: eq_tower under the bit for a tower with an ABS, which stays real. The polynomial its parts share is solved
-   apart, with its complex roots: X^2×ABS(X)+ABS(X) is (X^2+1)×ABS(X). The tower reads ABS(X)^2 as X^2, true for a real X
-   only, so each complex root is a candidate, kept where e itself is 0 there (eq_cx0) and counted left where that isn't
-   decided */
+   apart, with its complex roots: X^2×ABS(X)+ABS(X) is (X^2+1)×ABS(X). CAS 067: so are the common roots of its
+   terms, p_i times its surds, each surd 0 where its own polynomial is: X=±i in ABS(X^2+1)+ABS(X^4-1). The tower reads ABS(X)^2
+   as X^2, true for a real X only, so each complex root is a candidate, kept where e itself is 0 there (eq_cx0) and
+   counted left where that isn't decided */
 static EQF int eq_cx0(ctx *c, const eqw *W, ref g, const iroot *x);
+/* k: the common roots of E's terms, and g, if k has two or more: the polynomial its parts share */
+static EQF bool eq_twk(ctx *c, eqw *W, const tw *E, twgw *G)
+{
+    for (int j = 0; j < W->ns; j++) {                   /* where surd j is 0: U, and for an ABS its u, gcd(U, U'). It is */
+        const ipoly *U = &W->U[j].p[0];                 /* kept in U's own p[3], which is 0, so it takes no room */
+        ipoly *u = &W->U[j].p[3];
+        *u = *U;
+        if (!ipz(&W->U[j].p[1])) ip_int(u, 1);          /* one in another isn't looked into */
+        else if ((W->ab >> j & 1) && U->n > 0) {
+            ip_int(&G->g, 0);
+            if (!ip_diff(U, &G->n) || !eq_shgcd(c, G, U) || !eq_shgcd(c, G, &G->n)) return false;
+            *u = G->g;
+        }
+    }
+    ip_int(&G->g, 0);
+    for (int i = 0; i < 4; i++) {
+        G->n = E->p[i];
+        for (int j = 0; j < W->ns; j++) if ((i >> j & 1) && !ip_mul(c, &G->n, &W->U[j].p[3])) return false;
+        if (!eq_shgcd(c, G, &G->n)) return false;
+    }
+    for (int j = 0; j < W->ns; j++) ip_int(&W->U[j].p[3], 0);
+    G->k = G->g, ip_int(&G->g, 0);
+    for (int i = 0; i < 4 && G->k.n > 1; i++) if (!eq_shgcd(c, G, &E->p[i])) return false;
+    return true;
+}
 static EQF bool eq_twab(ctx *c, eqw *W, tw *E, ref e)
 {
+    size_t mark = c->used;
     ref gw;
     twgw *G;
     bool was;
     int m;
-    for (int i = 0; i < 4; i++) if (E->p[i].n < 1 && !ipz(&E->p[i])) return eq_twsq(c, W, E) && eq_tower(c, W, E);   /* a number: none */
+    if (E->p[0].n < 1 && !ipz(&E->p[0])) return eq_twsq(c, W, E) && eq_tower(c, W, E);     /* a number: none */
     if (!(gw = grab(c, sizeof(twgw)))) return false;
-    G = (twgw *)(void *)nd(c, gw), ip_int(&G->g, 0);
-    for (int i = 0; i < 4; i++) if (!eq_shgcd(c, G, &E->p[i])) return false;
-    c->used = (size_t)((char *)(void *)&G->h - (char *)(void *)c->mem);     /* g kept, the rest given back */
-    if (G->g.n < 2) return eq_twsq(c, W, E) && eq_tower(c, W, E);
-    for (int i = 0; i < 4; i++) {
+    G = (twgw *)(void *)nd(c, gw), memset(G, 0, sizeof *G);
+    if (!eq_twk(c, W, E, G)) return false;
+    if (G->k.n < 2) return c->used = mark, eq_twsq(c, W, E) && eq_tower(c, W, E);
+    for (int i = 0; i < 4 && G->g.n > 0; i++) {
         ipoly *p = &E->p[i];
-        G->f = *p;
-        if (!ipz(p) && !div_poly(&G->f, &G->g, p)) return false;
+        G->h = *p;
+        if (!ipz(p) && !div_poly(&G->h, &G->g, p)) return false;
     }
+    c->used = (size_t)((char *)(void *)&G->g - (char *)(void *)c->mem);     /* k kept, the rest given back */
     if (!eq_twsq(c, W, E)) return false;
     W->split++;
     if (!eq_tower(c, W, E)) return false;
-    memset(E, 0, sizeof *E), E->p[0] = G->g, E->p[4].a[0] = 1;
+    memset(E, 0, sizeof *E), E->p[0] = G->k, E->p[4].a[0] = 1;
     W->ns = 0, W->cx = W->cxb >> W->depth & 1, m = W->n;
     was = c->starved;
     if (!eq_tower(c, W, E)) {
         if (c->st != CASIM_NO_ROOM) return false;
-        return c->st = CASIM_OK, c->starved = was, W->n = m, W->left += G->g.n, true;     /* no room for them: left */
+        return c->st = CASIM_OK, c->starved = was, W->n = m, W->left += G->k.n, true;     /* no room for them: left */
     }
     for (int i = m; i < W->n; i++) {
         iroot x = eq_rs(c, W)[i];
@@ -17582,6 +17616,13 @@ static EQF bool kn_cx(ctx *c, eqw *W, ref u, const rat *g, ref t)
     return c->st == CASIM_OK && eq_tree(c, W, add2(c, u, ib_canon(c, v)));
 }
 
+/* |u| = t: u is t or -t. CAS 067: under the bit |u| = 0 itself, for eq_strip: at u's complex roots too */
+static EQF bool kn_abs(ctx *c, eqw *W, ref u, ref t)
+{
+    if (is_k(c, t, 0, 1)) return eq_tree(c, W, W->cxb & 1 ? fn(c, F_ABS, u) : u);
+    return eq_tree(c, W, add2(c, u, ib_neg(c, t))) && eq_tree(c, W, add2(c, u, t));
+}
+
 /* one value t of the kernel: what var's inside must be */
 static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref t)
 {
@@ -17604,7 +17645,7 @@ static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref
         else if (cls == KN_ABS) {
             if (W->letters)
                 return eq_tree(c, W, add2(c, power(c, u, small(c, C_2)), ib_neg(c, power(c, t, small(c, C_2)))));
-            return eq_tree(c, W, add2(c, u, ib_neg(c, t))) && (is_k(c, t, 0, 1) || eq_tree(c, W, add2(c, u, t)));
+            return kn_abs(c, W, u, t);
         } else v = ib_canon(c, power(c, t, ir_rat(c, g->p < 0 ? -g->q : g->q, g->p < 0 ? -g->p : g->p)));
     }
     return c->st == CASIM_OK && eq_tree(c, W, add2(c, cls == KN_EXPO ? mul2(c, num(c, g), u) : u, ib_neg(c, v)))
@@ -17963,10 +18004,29 @@ again:                                                                  /* CAS 0
     }
 }
 
+/* CAS 067: |u| and u^k (k > 0) are 0 exactly where u is, so under the bit e = 0 is u = 0; past an ABS with u's complex
+   roots, inside an EXP too (cxs keeps the caller's cx) */
+static EQF ref eq_strip(ctx *c, eqw *W, ref e)
+{
+    int b = 1 << W->depth;
+    W->cxs = (uint8_t)((W->cxs & ~b) | (W->cx ? b : 0));
+    while (W->cxb & 1) {
+        const node *x = nd(c, e);
+        bool ab = x->kind == K_FN && x->id == F_ABS;
+        if (!ab && !(x->kind == K_POW && is_num(c, x->b) && val(c, x->b)->p > 0)) break;
+        if (ab || val(c, x->b)->q > 1) W->cx = 1;
+        e = x->a;
+    }
+    return e;
+}
 static EQF void eq_keep(eqw *W)                         /* CAS 065: cx and ab where eq_tree begins */
 {
     int b = 1 << W->depth;
     W->cxb = (uint8_t)((W->cxb & ~b) | (W->cx ? b : 0)), W->abd = (uint8_t)((W->abd & ~b) | (W->ab ? b : 0));
+}
+static EQF void eq_back(eqw *W)
+{
+    W->cx = W->cxs >> W->depth & 1, W->ab = W->abd >> W->depth & 1, W->depth--;
 }
 /* e = 0: its answers into W; false: refused (c->st set, or the shape). CAS 065: cx and ab leave as they came, so a
    factor's EXP or ABS doesn't turn the next factor's complex roots off */
@@ -17977,14 +18037,14 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
     bool ok = false;
     e = ib_canon(c, e);
     if (c->st != CASIM_OK || W->depth >= 6 || !enter(c)) return false;   /* the depth guard counts each level */
-    W->depth++;
+    W->depth++, e = eq_strip(c, W, e);
     eq_keep(W);
     if (nd(c, e)->kind == K_MUL && !W->letters) {                       /* a product is 0 where a factor is */
         ok = true;
         for (int i = 0; i < nd(c, e)->n && ok; i++) {                   /* each number factor shown not 0 first */
             int s = contains(c, list(c, nd(c, e)->a)[i], W->var) ? 1 : eq_sgn(c, list(c, nd(c, e)->a)[i]);
             if (s == 2) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, ok = false;
-            if (s == 0) return W->depth--, c->depth--, W->ident = true;    /* EXP(1)×EXP(-1)-1 times anything */
+            if (s == 0) return eq_back(W), c->depth--, W->ident = true;    /* EXP(1)×EXP(-1)-1 times anything */
         }
         for (int i = 0; i < nd(c, e)->n && ok; i++) {
             ref f = list(c, nd(c, e)->a)[i];
@@ -17997,7 +18057,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
             W->split++;                                                 /* CAS 059: factors solved apart */
             ok = eq_tree(c, W, f);
         }
-        return W->depth--, c->depth--, ok;
+        return eq_back(W), c->depth--, ok;
     }
     c->sub_var = W->var, e = expand_fully(c, e), c->sub_var = -1;
     if (W->letters) {
@@ -18022,8 +18082,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
             if (!ok && c->st == CASIM_OK) td_drop(c, mark), W->n = n0, W->left = l0, W->free = 0;   /* CAS 059: free counts on one polynomial, so nothing came before */
         }
     }
-    W->cx = W->cxb >> W->depth & 1, W->ab = W->abd >> W->depth & 1;
-    W->depth--, c->depth--;
+    eq_back(W), c->depth--;
     return ok && c->st == CASIM_OK;
 }
 
@@ -18054,28 +18113,56 @@ static EQF bool eq_dom(ctx *c, ref n, int var, eqdom *Q)
     return c->st == CASIM_OK;
 }
 
-/* condition g (of kind k) at answer i: 1 holds, 0 fails, 2 not known */
+/* condition g (of kind k) at answer i: 1 holds, 0 fails, 2 not known. CAS 067: under the bit u ≠ 0 is read at a real x
+   where u has no real value too (LN(-3)-2), as a complex number; one not read there fails and is counted left */
 static EQF int eq_at(ctx *c, eqw *W, ref g, char k, int i)
 {
     const iroot *x = &eq_rs(c, W)[i];
     tw *t = tw_new(c);
     int s = 2;
+    bool cx = (W->cxb & 1) && (k == '!' || k == 'n');
     ref v;
     abn a;
-    W->ns = 0;
+    W->ns = W->ab = 0;
     if (!t) return 2;
     if (x->irr == 2) return eq_cxnz(c, W, g, k, x, t);                 /* CAS 062, 065 */
     if (x->irr != 3 && tw_read(c, W, g, t)) {
         ipoly m;
         eq_min(W, x, &m), s = tw_sgn(c, W, t, W->ns, x, &m);
-        return s == 2 ? 2 : s != 3 && td_ok(k, s);
+        if (s != 3 || !cx) return s == 2 ? 2 : s != 3 && td_ok(k, s);
+        s = eq_twim(c, W, t, W->ns, x, &m);
+        if (s < 2) return s;
+        if (x->irr >= BQ_C) return W->left += x->mult, 0;
     }
     if (c->st == CASIM_NO_ROOM && !c->starved) c->st = CASIM_OK;
     if (c->st != CASIM_OK || x->irr >= BQ_C) return 2;
     v = ib_at(c, g, W->var, x->irr == 3 ? W->x[i] : iroot_tree(c, x));
-    if (c->st == CASIM_UNDEFINED) return c->st = CASIM_OK, 0;
-    s = td_pos(c, v) ? 1 : lm_sgn(c, v);
-    return s != 2 ? td_ok(k, s) : const_val(c, v, &a) == CV_NOTREAL ? 0 : 2;
+    if (c->st == CASIM_UNDEFINED) {
+        c->st = CASIM_OK;
+        if (!cx) return 0;
+    } else {
+        s = td_pos(c, v) ? 1 : lm_sgn(c, v);
+        if (s != 2) return td_ok(k, s);
+        if (const_val(c, v, &a) != CV_NOTREAL) return 2;
+        if (!cx) return 0;
+    }
+    s = eq_cx0(c, W, g, x);
+    if (s == 2) W->left += x->mult;
+    return s == 1;
+}
+/* eq_at for Q's condition j (g). CAS 067: an answer it counts left isn't left where a later condition fails there */
+static EQF int eq_atl(ctx *c, eqw *W, const eqdom *Q, ref g, int j, int i)
+{
+    int l = W->left, s = eq_at(c, W, g, Q->k[j], i), n = W->left;
+    size_t mark = c->used;
+    bool was = c->starved;
+    if (c->st != CASIM_OK || n == l) return s;
+    while (++j < Q->n) {
+        W->left = l;
+        if (eq_at(c, W, td_g(c, Q->u[j], Q->k[j]), Q->k[j], i) == 0 && c->st == CASIM_OK && W->left == l) return td_drop(c, mark), 0;
+        c->st = CASIM_OK, c->starved = was, td_drop(c, mark);
+    }
+    return W->left = n, 0;
 }
 static EQF bool eq_conds(ctx *c, eqw *W, const eqdom *Q)
 {
@@ -18084,7 +18171,7 @@ static EQF bool eq_conds(ctx *c, eqw *W, const eqdom *Q)
         ref g = td_g(c, Q->u[j], Q->k[j]);
         int m = 0;
         for (int i = 0; i < W->n; i++) {
-            int s = eq_at(c, W, g, Q->k[j], i);
+            int s = eq_atl(c, W, Q, g, j, i);
             if (c->st == CASIM_OK && s == 2) c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st;
             if (c->st != CASIM_OK) return false;
             if (s) W->x[m] = W->x[i], eq_rs(c, W)[m++] = eq_rs(c, W)[i];
@@ -18191,6 +18278,96 @@ static EQF void eq_line(ctx *c, eqw *W, ref e)
     for (int i = 0; i < W->n; i++) puts_(w, i ? "; " : ": "), puts_(w, name), puts_(w, "="), in_put(c, w, V, i);
 }
 
+/* CAS 067: whether EVERY X, found by the rules of real numbers, holds at complex X too. Either a row in var alone and of
+   degree 1 makes X real, or the typed text has no ABS and its functions of var are (work/067-status.md has the proof):
+   - EXP, ALOG and b^v (b > 0), of v with no LN, LOG or root in it;
+   - LN, LOG and square roots of one rational u only, u without a repeated factor where a root is (√(w²) is w or -w) */
+typedef struct { ref key; int in; } eqid;               /* the u; inside an exponent */
+static EQF bool eq_real(ctx *c, const eqdom *Q, int var)
+{
+    ref a[SOLVE_DEG + 1];
+    for (int j = 0; j < Q->n; j++)
+        if ((Q->k[j] == '>' || Q->k[j] == 'g') && eq_coefs(c, Q->u[j], var, a) == 1) return true;
+    return false;
+}
+static EQF bool eq_sqfree(ctx *c, eqw *W, ref u)        /* u = p÷q, p q without a repeated factor */
+{
+    ref gw = grab(c, sizeof(twgw));
+    tw *t = tw_new(c);
+    twgw *G;
+    ipoly *f;
+    W->ns = 0;
+    if (!gw || !t || !tw_read(c, W, u, t) || W->ns) return false;
+    f = &t->p[0], G = (twgw *)(void *)nd(c, gw), ip_int(&G->g, 0);
+    if (!ip_mul(c, f, &t->p[4])) return false;
+    return f->n > 0 && ip_diff(f, &G->k) && eq_shgcd(c, G, f) && eq_shgcd(c, G, &G->k) && G->g.n < 1;
+}
+static EQF bool eq_cid(ctx *c, eqw *W, ref r, eqid *f)
+{
+    node n = *nd(c, r);
+    int var = W->var;
+    bool sq, ok;
+    ref k;
+    if (!raw_has_var(c, r, var) || n.kind == K_VAR) return true;
+    if (n.kind == K_NEG || n.kind == K_GROUP) return eq_cid(c, W, n.a, f);
+    if (n.kind == K_BADD || n.kind == K_BSUB || n.kind == K_REQ || n.kind == K_BMUL || n.kind == K_BDIV)
+        return eq_cid(c, W, n.a, f) && eq_cid(c, W, n.b, f);
+    if (n.kind != K_RFN && n.kind != K_BPOW) return false;
+    if (n.kind == K_RFN ? n.id == F_EXP || n.id == F_ALOG : raw_has_var(c, n.b, var)) {
+        if (n.kind == K_BPOW && (raw_has_var(c, n.a, var) || lm_sgn(c, canon(c, n.a)) != 1)) return false;
+        f->in++, ok = eq_cid(c, W, n.kind == K_RFN ? n.a : n.b, f), f->in--;
+        return ok;
+    }
+    sq = n.kind == K_BPOW || n.id == F_SQRT;
+    if (n.kind == K_BPOW) {
+        k = canon(c, n.b);
+        if (c->st != CASIM_OK || !is_num(c, k) || val(c, k)->q > 2) return false;
+        if (val(c, k)->q == 1) return eq_cid(c, W, n.a, f);
+    } else if (!sq && n.id != F_LN && n.id != F_LOG) return false;
+    k = canon(c, n.a);
+    if (c->st != CASIM_OK || f->in || !eq_rational(c, k, var) || (sq && !eq_sqfree(c, W, k))) return false;
+    return f->key ? cmp(c, f->key, k) == 0 : (f->key = k, true);
+}
+/* whether the rows ls_print gives u ≠ 0 or u > 0 (k) leave out a complex zero of u: X^2+1 has none, X^4-1's are X≠-1;
+   X≠1. Any other u is its own row */
+static EQF bool eq_miss(ctx *c, ref u, char k, int var)
+{
+    smrow rows[SM_ROWS];
+    ref a[SOLVE_DEG + 1];
+    int n = 0;
+    td_rows(c, rows, &n, u, k);
+    return n == 0 || (n == 2 && eq_coefs(c, u, var, a) != 2);
+}
+/* under the bit: whether EVERY X holds (above), and, where X isn't real, the conditions whose zeros the rows would leave
+   out, put last in Q from D->n on: each is a row u≠0 of its own (abacus #27946) */
+static EQF bool eq_every(ctx *c, eqw *W, eqdom *Q, cdset *S, tdc *D)
+{
+    eqid f = {0, 0};
+    int m = 0;
+    if (!(W->cxb & 1) || eq_real(c, Q, W->var)) return ls_note(c, S, D, 27, 0);
+    if (!eq_cid(c, W, W->typed, &f)) return false;
+    for (int j = 0; j < Q->n; j++) {
+        ref u = Q->u[j], g = canon(c, u);
+        char k = Q->k[j];
+        g = ls_unit(c, k == 'n' ? td_g(c, g, 'n') : g, k == '>' ? '>' : '!');
+        if (c->st == CASIM_OK && k != 'g' && eq_miss(c, g, k == '>' ? '>' : '!', W->var)) {
+            Q->u[j] = g;
+            continue;
+        }
+        Q->u[j] = Q->u[m], Q->k[j] = Q->k[m], Q->u[m] = u, Q->k[m++] = k;
+    }
+    D->n = m;
+    return c->st == CASIM_OK && ls_note(c, S, D, 27, 0);
+}
+static EQF void eq_rows(ctx *c, out_t *w, const eqdom *Q, cdset *S, const tdc *D)
+{
+    smrow rows[EQ_CONDS];
+    int n = 0;
+    ls_print(c, w, S);
+    for (int i = D->n; i < Q->n; i++) sm_row(c, rows, &n, Q->u[i], '!', small(c, C_0), 26);
+    rows_put(c, w, rows, n, true);
+}
+
 /* pw refused the text (c->st): true when it is answered here, or refused with a status of its own */
 static EQF bool eq_run(ctx *c, out_t *w, int var, size_t base)
 {
@@ -18209,7 +18386,7 @@ again:
     wr = grab(c, (sizeof(eqw) + sizeof(eqdom) + 7) / 8u * 8u + SOLVE_DEG * sizeof(iroot));   /* CAS 062: rs's rounding,
        not 8 more: eqw's 8 new bytes (host) took that slack, so the solve's arena is what 1.25.0's was */
     if (c->st != CASIM_OK) goto no;
-    W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, W->S.eq57 = true, Q = (eqdom *)(W + 1);
+    W = (eqw *)(void *)nd(c, wr), memset(W, 0, sizeof *W), W->var = var, W->w = w, W->typed = n, W->S.eq57 = true, Q = (eqdom *)(W + 1);
     W->bu = (uint8_t)((base & 1) << 3 | (c->starved ? 16 : 0));
     W->rs = wr + (ref)((sizeof(eqw) + sizeof(eqdom) + 7) / 8u);
     W->letters = (nd(c, n)->kind == K_REQ ? raw_letter(c, nd(c, n)->a, var) || raw_letter(c, nd(c, n)->b, var) : raw_letter(c, n, var));
@@ -18227,8 +18404,8 @@ again:
                 tdc D;
                 char name[2] = {(char)('A' + var), '\0'};
                 D.u = Q->u, D.k = Q->k, D.n = Q->n;
-                if (W->n || W->left || !ls_note(c, &S, &D, 27, 0)) goto no;
-                puts_(w, "EVERY "), puts_(w, name), ls_print(c, w, &S);
+                if (W->n || W->left || !eq_every(c, W, Q, &S, &D)) goto no;
+                puts_(w, "EVERY "), puts_(w, name), eq_rows(c, w, Q, &S, &D);
             } else if (eq_cxk(W, Q), eq_conds(c, W, Q)) eq_line(c, W, e);
             return true;
         }
@@ -18750,13 +18927,14 @@ static EQF bool eq_cxlog(ctx *c, eqw *W, const kwork *Z, int n, int64_t L)
 static EQF int eq_twneg(ctx *c, eqw *W, const tw *E, int lev, const iroot *x, const ipoly *m)
 {
     size_t mark = c->used;
-    tw *P = tw_new(c), *I = tw_new(c), *S = tw_new(c);
+    tw *P = tw_new(c), *I = tw_new(c);
     int neg = 0, sr, si;
-    if (!P || !I || !S) return 4;
+    if (!P || !I) return 4;
     if (ip_sgn(&E->p[4], x, m) == 0) return c->used = mark, 1;          /* no value there: tw_sgn's other 3 */
     for (int j = 0; j < lev; j++) {
         int su = tw_sgn(c, W, &W->U[j], j, x, m);
         if (su > 1) return 4;
+        if (su < 0 && (W->ab >> j & 1)) return 4;       /* CAS 067: |t| with t not real, not √(t²): |√X| at X < 0 */
         if (su < 0) neg |= 1 << j;
     }
     if (!neg || (lev == 2 && (neg & 1) && !(ipz(&W->U[1].p[1]) && ipz(&W->U[1].p[3])))) return 4;  /* a nested i */
@@ -18767,7 +18945,6 @@ static EQF int eq_twneg(ctx *c, eqw *W, const tw *E, int lev, const iroot *x, co
         T->p[q] = E->p[q];
         if (ic == 2) for (int i = 0; i <= T->p[q].n; i++) T->p[q].a[i] = -T->p[q].a[i];
     }
-    for (int j = 0; j < 2; j++) S->p[j] = W->U[j].p[0];
     for (int j = 0; j < lev; j++)
         if (neg >> j & 1) for (int q = 0; q < 4; q++) for (int i = 0; i <= W->U[j].p[q].n; i++) W->U[j].p[q].a[i] = -W->U[j].p[q].a[i];
     sr = tw_sgn(c, W, P, lev, x, m), si = tw_sgn(c, W, I, lev, x, m);
@@ -18817,6 +18994,16 @@ static EQF int eq_twcx(ctx *c, eqw *W, const tw *E, int lev, const iroot *x)
     return s;
 }
 
+/* eq_twneg, or 4 where the arena has no room for it: that X is counted left and the line is still answered */
+static EQF int eq_twim(ctx *c, eqw *W, const tw *E, int lev, const iroot *x, const ipoly *m)
+{
+    size_t mark = c->used;
+    bool was = c->starved;
+    int s = eq_twneg(c, W, E, lev, x, m);
+    if (c->st == CASIM_NO_ROOM) c->st = CASIM_OK, c->starved = was, c->used = mark, s = 4;
+    return s;
+}
+
 /* E (a tower element with surds) at answer x: 0 it is 0 there; 2 not decided (UNDECIDED, as before); under the bit
    (W->cx) also a complex x, and a real x where a radicand is below 0; 4 not read (PARTIAL) */
 static EQF int eq_twat(ctx *c, eqw *W, const tw *E, int was, const iroot *x, const ipoly *m)
@@ -18825,7 +19012,7 @@ static EQF int eq_twat(ctx *c, eqw *W, const tw *E, int was, const iroot *x, con
     if (x->irr == 2) return W->cx ? eq_twcx(c, W, E, was, x) : 2;
     if (x->irr > 1 && x->irr < BQ_C) return 4;                          /* no minimal polynomial (eq_min) */
     s = tw_sgn(c, W, E, was, x, m);
-    if (s == 3 && W->cx) s = eq_twneg(c, W, E, was, x, m);
+    if (s == 3 && (W->cxb & 1)) s = eq_twim(c, W, E, was, x, m);
     return s == 2 && W->cx ? 4 : s;
 }
 
@@ -18835,46 +19022,80 @@ static EQF int eq_twlf(ctx *c, eqw *W, const tw *E, int was, const iroot *x, con
     int s = eq_twat(c, W, E, was, x, m);
     return s == 4 ? (W->left += x->mult, 1) : s;
 }
+/* eq_twlf at x, whose minimal polynomial m is found here; 2 where it isn't, for a real tower */
+static EQF int eq_twmn(ctx *c, eqw *W, const tw *E, int was, const iroot *x)
+{
+    ipoly m;
+    return !eq_min(W, x, &m) && !W->cx ? 2 : eq_twlf(c, W, E, was, x, &m);
+}
 
-/* CAS 065: g's value at a complex x = (A + B√r i)/D, as re + im √r i, each a real number's tree: g a polynomial in var
-   once each ABS(u) is the number √(re² + r im²) of its u. false: not read */
-static EQF bool eq_cxri(ctx *c, const eqw *W, ref g, const iroot *x, ref *v);
-static EQF ref eq_cxab(ctx *c, const eqw *W, ref g, const iroot *x)     /* g with its ABSs put; 0: not read */
+/* CAS 067: v = v × a, each re + im i */
+static EQF void eq_cmul(ctx *c, ref *v, const ref *a)
+{
+    ref p = add2(c, mul2(c, v[0], a[0]), ib_neg(c, mul2(c, v[1], a[1]))), q = add2(c, mul2(c, v[0], a[1]), mul2(c, v[1], a[0]));
+    v[0] = expand_fully(c, ib_canon(c, p)), v[1] = expand_fully(c, ib_canon(c, q));
+}
+static EQF ref eq_cn2(ctx *c, const ref *a)             /* re² + im² */
+{
+    return ib_canon(c, add2(c, power(c, a[0], small(c, C_2)), power(c, a[1], small(c, C_2))));
+}
+/* CAS 067, for CAS 065's reading of ABS(u): g at var = x[0] + x[1] i, as v[0] + v[1] i on the principal branch, each a
+   real number's tree. 1 read; 0 not read; -1 no value there (LN(0), a divisor 0). LN(-a) = LN(a) + πi and
+   (-a)^(k÷2) = a^(k÷2) i^k for a > 0; LN, a root or EXP of a number that isn't real isn't read (EXP: CAS 066) */
+static EQF int eq_cv(ctx *c, ref g, int var, const ref *x, ref *v)
 {
     node n = *nd(c, g);
-    ref v[2], o = g;
-    if (!contains(c, g, W->var) || n.kind == K_VAR) return g;
+    ref a[2], r;
+    int s, ok = 0;
+    v[0] = g, v[1] = small(c, C_0);
+    if (!contains(c, g, var)) return 1;
+    if (n.kind == K_VAR) return v[0] = x[0], v[1] = x[1], 1;
     if (!enter(c)) return 0;
-    if (n.kind == K_FN && n.id == F_ABS) {
-        o = 0;
-        if (eq_cxri(c, W, n.a, x, v))
-            o = power(c, add2(c, power(c, v[0], small(c, C_2)), mul2(c, ir_rat(c, x->r, 1), power(c, v[1], small(c, C_2)))), small(c, C_HALF));
-    } else if (n.kind == K_FN) o = (v[0] = eq_cxab(c, W, n.a, x)) ? fn(c, n.id, v[0]) : 0;
-    else if (n.kind == K_POW) o = (v[0] = eq_cxab(c, W, n.a, x)) && (v[1] = eq_cxab(c, W, n.b, x)) ? power(c, v[0], v[1]) : 0;
-    else if (n.kind == K_ADD || n.kind == K_MUL) {
-        o = small(c, n.kind == K_ADD ? C_0 : C_1);
-        for (int i = 0; i < n.n && o; i++)
-            o = !(v[0] = eq_cxab(c, W, list(c, n.a)[i], x)) ? 0 : n.kind == K_ADD ? add2(c, o, v[0]) : mul2(c, o, v[0]);
+    if (n.kind == K_ADD || n.kind == K_MUL) {
+        v[0] = small(c, n.kind == K_ADD ? C_0 : C_1), ok = 1;
+        for (int i = 0; i < n.n && ok == 1; i++) {
+            if ((ok = eq_cv(c, list(c, n.a)[i], var, x, a)) != 1) break;
+            if (n.kind == K_MUL) eq_cmul(c, v, a);
+            else v[0] = ib_canon(c, add2(c, v[0], a[0])), v[1] = ib_canon(c, add2(c, v[1], a[1]));
+        }
+    } else if (n.kind == K_POW && !is_num(c, n.b)) {                    /* b^u, b > 0 */
+        if (!contains(c, n.a, var) && (ok = eq_cv(c, n.b, var, x, a)) == 1 && (ok = is_k(c, a[1], 0, 1) && lm_sgn(c, n.a) == 1))
+            v[0] = ib_canon(c, power(c, n.a, a[0]));
+    } else if ((n.kind != K_POW && n.kind != K_FN) || (ok = eq_cv(c, n.a, var, x, a)) != 1) {
+    } else if (n.kind == K_FN && n.id == F_ABS) {
+        r = is_k(c, a[1], 0, 1) ? a[0] : is_k(c, a[0], 0, 1) ? a[1] : 0;    /* a real or an imaginary number: its size */
+        s = r ? lm_sgn(c, r) : 2;
+        v[0] = ib_canon(c, s == 2 ? power(c, eq_cn2(c, a), small(c, C_HALF)) : s < 0 ? ib_neg(c, r) : r);
+    }
+    else if (n.kind == K_POW && val(c, n.b)->q == 1) {
+        int64_t e = val(c, n.b)->p;
+        v[0] = small(c, C_1);
+        if (e < 0) {                                                    /* 1÷a = conj a ÷ |a|² */
+            r = eq_cn2(c, a), s = lm_sgn(c, r), ok = s == 1 ? 1 : s == 0 ? -1 : 0, r = power(c, r, small(c, C_M1));
+            a[0] = mul2(c, a[0], r), a[1] = ib_neg(c, mul2(c, a[1], r)), e = -e;
+        }
+        if (e > SOLVE_DEG) ok = 0;
+        for (; ok == 1 && e > 0; e--) eq_cmul(c, v, a);
+    } else if (!is_k(c, a[1], 0, 1)) ok = 0;
+    else if (n.kind == K_FN && (n.id == F_EXP || n.id == F_ALOG)) v[0] = ib_canon(c, fn(c, n.id, a[0]));
+    else if ((s = lm_sgn(c, a[0])) == 2 || (n.kind == K_FN && n.id != F_LN && n.id != F_LOG && n.id != F_SQRT)) ok = 0;
+    else {
+        bool lg = n.kind == K_FN && n.id != F_SQRT;
+        int k = n.kind == K_FN ? 1 : (int)(val(c, n.b)->p & 3);         /* i^k, k odd */
+        if (s < 0) a[0] = ib_canon(c, ib_neg(c, a[0])), ok = lg || n.kind == K_FN || val(c, n.b)->q == 2;
+        else if (s == 0 && (lg || (n.kind == K_POW && val(c, n.b)->p < 0))) ok = -1;
+        if (ok == 1) {
+            r = ib_canon(c, n.kind == K_FN ? fn(c, n.id, a[0]) : power(c, a[0], n.b));
+            if (s >= 0 || lg) v[0] = r;
+            else v[0] = small(c, C_0), v[1] = k == 3 ? ib_canon(c, ib_neg(c, r)) : r;
+            if (lg && s < 0) {                                          /* πi, over LN(10) for LOG */
+                v[1] = leaf(c, K_PI, 0);
+                if (n.id == F_LOG) v[1] = ib_canon(c, mul2(c, v[1], power(c, fn(c, F_LN, ir_rat(c, 10, 1)), small(c, C_M1))));
+            }
+        }
     }
     c->depth--;
-    return c->st == CASIM_OK ? o : 0;
-}
-static EQF bool eq_cxri(ctx *c, const eqw *W, ref g, const iroot *x, ref *v)
-{
-    ref a[SOLVE_DEG + 1];
-    rat p = {1, 1}, q = {0, 1}, A = {x->A, x->D}, B = {x->B, x->D}, R = {x->r, 1}, s, t;
-    int d;
-    if (!(g = eq_cxab(c, W, g, x))) return false;
-    c->sub_var = W->var, g = expand_fully(c, ib_canon(c, g)), c->sub_var = -1;
-    if (c->st != CASIM_OK || (d = eq_coefs(c, g, W->var, a)) < 0) return false;
-    v[0] = v[1] = small(c, C_0);
-    for (int k = 0; k <= d; k++) {                      /* p + q√r i = x^k */
-        if (a[k]) v[0] = add2(c, v[0], mul2(c, a[k], num(c, &p))), v[1] = add2(c, v[1], mul2(c, a[k], num(c, &q)));
-        if (k < d && !(rat_mul(&s, &q, &B) && rat_mul(&s, &s, &R) && rat_mul(&t, &p, &B) && rat_mul(&q, &q, &A) &&
-              rat_add(&q, &q, &t) && rat_mul(&p, &p, &A) && (s.p = -s.p, rat_add(&p, &p, &s)))) return false;
-    }
-    v[0] = ib_canon(c, v[0]), v[1] = ib_canon(c, v[1]);
-    return c->st == CASIM_OK;
+    return c->st == CASIM_OK ? ok : 0;
 }
 /* condition g (kind k) at a complex answer: 1 holds, 0 fails; one not read fails and is counted left (PARTIAL). Under
    the bit the kinds are u ≠ 0 and u ≠ 1 (eq_cxk) */
@@ -18892,19 +19113,30 @@ static EQF int eq_cxat(ctx *c, eqw *W, ref g, char k, const iroot *x, tw *t)
     return s;
 }
 
-/* CAS 065: 0 where g is 0 at a complex x, 1 where it isn't, 2 where it isn't decided, or not in the room there is */
+/* g's value at answer x, a complex one or one of W's own: eq_cv's */
+static EQF int eq_cxz(ctx *c, const eqw *W, ref g, const iroot *x, ref *v)
+{
+    ref z[2];
+    z[1] = small(c, C_0);
+    if (x->irr == 3) z[0] = W->x[x - (const iroot *)(void *)nd(c, W->rs)];
+    else if (x->irr != 2) z[0] = iroot_tree(c, x);
+    else z[0] = ir_rat(c, x->A, x->D), z[1] = ib_canon(c, mul2(c, ir_rat(c, x->B, x->D), power(c, ir_rat(c, x->r, 1), small(c, C_HALF))));
+    return c->st == CASIM_OK ? eq_cv(c, g, W->var, z, v) : 0;
+}
+/* CAS 065, and 067 for a real x: 0 where g is 0 at x, 1 where it isn't, or has no value there (a typed divisor or LN has
+   a condition of its own), 2 where that isn't decided, or not in the room there is */
 static EQF int eq_cx0(ctx *c, const eqw *W, ref g, const iroot *x)
 {
     size_t mark = c->used;
     ref v[2];
     bool was = c->starved;
-    int s = 2, i = 2;
-    if (eq_cxri(c, W, g, x, v)) s = lm_sgn(c, v[0]), i = c->st == CASIM_OK ? lm_sgn(c, v[1]) : 2;
-    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = was, s = i = 2;
+    int s = 2, i = 2, r = eq_cxz(c, W, g, x, v);
+    if (r == 1) s = lm_sgn(c, v[0]), i = c->st == CASIM_OK ? lm_sgn(c, v[1]) : 2;
+    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = was, r = 0;
     td_drop(c, mark);
-    return s == 2 || i == 2 ? 2 : s || i;               /* both known, or a √ of a number below 0 may be in it */
+    return r < 0 ? 1 : r == 0 ? 2 : s % 2 || i % 2 ? 1 : s || i ? 2 : 0;       /* one part not 0 is enough */
 }
-/* CAS 065: eq_cxat, then the conditions its tower can't read, an ABS's or one with a constant like π (eq_cxri): 1 where
+/* CAS 065: eq_cxat, then the conditions its tower can't read, an ABS's or one with a constant like π (eq_cv): 1 where
    g isn't 0, 0 where it is, or where it isn't decided, or not in the room there is, counted left (PARTIAL) */
 static EQF int eq_cxnz(ctx *c, eqw *W, ref g, char k, const iroot *x, tw *t)
 {

@@ -294,8 +294,22 @@ work/065-status.md), typed as a product or not: (EXP(X)-2)×(X^2+1)=0 is `SOLVED
 X^2×EXP(X)+EXP(X)=0 is `SOLVED: X=-0i1; X=0i1`. The typed conditions are read at each complex root, with ABS(u) the
 exact modulus of its u: (X^2+4)÷(ABS(X)-1)=0 is `SOLVED: X=-2×0i1; X=2×0i1`, and (X^2+1)÷(ABS(X)-1)=0 is
 NO SOLUTION, as ABS(0i1) is 1. A root where a condition can't be decided is counted left:
-(X^2+1)÷(EXP(X)-1)=0 is `PARTIAL, DEGREE 2 LEFT`, and so are a SQRT factor's
-multiplied through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=0`). With letters as coefficients, the rational
+(X^2+1)÷(EXP(X)-1)=0 is `PARTIAL, DEGREE 2 LEFT`, and so are a SQRT factor's multiplied
+through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=0`). Since CAS 067
+(work/067-status.md), with the bit:
+- a typed divisor is read at a real root too as the complex number it is there, LN(-3) being LN(3)+πi: (X+3)÷(LN(X)-2)=0
+  is `SOLVED: X=-3`, and SQRT(X)×ABS(X)-3×SQRT(X)=0 has X=-3 beside X=0 and X=3;
+- ABS(u)=0 is u=0 with u's complex roots, inside a power, a root or an EXP and in a sum of them too: ABS(X^2+1)=0 is
+  `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1), nor EXP's
+  (EXP(X^2+1)=1 is NO SOLUTION, though X=0i1 solves it);
+- EVERY X is printed where it holds at every complex X its rows allow. A row in X alone and of degree 1 makes X real
+  (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). Without one, the line may hold no ABS, an EXP, ALOG or b^v only of a rational
+  v and with b > 0, and LN, LOG and square roots of one rational u only, u with no repeated factor under a root. Any
+  other line is refused, a true one too (ABS(X-1)=ABS(1-X));
+- such a line names the complex X where a divisor, or the argument of a LN or LOG, is 0: (X^2+1)÷(X^2+1)=1 is
+  `EVERY X; X^2+1≠0`, and X÷(X^4-1)=X÷(X^4-1) is `EVERY X; X^4-1≠0`, as X≠-1; X≠1 would leave out X=±0i1.
+
+With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
 (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is

@@ -8,9 +8,9 @@ calculator's 16,384 B; at the command line's 8,800 B the same line or NO_ROOM (h
 under models 33 and STU, and with the complex bit where the line isn't a rational equation's (§4: the bit reaches those
 only, and only they print NO REAL ROOTS or n CPLX; CAS 062 adds LN, LOG, SQRT and half powers, judged with the bit
 by its census and h062, and CAS 063 every fractional power (an odd root's complex t, counted left), by h063; so they're
-left out of this comparison). Its controls: an answer added to SOLVED lines and one taken away, each judged wrong or missed.
+left out of this comparison; CAS 067: an EVERY X that a complex X breaks is refused with it). Its controls: an answer added to SOLVED lines and one taken away, each judged wrong or missed.
     scripts/eq-check.py [N] [seed]      N equations a class (default 40), seed 57"""
-import os, sys, re, math, random, subprocess, collections
+import os, sys, re, math, cmath, random, subprocess, collections
 from decimal import Decimal as D, getcontext, InvalidOperation, Overflow, DivisionByZero
 getcontext().prec = 110
 getcontext().Emax = 999999; getcontext().Emin = -999999
@@ -128,6 +128,16 @@ def ffun(a, v, env={}):
             return y if isinstance(y, float) and y == y and abs(y) < 1e300 else (float(y) if isinstance(y, int) else None)
         except (NV, ValueError, ZeroDivisionError, OverflowError): return None
     return h
+CENV = {'math': type('M', (), {'log': cmath.log, 'log10': cmath.log10, 'exp': cmath.exp, 'sqrt': cmath.sqrt, 'pi': math.pi}),
+        '_pw': lambda a, b: a ** b, '_al': lambda x: 10.0 ** x, '_sq': lambda x: x * x, '_iv': lambda x: 1 / x, 'abs': abs}
+CGRID = [complex(a / 4 + .1, b / 4 + .05) for a in range(-14, 15) for b in range(-14, 15)]
+def cx_false(eq, v='X'):                        # CAS 067: a complex X where both sides have a value and differ, or None
+    f, g = (eval(f'lambda {v}: {py(parse(t))}', dict(CENV)) for t in eq.split('='))
+    for z in CGRID:
+        try: a, b = f(z), g(z)
+        except (ValueError, ZeroDivisionError, OverflowError): continue
+        if abs(a - b) > 1e-9 * (1 + abs(a) + abs(b)): return z
+    return None
 GRID = [i * 0.0137 - 31.003 for i in range(4526)] + [s * 31 * 1.03 ** i for i in range(350) for s in (1, -1)] + [s * 1.1 ** -i * 0.0137 for i in range(1, 60) for s in (1, -1)]
 GRID.sort()
 def val(a, v, x, env):
@@ -333,7 +343,7 @@ def main():
     C = os.environ.get("CASIM_CLI") or os.path.join(here, "build", "casim")   # scripts/matrix-asan.sh: its ASan build
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 57
-    tot, failed, solved, every = collections.Counter(), 0, [], []
+    tot, failed, refused, solved, every = collections.Counter(), 0, 0, [], []
     for name, g in G.items():
         r = random.Random(f"{name}{seed}")
         ct = collections.Counter()
@@ -356,6 +366,13 @@ def main():
                 if alt == "the bit" and re.search(r'LN\(|LOG\(|SQRT\(|÷\d+\)', eq):
                     continue                        # CAS 062, 063: the bit gives these complex answers (h062, h063)
                 o2 = line(C, eq, **args)
+                if alt == "the bit" and out.startswith("EVERY") and o2 in (out, "NOT_POLYNOMIAL"):
+                    # CAS 067: EVERY X is every complex X there, so it's refused where a complex X breaks it, and only there
+                    z = cx_false(eq)
+                    refused += o2 != out
+                    if (o2 != out) != (z is not None):
+                        why.append(f"{alt}: {o2!r}, and " + (f"false at X={z}" if z is not None else "no complex X tried breaks it"))
+                    continue
                 if o2 != out:
                     why.append(f"{alt}: {o2!r}")
             for model in ("33", "STU"):
@@ -398,10 +415,13 @@ def main():
     if not every:
         failed += 1
         print("FAIL scripts/eq-check.py: no EVERY line, so the identity control checked nothing")
+    if not refused or cx_false("X+X=2×X") or not cx_false("ABS(X)^2=X^2"):
+        failed += 1
+        print("FAIL scripts/eq-check.py: no EVERY X refused with the bit, or its complex check can't tell the two kinds apart")
     n = sum(tot.values())
     print(f"eq-check: {n} equations in {len(G)} classes ({tot['ok']} judged right, {tot['refused']} refused), each again "
           f"at 8,800 B, in DEG, under models 33 and STU and with the bit; {caught} of {3 * min(len(solved), 60) + 2 * min(len(every), 20)} planted "
-          f"lines caught\nchecks: {n} failed: {failed}")
+          f"lines caught; {refused} EVERY X refused with the bit, each false at a complex X\nchecks: {n} failed: {failed}")
     sys.exit(1 if failed else 0)
 
 

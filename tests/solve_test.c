@@ -1644,7 +1644,12 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+4)÷(ABS(X)-1)=0", "SOLVED: X=-2×0i1; X=2×0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷LN(ABS(X))=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(EXP(X)-1)=0", "PARTIAL, DEGREE 2 LEFT"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0", "SOLVED: X=SQRT(2)×0i1"},
+        /* CAS 067: one of each family (work/067-status.md) */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+3)÷(LN(X)-2)=0", "SOLVED: X=-3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X^2+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X)×ABS(X)-3×SQRT(X)=0", "SOLVED: X=-3; X=0; X=3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(X^2+1)=1", "EVERY X; X^2+1≠0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0; X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
