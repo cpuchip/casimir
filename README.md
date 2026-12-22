@@ -215,8 +215,13 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 879 deliberate faults, each of which the tests must
-  catch, but eight named. At 1.25.0's tree (1523d56) `make test` caught 871 of 879 (work/v1.25.0-mutants.txt): the
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 949 deliberate faults, each of which the tests must
+  catch, but ten named. At 1.28.0's version commit (74353dc) `make test` caught 938 of 949 (work/v1.28.0-mutants.txt):
+  ten of the eleven left are 1.27.0's, and searched again there each moves exactly the lines it moved at 1.27.0's tree;
+  the eleventh, CAS 064's bu064-room, was a missing test, and two examples added after it (3602569) catch it; CAS 064's
+  other 26 are caught. At 1.27.0's tree (009414f) `make test` caught 912 of 922 (work/v1.27.0-mutants.txt), and at
+  1.26.0's 906 of 917 (work/v1.26.0-mutants.txt): the ten and the eleven left are 1.25.0's eight and guards of CAS 062's
+  that no test reached. At 1.25.0's tree (1523d56) `make test` caught 871 of 879 (work/v1.25.0-mutants.txt): the
   eight are 1.24.0's, and searched again there each moves exactly the lines it moved at 1.24.0's tree; CAS 060's 9
   are caught. At 1.24.0's tree (8799abb) `make test` caught 862 of 870 (work/v1.24.0-mutants.txt): the
   eight are 1.23.1's, and searched again there each moves exactly the lines it moved at 1.23.1's tree; CAS 059's 12

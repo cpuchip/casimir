@@ -1,0 +1,59 @@
+# The mutant count at 1.28.0's version commit: 938 of 949 caught (2026-12-22). Ten of the eleven survivors are 1.27.0's.
+# The eleventh, CAS 064's bu064-room, was a missing test, and is caught at 3602569, two example rows later. The tag's
+# code is the version commit's, so at the tag 939 of 949 are caught.
+#
+# The tree: 74353dc, the version commit on 0b12920 (CAS 064, accepted at 5bbb310, abacus #27281). From 5bbb310 to
+# 74353dc only README.md, idf_component.yml, src/casim.h's version text, work/064-examples.txt (two rows) and
+# work/064-status.md change, so the code is 5bbb310's with the version string. The bench's component code size
+# (502,666 B, scripts/device.sh --build at 16,384 B) and the S3 text (376,086 B, scripts/size-s3.sh) were measured on
+# that tree.
+#
+# The control: a worktree at 74353dc, make test there with the firmware's core at CORE_PIN, -j4: all green, 21 tests,
+# 123,506 checks, golden reporting "Casimir 1.28.0" and 10,822 checks, the doc examples 2,335 commands (2026-12-22
+# 02:22:12Z to 02:36:33Z, 320,764 KiB resident at most). Every copy (cp -a, which keeps timestamps) starts from that
+# worktree's objects, and make rebuilds only what depends on the file a mutant rewrites.
+#
+# The run, in two passes, scripts/mutants.py on copies of that tree with python3 -u, nice 19, -j4, no containers; a
+# shard started only while the box's load was under 26 and 16 GB or more was available:
+#   First pass, 02:36:34Z to 14:52:04Z: 6 shards of 158 or 159, started 02:41:04Z to 02:52:04Z, each under a 12 h
+#     timeout. The box was busier than for 1.27.0 and each mutant took close to 5 min, so all six ended on the timeout
+#     (exit 124): 882 results. A mutant the timeout cut short has no result and isn't counted.
+#   Second pass, 14:52:17Z to 16:08:49Z: the 67 left, on fresh copies, 6 shards of 11 or 12, every shard ending on its
+#     own. An exit is 1 where a shard holds a survivor (two did).
+#   A guard beside both passes stops any program built in a copy that runs past 10 minutes (an early form of bu064-keep
+#     never ended, work/064-status.md §8). It stopped none.
+#   949 of 949 reached: 938 caught, 11 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   SURVIVED bu064-room: CAS 064's own, and a gap in the tests. It takes out the fallback for a factor that runs out of
+#     room in the new reading. CAS 064's part 1 had it caught; part 3's second solve of the whole line then answered
+#     those rows as well, and part 3's screen left it out. The fallback is needed where two factors both take the new
+#     reading and only the second runs out of room: over 9,600 runs of such products (8,704 B to 16,384 B, with and
+#     without the complex bit) the mutant moves 200, each time leaving more or refusing. Its two new rows are Part 7 of
+#     work/064-examples.txt. With them, at 3602569 (74353dc's code; only work/064-examples.txt and work/064-status.md
+#     change): make test all green, 21 tests, 123,506 checks, the doc examples 2,337 commands (2026-12-22 16:08:55Z
+#     to 16:21:39Z), and the mutant alone is caught by both rows, lines 123 and 124 (16:21:40Z to 16:25:37Z).
+#   The other ten searched again at 74353dc (host only, 2,094 jobs, 2026-12-22 16:11:11Z to 16:13:31Z, none failing),
+#     with 1.17.0's inputs (work/v1.17.0-mutants.txt): 2,250,409 lines through golden_check --record on the build and
+#     each of the ten, and 1,011,613 through the series-only build for the two ser-*. Each moves byte for byte the lines
+#     it moved at 1.27.0's tree (each mutant's diff file identical to 1.27.0's): div-letter-off the same 16 sum lines,
+#     ser-ln-no-value the same one limit line in the series-only build, the other eight none.
+#   The unmutated build's own lines moved against 1.27.0's in none of the 2,250,409 and none of the 1,011,613: these
+#     inputs are mostly without the complex bit, and CAS 064 changes the answer of no line in them.
+#   scripts/mutants.py gains CAS 064's 27 below. One of 1.27.0's quoted lines this unit changed, and was re-anchored to
+#     the new text, making the same change: eq057-neg-taken, caught by work/057-examples.txt:58. The text every other
+#     older mutant quotes is still in the source, so all 922 of 1.27.0's built and ran here.
+#   Of the 27 new ones 26 caught, each by the first stage of make test that fails. By work/064-examples.txt: bu064-drop
+#     (row 17), bu064-group (19), bu064-strip (23), bu064-strip-odd (45), bu064-digit (46), bu064-abs-bit (51),
+#     cx064-off, cx064-neg, cx064-sign and cx064-wrap (69), cx064-pos, cx064-range and cx064-real (75), cx064-zero
+#     (80), cx064-edge and cx064-edge-abs (99), bu064-retry, bu064-sticky, bu064-offbit and bu064-keep (108),
+#     bu064-start (112), td064-mask (114). By work/059-examples.txt: bu064-held and bu064-mark (17), bu064-off (38).
+#     bu064-abs-odd by docs/language.md:379. The numbers are each file's lines, the first that fails.
+#
+# Peaks: the run's resident memory summed over every process whose working directory is one of its copies, sampled
+# every 10 s: 2,082,468 KiB at most in the first pass (12:00:14Z) and 1,920,648 in the second (15:07:59Z). /tmp and
+# /dev/shm read together every 60 s: 8,389,884 KiB at most (02:50:43Z: /tmp 3,008, /dev/shm 8,386,876), box-wide
+# totals, the /dev/shm part not the run's, as through 1.27.0's run. The copies on disk weren't sampled. The survivor
+# search: 8,380 KiB at most.
