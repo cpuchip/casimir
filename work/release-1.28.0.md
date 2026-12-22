@@ -13,7 +13,7 @@ Casimir 1.28.0: a line that holds u beside a root or ABS of u is read as one pol
   - `--complex solve 'X^(3÷2)+9=0'` was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT`; `--complex solve 'X^(5÷2)=32'` was `SOLVED: X=4` and is `PARTIAL, DEGREE 2 LEFT: X=4`.
   - A root on the end of the principal range gives a real X below u = 0, and that X is now printed: `--complex solve '3×X^(2÷3)+4×X^(-1÷3)=0'` was `NO SOLUTION` and is `SOLVED: X=-4÷3`.
   - **Room:** under the bit, a few lines that 1.27.0 answered wrongly in less than 16,384 B are now NO_ROOM there, 18 of the records in the reviewer's sweep of 14 arenas from 6,144 B to 16,384 B.
-- **What moves**, against 1.27.0: in the golden corpus, nothing; in the documented examples, work/059-examples.txt's `SQRT(X+6)=3×X-X^2` (above). Without the bit, a line that moves is one that holds u beside its root or ABS. Every code span in these notes was run through 1.27.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 50 of 972 runs move, each a line named above or under Known wrong answers.
+- **What moves**, against 1.27.0: in the golden corpus, nothing; in the documented examples, work/059-examples.txt's `SQRT(X+6)=3×X-X^2` (above). Without the bit, a line that moves is one that holds u beside its root or ABS. Every code span in these notes was run through 1.27.0's binary and this tag's at 8,800 B, 16,384 B and 65,536 B: 50 of 993 runs move, each a line named above or under Known wrong answers.
 - **Measured:** S3 code 376,086 bytes, 2,967 more than 1.27.0's 373,119, and 17,130 B under decision 107's 393,216 B line (scripts/size-s3.sh at 74353dc). Every frame 1.27.0 had is the same on the S3 (670) and on the host (671), and six functions are new on each; the counts differ because the two compilers inline and split off different functions, and each table is judged only against its own compiler's. The ESP-IDF component's code is 502,666 bytes (1.27.0: 499,968).
 
 **The guarantee is unchanged:** an exact answer, or a status that says why not. Never an approximation presented as an answer.
@@ -48,7 +48,7 @@ Within the unit: the reviewer's hidden sets for CAS 064, the last two (h064c, 25
 New with CAS 064, each PARTIAL, a refusal, or as at 1.27.0, never a wrong value:
 
 - **A count that knows u's narrower range:** SQRT(X^2+1) is at least 1, but its polynomial's roots are counted from 0 up, so a root between 0 and 1 keeps the line PARTIAL. The weaker line above is one.
-- **The rest of the line where t = 0 is a root:** with every power positive, t = 0 is solved for itself and the other roots aren't tried, as at 1.27.0. `--complex solve '(3-X)^(7÷3)-3×(3-X)^(4÷3)-4×(3-X)^(1÷3)=0'` prints X=3 with the rest counted left, and leaves out X=-1 and X=4, which solve it.
+- **The rest of the line where t = 0 is a root:** with every power positive, t = 0 is solved for itself and the other roots aren't tried, as at 1.27.0. At 16,384 B, `--complex solve '(3-X)^(7÷3)-3×(3-X)^(4÷3)-4×(3-X)^(1÷3)=0'` is `PARTIAL, DEGREE 5 LEFT: X=3`, which leaves out X=-1 and X=4, though both solve it. (At the command line's default 8,800 B it is NO_ROOM, as at 1.27.0.)
 - **The complex X of s^p = c:** they are counted left, not printed, since casim has no text for such an X yet.
 - **A complex t counts once,** however many principal X it gives: `--complex solve 'X^3+X^(3÷2)+1=0'` is `PARTIAL, DEGREE 2 LEFT`, though four complex X solve it, and `--complex solve 'X^(4÷3)+X^(2÷3)+1=0'` is `PARTIAL, DEGREE 2 LEFT`, though X = −1 alone does.
 - **More than 12 terms:** a line whose expansion in X has more than 12 terms isn't read in u, and prints as at 1.27.0.
@@ -60,7 +60,7 @@ Carried from 1.27.0, with CAS 063, each as at 1.26.0 or PARTIAL, never a wrong v
 
 - ~~**An even power of SQRT(u) with u ≠ X**, or SQRT(LN(X))^2 beside SQRT(LN(X)): solve reads each term as a number times one kernel, and SQRT(u)^2 = u comes back as a polynomial in X (or a LN term), which it doesn't read in u. `SQRT(X-1)^3+SQRT(X-1)^2+1=0` is `PARTIAL, DEGREE 3 LEFT`, though no X solves it, and `3×SQRT(LN(X))^4-3×SQRT(LN(X))^3+2×SQRT(LN(X))^2+2×SQRT(LN(X))+4=0` is `NOT_POLYNOMIAL`. With odd powers only, `SQRT(X-1)^3+SQRT(X-1)+1=0` is `NO SOLUTION`.~~ Fixed by CAS 064 (above) for u a polynomial in X: `SQRT(X-1)^3+SQRT(X-1)^2+1=0` is `NO SOLUTION`. The LN(X) line is still `NOT_POLYNOMIAL` (above).
 - **P(0) = 0 with an X at t = 0:** `X^2+X×SQRT(X)+SQRT(X)=0` is `PARTIAL, DEGREE 3 LEFT: X=0`, though X = 0 is its only answer.
-- **An odd root's complex t that isn't a principal root:** the three weaker lines above; each needs a branch test for odd roots.
+- **An odd root's complex t that isn't a principal root:** `--complex solve 'X^(2÷3)+X^(1÷3)+1=0'` and `--complex solve '2×X^(1÷3)-X^(2÷3)=5'` are `PARTIAL, DEGREE 2 LEFT`, and `--complex solve 'X+X^(1÷3)=0'` is `PARTIAL, DEGREE 2 LEFT: X=0`, as at 1.27.0; each needs a branch test for odd roots.
 - **ABS under the complex bit** at odd degree: `--complex solve 'ABS(X)^3+ABS(X)+1=0'` is `PARTIAL, DEGREE 3 LEFT`, as at 1.26.0.
 
 Carried from 1.26.0, with CAS 061, each PARTIAL where NO SOLUTION is true, never a wrong value:
