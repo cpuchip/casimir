@@ -20,7 +20,17 @@ Casimir 1.28.0: a line that holds u beside a root or ABS of u is read as one pol
 
 ## The known wrong answers
 
-None known.
+~~None known.~~ Corrected 2026-12-22, after the release: there is one family, found that day.
+
+**Under the complex bit, a polynomial factor's complex roots are lost beside some other factors.** It happens when the polynomial is multiplied by, or divided by, an EXP, a base power (2^X), an ALOG or an ABS holding the variable, or is over a divisor holding a constant such as π. The line then says `NO SOLUTION`, or a `SOLVED` that leaves those roots out. X=-0i1 and X=0i1 solve each of these, and 1.28.0 prints neither (65,536 B, the bit on):
+
+- `(EXP(X)+1)×(X^2+1)=0` is `NO SOLUTION`, and so is the same shape summed, `X^2×EXP(X)+EXP(X)=0`.
+- `(X^2+1)÷(X-π)=0` is `NO SOLUTION`.
+- `(EXP(X)-2)×(X^2+1)=0` is `SOLVED: X=LN(2)`.
+
+A census of 459 lines puts a polynomial beside each of 27 other factors (multiplied in both orders, divided, or summed), at 65,536 B with the bit: 187 are wrong at 1.28.0, 76 `NO SOLUTION` and 111 incomplete `SOLVED`. That is a rate for these shapes, not for lines in general. No X printed in it is wrong. EXP's and ABS's own complex answers aren't counted.
+
+The family is as old as 1.23.0, where these lines were first answered. 1.26.0 and 1.27.0 have the same 187; 1.23.1, 1.24.0 and 1.25.0 have 295, because LN, LOG and SQRT lines lost theirs too until 1.26.0. (1.23.0 itself wasn't run: 1.23.1 is the first one measured.) Without the bit these lines are right. The fix is to come in 1.29.0.
 
 ~~1.27.0's family under the complex bit:~~ fixed by CAS 064. A root line that comes down to s^p = c, with s = u^(1÷q) the principal root of its inside u and p > 1, lost that equation's complex roots, so it printed `NO SOLUTION`, or a `SOLVED` that missed answers. Two censuses measure it, both at 65,536 B with the bit, each line judged against the exact roots on the principal branch:
 
