@@ -206,8 +206,18 @@ left kn_ustrip unused and didn't build):
   11 caught. cx064-common survived, and its code is gone (above). bu064-start (the starved mark at the retry set
   true) survived make test but moved 26 of prod64's lines to NO_ROOM; two rows in Part 6,
   (SQRT(X-1)+2)×((X+1)+(X+1)^(1÷3)+5)=0 with and without the bit, NOT_POLYNOMIAL as at 1.27.0, now catch it (its
-  build prints NO_ROOM there). td064-mask (td_drop without the mask) survives: grab's refs are used÷8, so an odd
-  mark gives the same refs, and only grab's zeroing moves by one byte; no test, example or census line read that byte. The
-  first form of bu064-keep (the pass loop clearing every bit) made the retry loop forever, a hang a screen with no
-  timeout would wait on; it now clears only bit 4.
+  build prints NO_ROOM there). ~~td064-mask (td_drop without the mask) survives: grab's refs are used÷8, so an odd
+  mark gives the same refs, and only grab's zeroing moves by one byte; no test, example or census line read that byte.~~
+  Wrong (abacus #27281, whose arena sweep moves 31 records under it, sound lines turning UNDECIDED): refs and zeroing
+  aren't all that reads a mark. compact, which slides the trees a step keeps down over its garbage, copies them to the
+  mark's byte, so from an odd mark the first byte of the first tree, its kind, stays the old one's. With only that copy
+  put back on the 8-byte boundary, the mutant prints as the tree does on both lines below at 41 arenas from 6,144 B to
+  16,384 B, with and without the bit (164 runs, 16 of which it moves otherwise). Two rows at the end of Part 6 now
+  catch it, at 10,240 B and 11,264 B. The mask is needed.
+- **A mutant that never ended.** The first form of bu064-keep (the pass loop clearing every bit of W->bu) made the
+  retry loop forever: on (X^2+1)×(SQRT(X-1)^3+SQRT(X-1)^2+1)=0 at 8,800 B, with and without the bit, its retry ran
+  over 700,000 times in 10 s, where this tree's runs once and the line answers. The mutant now clears only bit 4. In
+  the tree the retry can't run twice: it needs bit 8 (base u off) clear, going back sets it for the next run, and
+  nothing in a run clears it (the pass loop keeps bits 4, 8 and 16; the reading only sets 1 and 4). eq_kern's own
+  second reading runs at most once too: it needs a coefficient that holds X, and kn_baseu leaves none or refuses.
 
