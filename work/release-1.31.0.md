@@ -1,5 +1,15 @@
 Casimir 1.31.0: with the complex bit, an EXP, ALOG or b^X equation now gives all its complex answers, as families with a whole number K (CAS 066). `casim --complex solve 'EXP(X)=2' X RAD` was `SOLVED: X=LN(2)` and is `SOLVED: X=LN(2)+2×K×π×0i1; K INTEGER`. Lines that left out real X because a root, LN or LOG of X stands inside an EXP or ABS are refused, and so are some lines whose answer was right. Some lines that 1.30.0 solved and got right come back PARTIAL now, because a false complex X could stand in the same place (Weaker than 1.30.0, below). Without the bit nothing moves.
 
+**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. Every release from 1.23.0 on has this fault. It loses roots in three ways, all shown at 16,384 B:
+
+| `solve` | It prints | It should also list |
+|---|---|---|
+| `1÷(SQRT(X)+1)=1÷2` | `NO SOLUTION` | X=1 |
+| `1÷(ABS(X)+1)=(3-X)÷4` | `SOLVED: X=2-SQRT(5)` | X=1 |
+| `(X-1)÷(X÷(ABS(X)+1)-1÷4)=0`, with the bit off | `NO SOLUTION` | X=1 |
+
+Solve clears such a divisor by multiplying above and below by SQRT(u)-a. That is 0 at the lost root, and solve then takes the line to have no value there. The fix is planned for 1.32.0. Until then, put an answer to a line of this shape in doubt if it lists no root, or fewer than you expect.
+
 **For a program that reads the answers:** `K INTEGER` is a row of its own, always the last one, and isn't an X= row. Skip it when reading roots. A row that holds K stands for infinitely many X.
 
 ## What's new since 1.30.0
@@ -95,7 +105,7 @@ These lines still list real answers and don't say that complex ones exist. They 
 - `ABS(X^2+1)=1÷2` is `NO SOLUTION`. That is false: X=SQRT(2)÷2×0i1 solves it.
 - `ABS(X^2+X+1)^2-ABS(X^2+X+1)=0` and `ABS(X^2+X+1)+(X^2+X+1)^2=0` leave out X=-0i1 and X=0i1. `ABS(X^2+1)+(X^2+1)^2=0` is of the same kind: it is `SOLVED: X=-0i1; X=0i1`, and the four X with X^2=-1+0i1 or X^2=-1-0i1 solve it too.
 
-**The guarantee,** an exact answer or a status that says why not, is broken by the lines of this section, as in 1.30.0, and they are listed for that reason. Every X that is printed solves its line. For real X a search from -50 to 50 over 36,467 lines (17,530, 11,937 and 7,000) finds none left out of a finished answer now. 1.30.0 leaves one out in 14, 38 and 617 of them. The same search over 13,000 lines with an EXP, ALOG or 2^u inside a root, power, LN or LOG finds none either, where 1.30.0 leaves one out in 445 of the first 9,000.
+**The guarantee,** an exact answer or a status that says why not, is broken by the lines of this section, as in 1.30.0, and they are listed for that reason. Every X that is printed solves its line. For real X a search from -50 to 50 over 36,467 lines (17,530, 11,937 and 7,000) finds none left out of a finished answer now. 1.30.0 leaves one out in 14, 38 and 617 of them. None of these lines was written to have a root where SQRT(u) or ABS(u) equals a (the known wrong shape at the top), so the search says nothing about that shape. The same search over 13,000 lines with an EXP, ALOG or 2^u inside a root, power, LN or LOG finds none either, where 1.30.0 leaves one out in 445 of the first 9,000.
 
 ## What moves, and the measures
 

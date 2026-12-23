@@ -1,5 +1,7 @@
 Casimir 1.28.0: a line that holds u beside a root or ABS of u is read as one polynomial (CAS 064), and 1.27.0's known family of wrong answers under the complex bit is fixed. `casim solve 'SQRT(X-1)^3+SQRT(X-1)^2+1=0' X RAD` was `PARTIAL, DEGREE 3 LEFT` and is `NO SOLUTION`; `casim --complex solve 'X^(3÷2)+9=0' X RAD` was `NO SOLUTION`, which was wrong, and is `PARTIAL, DEGREE 2 LEFT`.
 
+**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. The fix is planned for 1.32.0; 1.31.0's notes say more.
+
 ## What's new since 1.27.0
 
 - **u's whole powers beside its root or ABS** (CAS 064, accepted at 5bbb310, abacus #27281). solve reads a line in one kernel t, such as t = SQRT(u). It now also reads u itself there as t², and u², u³ and u^(-1) likewise, where u is a polynomial in X with rational coefficients: X's polynomials in the line are divided by u, and the line is read where every remainder is a number. The answers for such a line are then the ones 1.27.0 already gave for u = X:
