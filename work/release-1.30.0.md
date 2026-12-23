@@ -113,7 +113,17 @@ A `PARTIAL` line can count too few for the same reason: `--complex solve 'EXP(SQ
 
 Each has printed this since 1.26.0, the first release whose complex bit reaches such lines. Without the bit they are right: the first four print the same X, which is each real X where the line's parts are all real, and the last is `NO SOLUTION`. 1.31.0 is planned to read the root and the power from the inside and to refuse the LN and LOG.
 
-What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. ~~No other wrong answer is known in them.~~ The real X above were found after the release, 14 lines of the 17,530. The LN, LOG, root or power of an EXP was found later still, in lines written for it. No other wrong answer is known. A line of another shape hasn't been tried in this release's checks.
+**A false complex X, where a root or a power that isn't whole of an EXP, ALOG or b^X is merged with another** (added after the release). EXP(u)^k is read as EXP(k×u), also where u is a plain polynomial. That holds at every real X, and at a complex X where u's imaginary part is above -π and at most π (for b^u and ALOG, times the base's LN). Past that it can fail. At X=2×SQRT(10)×0i1 the imaginary part of X is about 6.3, and there SQRT(EXP(X)) is -EXP(X÷2). So casim cancels the two EXPs, solves X^2+40=0, and prints X that don't solve the typed line:
+
+| Line, with `--complex`, at 16,384 B | Prints | Right |
+|---|---|---|
+| `X^2×EXP(X÷2)+40×SQRT(EXP(X))=0` | `SOLVED: X=-2×SQRT(10)×0i1; X=2×SQRT(10)×0i1` | neither solves it |
+| `X^2×2^(X÷2)+40×SQRT(2^X)=0` | the same | neither solves it |
+| `X^2×EXP(X)^(1÷3)+40×EXP(X÷3)=0` | the same | neither solves it |
+
+1.29.0 is the first to print these, as the first that gives a polynomial's complex X beside an EXP. 1.28.0 says `NO SOLUTION`, and so does this release without the bit, where that is right: no real X solves them. 1.31.0 is planned to print such an X only where the reading is shown to hold.
+
+What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. ~~No other wrong answer is known in them.~~ The real X above were found after the release, 14 lines of the 17,530. The LN, LOG, root or power of an EXP was found later still, in lines written for it, and then the false complex X, by the reviewer, in lines whose X has a large imaginary part. The first searches held none of those shapes. ~~No other wrong answer is known.~~ Every wrong answer known on 2026-12-23 is of a kind listed in this section. A line of another shape hasn't been tried, and may be wrong too.
 
 ## What moves, and the measures
 
