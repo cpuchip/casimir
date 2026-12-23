@@ -138,6 +138,43 @@ def cx_false(eq, v='X'):                        # CAS 067: a complex X where bot
         except (ValueError, ZeroDivisionError, OverflowError): continue
         if abs(a - b) > 1e-9 * (1 + abs(a) + abs(b)): return z
     return None
+def cx_roots(eq, v='X'):                        # CAS 066: complex roots of an EXP line, by Newton from a grid of starts
+    f, g = (eval(f'lambda {v}: {py(parse(t))}', dict(CENV)) for t in eq.split('='))
+    h = lambda z: f(z) - g(z)
+    R = []
+    for s in (complex(a, b + .3) for a in (-6, -3, -1, 0, 1, 2, 4, 7) for b in (-9, -6, -4, -2, 0, 2, 4, 6, 9)):
+        z = s
+        try:
+            for _ in range(60):
+                step = 2e-6 * h(z) / (h(z + 1e-6) - h(z - 1e-6))        # e^z alone near -∞ steps by 1: no root there
+                z -= step
+                if abs(step) < 1e-11 * (1 + abs(z)): break
+        except (ValueError, ZeroDivisionError, OverflowError): continue
+        if abs(step) < 1e-9 and abs(z) < 40 and not any(abs(z - r) < 1e-6 for r in R): R.append(z)
+    return R
+def cx_rows(out, ks, v='X'):                    # its rows' values, a list each, a family's for the K in ks
+    L = out.split(': ', 1)[1].split('; ') if ': ' in out else []
+    F = [eval(f'lambda K, I: {py(parse(r.split("=", 1)[1].replace("0i1", "I")))}', dict(CENV)) for r in L if r.startswith(v + '=')]
+    return [sorted({complex(f(float(k), 1j)) for k in ks}, key=lambda z: z.imag) for f in F]
+def cx_judge(eq, out, o2, v='X'):               # CAS 066: o2, the line with the bit, against out, without it; None where it's right
+    L = o2.split('; ')
+    fam = any('K' in r for r in L[:-1]) or L[-1] == 'K INTEGER'
+    U = re.findall(r'(EXP|ALOG|\(1÷2\)\^|\d+\^)\(((?:[^()]|\([^()]*\))*)\)', eq)        # each EXP's base and exponent
+    plain = len({b for b, u in U}) == 1 and not any('X^2' in u or 'SQRT' in u for b, u in U)
+    if fam:
+        if L[-1] != 'K INTEGER' or not any('K' in r for r in L[:-1]) or 'INTEGER' in o2[:-7]: return 'its K row'
+        f, g = (eval(f'lambda {v}: {py(parse(t))}', dict(CENV)) for t in eq.split('='))
+        for row in cx_rows(o2, range(-3, 4)):
+            for z in row:
+                a, b = f(z), g(z)
+                if abs(a - b) > 1e-8 * (1 + abs(a) + abs(b)): return f'not a root: {z}'
+    elif o2 not in (out, 'NOT_POLYNOMIAL'): return 'no family, and not the line without the bit'
+    if o2.startswith('PARTIAL') or (o2.startswith('SOLVED') and not fam and not plain): return None     # real answers only, by rule
+    have = [z for row in cx_rows(o2, range(-90, 91)) for z in row] if o2 != 'NOT_POLYNOMIAL' else []
+    real = [z for row in cx_rows(out, (0,)) for z in row] if out.startswith('SOLVED') else []
+    lost = [z for z in real + cx_roots(eq) if not any(abs(z - w) < 1e-6 * (1 + abs(z)) for w in have)]
+    if o2 == 'NOT_POLYNOMIAL': return None if lost and not real and not plain else 'refused, and it needn\'t be'
+    return f'without the root {lost[0]}' if lost else None
 GRID = [i * 0.0137 - 31.003 for i in range(4526)] + [s * 31 * 1.03 ** i for i in range(350) for s in (1, -1)] + [s * 1.1 ** -i * 0.0137 for i in range(1, 60) for s in (1, -1)]
 GRID.sort()
 def val(a, v, x, env):
@@ -343,7 +380,7 @@ def main():
     C = os.environ.get("CASIM_CLI") or os.path.join(here, "build", "casim")   # scripts/matrix-asan.sh: its ASan build
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 57
-    tot, failed, refused, solved, every = collections.Counter(), 0, 0, [], []
+    tot, failed, refused, solved, every, fams = collections.Counter(), 0, 0, [], [], []
     for name, g in G.items():
         r = random.Random(f"{name}{seed}")
         ct = collections.Counter()
@@ -363,7 +400,7 @@ def main():
             for alt, args in (("DEG", dict(ang="DEG")), ("the bit", dict(cx=True))):
                 if alt == "the bit" and (name == "rational" or out.startswith("NO REAL ROOTS") or "CPLX" in out):
                     continue                        # a rational equation's: solve's own path, which reads the bit
-                if alt == "the bit" and re.search(r'LN\(|LOG\(|SQRT\(|÷\d+\)', eq):
+                if alt == "the bit" and re.search(r'LN\(|LOG\(|SQRT\(|÷\d+\)', eq if name != "expo" else re.sub("ALOG|\\(1÷2\\)", "", eq)):
                     continue                        # CAS 062, 063: the bit gives these complex answers (h062, h063)
                 o2 = line(C, eq, **args)
                 if alt == "the bit" and out.startswith("EVERY") and o2 in (out, "NOT_POLYNOMIAL"):
@@ -372,6 +409,13 @@ def main():
                     refused += o2 != out
                     if (o2 != out) != (z is not None):
                         why.append(f"{alt}: {o2!r}, and " + (f"false at X={z}" if z is not None else "no complex X tried breaks it"))
+                    continue
+                if alt == "the bit" and name in ("expo", "two bases") and re.match("SOLVED|NO SOL|PARTIAL", out):
+                    z = cx_judge(eq, out, o2)       # CAS 066: an EXP's families, judged at K -3 to 3 and by Newton's roots
+                    if z:
+                        why.append(f"{alt}: {o2!r}: {z}")
+                    elif o2.endswith("K INTEGER"):
+                        fams.append((eq, out, o2))
                     continue
                 if o2 != out:
                     why.append(f"{alt}: {o2!r}")
@@ -415,13 +459,24 @@ def main():
     if not every:
         failed += 1
         print("FAIL scripts/eq-check.py: no EVERY line, so the identity control checked nothing")
+    kc = 0                                          # CAS 066's controls: a family with half its members, and one with its index row gone
+    for eq, out, o2 in fams[:20]:
+        for planted in (o2.replace("K×π", "2×K×π"), o2.replace("; K INTEGER", ""), "NOT_POLYNOMIAL", out):
+            if cx_judge(eq, out, planted):
+                kc += 1
+            else:
+                failed += 1
+                print(f"FAIL scripts/eq-check.py: a planted family passed: {eq} -> {planted}")
+    if len(fams) < 20:
+        failed += 1
+        print(f"FAIL scripts/eq-check.py: {len(fams)} lines with a family, too few to control")
     if not refused or cx_false("X+X=2×X") or not cx_false("ABS(X)^2=X^2"):
         failed += 1
         print("FAIL scripts/eq-check.py: no EVERY X refused with the bit, or its complex check can't tell the two kinds apart")
     n = sum(tot.values())
     print(f"eq-check: {n} equations in {len(G)} classes ({tot['ok']} judged right, {tot['refused']} refused), each again "
           f"at 8,800 B, in DEG, under models 33 and STU and with the bit; {caught} of {3 * min(len(solved), 60) + 2 * min(len(every), 20)} planted "
-          f"lines caught; {refused} EVERY X refused with the bit, each false at a complex X\nchecks: {n} failed: {failed}")
+          f"lines caught; {refused} EVERY X refused with the bit, each false at a complex X; {len(fams)} lines with a family for every K, {kc} planted ones caught\nchecks: {n} failed: {failed}")
     sys.exit(1 if failed else 0)
 
 

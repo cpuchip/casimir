@@ -63,6 +63,6 @@
 | `casim solve "2×LN(X)=LN(2×X^2+1)" X RAD` | `NO SOLUTION` |
 | `casim solve "SQRT(X)=X^2+1" X RAD` | `NO SOLUTION` |
 | `casim solve "ABS(ABS(3×X+2)-2)=-3" X RAD` | `NO SOLUTION` |
-| `casim --complex solve "EXP(2×X)+EXP(X)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --complex solve "EXP(2×X)+EXP(X)+1=0" X RAD` | `SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; K INTEGER` |
 | `casim --complex solve "ABS(X^2+1)=X" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "LN(X^2)=LN(-4)" X RAD` | `UNDEFINED` |

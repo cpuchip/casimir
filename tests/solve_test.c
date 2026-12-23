@@ -787,7 +787,7 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "X+SQRT(X)+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(X)^2+1=0", "PARTIAL, DEGREE 2 LEFT"},
         {CASIM_MODEL_35, 0, "LN(X)^2+1=0", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×X)+EXP(X)+1=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×X)+EXP(X)+1=0", "SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; K INTEGER"},
         {CASIM_MODEL_35, 0, "EXP(2×X)+EXP(X)+1=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)=X^4+1", "NO SOLUTION"},
         {CASIM_MODEL_35, 0, "ABS(X)=X^4+1", "NO SOLUTION"},
@@ -1633,17 +1633,17 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^(5÷3)=32", "SOLVED: X=8"},
         /* CAS 065: under the bit, a polynomial factor keeps its complex roots beside an EXP or ABS, and a condition is
            read at them */
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)+1)×(X^2+1)=0", "SOLVED: X=-0i1; X=0i1"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)×(EXP(X)+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)+1)×(X^2+1)=0", "SOLVED: X=(π+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)×(EXP(X)+1)=0", "SOLVED: X=(π+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(X)+EXP(X)=0", "SOLVED: X=-0i1; X=0i1"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2+EXP(2×X)+1=0", "SOLVED: X=-0i1; X=0i1"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)×(X^3-2)=0", "PARTIAL, DEGREE 2 LEFT: X=0; X=2^(1÷3)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2+EXP(2×X)+1=0", "SOLVED: X=(π÷2+K×π)×0i1; X=-0i1; X=0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)×(X^3-2)=0", "PARTIAL, DEGREE 2 LEFT: X=2×K×π×0i1; X=2^(1÷3); K INTEGER"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(LN(X)-1)×(ABS(X)-3)×(X^2+1)=0", "SOLVED: X=-3; X=EXP(1); X=3; X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(ABS(X)-3)×(SQRT(X^2+X+5)-2)=0", "SOLVED: X=-3; X=3; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(X-π)=0", "SOLVED: X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+4)÷(ABS(X)-1)=0", "SOLVED: X=-2×0i1; X=2×0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷LN(ABS(X))=0", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(EXP(X)-1)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(EXP(X)-1)=0", "SOLVED: X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0", "SOLVED: X=SQRT(2)×0i1"},
         /* CAS 067: one of each family (work/067-status.md) */
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X+3)÷(LN(X)-2)=0", "SOLVED: X=-3"},
@@ -1654,8 +1654,33 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0; X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2×EXP(X)+X^2+EXP(2×X)+EXP(X)+1=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(2×X)+X^2×EXP(X)+X^2+EXP(2×X)+EXP(X)+1=0", "SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER"},
         {CASIM_MODEL_35, 0, "(EXP(X)+1)×(X^2+1)=0", "NO SOLUTION"},
+        /* CAS 066: an exponential's complex answers, a family for every whole K (work/066-status.md) */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X)=2", "SOLVED: X=LN(2)+2×K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X)=-2", "SOLVED: X=LN(2)+(π+2×K×π)×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(1÷2)^X=8", "SOLVED: X=-3+2×K×π÷LN(2)×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×X+1)=3", "SOLVED: X=LN(3)÷2-1÷2+K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×X)-2×EXP(X)+5=0", "SOLVED: X=LN(1-2×0i1)+2×K×π×0i1; X=LN(1+2×0i1)+2×K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-2)×(X-1)×(X^2+1)=0", "SOLVED: X=LN(2)+2×K×π×0i1; X=1; X=-0i1; X=0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)×X=0", "SOLVED: X=2×K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)×(EXP(2×X)-1)=0", "SOLVED: X=K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(2^X-1)×(EXP(X)-1)=0", "SOLVED: X=2×K×π×0i1; X=2×K×π÷LN(2)×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)+1)×LN(X)=0", "SOLVED: X=(π+2×K×π)×0i1; X=1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-1)÷(X^2-X-2)=0", "SOLVED: X=2×K×π×0i1; K INTEGER"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(X)-2)×(ABS(X)-1)=0", "SOLVED: X=-1; X=LN(2); X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X^2)=2", "SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2))"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X)=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×LN(X))=4", "SOLVED: X=-2; X=2"},
+        {CASIM_MODEL_35, 0, "EXP(2×LN(X))=4", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×LN(X))=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ALOG(2×LOG(X))=4", "SOLVED: X=-2; X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)÷2)=-2", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(LN(X)÷2)-3)×(EXP(X)-2)=0", "SOLVED: X=LN(2); X=9"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(SQRT(X))×(X-4)=0", "SOLVED: X=4"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(ABS(X))=2", "SOLVED: X=-LN(2); X=LN(2)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)÷2)^2-2×EXP(LN(X)÷2)+5=0", "SOLVED: X=-3-4×0i1; X=-3+4×0i1"},
+        {CASIM_MODEL_35, 0, "EXP(X)=2", "SOLVED: X=LN(2)"},
         {CASIM_MODEL_35, 0, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
@@ -1671,6 +1696,31 @@ static void left_out(void)
         st = solve_bits("ABS(X)^2+LN((LOG(2)×LN(10)-LN(2))×X+1)=X^2+LN((LOG(2)×LN(10)-LN(2))×X+1)",
                         'X' - 'A', CASIM_MODEL_35, bits, out);                  /* a×X+1>0, a = 0 unseen: X isn't real */
         CHECK(st == (bits ? CASIM_NOT_POLYNOMIAL : CASIM_OK), "solve EVERY X on a row with an unseen 0 (bits %d): %d", bits, (int)st);
+        if (bits) {                                                             /* X = 0+2Kπi, K's part of X^2 a hidden 0 × K */
+            st = solve_bits("(EXP(X+(LOG(2)×LN(10)-LN(2)))-1)÷(X^2+4×π^2)=0", 'X' - 'A', CASIM_MODEL_35, bits, out);
+            CHECK(st == CASIM_NOT_POLYNOMIAL, "solve a family over a divisor that is 0 at K = 1: %d \"%s\"", (int)st, out);
+        }
+        st = solve_bits("EXP(LN(X)÷2)+X=6", 'X' - 'A', CASIM_MODEL_35, bits, out);     /* read as SQRT(X) with the bit only */
+        CHECK(bits ? st == CASIM_OK && strcmp(out, "SOLVED: X=4") == 0 : st == CASIM_NOT_POLYNOMIAL,
+              "solve EXP(LN(X)÷2)+X=6 (bits %d): %d \"%s\"", bits, (int)st, out);
+        if (bits) {                                 /* a root or LN in the exponent: the real X read off it aren't all */
+            static const char *const irr[] = {"EXP(SQRT(X^2+1))-1=0",
+                "EXP(SQRT(X))=2",
+                "EXP(LN(X)-1)=2",
+                "EXP(X^(1÷3))=2",
+                "EXP(LOG(X))=2", "EXP(π×LN(X))=2", "2^(LOG(X))=2", "2^(SQRT(X)÷LN(2))=3^(X÷LN(3))",
+                "2^(X÷LN(2))=3^(SQRT(X)÷LN(3))",
+                "ALOG(2×LN(X))=4",
+                "2^SQRT(X)=3^X",
+                "2^X=3^LN(X)",
+                "EXP(X×(LN(X)+1))=2",
+                "EXP(ABS(SQRT(X)))=2",
+                "EXP(2^SQRT(X))=3"};
+            for (size_t i = 0; i < sizeof irr / sizeof irr[0]; i++) {
+                st = solve_bits(irr[i], 'X' - 'A', CASIM_MODEL_35, bits, out);
+                CHECK(st == CASIM_NOT_POLYNOMIAL, "solve %s under the bit: %d \"%s\"", irr[i], (int)st, out);
+            }
+        }
         st = solve_bits("LN(X^2+1)>LN(X)", 'X' - 'A', CASIM_MODEL_35, bits, out);
         CHECK(st == CASIM_NOT_POLYNOMIAL, "solve LN(X^2+1)>LN(X) (bits %d): %d, want NOT_POLYNOMIAL", bits, (int)st);
     }

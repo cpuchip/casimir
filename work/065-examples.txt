@@ -1,7 +1,7 @@
 # CAS 065's examples (work/065-status.md; abacus rulings #27686, #27695): under the complex bit, a polynomial factor's
 # complex roots beside an EXP, b^X, ALOG or ABS factor, or over a divisor holding a constant. 1.28.0 answered every
 # line of Part 1 wrongly (NO SOLUTION, or a SOLVED without the complex roots), and many of Parts 2 and 3.
-# EXP's and ABS's own complex answers aren't searched. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B
+# ABS's own complex answers aren't searched; EXP's are since CAS 066, whose families some rows show. Each row is run by scripts/doc-examples.py at the CLI's 8,800 B
 # (some at the calculator's 16,384 B), again with the series route compiled out (CAS 021), and through the value
 # check's build.
 
@@ -9,21 +9,21 @@
 
 | Command | Prints |
 |---|---|
-| `casim --complex solve "(EXP(X)+1)×(X^2+1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --complex solve "(X^2+1)×(EXP(X)+1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --complex solve "(EXP(X)-2)×(X^2+1)=0" X RAD` | `SOLVED: X=LN(2); X=-0i1; X=0i1` |
-| `casim --complex solve "(2^X-4)×(X^2+X+1)=0" X RAD` | `SOLVED: X=2; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2` |
-| `casim --complex solve "(ALOG(X)-10)×(X^2+4)=0" X RAD` | `SOLVED: X=1; X=-2×0i1; X=2×0i1` |
+| `casim --complex solve "(EXP(X)+1)×(X^2+1)=0" X RAD` | `SOLVED: X=(π+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --complex solve "(X^2+1)×(EXP(X)+1)=0" X RAD` | `SOLVED: X=(π+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --complex solve "(EXP(X)-2)×(X^2+1)=0" X RAD` | `SOLVED: X=LN(2)+2×K×π×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --complex solve "(2^X-4)×(X^2+X+1)=0" X RAD` | `SOLVED: X=2+2×K×π÷LN(2)×0i1; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2; K INTEGER` |
+| `casim --complex solve "(ALOG(X)-10)×(X^2+4)=0" X RAD` | `SOLVED: X=1+2×K×π÷LN(10)×0i1; X=-2×0i1; X=2×0i1; K INTEGER` |
 | `casim --arena 16384 --complex solve "(ABS(X)-1)×(X^2+X+1)=0" X RAD` | `SOLVED: X=-1; X=1; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2` |
-| `casim --complex solve "(EXP(X)-1)×(X^3-2)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0; X=2^(1÷3)` |
+| `casim --complex solve "(EXP(X)-1)×(X^3-2)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=2×K×π×0i1; X=2^(1÷3); K INTEGER` |
 | `casim --complex solve "EXP(X)×(X^4+1)=0" X RAD` | `PARTIAL, DEGREE 4 LEFT` |
 | `casim --complex solve "(X^2+1)÷EXP(X)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
 | `casim --complex solve "X^2×EXP(X)+EXP(X)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --arena 16384 --complex solve "X^2×EXP(2×X)+X^2+EXP(2×X)+1=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --arena 16384 --complex solve "X^2×EXP(2×X)+X^2×EXP(X)+X^2+EXP(2×X)+EXP(X)+1=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --arena 16384 --complex solve "X^2×2^X+2^X-4×X^2-4=0" X RAD` | `SOLVED: X=2; X=-0i1; X=0i1` |
-| `casim --arena 16384 --complex solve "(LN(X)-1)×(EXP(X)+1)×(X^2+1)=0" X RAD` | `SOLVED: X=EXP(1); X=-0i1; X=0i1` |
-| `casim --arena 16384 --complex solve "(LN(X)-1)×(EXP(X)+1)×(X^2+X+1)×(X^2+4)=0" X RAD` | `SOLVED: X=EXP(1); X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2; X=-2×0i1; X=2×0i1` |
+| `casim --arena 16384 --complex solve "X^2×EXP(2×X)+X^2+EXP(2×X)+1=0" X RAD` | `SOLVED: X=(π÷2+K×π)×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --arena 16384 --complex solve "X^2×EXP(2×X)+X^2×EXP(X)+X^2+EXP(2×X)+EXP(X)+1=0" X RAD` | `SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --arena 16384 --complex solve "X^2×2^X+2^X-4×X^2-4=0" X RAD` | `SOLVED: X=2+2×K×π÷LN(2)×0i1; X=-0i1; X=0i1; K INTEGER` |
+| `casim --arena 16384 --complex solve "(LN(X)-1)×(EXP(X)+1)×(X^2+1)=0" X RAD` | `SOLVED: X=(π+2×K×π)×0i1; X=EXP(1); X=-0i1; X=0i1; K INTEGER` |
+| `casim --arena 16384 --complex solve "(LN(X)-1)×(EXP(X)+1)×(X^2+X+1)×(X^2+4)=0" X RAD` | `SOLVED: X=(π+2×K×π)×0i1; X=EXP(1); X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2; X=-2×0i1; X=2×0i1; K INTEGER` |
 | `casim --arena 16384 --complex solve "(SQRT(X)-2)×(ABS(X)-3)×(X^2+1)=0" X RAD` | `SOLVED: X=-3; X=3; X=4; X=-0i1; X=0i1` |
 | `casim --arena 16384 --complex solve "(ABS(X)-3)×(SQRT(X^2+X+5)-2)=0" X RAD` | `SOLVED: X=-3; X=3; X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2` |
 | `casim --arena 16384 --complex solve "(X^2+1)×(EXP(X)-1)×(ABS(X)-2)=0" X RAD` | `SOLVED: X=-2; X=0; X=2; X=-0i1; X=0i1` |
@@ -47,7 +47,7 @@
 | `casim --arena 16384 --complex solve "(X^2-2×X+5)÷(X^2-2×X+π)=0" X RAD` | `SOLVED: X=1-2×0i1; X=1+2×0i1` |
 | `casim --complex solve "(X^2-2×X+5)÷(ABS(X^2-2×X)-5)=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "LN(ABS(X))×(X^2+4)=0" X RAD` | `SOLVED: X=-1; X=1; X=-2×0i1; X=2×0i1` |
-| `casim --complex solve "(X^2+1)÷(EXP(X)-1)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "(X^2+1)÷(EXP(X)-1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
 | `casim --complex solve "(X^2+2)÷(SQRT(ABS(X)-SQRT(2)-2)+X)=0" X RAD` | `SOLVED: X=SQRT(2)×0i1` |
 
 # - Part 3: a sum holding an ABS. The polynomial its terms share is solved apart, and each complex root is kept only

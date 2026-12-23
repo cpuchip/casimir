@@ -287,27 +287,60 @@ roots makes NO SOLUTION there; a LN or LOG kernel's complex t is counted left to
 `PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet), and so is a root kernel's (CAS 064): t = s^n with s a
 principal root of u, and each s of s^n = t that isn't real but lies in a principal root's range is left
 (X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)); one on the range's end, where u is a negative
-real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). SQRT(X)=-2 is NO SOLUTION either way. ABS and the
-exponentials stay real: their own complex answers aren't searched, so EXP(X)=-1 is NO SOLUTION and EXP(X)=2 is
-`SOLVED: X=LN(2)` with the bit too. A polynomial factor beside them keeps its complex roots (CAS 065,
-work/065-status.md), typed as a product or not: (EXP(X)-2)×(X^2+1)=0 is `SOLVED: X=LN(2); X=-0i1; X=0i1` and
-X^2×EXP(X)+EXP(X)=0 is `SOLVED: X=-0i1; X=0i1`. The typed conditions are read at each complex root, with ABS(u) the
+real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). SQRT(X)=-2 is NO SOLUTION either way. ABS stays
+real: its own complex answers aren't searched; an exponential gives them as families (below). A polynomial factor
+beside either keeps its complex roots (CAS 065, work/065-status.md), typed as a product or not:
+(EXP(X)-2)×(ABS(X)-1)×(X^2+1)=0 is `SOLVED: X=-1; X=LN(2); X=1; X=-0i1; X=0i1` and X^2×EXP(X)+EXP(X)=0 is
+`SOLVED: X=-0i1; X=0i1`. The typed conditions are read at each complex root, with ABS(u) the
 exact modulus of its u: (X^2+4)÷(ABS(X)-1)=0 is `SOLVED: X=-2×0i1; X=2×0i1`, and (X^2+1)÷(ABS(X)-1)=0 is
-NO SOLUTION, as ABS(0i1) is 1. A root where a condition can't be decided is counted left:
-(X^2+1)÷(EXP(X)-1)=0 is `PARTIAL, DEGREE 2 LEFT`, and so are a SQRT factor's multiplied
+NO SOLUTION, as ABS(0i1) is 1. An EXP is read there too (CAS 066): (X^2+1)÷(EXP(X)-1)=0 is `SOLVED: X=-0i1; X=0i1`.
+A root where a condition can't be decided is counted left, and so are a SQRT factor's multiplied
 through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=0`). Since CAS 067
 (work/067-status.md), with the bit:
 - a typed divisor is read at a real root too as the complex number it is there, LN(-3) being LN(3)+πi: (X+3)÷(LN(X)-2)=0
   is `SOLVED: X=-3`, and SQRT(X)×ABS(X)-3×SQRT(X)=0 has X=-3 beside X=0 and X=3;
 - ABS(u)=0 is u=0 with u's complex roots, inside a power, a root or an EXP and in a sum of them too: ABS(X^2+1)=0 is
-  `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1), nor EXP's
-  (EXP(X^2+1)=1 is NO SOLUTION, though X=0i1 solves it);
+  `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1);
 - EVERY X is printed where it holds at every complex X its rows allow. A row a×X+b>0 or a×X+b≥0, with a shown not to
-  be 0, makes X real (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). Without one, the line may hold no ABS, an EXP, ALOG or
+  be 0, makes X real (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). With the bit such rows say where the line is shown to
+  hold, not everywhere it does: that line also holds at X=-2. Without one, the line may hold no ABS, an EXP, ALOG or
   b^v only of a rational v and with b > 0, and LN, LOG and square roots of one rational u only, u with no repeated factor
   under a root. Any other line is refused, a true one too (ABS(X-1)=ABS(1-X));
 - such a line names the complex X where a divisor, or the argument of a LN or LOG, is 0: (X^2+1)÷(X^2+1)=1 is
   `EVERY X; X^2+1≠0`, and X÷(X^4-1)=X÷(X^4-1) is `EVERY X; X^4-1≠0`, as X≠-1; X≠1 would leave out X=±0i1.
+
+Since CAS 066 (work/066-status.md), with the bit, an exponential's answers are printed as families, one X for each whole
+number K, real or negative t alike: EXP(X)=2 is `SOLVED: X=LN(2)+2×K×π×0i1; K INTEGER`, EXP(X)=-1 is
+`SOLVED: X=(π+2×K×π)×0i1; K INTEGER` and 2^X=8 is `SOLVED: X=3+2×K×π÷LN(2)×0i1; K INTEGER`.
+- **The last row, K INTEGER, isn't an answer.** It is there whenever a row holds K, on a PARTIAL line too, and only
+  then. A program that reads the X= rows must stop before it. Solving for K itself, the letter is N.
+- The real answer is the family's X at K = 0, where there is one, and isn't printed apart. The families stand among the
+  real answers by their real parts, then by the imaginary part at K = 0; the other complex roots come after:
+  (EXP(X)-2)×(X-1)×(X^2+1)=0 is `SOLVED: X=LN(2)+2×K×π×0i1; X=1; X=-0i1; X=0i1; K INTEGER`.
+- Two rows can share an X: (2^X-1)×(EXP(X)-1)=0 is `SOLVED: X=2×K×π×0i1; X=2×K×π÷LN(2)×0i1; K INTEGER`, with X=0 in both.
+  A row shown to lie inside another isn't printed: (EXP(X)-1)×X=0 is `SOLVED: X=2×K×π×0i1; K INTEGER`.
+- A complex value t = z has X = LN(z)+2×K×π×0i1, with LN(z) left as it is unless z's angle is a multiple of π÷6 or π÷4:
+  EXP(2×X)-2×EXP(X)+5=0 is `SOLVED: X=LN(1-2×0i1)+2×K×π×0i1; X=LN(1+2×0i1)+2×K×π×0i1; K INTEGER`.
+- EXP(q×LN(v)) and ALOG(q×LOG(v)), q a plain number, are read as v^q, which they equal wherever v isn't 0: EXP(2×LN(X))=4 is
+  `SOLVED: X=-2; X=2`, and EXP(2×LN(X))=0 is NO SOLUTION, as LN(0) has no value.
+- **Any other EXP, ALOG or b^u with a root, LN or LOG of X in u is refused**, NOT_POLYNOMIAL, where u has to be solved for: u isn't
+  real at every real X, and real answers would be lost. EXP(SQRT(X))=1 holds at X=0 and at X=-4×π^2. With the bit off
+  such a line gives the real X where the typed line has a real value: EXP(SQRT(X))=2 is `SOLVED: X=LN(2)^2`.
+- The exponent must be of degree 1 in X, and the line free of letters and of the kinds of text that EVERY X refuses (above).
+  A typed condition must hold for every K, or the line is refused, NOT_POLYNOMIAL: (EXP(X)-1)÷X=0, whose divisor is 0 at K = 0,
+  and (2^X-π)÷(EXP(X)-1)=0, where it can't be decided.
+- **These lines list real answers only, with no K row**: one with an ABS beside the EXP ((EXP(X)-2)×(ABS(X)-1)=0 is
+  `SOLVED: X=-1; X=LN(2); X=1`), an exponent not of degree 1 (EXP(X^2)=2 is `SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2))`),
+  an EXP inside another function (SQRT(EXP(X))-1=0 is `SOLVED: X=0`), two unlike bases in a sum
+  (2^(X+1)=3^X), an EXP beside a LN or root that EVERY X doesn't take without a row (an index above 2, roots or LNs of
+  two different u, a root of a u that isn't rational or has a repeated factor: (EXP(X)-2)×X^(1÷3)=0 is
+  `SOLVED: X=0; X=LN(2)`), an EXP beside one of a LN ((EXP(LN(X)÷2)-3)×(EXP(X)-2)=0 is `SOLVED: X=LN(2); X=9` at the
+  calculator's 16,384 B), and a line where one EXP has families and another is of these shapes: (EXP(X^2)-2)×(EXP(X)-3)=0
+  is `SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2)); X=LN(3)`. Where such a line has no real answer it is refused, as NO SOLUTION
+  would be false: EXP(X^2)=-1. EXP(X)=0 is NO SOLUTION, as no X solves it.
+- A line whose families don't fit is refused, TOO_LONG or NO_ROOM. A line refused here still gives, with the bit off,
+  each real X where the typed line has a real value: (2^X-π)÷(EXP(X)-1)=0 is `SOLVED: X=LN(π)÷LN(2)` then, but
+  (EXP(X+1)-1)÷(LN(X)-1)=0 is NO SOLUTION, without X=-1, as LN(-1) isn't real.
 
 With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at

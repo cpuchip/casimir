@@ -45,7 +45,7 @@
 | `casim --complex solve "ABS(ABS(X^2+1))=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
 | `casim --complex solve "LN(ABS(X^2+1)+1)=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
 | `casim --complex solve "ABS(SQRT(X^2+1))=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
-| `casim --complex solve "EXP(SQRT(X^2+1))-1=0" X RAD` | `SOLVED: X=-0i1; X=0i1` |
+| `casim --complex solve "EXP(SQRT(X^2+1))-1=0" X RAD` | `NOT_POLYNOMIAL` |
 | `casim --complex solve "ABS(X^2+1)×(X^2+4)=0" X RAD` | `SOLVED: X=-0i1; X=0i1; X=-2×0i1; X=2×0i1` |
 | `casim --complex solve "ABS(X^2+1)^(-1)=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "ABS(X^2+π)^2+ABS(X^2+π)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
