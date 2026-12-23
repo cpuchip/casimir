@@ -300,7 +300,10 @@ through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=
 - a typed divisor is read at a real root too as the complex number it is there, LN(-3) being LN(3)+πi: (X+3)÷(LN(X)-2)=0
   is `SOLVED: X=-3`, and SQRT(X)×ABS(X)-3×SQRT(X)=0 has X=-3 beside X=0 and X=3;
 - ABS(u)=0 is u=0 with u's complex roots, inside a power, a root or an EXP and in a sum of them too: ABS(X^2+1)=0 is
-  `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1);
+  `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1).
+  An ABS(u) that isn't 0, with a root, LN or LOG of X in u, is refused, NOT_POLYNOMIAL (work/066b-status.md): u isn't real at
+  every real X, and real answers would be lost. ABS(SQRT(X))=2 holds at X=4 and at X=-4; with the bit off it is
+  `SOLVED: X=4`. A line whose u is real after all, such as ABS(SQRT(X^2+1))=2, is refused too;
 - EVERY X is printed where it holds at every complex X its rows allow. A row a×X+b>0 or a×X+b≥0, with a shown not to
   be 0, makes X real (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). With the bit such rows say where the line is shown to
   hold, not everywhere it does: that line also holds at X=-2. Without one, the line may hold no ABS, an EXP, ALOG or

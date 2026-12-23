@@ -27,7 +27,9 @@
 | `casim --complex solve "(X+1)÷(X^(3÷2)+SQRT(X))=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "(X+1)÷(X^(3÷2)-SQRT(X))=0" X RAD` | `SOLVED: X=-1` |
 
-# - Part 2: ABS(u)=0 has u's complex roots, inside a power, a root or an EXP too, and a sum of ABSs has the common ones
+# - Part 2: ABS(u)=0 has u's complex roots, inside a power, a root or an EXP too, and a sum of ABSs has the common ones.
+#   ABS(X^2+1)+(X^2+1)^2=0's row isn't the whole answer: with v = X^2+1, |v| = -v^2 where v is i or -i too, so
+#   X=±SQRT(-1+0i1) and X=±SQRT(-1-0i1) solve it (soroban #28092). Such mixed lines are still searched for real X and v = 0 only
 
 | Command | Prints |
 |---|---|

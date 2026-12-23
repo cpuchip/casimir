@@ -1681,6 +1681,20 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(ABS(X))=2", "SOLVED: X=-LN(2); X=LN(2)"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)÷2)^2-2×EXP(LN(X)÷2)+5=0", "SOLVED: X=-3-4×0i1; X=-3+4×0i1"},
         {CASIM_MODEL_35, 0, "EXP(X)=2", "SOLVED: X=LN(2)"},
+        /* the ABS rule (work/066b-status.md): what it keeps, and the refused lines with the bit off */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(SQRT(X)-1)=0", "SOLVED: X=1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(SQRT(X)-1)×(X-3)=0", "SOLVED: X=1; X=3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(SQRT(X))=-1", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(SQRT(X))^2+ABS(SQRT(X))=0", "SOLVED: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(EXP(X)-3)=2", "SOLVED: X=0; X=LN(5)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)×SQRT(X)=8", "SOLVED: X=4"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(ABS(X)-3)=1", "SOLVED: X=-4; X=4"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+9)÷(ABS(SQRT(X))-3)=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)-1=0", "PARTIAL, DEGREE 3 LEFT"},
+        {CASIM_MODEL_35, 0, "ABS(SQRT(X))=2", "SOLVED: X=4"},
+        {CASIM_MODEL_35, 0, "ABS(SQRT(X))+X=2", "SOLVED: X=1"},
+        {CASIM_MODEL_35, 0, "ABS(SQRT(X)-1)×(X-3)=2×(X-3)", "SOLVED: X=3; X=9"},
+        {CASIM_MODEL_35, 0, "ABS(SQRT(X))^3+ABS(SQRT(X))-1=0", "PARTIAL, DEGREE 3 LEFT"},
         {CASIM_MODEL_35, 0, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0"},
     };
     for (size_t i = 0; i < sizeof ex / sizeof ex[0]; i++) {
@@ -1703,6 +1717,18 @@ static void left_out(void)
         st = solve_bits("EXP(LN(X)÷2)+X=6", 'X' - 'A', CASIM_MODEL_35, bits, out);     /* read as SQRT(X) with the bit only */
         CHECK(bits ? st == CASIM_OK && strcmp(out, "SOLVED: X=4") == 0 : st == CASIM_NOT_POLYNOMIAL,
               "solve EXP(LN(X)÷2)+X=6 (bits %d): %d \"%s\"", bits, (int)st, out);
+        if (bits) {                                 /* a root or LN in an ABS that isn't 0: the same */
+            static const char *const abs_[] = {
+                "ABS(SQRT(X))=2", "ABS(LN(X))=4", "ABS(LOG(X))=1", "ABS(X^(1÷3))=2", "ABS(SQRT(X))+X=2",
+                "ABS(SQRT(X))=ABS(X-2)", "ABS(SQRT(X)-1)×(X-3)=2×(X-3)",
+                "ABS(2^SQRT(X)-3)^3+ABS(2^SQRT(X)-3)-1=0", "ABS(SQRT(X))^3+ABS(SQRT(X))-1=0",
+                "SQRT(ABS(SQRT(X)))=1", "ABS(SQRT(X^2+1))=2", "ABS(LN(ABS(X)))=2",
+                "ABS((SQRT(X)+1)^2)=4", "ABS((LN(X)-1)^2-3)=1"};
+            for (size_t i = 0; i < sizeof abs_ / sizeof abs_[0]; i++) {
+                st = solve_bits(abs_[i], 'X' - 'A', CASIM_MODEL_35, bits, out);
+                CHECK(st == CASIM_NOT_POLYNOMIAL, "solve %s under the bit: %d \"%s\"", abs_[i], (int)st, out);
+            }
+        }
         if (bits) {                                 /* a root or LN in the exponent: the real X read off it aren't all */
             static const char *const irr[] = {"EXP(SQRT(X^2+1))-1=0",
                 "EXP(SQRT(X))=2",

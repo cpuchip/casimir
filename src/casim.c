@@ -16910,6 +16910,25 @@ static EQF bool tw_inv(ctx *c, eqw *W, tw *a)
 
 static EQF bool tw_read(ctx *c, eqw *W, ref r, tw *o);
 
+/* u holds a root, LN or LOG of var, so it isn't real at every real X. The answers read off an EXP or ABS of it by the rules
+   of real numbers leave out real X then, and under the bit they are refused: EXP(SQRT(X))=1 holds at X=-4π^2 too (CAS
+   066), ABS(SQRT(X))=2 at X=-4 (abacus #28103). |u| = 0 is u = 0 and stays */
+static EQF bool eq_irr(ctx *c, ref u, int var)
+{
+    const node *x = nd(c, u);
+    if (!contains(c, u, var) || x->kind == K_VAR) return false;
+    if (x->kind == K_ADD || x->kind == K_MUL) {
+        for (int i = 0; i < x->n; i++) if (eq_irr(c, list(c, x->a)[i], var)) return true;
+        return false;
+    }
+    if (x->kind == K_POW ? eq_irr(c, x->b, var) || (is_num(c, x->b) && val(c, x->b)->q > 1) : x->id == F_LN || x->id == F_LOG) return true;
+    return eq_irr(c, x->a, var);
+}
+static EQF bool eq_realu(ctx *c, const eqw *W, ref u)
+{
+    if (!(W->cxb & 1) || !eq_irr(c, u, W->var)) return true;
+    return c->st = CASIM_NOT_POLYNOMIAL, false;
+}
 /* the surd √u (ab: ABS(u)) as s_i; its index, or -1 */
 static EQF int tw_surd(ctx *c, eqw *W, ref u, bool ab)
 {
@@ -16974,7 +16993,7 @@ static EQF bool tw_read(ctx *c, eqw *W, ref r, tw *o)
         break;
     }
     case K_FN:
-        if (x->id == F_ABS) {
+        if (x->id == F_ABS && (!(W->cxb & 1) || !eq_irr(c, x->a, W->var))) {
             int i = tw_surd(c, W, x->a, true);
             if (i >= 0) ip_int(&o->p[1 << i], 1), ok = true, W->ab |= (uint8_t)(1 << i);   /* CAS 062: the line has an ABS */
         }
@@ -17621,6 +17640,7 @@ static EQF bool kn_cx(ctx *c, eqw *W, ref u, const rat *g, ref t)
 static EQF bool kn_abs(ctx *c, eqw *W, ref u, ref t)
 {
     if (is_k(c, t, 0, 1)) return eq_tree(c, W, W->cxb & 1 ? fn(c, F_ABS, u) : u);
+    if (!eq_realu(c, W, u)) return false;
     return eq_tree(c, W, add2(c, u, ib_neg(c, t))) && eq_tree(c, W, add2(c, u, t));
 }
 
@@ -17836,25 +17856,6 @@ static EQF bool eq_held(ctx *c, eqw *W, ref A)
     return ok;
 }
 
-/* CAS 066: u holds a root, LN or LOG of var, so it isn't real at every real X: under the bit an EXP of it is refused, as
-   the real answers read off it leave out real X too (EXP(SQRT(X))=1 at X=-4π^2). In an exponent it isn't looked for:
-   solving for that power looks again */
-static EQF bool eq_irr(ctx *c, ref u, int var)
-{
-    const node *x = nd(c, u);
-    if (!contains(c, u, var) || x->kind == K_VAR) return false;
-    if (x->kind == K_ADD || x->kind == K_MUL) {
-        for (int i = 0; i < x->n; i++) if (eq_irr(c, list(c, x->a)[i], var)) return true;
-        return false;
-    }
-    if (x->kind == K_POW ? is_num(c, x->b) && val(c, x->b)->q > 1 : x->id == F_LN || x->id == F_LOG) return true;
-    return eq_irr(c, x->a, var);
-}
-static EQF bool eq_realu(ctx *c, const eqw *W, ref u)
-{
-    if (!(W->cxb & 1) || !eq_irr(c, u, W->var)) return true;
-    return c->st = CASIM_NOT_POLYNOMIAL, false;
-}
 /* CAS 066: whether an EXP kernel in u gives families: u of degree 1, and a typed line eq_cid shows to hold as a formula */
 static EQF bool eq_isfam(ctx *c, eqw *W, ref u, bool like)
 {
@@ -18097,6 +18098,7 @@ again:                                                                  /* CAS 0
             if ((cls == KN_EXPO || cls == KN_ROOT || cls == KN_ABS) && !(c->nm & NM_CX) && f.n >= 3)
                 real = ip_nreal(c, &f, true);   /* CAS 061: b^X > 0; CAS 063: a root or ABS is >= 0, its t = 0 solved apart */
             left = eq_roots(c, W, &f, o, &nr, pw_, &npw);   /* CAS 062: complex t under the bit, counted left below */
+            if (left && cls == KN_ABS && !eq_realu(c, W, u)) return false;
             W->left += left >= 3 || W->cx ? left : 0;
             if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));
             for (int i = 0; i < npw; i++) if (!kn_back(c, W, cls, b, u, &g, pw_[2 - npw + i])) return false;
