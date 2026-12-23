@@ -2,7 +2,7 @@
 
 Exact computer algebra in portable C11: derivatives, simplification, expansion, solving, integrals, factoring and
 partial fractions, from text to text. It was written for a calculator, the STU-32 (an ESP32-S3), and runs anywhere C
-does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.29.0.
+does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.30.0.
 
 ```
 $ build/casim derive "X^2×SIN(X)" X RAD
@@ -86,7 +86,7 @@ With CMake: `add_subdirectory(casimir)` and `target_link_libraries(app PRIVATE c
 `cmake -B build-cmake && cmake --build build-cmake && ctest --test-dir build-cmake`.
 
 In an ESP-IDF project, depend on it from `main/idf_component.yml` (idf_component.yml says how). On the ESP32-S3 the
-library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (505,228 bytes of code, 1,765,635 of read-only data,
+library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (508,218 bytes of code, 1,765,635 of read-only data,
 most of it the decimal library's tables) and 32,512 bytes of RAM for initialised data (the S3 bench's build).
 
 src/casim.h is the whole interface. Nothing allocates: the caller gives the output buffer and an arena (16,384 bytes is the
@@ -215,10 +215,11 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 968 deliberate faults, each of which the tests must
-  catch, but ten named. 1.29.0 is tagged before its full run, with CAS 065's 20 caught on its code, and 52 of the 53
-  older ones in the functions it changed (the other is one of the ten); the result will be added to
-  work/release-1.29.0.md. At 1.28.0's version commit (74353dc) `make test` caught 938 of 949 (work/v1.28.0-mutants.txt):
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 1,006 deliberate faults, each of which the tests must
+  catch, but ten named. 1.30.0 is tagged before a full run: `make test` caught the 47 of CAS 067, 11 of them run on the
+  release's own code and the other 36 on the unit's first (work/release-1.30.0.md). The full run on 1.29.0's tag is
+  going on; its result will be added to work/release-1.29.0.md. At 1.28.0's version commit (74353dc)
+  `make test` caught 938 of 949 (work/v1.28.0-mutants.txt):
   ten of the eleven left are 1.27.0's, and searched again there each moves exactly the lines it moved at 1.27.0's tree;
   the eleventh, CAS 064's bu064-room, was a missing test, and two examples added after it (3602569) catch it; CAS 064's
   other 26 are caught. At 1.27.0's tree (009414f) `make test` caught 912 of 922 (work/v1.27.0-mutants.txt), and at
