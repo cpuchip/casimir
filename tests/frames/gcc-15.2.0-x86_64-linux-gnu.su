@@ -147,6 +147,7 @@ eq_cxat.constprop	64
 eq_cxk	8
 eq_cxlog	272
 eq_cxnz.constprop	80
+eq_cxp4	48
 eq_cxz	80
 eq_dom	352
 eq_every.constprop	112
@@ -165,6 +166,8 @@ eq_line	160
 eq_lsgn	48
 eq_min	8
 eq_miss	176
+eq_neg	32
+eq_nreal	48
 eq_ord	32
 eq_over	288
 eq_plain	512
@@ -186,7 +189,7 @@ eq_sqfree	48
 eq_strip	8
 eq_tower	320
 eq_tree	128
-eq_twab	176
+eq_twab	80
 eq_twat	64
 eq_twcx	96
 eq_twim	32
@@ -195,6 +198,8 @@ eq_twlf	32
 eq_twmn	176
 eq_twneg	128
 eq_twsq	128
+eq_typed	80
+eq_val	32
 eq_whole	128
 esym	32
 expand	32
@@ -702,6 +707,7 @@ tw_mul	368
 tw_new	16
 tw_norm	8
 tw_normal	80
+tw_pair	128
 tw_read	112
 tw_sgn	112
 tw_surd	48

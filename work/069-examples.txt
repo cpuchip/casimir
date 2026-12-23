@@ -1,0 +1,125 @@
+# A root where a conjugate that solve brings in is 0, and a radicand that is 0 but isn't seen to be: rows that
+# work/069-status.md and docs/language.md rest on, run by scripts/doc-examples.py
+#
+# - Each line with the bit off; where the bit changes the answer, with it on too
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 solve "X÷(ABS(X)+1)=1÷2" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+1)=1÷2" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "2÷(-3-SQRT(X))=-1÷3" X RAD` | `SOLVED: X=9` |
+| `casim --arena 16384 solve "2÷(3-SQRT(X))=1÷3" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "1÷(ABS(X)+1)=(3-X)÷4" X RAD` | `SOLVED: X=2-SQRT(5); X=1` |
+| `casim --arena 16384 solve "1÷(ABS(X-2)+3)=1÷6" X RAD` | `SOLVED: X=-1; X=5` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+2)-1÷(SQRT(X)+3)=1÷20" X RAD` | `SOLVED: X=4` |
+| `casim --arena 16384 solve "X÷(SQRT(X)+X)=1÷2" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "X^2÷(SQRT(X)+1)=1÷2" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=1` |
+| `casim --arena 16384 solve "(X÷(SQRT(X)+1)-1÷2)×(X-5)=0" X RAD` | `SOLVED: X=1; X=5` |
+| `casim --arena 16384 solve "SQRT(X÷(ABS(X)+1))=SQRT(1÷2)" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "LN(X÷(ABS(X)+1))=-LN(2)" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "EXP(1÷(ABS(X)+1))=EXP(1÷2)" X RAD` | `SOLVED: X=-1; X=1` |
+| `casim --arena 16384 solve "1÷(SQRT(X+3)-X)=5" X RAD` | `SOLVED: X=(3+SQRT(305))÷10` |
+| `casim --arena 16384 solve "1÷(SQRT(X+3)+X)=1÷(2×X)" X RAD` | `SOLVED: X=(1+SQRT(13))÷2` |
+| `casim --arena 16384 solve "1÷(1÷(SQRT(5-X)+X)+2)=1" X RAD` | `SOLVED: X=-4` |
+| `casim --arena 16384 solve "(X-1)÷(X÷(ABS(X)+1)-1÷4)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-1)÷(X÷(ABS(X)+1)-1÷2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "X÷(1÷(ABS(X+1)+1)-1÷2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X-3)÷(SQRT(X+1)-2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X-5)×(X-7)÷(X^2÷((SQRT(X^2)-4)×(ABS(X)+5))+1÷((4-SQRT(X^2))×(X+1))-(7÷3))=0" X RAD` | `SOLVED: X=7` |
+| `casim --arena 16384 solve "(1÷X-4)÷(ABS(1÷X-3)+1)=4÷5" X RAD` | `SOLVED: X=1÷12` |
+| `casim --arena 16384 solve "1÷((ABS(X)+1)×(X+2))+1÷((ABS(X)+1)×(X+3))=0" X RAD` | `SOLVED: X=-5÷2` |
+| `casim --arena 16384 solve "(X^2+1)÷((ABS(X)+1)×(X+2))+(X^2+1)÷((ABS(X)+1)×(X+3))=0" X RAD` | `SOLVED: X=-5÷2` |
+| `casim --arena 16384 --complex solve "(X^2+1)÷((ABS(X)+1)×(X+2))+(X^2+1)÷((ABS(X)+1)×(X+3))=0" X RAD` | `SOLVED: X=-5÷2; X=-0i1; X=0i1` |
+| `casim --arena 16384 solve "1÷(SQRT(X-1)+X)=1÷(2×X)" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "1÷(SQRT(X-1)+X)=1÷(2×X)" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 solve "1÷(SQRT(X-1)+X)=1" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+SQRT(4×X+9))=1÷(2×SQRT(X))" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "1÷(SQRT(X)+SQRT(4×X+9))=1÷(2×SQRT(X))" X RAD` | `SOLVED: X=-3` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+SQRT(4×X+9))=1" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "1÷(SQRT(X)+SQRT(4×X+9))=1" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 solve "SQRT(3-2^X)÷(3+SQRT(3-2^X))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "SQRT(4-2^X)÷(3-SQRT(4-2^X))=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 solve "SQRT(3-EXP(X))÷(3-SQRT(3-EXP(X)))=0" X RAD` | `SOLVED: X=LN(3)` |
+| `casim --arena 16384 solve "(X-1)÷(1+SQRT(2^X-3))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-1)÷(1+SQRT(2^X-3))=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-1)÷(1+LN(2^X-3))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-1)÷(1+LN(2^X-3))=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-1)÷(1+2^SQRT(2^X-3))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-1)÷(1+2^SQRT(2^X-3))=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-1)÷(2^X×SQRT(2^X-3)+1)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-1)÷(2^X×SQRT(2^X-3)+1)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(2^X-3)÷((2^X-4)^3+1)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 --complex solve "(2^X-3)÷((2^X-4)^3+1)=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "4÷(2÷(ABS(X-1)+1)+2)=1" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "1÷(5÷(ABS(X)+2)+1)=2÷3" X RAD` | `SOLVED: X=-8; X=8` |
+| `casim --arena 16384 solve "5÷(4÷(ABS(X+6)+1)+1)=3" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 --complex solve "5÷(4÷(ABS(X+6)+1)+1)=3" X RAD` | `SOLVED: X=-11; X=-1` |
+| `casim --arena 16384 solve "1÷(SQRT(X^2+3)-1)=1÷(SQRT(3)-1)" X RAD` | `SOLVED: X=0` |
+| `casim --arena 16384 solve "1÷(X÷(SQRT(X-1)+1)+1)=1÷2" X RAD` | `SOLVED: X=1; X=2` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+1)^2=1÷4" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "1÷(ABS(X)+1)^3=1÷8" X RAD` | `SOLVED: X=-1; X=1` |
+| `casim --arena 16384 solve "1÷(SQRT(X+7)+X)=1÷(2×X)" X RAD` | `SOLVED: X=(1+SQRT(29))÷2` |
+| `casim --arena 16384 solve "(X^2-X-3)÷(X-SQRT(X+3))=0" X RAD` | `SOLVED: X=(1-SQRT(13))÷2` |
+| `casim --arena 16384 solve "(X^2-X-3)÷(X+SQRT(X+3))=0" X RAD` | `SOLVED: X=(1+SQRT(13))÷2` |
+| `casim --arena 16384 solve "(X^2-X-3)×(X-1)÷(1÷(X-SQRT(X+3))+1)=0" X RAD` | `SOLVED: X=(1-SQRT(13))÷2` |
+| `casim --arena 16384 solve "1÷(SQRT(X-1)+X)=1÷(SQRT(2)+3)" X RAD` | `SOLVED: X=3` |
+| `casim --arena 16384 --complex solve "1÷(SQRT(X-1)+X)=1÷(SQRT(2)+3)" X RAD` | `PARTIAL, DEGREE 4 LEFT: X=3` |
+| `casim --arena 16384 solve "SQRT(X^2-X-3)÷(X-SQRT(X+3))=0" X RAD` | `SOLVED: X=(1-SQRT(13))÷2` |
+| `casim --arena 16384 solve "(X-1)÷((SQRT(X)+1)×(SQRT(X+3)-2))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X-1)÷((SQRT(X)+1)×(SQRT(X+3)+2))=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X+2)÷(LN(X×2^LN(3))-X)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X+2)÷(LN(X×2^LN(3))-X)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT` |
+| `casim --arena 16384 solve "(X+2)÷(SQRT(X×2^LN(3))-1)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X+2)÷(SQRT(X×2^LN(3))-1)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT` |
+| `casim --arena 16384 solve "X^2÷(ABS(X^2-1)+1)=10-X^2" X RAD` | `SOLVED: X=-3; X=3` |
+| `casim --arena 16384 solve "(X^3-2)÷((ABS(X)+1)×(X+2))+(X^3-2)÷((ABS(X)+1)×(X+3))=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 --complex solve "(X^3-2)÷((ABS(X)+1)×(X+2))+(X^3-2)÷((ABS(X)+1)×(X+3))=0" X RAD` | `PARTIAL, DEGREE 3 LEFT: X=-5÷2` |
+| `casim --arena 16384 solve "X^2÷(ABS(X^2-1)+1)=0" X RAD` | `SOLVED: X=0` |
+| `casim --arena 16384 solve "X÷(ABS(X-1)+1)=X" X RAD` | `SOLVED: X=0; X=1` |
+| `casim --arena 16384 solve "(X-2)÷(ABS(X-1)+1)=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 solve "(X-1)×SQRT(X-2)÷(SQRT(X)+1)=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 --complex solve "(X-1)×SQRT(X-2)÷(SQRT(X)+1)=0" X RAD` | `SOLVED: X=1; X=2` |
+| `casim --arena 16384 solve "(X-1)×SQRT(X-2)÷(SQRT(X)-1)=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 solve "(X-1)×SQRT(X-2)+1÷(SQRT(X)+1)=1÷2" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim --arena 16384 --complex solve "(X-1)×SQRT(X-2)+1÷(SQRT(X)+1)=1÷2" X RAD` | `PARTIAL, DEGREE 6 LEFT: X=1` |
+| `casim --arena 16384 solve "1÷(SQRT(X)+1)+0×SQRT(X-2)=1÷2" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "1÷(SQRT(X)+1)+0×SQRT(X-2)=1÷2" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-1)÷(1÷(SQRT(X)+1)-1÷2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X-1)÷(1÷(SQRT(X)+1)-1÷3)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(EXP(X-(LOG(2)×LN(10)-LN(2)))-1)÷(SQRT(X)-3)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 --complex solve "(EXP(X-(LOG(2)×LN(10)-LN(2)))-1)÷(SQRT(X)-3)=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "(X^2-X-2)÷(SQRT((X+(LOG(2)×LN(10)-LN(2))×X^2)+1)-2)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X^3-2)+(X^3-2)^2=0" X RAD` | `SOLVED: X=2^(1÷3)` |
+| `casim --arena 16384 --complex solve "ABS(X^3-2)+(X^3-2)^2=0" X RAD` | `PARTIAL, DEGREE 11 LEFT: X=2^(1÷3)` |
+| `casim --arena 16384 solve "(X^3-2)×(1÷(ABS(X)+1)+1÷(ABS(X)+2))=0" X RAD` | `SOLVED: X=2^(1÷3)` |
+| `casim --arena 16384 --complex solve "(X^3-2)×(1÷(ABS(X)+1)+1÷(ABS(X)+2))=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=2^(1÷3)` |
+| `casim --arena 16384 solve "(ABS(EXP((2×X))-2)^2-ABS(EXP((2×X))-2)-1)÷(LN(X)-2)=0" X RAD` | `SOLVED: X=LN(SQRT(5)÷2+5÷2)÷2` |
+| `casim --arena 16384 --complex solve "(ABS(EXP((2×X))-2)^2-ABS(EXP((2×X))-2)-1)÷(LN(X)-2)=0" X RAD` | `SOLVED: X=LN(-SQRT(5)÷2+3÷2)÷2; X=LN(SQRT(5)÷2+5÷2)÷2` |
+| `casim --arena 16384 solve "(X-LN(2÷3)÷2)÷(LN(X)-2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-LN(2÷3)÷2)÷(LN(X)-2)=0" X RAD` | `SOLVED: X=LN(2÷3)÷2` |
+| `casim --arena 16384 solve "3÷((X+6)÷(SQRT(2×X+1)+X)+2)=7÷8" X RAD` | `SOLVED: X=4` |
+| `casim --arena 16384 solve "1÷(X÷(SQRT(5-X)-X)+4)=1÷5" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "(X-2)×(X-7)÷(SQRT(2÷(SQRT(2×X+1)-X))-(SQRT(2÷(SQRT(2×(2)+1)-(2)))))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-2)×(X-7)÷(SQRT(2÷(SQRT(2×X+1)-X))-(SQRT(2÷(SQRT(2×(2)+1)-(2)))))=0" X RAD` | `SOLVED: X=7` |
+| `casim --arena 16384 solve "(X^2-X-3)÷(1÷(SQRT(X+3)+X)-1÷(2×X))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X^2-X-3)÷(1÷(SQRT(X+3)+X)-1÷X)=0" X RAD` | `SOLVED: X=(1+SQRT(13))÷2` |
+| `casim --arena 16384 solve "LN(X÷(ABS(X)+1))+LN(X+1)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "LN(X÷(ABS(X)+1))-LN(X÷2)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 --complex solve "LN(X÷(ABS(X)+1))-LN(X÷2)=0" X RAD` | `SOLVED: X=-1; X=1` |
+| `casim --arena 16384 solve "(X^3-2)÷(ABS(X)+1)+(X^3-2)÷(ABS(X)+2)=0" X RAD` | `PARTIAL, DEGREE 6 LEFT` |
+| `casim --arena 16384 --complex solve "(X^3-2)÷(ABS(X)+1)+(X^3-2)÷(ABS(X)+2)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=2^(1÷3)` |
+| `casim --arena 16384 solve "(1÷(SQRT(X)+1)-1÷2)÷(SQRT(X-2)+1)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(1÷(SQRT(X)+1)-1÷2)÷(SQRT(X-2)+1)=0" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "1÷(X÷(SQRT(X^2-3)+X)+2)=1÷(5÷(SQRT(22)+5)+2)" X RAD` | `SOLVED: X=5` |
+| `casim --arena 16384 solve "3÷(1÷(SQRT(4-1÷X)+2)+3)=3÷(1÷(SQRT(3)+2)+3)" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "ABS(X^2÷(SQRT(2×X+1)-X)-1)=17" X RAD` | `PARTIAL, DEGREE 7 LEFT: X=4` |
+| `casim --arena 16384 --complex solve "ABS(X^2÷(SQRT(2×X+1)-X)-1)=17" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "SQRT(((1+(LOG(2)×LN(10)-LN(2)))×X)^2-1)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 --complex solve "SQRT(((1+(LOG(2)×LN(10)-LN(2)))×X)^2-1)=0" X RAD` | `TOO_LONG` |
+| `casim --arena 16384 solve "(X+3)×(X-1)÷(SQRT(4×2^(LN(X^2)÷2))-1)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "1÷((SQRT(4-X)+X)×(X+1))+3÷((SQRT(4-X)+X)×(X+1))=1÷((SQRT(4-(-1÷2))+(-1÷2))×((-1÷2)+1))+3÷((SQRT(4-(-1÷2))+(-1÷2))×((-1÷2)+1))" X RAD` | `PARTIAL, DEGREE 6 LEFT: X=-1÷2` |
+| `casim --arena 16384 solve "ABS((X+2)÷(SQRT(X^2+X+2)+X)-1)=ABS(((-3)+2)÷(SQRT((-3)^2+(-3)+2)+(-3))-1)" X RAD` | `SOLVED: X=-3` |
+| `casim --arena 16384 --complex solve "ABS((X+2)÷(SQRT(X^2+X+2)+X)-1)=ABS(((-3)+2)÷(SQRT((-3)^2+(-3)+2)+(-3))-1)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 10000 --complex solve "1÷(SQRT(X+3)+X)=1÷(2×X)" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 --complex solve "1÷((SQRT(4-X)+X)×(X+1))+3÷((SQRT(4-X)+X)×(X+1))=1÷((SQRT(4-(-1÷2))+(-1÷2))×((-1÷2)+1))+3÷((SQRT(4-(-1÷2))+(-1÷2))×((-1÷2)+1))" X RAD` | `PARTIAL, DEGREE 6 LEFT: X=-1÷2` |

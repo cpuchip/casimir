@@ -254,7 +254,11 @@ fractional power's base ≥ 0). An answer prints only where the typed text has a
 - at most two square roots, ABS(u) counting as SQRT(u^2) and u^(k÷2) as a power of one, nested or not: L−R times its
   conjugates is a polynomial whose real roots are the candidates, and each is kept only where L−R is shown to be 0
   there exactly, dropped only where it is shown not 0. SQRT(X+3)=X-3 is `SOLVED: X=6` (1 is dropped: SQRT(4) isn't
-  −2), and ABS(2×X-1)=5 is `SOLVED: X=-2; X=3`. A dropped candidate isn't printed (Michael's A317).
+  −2), and ABS(2×X-1)=5 is `SOLVED: X=-2; X=3`. A dropped candidate isn't printed (Michael's A317). A conjugate can be
+  0 at a candidate where the typed text has a value (X=1 in 1÷(SQRT(X)+1)=1÷2, whose conjugate is SQRT(X)-1). There the
+  text itself is read at the candidate, each typed divisor by itself (CAS 069, work/069-status.md): that line is
+  `SOLVED: X=1`, and (X-1)÷((SQRT(X)+1)×(SQRT(X+3)-2))=0 is `NO SOLUTION`, its divisor being 0 at 1. Where the text can't be
+  decided so, the line is UNDECIDED, and with the complex bit a complex candidate is counted left.
 - one function t of var, EXP, ALOG, a base power b^u (b a positive number), LN, LOG, ABS or u^(p÷q), L−R a polynomial
   in t: each root of it is put back through the function's inverse, where the inverse has a value (EXP's needs t > 0),
   and u = that value is solved again by these rules, at most six deep. EXP(2×X)-3×EXP(X)+2=0 is
