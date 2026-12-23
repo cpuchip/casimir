@@ -1,4 +1,4 @@
-Casimir 1.30.0: the five known families of wrong answers in 1.29.0 are fixed (CAS 067), all of them under the complex bit. `casim --complex solve '(X+2)÷(LN(X)-2)=0' X RAD` was `NO SOLUTION` and is `SOLVED: X=-2`. The price is that `EVERY X` is now printed under the bit only where it can be shown for complex X too, and 1,825 of 17,530 test lines that were right are refused. Two kinds of answer under the bit are still wrong, and older than this release: the complex X of an EXP, and of an ABS, aren't searched (Still wrong under the complex bit, below).
+Casimir 1.30.0: the five known families of wrong answers in 1.29.0 are fixed (CAS 067), all of them under the complex bit. `casim --complex solve '(X+2)÷(LN(X)-2)=0' X RAD` was `NO SOLUTION` and is `SOLVED: X=-2`. The price is that `EVERY X` is now printed under the bit only where it can be shown for complex X too, and 1,825 of 17,530 test lines that were right are refused. Two kinds of answer under the bit are still wrong, and older than this release: the complex X of an EXP, and of an ABS, aren't searched (Still wrong under the complex bit, below). **Corrected after the release:** where a root, LN or LOG of X stands inside the ABS or EXP, real X are left out too: `--complex solve 'ABS(SQRT(X))=2'` is `SOLVED: X=4`, and X=-4 solves it as well (same section).
 
 ## What's new since 1.29.0
 
@@ -43,7 +43,7 @@ Without the complex bit nothing moves. With it, five families are fixed (CAS 067
 | `LN(X^2+1)=LN(1+X^2)` | `EVERY X` | `EVERY X; X^2+1≠0` |
 | `X÷(X^4-1)=X÷(X^4-1)` | `EVERY X; X≠-1; X≠1` | `EVERY X; X^4-1≠0` |
 
-The unit's sweep, judged by a separate evaluator (mpmath): of 17,530 lines 1.29.0 answers 6,293 wrongly, and this release 2. The two, `--complex solve 'ABS(X^2+X+1)^2-ABS(X^2+X+1)=0'` and `--complex solve 'ABS(X^2+X+1)+(X^2+X+1)^2=0'`, leave out X=-0i1 and X=0i1, where the ABS is 1 and not 0 (below).
+The unit's sweep, judged by a separate evaluator (mpmath): of 17,530 lines 1.29.0 answers 6,293 wrongly, and ~~this release 2~~ this release at least 16. **Corrected after the release:** the judge tried only X's it knew from the line's own polynomials, and small whole numbers. A search of every real X from -50 to 50, made since, finds 14 more lines that leave out a real X, 6 with an ABS and 8 with an EXP (below). 1.29.0 wasn't searched that way. Complex X have had no such search, and an ABS's or EXP's complex X weren't counted as missing where the kinds below name them. The first two, `--complex solve 'ABS(X^2+X+1)^2-ABS(X^2+X+1)=0'` and `--complex solve 'ABS(X^2+X+1)+(X^2+X+1)^2=0'`, leave out X=-0i1 and X=0i1, where the ABS is 1 and not 0 (below).
 
 ## Weaker than 1.29.0
 
@@ -71,7 +71,7 @@ All under the bit. Counts are of the same 17,530 lines at 16,384 B, but where an
 
 ## Still wrong under the complex bit
 
-These are wrong answers, not only gaps. They are older than this release: 1.29.0 prints the same. Without the bit X is real, and the same lines are right.
+These are wrong answers, not only gaps. They are older than this release: 1.29.0 prints the same. ~~Without the bit X is real, and the same lines are right.~~ Without the bit the same lines are right in this sense: they give the real X where the typed line has a real value.
 
 **The complex X of an EXP, ALOG or b^X.** Only the real ones are searched, and the answer doesn't say so.
 
@@ -85,9 +85,23 @@ These are wrong answers, not only gaps. They are older than this release: 1.29.0
 - `--complex solve 'ABS(X)=3'` is `SOLVED: X=-3; X=3`, and leaves out X=3×0i1 and every other X at distance 3 from 0.
 - `--complex solve 'ABS(X^2+1)=1÷2'` is `NO SOLUTION`. That is false: X=SQRT(2)÷2×0i1 solves it.
 
-1.31.0 doesn't change the ABS part.
+~~1.31.0 doesn't change the ABS part.~~ 1.31.0 is planned to refuse the ABS lines of the next kind.
 
-What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. No other wrong answer is known in them. A line of another shape hasn't been tried in this release's checks.
+**Real X, where a root, LN or LOG of X stands inside an ABS, EXP, ALOG or b^X** (added after the release). At X=-4 SQRT(X) is 2×0i1, and its ABS is 2. casim solves the ABS or the EXP by the rules of real numbers, as if what stands inside were real at every real X, so an X where it is complex is lost:
+
+| Line, with `--complex` | Prints | Leaves out |
+|---|---|---|
+| `ABS(SQRT(X))=2` | `SOLVED: X=4` | X=-4 |
+| `ABS(SQRT(X)-1)=2` | `SOLVED: X=9` | X=-3 |
+| `ABS(LN(X))=4` | `SOLVED: X=EXP(-4); X=EXP(4)` | X=-EXP(SQRT(16-π^2)) and X=-EXP(-SQRT(16-π^2)) |
+| `ABS(X^(1÷3))=2` | `SOLVED: X=8` | X=-8 |
+| `EXP(SQRT(X))=1` | `SOLVED: X=0` | X=-4×π^2 |
+| `EXP(SQRT(X))=-1` | `NO SOLUTION` | X=-π^2 |
+| `EXP(2×LN(X))=4` | `SOLVED: X=2` | X=-2 |
+
+A `PARTIAL` line can count too few for the same reason: `--complex solve 'EXP(SQRT(X^3-2))-1=0'` is `PARTIAL, DEGREE 2 LEFT: X=2^(1÷3)`, and many negative X solve it. Such an ABS set equal to 0 is right (`ABS(LN(X))=0` is `SOLVED: X=1`). 1.31.0 is planned to refuse these lines, but for an EXP that undoes a LN, as in the last row.
+
+What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. ~~No other wrong answer is known in them.~~ The real X above were found after the release, 14 lines of the 17,530. No other wrong answer is known in them. A line of another shape hasn't been tried in this release's checks.
 
 ## What moves, and the measures
 

@@ -100,6 +100,10 @@ Counted on the sweep below, with the bit only; nothing without it changed.
 
 ## 5. The checks
 
+**Corrected after 1.30.0:** the sweep tried only X's it knew from the line's own polynomials, and small whole numbers. A
+search of every real X from -50 to 50 finds 14 more of its lines wrong, all with a root or LN of X inside an ABS or EXP:
+ABS(SQRT(X))=2 leaves out X=-4. They are older than this unit (work/release-1.30.0.md, Still wrong under the complex bit).
+
 - **The sweep**, against 1.29.0, judged by a separate evaluator (mpmath, principal branch) at every root of every factor
   and at sampled complex X. 17,530 lines at 16,384 B; "wrong" is a wrong or missing X, or an EVERY X that fails at a
   complex X its rows allow:
