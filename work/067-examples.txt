@@ -61,7 +61,7 @@
 | Command | Prints |
 |---|---|
 | `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-3×SQRT(X)=0" X RAD` | `SOLVED: X=-3; X=0; X=3` |
-| `casim --complex solve "SQRT(X)×ABS(X)-3×SQRT(X)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT: X=0; X=3` |
+| `casim --complex solve "SQRT(X)×ABS(X)-3×SQRT(X)=0" X RAD` | `SOLVED: X=-3; X=0; X=3` |
 | `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)-2×ABS(X)-3×SQRT(X)+6=0" X RAD` | `SOLVED: X=-3; X=3; X=4` |
 | `casim --arena 16384 --complex solve "SQRT(X-1)×ABS(X)-2×SQRT(X-1)=0" X RAD` | `SOLVED: X=-2; X=1; X=2` |
 | `casim --arena 16384 --complex solve "SQRT(X)×ABS(X)+4×SQRT(X)=0" X RAD` | `SOLVED: X=0` |

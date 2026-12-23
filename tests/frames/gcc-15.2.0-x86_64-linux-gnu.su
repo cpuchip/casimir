@@ -707,7 +707,7 @@ tw_mul	368
 tw_new	16
 tw_norm	8
 tw_normal	80
-tw_pair	128
+tw_pair	160
 tw_read	112
 tw_sgn	112
 tw_surd	48

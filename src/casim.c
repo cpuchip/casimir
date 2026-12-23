@@ -17060,6 +17060,7 @@ static EQF int tw_sgn(ctx *c, eqw *W, const tw *a, int lev, const iroot *x, cons
     int sd = ip_sgn(&a->p[4], x, m), sa, sb, su, s;
     tw *A, *B, *t;
     if (sd == 2) return 2;
+    while (lev && ipz(&a->p[lev]) && (lev == 1 || ipz(&a->p[3]))) lev--;     /* no surd of this level: no room for one */
     if (sd && lev == 0) return s = ip_sgn(&a->p[0], x, m), s == 2 ? 2 : s * sd;
     if (!(t = tw_new(c))) return 2;
     if (sd == 0) {
@@ -17074,13 +17075,12 @@ static EQF int tw_sgn(ctx *c, eqw *W, const tw *a, int lev, const iroot *x, cons
     if (lev == 2) A->p[0] = a->p[0], A->p[1] = a->p[1], B->p[0] = a->p[2], B->p[1] = a->p[3];
     else A->p[0] = a->p[0], B->p[0] = a->p[1];
     sa = tw_sgn(c, W, A, lev - 1, x, m);
-    if (sa > 1) return sa;
+    if (sa > 1) goto end;
     if (!tw_is0(B)) {
         sb = tw_sgn(c, W, B, lev - 1, x, m);
-        if (sb > 1) return sb;
+        if (sb > 1) { sa = sb; goto end; }
         su = tw_sgn(c, W, &W->U[lev - 1], lev - 1, x, m);
-        if (su > 1) return su;
-        if (su < 0) return 3;
+        if (su > 1 || su < 0) { sa = su < 0 ? 3 : su; goto end; }
         if (su == 0) sb = 0;
         if (sa == 0) sa = sb;
         else if (sb != 0 && sb != sa) {                 /* A and B√U of unlike sign: |A|^2 against B^2 U */
@@ -17090,12 +17090,12 @@ static EQF int tw_sgn(ctx *c, eqw *W, const tw *a, int lev, const iroot *x, cons
             tw_conj(A, t, lev);
             if (!tw_mul(c, W, B, t, A)) return 2;
             s = tw_sgn(c, W, B, lev - 1, x, m);
-            if (s > 1) return s;
-            sa *= s;
+            sa = s > 1 ? s : sa * s;
         }
     }
+end:
     c->used = mark;
-    return sa * sd;
+    return sa > 1 ? sa : sa * sd;
 }
 
 static EQC iroot *eq_rs(ctx *c, const eqw *W) { return (iroot *)(void *)nd(c, W->rs); }
@@ -19335,19 +19335,29 @@ static EQF int tw_pair(ctx *c, eqw *W, ref r, tw *n, tw *d, const iroot *x)
 {
     const node *o = nd(c, r);
     size_t mark = c->used;
-    bool ok = true, pw = o->kind == K_POW && is_num(c, o->b) && val(c, o->b)->q == 1;
-    int s, k, j = 0;
-    long m = pw ? (long)val(c, o->b)->p : 1;
+    bool ok = true, nu = o->kind == K_POW && is_num(c, o->b), pw = nu && val(c, o->b)->q == 1, in = o->kind == K_ADD || o->kind == K_MUL;
+    int s = 0, k, j = 0;
+    long m = nu ? (long)val(c, o->b)->p : 1;
     tw *t = 0, *q = 0;
-    if (!pw && o->kind != K_ADD && o->kind != K_MUL) return memset(d, 0, sizeof *d), ip_int(&d->p[0], 1), ip_int(&d->p[4], 1), tw_read(c, W, r, n) ? 0 : 5;
     if (!enter(c)) return 5;
-    while (!pw && j < o->n - 1 && is_num(c, list(c, o->a)[j])) j++;           /* the part read first needs no room here */
-    s = tw_pair(c, W, pw ? o->a : list(c, o->a)[j], m < 0 ? d : n, m < 0 ? n : d, x);
-    if (m < 0 && s != 1 && s != 5) k = eq_twmn(c, W, d, W->ns, x), s = k == 0 ? 1 : k > 1 ? 2 : s;
-    if ((!pw || m * m > 1) && s != 1 && s != 5) {
+    while (in && j < o->n - 1 && is_num(c, list(c, o->a)[j])) j++;            /* the part read first needs no room here */
+    if (m < 0) t = n, n = d, d = t;
+    if (in || o->kind == K_POW || o->kind == K_FN) s = tw_pair(c, W, in ? list(c, o->a)[j] : o->a, n, d, x);
+    if (!in && !pw && s != 1) {                          /* a leaf; of a root or an ABS, only the divisors inside were asked */
+        s = s ? 2 : 0;
+        memset(d, 0, sizeof *d), ip_int(&d->p[0], 1), ip_int(&d->p[4], 1);
+        if (m < 0) {                                     /* u^(-1÷2) is 1 over a root: a divisor too */
+            rat e = *val(c, o->b);
+            e.p = -m, r = power(c, o->a, num(c, &e));
+        }
+        ok = c->st == CASIM_OK && tw_read(c, W, r, n);
+    }
+    if (m < 0 && ok && s != 1 && s != 5) k = eq_twmn(c, W, n, W->ns, x), s = k == 0 ? 1 : k > 1 ? 2 : s;
+    if ((in || (pw && m * m > 1)) && s != 1 && s != 5) {
+        if (m < 0) t = n, n = d, d = t;
         ok = (t = tw_new(c)) && (q = tw_new(c));
         if (pw && ok) for (*t = *n, *q = *d, m = m < 0 ? -m : m; m > 1 && ok; m--) ok = tw_mul(c, W, n, n, t) && tw_mul(c, W, d, d, q);
-        for (int i = 0; !pw && i < o->n && ok && s != 1; i++) {
+        for (int i = 0; in && i < o->n && ok && s != 1; i++) {
             if (i == j) continue;
             k = tw_pair(c, W, list(c, o->a)[i], t, q, x), s = k ? k : s, ok = s != 5;
             if (!ok || s == 1) break;
