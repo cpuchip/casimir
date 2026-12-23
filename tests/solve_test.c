@@ -1674,6 +1674,30 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×LN(X))=4", "SOLVED: X=-2; X=2"},
         {CASIM_MODEL_35, 0, "EXP(2×LN(X))=4", "SOLVED: X=2"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×LN(X))=0", "NO SOLUTION"},
+        /* an EXP of a LN in a root or a power that isn't whole: the inside first (work/066c-status.md, abacus #28350) */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(2×LN(X-1)))=-X", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(2×LN(X-1)))=X", "SOLVED: X=1÷2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(-2×LN(X)))=X", "SOLVED: X=1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(2×LN(X))^(3÷2)=8", "SOLVED: X=-2; X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)×3)^(1÷3)=-2", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(2×LN(X)))=3", "SOLVED: X=-3; X=3"},
+        {CASIM_MODEL_35, 0, "SQRT(EXP(2×LN(X)))=3", "SOLVED: X=3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(ALOG(2×LOG(X)))=3", "SOLVED: X=-3; X=3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(2×LN(X)))×(X^2+1)=3×(X^2+1)", "SOLVED: X=-3; X=3; X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(LN(X)))=2", "SOLVED: X=4"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(LN(X)÷2))=2", "SOLVED: X=16"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(-LN(X)÷2))=2", "SOLVED: X=1÷16"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(X))=2", "SOLVED: X=2×LN(2)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)×2)^3=64", "SOLVED: X=-2; X=2; X=-1-SQRT(3)×0i1; X=-1+SQRT(3)×0i1; X=1-SQRT(3)×0i1; X=1+SQRT(3)×0i1"},
+        {CASIM_MODEL_35, 0, "LN(EXP(2×LN(X)))=2", "SOLVED: X=EXP(1)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))=2", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(2×LN(X))+1)=2", "SOLVED: X=-SQRT(EXP(2)-1); X=SQRT(EXP(2)-1)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(LN(X))=0", "SOLVED: X=EXP(1)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-3)÷LN(LN(X))=0", "SOLVED: X=3"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LOG(ALOG(X))=2", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X+SQRT(X))×EXP(-SQRT(X))=2", "SOLVED: X=LN(2)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(SQRT(X)+X)^2×EXP(-2×SQRT(X))=4", "SOLVED: X=LN(4)÷2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(SQRT(X)))=A", "SOLVED: X=A^2; A≥0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ALOG(2×LOG(X))=4", "SOLVED: X=-2; X=2"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(LN(X)÷2)=-2", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(LN(X)÷2)-3)×(EXP(X)-2)=0", "SOLVED: X=LN(2); X=9"},
@@ -1741,7 +1765,12 @@ static void left_out(void)
                 "2^X=3^LN(X)",
                 "EXP(X×(LN(X)+1))=2",
                 "EXP(ABS(SQRT(X)))=2",
-                "EXP(2^SQRT(X))=3"};
+                "EXP(2^SQRT(X))=3",
+                /* a root, LN or LOG read past such an EXP (abacus #28350) */
+                "SQRT(EXP(2×LN(X)))+X=0", "SQRT(EXP(-LN(X)))×SQRT(X)=-1", "SQRT(EXP(-X+2×LN(X)))×EXP(-LN(X))=-2", "SQRT(2^(SQRT(X)))×2^(-SQRT(X)÷2)=-1",
+                "LN(EXP(2×LN(X)))=2", "LOG(ALOG(2×LOG(X)))=2", "LN(EXP(SQRT(X)))=0", "LN(EXP(2×LN(X)))-2×LN(X)=0",
+                "X+LN(EXP(SQRT(X)))-SQRT(X)=2", "(X-3)÷LN(EXP(2×LN(X)))=0", "LN(SQRT(EXP(2×LN(X)))^2)=2",
+                "2-LN(EXP(2×LN(X)))×X=0", "SQRT(LN(EXP(2×LN(X))))=1"};
             for (size_t i = 0; i < sizeof irr / sizeof irr[0]; i++) {
                 st = solve_bits(irr[i], 'X' - 'A', CASIM_MODEL_35, bits, out);
                 CHECK(st == CASIM_NOT_POLYNOMIAL, "solve %s under the bit: %d \"%s\"", irr[i], (int)st, out);

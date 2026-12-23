@@ -17493,13 +17493,12 @@ static EQF bool kn_of(ctx *c, ref f, kern *K)
         case F_EXP:
         case F_ALOG:
             K->cls = KN_EXPO, K->b = x->id == F_EXP ? 0 : small(c, C_10);
-            K->u = ib_canon(c, mul2(c, K->u, num(c, &K->k))), K->k = (rat){1, 1};
             return true;
         default: return false;
         }
     }
     if (x->kind == K_POW && is_num(c, x->a) && val(c, x->a)->p > 0) {           /* (b^u)^k */
-        K->cls = KN_EXPO, K->b = x->a, K->u = ib_canon(c, mul2(c, x->b, num(c, &K->k))), K->k = (rat){1, 1};
+        K->cls = KN_EXPO, K->b = x->a, K->u = x->b;
         return true;
     }
     return K->cls = KN_ROOT, K->u = f, true;
@@ -17866,14 +17865,25 @@ static EQF bool eq_isfam(ctx *c, eqw *W, ref u, bool like)
     return ok;
 }
 
-/* CAS 066: EXP(q LN(v)) and ALOG(q LOG(v)), q a number: v^q at every complex v but 0, on principal values. 0 if not one */
-static EQF ref kn_exln(ctx *c, const kern *K)
+/* CAS 066: EXP(q LN(v)) and ALOG(q LOG(v)), q a number: v^q at every complex v but 0, on principal values. 0 if not one.
+   Raised to a k that isn't whole, the inside is read first, (v^q)^k: it is v^(q k) only for q in (-1, 1] (abacus #28350,
+   SQRT(EXP(2 LN(X)))=3 holds at X=-3). Any other EXP or b^u with a root, LN or LOG in u is refused under such a k */
+static EQF ref kn_exln(ctx *c, const eqw *W, ref f, kern *K)
 {
     const node *x = nd(c, K->u);
-    ref q = small(c, C_1);
-    if (x->kind == K_MUL && x->n == 2 && is_num(c, list(c, x->a)[0])) q = list(c, x->a)[0], x = nd(c, list(c, x->a)[1]);
-    if (x->kind != K_FN || x->id != (K->b ? F_LOG : F_LN) || (K->b && !is_k(c, K->b, 10, 1))) return 0;
-    return power(c, x->a, q);
+    rat q = {1, 1};
+    ref v;
+    if (x->kind == K_MUL && x->n == 2 && is_num(c, list(c, x->a)[0])) q = *val(c, list(c, x->a)[0]), x = nd(c, list(c, x->a)[1]);
+    if (W->cxb & 1 && x->kind == K_FN && x->id == (K->b ? F_LOG : F_LN) && (!K->b || is_k(c, K->b, 10, 1))) {
+        v = x->a;
+        if (q.p > q.q || -q.p >= q.q) v = power(c, v, num(c, &q));
+        else if (!rat_mul(&K->k, &K->k, &q)) return c->st = CASIM_NOT_POLYNOMIAL, 0;
+        return power(c, v, num(c, &K->k));
+    }
+    if (K->k.q != 1 && !eq_realu(c, W, K->u)) return 0;
+    x = nd(c, f);
+    if (x->kind == K_FN || is_num(c, x->b)) K->u = ib_canon(c, mul2(c, K->u, num(c, &K->k)));    /* then k goes into u */
+    return 0;
 }
 static EQF bool eq_kern(ctx *c, eqw *W, ref e)
 {
@@ -17902,7 +17912,8 @@ static EQF bool eq_kern(ctx *c, eqw *W, ref e)
                 continue;
             }
             if (K.cls == KN_EXPO) {
-                ref v = W->cxb & 1 ? kn_exln(c, &K) : 0;
+                ref v = kn_exln(c, W, f, &K);
+                if (c->st != CASIM_OK) return false;
                 if (v) return eq_tree(c, W, add2(c, add2(c, e, ib_neg(c, t)), mul3(c, t, power(c, f, small(c, C_M1)), v)));
                 if (K.b) {
                     if (!kn_prim(val(c, K.b), &be, &jb)) return false;
@@ -18199,6 +18210,19 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
 
 #define EQ_CONDS 10
 typedef struct { ref u[EQ_CONDS]; char k[EQ_CONDS]; int n; } eqdom;
+/* under the bit, T's condition q is a LN's or LOG's on an EXP(u) or ALOG(u) with a root, LN or LOG of var in u: canon reads LN(EXP(u))
+   as u, but u's imaginary part can leave (-π, π] at a real X (LN(EXP(2 LN(X)))=2 holds at X=-EXP(1), abacus #28350): refused */
+static EQF bool eq_lnexp(ctx *c, const tdset *T, int q, int var)
+{
+    size_t mark = c->used;
+    ref k;
+    if (T->k[q] != '>' || !(c->nm & NM_CX)) return false;
+    k = canon(c, T->u[q]);
+    if (c->st == CASIM_OK && nd(c, k)->kind == K_FN && (nd(c, k)->id == F_EXP || nd(c, k)->id == F_ALOG) && eq_irr(c, k, var))
+        c->st = CASIM_NOT_POLYNOMIAL;
+    td_drop(c, mark);
+    return c->st != CASIM_OK;
+}
 /* the typed text's conditions that hold var, each side's, once; one without var that fails is UNDEFINED */
 static EQF bool eq_dom(ctx *c, ref n, int var, eqdom *Q)
 {
@@ -18210,7 +18234,7 @@ static EQF bool eq_dom(ctx *c, ref n, int var, eqdom *Q)
         tdc D;
         if (!td_raw(c, side[h], &T, -1)) continue;
         for (int q = 0; q < T.n && c->st == CASIM_OK; q++) {
-            if (!td_entry(c, &T, q, &D, -1)) return false;
+            if (eq_lnexp(c, &T, q, var) || !td_entry(c, &T, q, &D, -1)) return false;
             for (int j = 0; j < D.n; j++) {
                 int s;
                 if (contains(c, D.u[j], var)) {

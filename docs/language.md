@@ -286,8 +286,9 @@ two square roots, a biquadratic's roots, a SQRT kernel's complex t) leaves the l
 roots makes NO SOLUTION there; a LN or LOG kernel's complex t is counted left too (LN(X)^2+1=0 is
 `PARTIAL, DEGREE 2 LEFT`: X = EXP(±i) has no text yet), and so is a root kernel's (CAS 064): t = s^n with s a
 principal root of u, and each s of s^n = t that isn't real but lies in a principal root's range is left
-(X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)); one on the range's end, where u is a negative
-real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). SQRT(X)=-2 is NO SOLUTION either way. ABS stays
+(X^(3÷2)+9=0 is `PARTIAL, DEGREE 2 LEFT`: X = 9^(2÷3)×EXP(±2×π×i÷3)). The count is of the values s, not of X:
+(X^2-3)^(5÷2)=1 is `PARTIAL, DEGREE 2 LEFT: X=-2; X=2`, and the 2 left hold 4 more X. An s on the range's end, where u
+is a negative real, is solved (3×X^(2÷3)+4×X^(-1÷3)=0 is `SOLVED: X=-4÷3`). SQRT(X)=-2 is NO SOLUTION either way. ABS stays
 real: its own complex answers aren't searched; an exponential gives them as families (below). A polynomial factor
 beside either keeps its complex roots (CAS 065, work/065-status.md), typed as a product or not:
 (EXP(X)-2)×(ABS(X)-1)×(X^2+1)=0 is `SOLVED: X=-1; X=LN(2); X=1; X=-0i1; X=0i1` and X^2×EXP(X)+EXP(X)=0 is
@@ -325,16 +326,21 @@ number K, real or negative t alike: EXP(X)=2 is `SOLVED: X=LN(2)+2×K×π×0i1; 
 - A complex value t = z has X = LN(z)+2×K×π×0i1, with LN(z) left as it is unless z's angle is a multiple of π÷6 or π÷4:
   EXP(2×X)-2×EXP(X)+5=0 is `SOLVED: X=LN(1-2×0i1)+2×K×π×0i1; X=LN(1+2×0i1)+2×K×π×0i1; K INTEGER`.
 - EXP(q×LN(v)) and ALOG(q×LOG(v)), q a plain number, are read as v^q, which they equal wherever v isn't 0: EXP(2×LN(X))=4 is
-  `SOLVED: X=-2; X=2`, and EXP(2×LN(X))=0 is NO SOLUTION, as LN(0) has no value.
+  `SOLVED: X=-2; X=2`, and EXP(2×LN(X))=0 is NO SOLUTION, as LN(0) has no value. In a root, or a power that isn't whole,
+  the inside is read first (work/066c-status.md): SQRT(EXP(2×LN(X)))=3 is SQRT(X^2)=3, `SOLVED: X=-3; X=3`, and
+  EXP(LN(X)×3)^(1÷3)=-2 is NO SOLUTION, as a root there is principal.
 - **Any other EXP, ALOG or b^u with a root, LN or LOG of X in u is refused**, NOT_POLYNOMIAL, where u has to be solved for: u isn't
   real at every real X, and real answers would be lost. EXP(SQRT(X))=1 holds at X=0 and at X=-4×π^2. With the bit off
-  such a line gives the real X where the typed line has a real value: EXP(SQRT(X))=2 is `SOLVED: X=LN(2)^2`.
+  such a line gives the real X where the typed line has a real value: EXP(SQRT(X))=2 is `SOLVED: X=LN(2)^2`. A line
+  that holds a LN or LOG of EXP(u) or ALOG(u) with such a u is refused too, wherever it stands: LN(EXP(2×LN(X)))=2 holds at X=EXP(1)
+  and at X=-EXP(1), and LN(EXP(u)) is u only where u's imaginary part is in (-π, π].
 - The exponent must be of degree 1 in X, and the line free of letters and of the kinds of text that EVERY X refuses (above).
   A typed condition must hold for every K, or the line is refused, NOT_POLYNOMIAL: (EXP(X)-1)÷X=0, whose divisor is 0 at K = 0,
   and (2^X-π)÷(EXP(X)-1)=0, where it can't be decided.
 - **These lines list real answers only, with no K row**: one with an ABS beside the EXP ((EXP(X)-2)×(ABS(X)-1)=0 is
   `SOLVED: X=-1; X=LN(2); X=1`), an exponent not of degree 1 (EXP(X^2)=2 is `SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2))`),
-  an EXP inside another function (SQRT(EXP(X))-1=0 is `SOLVED: X=0`), two unlike bases in a sum
+  an EXP inside another function (SQRT(EXP(X))-1=0 is `SOLVED: X=0`), an exponent whose root, LN or LOG of X cancels
+  (EXP(SQRT(X)^2)=2 and EXP(X+LN(X)-LN(X))=2 are `SOLVED: X=LN(2)`), two unlike bases in a sum
   (2^(X+1)=3^X), an EXP beside a LN or root that EVERY X doesn't take without a row (an index above 2, roots or LNs of
   two different u, a root of a u that isn't rational or has a repeated factor: (EXP(X)-2)×X^(1÷3)=0 is
   `SOLVED: X=0; X=LN(2)`), an EXP beside one of a LN ((EXP(LN(X)÷2)-3)×(EXP(X)-2)=0 is `SOLVED: X=LN(2); X=9` at the
