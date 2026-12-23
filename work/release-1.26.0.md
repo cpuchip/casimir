@@ -1,6 +1,6 @@
 Casimir 1.26.0: an exponential line with no root above 0 says so (CAS 061), and under the complex bit, LN, LOG and SQRT lines answer with complex roots (CAS 062). `casim solve 'EXP(3×X)+EXP(X)+1=0' X RAD` was `PARTIAL, DEGREE 3 LEFT` and is `NO SOLUTION`; `casim --complex solve 'LN(X^2+1)=LN(X)' X RAD` was `NO SOLUTION` and is `SOLVED: X=(1-SQRT(3)×0i1)÷2; X=(1+SQRT(3)×0i1)÷2`.
 
-**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. The fix is planned for 1.32.0; 1.31.0's notes say more.
+**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). The fix is planned for 1.32.0; 1.31.0's notes say more.
 
 ## What's new since 1.25.0
 
