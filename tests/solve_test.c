@@ -1694,6 +1694,44 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(2×LN(X))+1)=2", "SOLVED: X=-SQRT(EXP(2)-1); X=SQRT(EXP(2)-1)"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LN(LN(X))=0", "SOLVED: X=EXP(1)"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X-3)÷LN(LN(X))=0", "SOLVED: X=3"},
+        /* the same with a plain exponent: a complex X only where u's imaginary part is shown between -π and π (work/066d-status.md, #28665) */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))^2=-25", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))^2=-9", "SOLVED: X=-3×0i1; X=3×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X^2))+X=-30", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X^2))=-30", "SOLVED: X=-SQRT(30)×0i1; X=SQRT(30)×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^4+41×X^2+40+LN(EXP(X))-X=0", "PARTIAL, DEGREE 2 LEFT: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LOG(ALOG(X))×(X^2+1)=0", "SOLVED: X=0; X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LOG(ALOG(X))×(X^2+2)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(π×X))×(X^2+1)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(X÷2)+40×SQRT(EXP(X))=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(X÷2)+5×SQRT(EXP(X))=0", "SOLVED: X=-SQRT(5)×0i1; X=SQRT(5)×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×2^(X÷2)+20×SQRT(2^X)=0", "SOLVED: X=-2×SQRT(5)×0i1; X=2×SQRT(5)×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×2^(X÷2)+21×SQRT(2^X)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(X)^(1÷3)+40×EXP(X÷3)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×EXP(-X÷2)+40×EXP(X)^(-1÷2)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+40)÷EXP(X)=0", "SOLVED: X=-2×SQRT(10)×0i1; X=2×SQRT(10)×0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2+1+LN(COSH(X))=LN(COSH(X))", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X^2+1+SQRT(COSH(X))=SQRT(COSH(X))", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+LN(COSH(SQRT(X)))=LN(COSH(SQRT(X)))", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+LN(2^SQRT(X))=LN(2^SQRT(X))", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+ASIN(EXP(X))=ASIN(EXP(X))", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X+2+ASIN(EXP(SQRT(X)))=ASIN(EXP(SQRT(X)))", "NO SOLUTION"},      /* what isn't u > 0 or u ≥ 0 stays */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+1)÷LN(1÷2^(2×LN(-X)))=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)÷LOG(2^SQRT(X-1))=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+4)÷LN(EXP(X^2+4))=0", "NO SOLUTION"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+400)÷LN(3^X)=0", "PARTIAL, DEGREE 2 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+40)÷LN(EXP(X)+1)=0", "SOLVED: X=-2×SQRT(10)×0i1; X=2×SQRT(10)×0i1"},      /* EXP(X)+1≠1: no LN of an EXP */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷LN(EXP(3×LN(X^2)÷2)+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+LN(EXP(SIN(X)))=SIN(X)", "SOLVED: X=2"},                  /* a real X needs no reading of u */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X-2)×SQRT(EXP(SIN(X)))=0", "SOLVED: X=2"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))×LN(X)=X×LN(X)", "EVERY X; X>0"},                 /* and no EXP(X)≠0 row */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))×SQRT(X)=LN(EXP(X))×SQRT(X)", "EVERY X; X≥0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+3×X+1)÷(X^(1÷3)-2)=0", "PARTIAL, DEGREE 2 LEFT"},        /* CAS 067: a real X, not decided, is counted left */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(EXP(3×LN(X^2-1)÷2)^(-1÷2)+1)×(X^2+1)=0", "SOLVED: X=-0i1; X=0i1"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(EXP(X))×(X^4-10×X^2+1)=0",
+         "SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "LN(EXP(X))×(X^4-10×X^2+1)=0",
+         "SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=0; X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "LOG(ALOG(X))=2", "SOLVED: X=2"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(X+SQRT(X))×EXP(-SQRT(X))=2", "SOLVED: X=LN(2)"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "EXP(SQRT(X)+X)^2×EXP(-2×SQRT(X))=4", "SOLVED: X=LN(4)÷2"},
@@ -1776,6 +1814,8 @@ static void left_out(void)
                 CHECK(st == CASIM_NOT_POLYNOMIAL, "solve %s under the bit: %d \"%s\"", irr[i], (int)st, out);
             }
         }
+        st = solve_bits("LN(EXP(X))×(X^4-10×X^2+1)=0", 'X' - 'A', CASIM_MODEL_35, 0, out);      /* the bit's answer is above */
+        CHECK(st == CASIM_UNDECIDED, "solve LN(EXP(X))×(X^4-10×X^2+1)=0 without the bit: %d \"%s\"", (int)st, out);
         st = solve_bits("LN(X^2+1)>LN(X)", 'X' - 'A', CASIM_MODEL_35, bits, out);
         CHECK(st == CASIM_NOT_POLYNOMIAL, "solve LN(X^2+1)>LN(X) (bits %d): %d, want NOT_POLYNOMIAL", bits, (int)st);
     }

@@ -1,0 +1,28 @@
+# A LN, LOG, root or power that isn't whole, of an EXP with a plain exponent, at a complex X: rows that work/066d-status.md and
+# docs/language.md rest on, run by scripts/doc-examples.py
+#
+# - A complex X where the exponent's imaginary part is between -π and π, and past it; then lines not merged; then the bit off
+
+| Command | Prints |
+|---|---|
+| `casim --complex solve "LN(EXP(X))^2=-9" X RAD` | `SOLVED: X=-3×0i1; X=3×0i1` |
+| `casim --complex solve "LN(EXP(X))^2=-25" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 --complex solve "LN(EXP(X^2))=-30" X RAD` | `SOLVED: X=-SQRT(30)×0i1; X=SQRT(30)×0i1` |
+| `casim --arena 16384 --complex solve "LN(EXP(X^2))+X=-30" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 --complex solve "X^4+41×X^2+40+LN(EXP(X))-X=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=-0i1; X=0i1` |
+| `casim --arena 16384 --complex solve "LOG(ALOG(X))×(X^2+1)=0" X RAD` | `SOLVED: X=0; X=-0i1; X=0i1` |
+| `casim --arena 16384 --complex solve "LOG(ALOG(X))×(X^2+2)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0` |
+| `casim --complex solve "X^2×EXP(X÷2)+5×SQRT(EXP(X))=0" X RAD` | `SOLVED: X=-SQRT(5)×0i1; X=SQRT(5)×0i1` |
+| `casim --complex solve "X^2×EXP(X÷2)+40×SQRT(EXP(X))=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 --complex solve "X^2×2^(X÷2)+20×SQRT(2^X)=0" X RAD` | `SOLVED: X=-2×SQRT(5)×0i1; X=2×SQRT(5)×0i1` |
+| `casim --arena 16384 --complex solve "X^2×2^(X÷2)+21×SQRT(2^X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --complex solve "(X^2+40)×SQRT(EXP(X))=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 --complex solve "LN(EXP(π×X))×(X^2+1)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=0` |
+| `casim --complex solve "(X^2+40)÷EXP(X)=0" X RAD` | `SOLVED: X=-2×SQRT(10)×0i1; X=2×SQRT(10)×0i1` |
+| `casim --complex solve "(X^2+40)÷LN(EXP(X)+1)=0" X RAD` | `SOLVED: X=-2×SQRT(10)×0i1; X=2×SQRT(10)×0i1` |
+| `casim --complex solve "X-2+LN(2^SQRT(X))=LN(2^SQRT(X))" X RAD` | `SOLVED: X=2` |
+| `casim --complex solve "(X+1)÷LN(1÷2^(2×LN(-X)))=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "LN(EXP(X))×(X^4-10×X^2+1)=0" X RAD` | `SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=0; X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)` |
+| `casim --arena 16384 solve "LN(EXP(X))×(X^4-10×X^2+1)=0" X RAD` | `UNDECIDED` |
+| `casim solve "LN(EXP(X))^2=-25" X RAD` | `NO SOLUTION` |
+| `casim solve "(X^2+40)×SQRT(EXP(X))=0" X RAD` | `NO SOLUTION` |

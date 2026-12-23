@@ -334,9 +334,16 @@ number K, real or negative t alike: EXP(X)=2 is `SOLVED: X=LN(2)+2×K×π×0i1; 
   such a line gives the real X where the typed line has a real value: EXP(SQRT(X))=2 is `SOLVED: X=LN(2)^2`. A line
   that holds a LN or LOG of EXP(u) or ALOG(u) with such a u is refused too, wherever it stands: LN(EXP(2×LN(X)))=2 holds at X=EXP(1)
   and at X=-EXP(1), and LN(EXP(u)) is u only where u's imaginary part is in (-π, π].
+- **LN, LOG, a root or a power that isn't whole, of EXP(u), ALOG(u) or b^u with any other u** (work/066d-status.md): solve reads
+  LN(EXP(u)) and LOG(ALOG(u)) as u, and EXP(u)^k as EXP(k×u). That holds at every real X. At a complex one it holds where u's
+  imaginary part (times LN(10) for ALOG, LN(b) for b^u) is in (-π, π], so a complex X is printed only where that part is
+  shown to be between -π and π, and is counted left otherwise: LN(EXP(X))^2=-9 is `SOLVED: X=-3×0i1; X=3×0i1`, and
+  LN(EXP(X))^2=-25 is `PARTIAL, DEGREE 2 LEFT`. X^2×EXP(X÷2)+40×SQRT(EXP(X))=0 is PARTIAL too.
 - The exponent must be of degree 1 in X, and the line free of letters and of the kinds of text that EVERY X refuses (above).
   A typed condition must hold for every K, or the line is refused, NOT_POLYNOMIAL: (EXP(X)-1)÷X=0, whose divisor is 0 at K = 0,
   and (2^X-π)÷(EXP(X)-1)=0, where it can't be decided.
+- **A LN of an EXP lists its real X and those complex X that the merged line gives; it can have more**: LN(EXP(X^2))=-30 is
+  `SOLVED: X=-SQRT(30)×0i1; X=SQRT(30)×0i1`, and other complex X solve it.
 - **These lines list real answers only, with no K row**: one with an ABS beside the EXP ((EXP(X)-2)×(ABS(X)-1)=0 is
   `SOLVED: X=-1; X=LN(2); X=1`), an exponent not of degree 1 (EXP(X^2)=2 is `SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2))`),
   an EXP inside another function (SQRT(EXP(X))-1=0 is `SOLVED: X=0`), an exponent whose root, LN or LOG of X cancels

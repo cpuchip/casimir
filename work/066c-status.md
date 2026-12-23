@@ -23,7 +23,8 @@ u stands for an exponent with a root, LN or LOG of X in it.
 
 1. A root or power of an EXP, in the kernel of an equation (`kn_of`). It no longer merges: `eq_kern` does, after `kn_exln` has
    read or refused the form.
-2. LN(EXP(u)) and LOG(ALOG(u)), in `fn`, for every operation. It is left as it is: `eq_lnexp` looks at the argument of each
+2. LN(EXP(u)) and LOG(ALOG(u)), in `fn`, for every operation. It is left as it is: `eq_lnexp` (since work/066d-status.md a part
+   of `eq_dom`, which reads the conditions of the typed text) looks at the argument of each
    LN and LOG in the typed text, as canon gives it, before the equation is solved. That finds one hidden by a power too
    (`LN(SQRT(EXP(2×LN(X)))^2)=2`).
 3. EXP(LN(v)) = v and ALOG(LOG(v)) = v, and EXP(u)^k with k whole, are exact for every complex value but v = 0.
