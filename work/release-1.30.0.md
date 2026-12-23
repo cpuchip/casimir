@@ -101,7 +101,19 @@ These are wrong answers, not only gaps. They are older than this release: 1.29.0
 
 A `PARTIAL` line can count too few for the same reason: `--complex solve 'EXP(SQRT(X^3-2))-1=0'` is `PARTIAL, DEGREE 2 LEFT: X=2^(1÷3)`, and many negative X solve it. Such an ABS set equal to 0 is right (`ABS(LN(X))=0` is `SOLVED: X=1`). 1.31.0 is planned to refuse these lines, but for an EXP that undoes a LN, as in the last row.
 
-What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. ~~No other wrong answer is known in them.~~ The real X above were found after the release, 14 lines of the 17,530. No other wrong answer is known in them. A line of another shape hasn't been tried in this release's checks.
+**A LN, LOG, root or power that isn't whole, of an EXP or ALOG whose exponent has a root, LN or LOG of X** (added after the release). LN(EXP(u)) is read as u, and EXP(u)^k as EXP(k×u). At a real X where u is complex that can fail: at X=-3, EXP(2×LN(X)) is 9 and its root is 3, but EXP(LN(X)) is -3. So a real X is lost, or, where the LN or LOG stands in a divisor, a false one is let through:
+
+| Line, with `--complex` | Prints | Right |
+|---|---|---|
+| `SQRT(EXP(2×LN(X)))=3` | `SOLVED: X=3` | X=-3 too |
+| `EXP(2×LN(X))^(3÷2)=8` | `SOLVED: X=2` | X=-2 too |
+| `LN(EXP(2×LN(X)))=2` | `SOLVED: X=EXP(1)` | X=-EXP(1) too |
+| `LN(EXP(SQRT(X)))=0` | `SOLVED: X=0` | X=-4×π^2 too, and more |
+| `(X+1)÷LN(EXP(2×LN(X)))=0` | `SOLVED: X=-1` | no solution: at X=-1 the divisor is LN(1), 0 |
+
+Each has printed this since 1.26.0, the first release whose complex bit reaches such lines. Without the bit they are right: the first four print the same X, which is each real X where the line's parts are all real, and the last is `NO SOLUTION`. 1.31.0 is planned to read the root and the power from the inside and to refuse the LN and LOG.
+
+What was searched for others: the 17,530 lines above, 952 with an unseen 0, and the reviewer's own sets (below). They hold sums, products and quotients of polynomials, EXP, LN, LOG, roots and ABS in one variable. ~~No other wrong answer is known in them.~~ The real X above were found after the release, 14 lines of the 17,530. The LN, LOG, root or power of an EXP was found later still, in lines written for it. No other wrong answer is known. A line of another shape hasn't been tried in this release's checks.
 
 ## What moves, and the measures
 
