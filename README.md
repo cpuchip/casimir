@@ -217,7 +217,8 @@ gzipped), most of it the decimal library's tables.
   is the library's own checks above and the developer tests.
 - **Mutants** (scripts/mutants.py, run locally because it is slow): 1,098 deliberate faults, each of which the tests must
   catch, but ten named. 1.31.0 is tagged before a full run, and work/release-1.31.0.md says which were run on its code.
-  The full run on 1.29.0's tag is going on; its result will be added to work/release-1.29.0.md. At 1.28.0's version commit
+  The last full run is on 1.29.0's code: `make test` caught 958 of 968 (work/v1.29.0-mutants.txt), and the ten left are
+  1.28.0's, each moving exactly the lines it moved there. At 1.28.0's version commit
   (74353dc) `make test` caught 938 of 949 (work/v1.28.0-mutants.txt):
   ten of the eleven left are 1.27.0's, and searched again there each moves exactly the lines it moved at 1.27.0's tree;
   the eleventh, CAS 064's bu064-room, was a missing test, and two examples added after it (3602569) catch it; CAS 064's

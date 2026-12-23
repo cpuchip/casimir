@@ -1,0 +1,29 @@
+# The mutant count at 1.29.0's code: 958 of 968 caught (2026-12-23). The ten survivors are 1.28.0's ten.
+#
+# The tree: 88a4314, two commits after the tag (1d4ebc0). Only work/release-1.29.0.md differs from the tag, so the code
+# and the tests are the tag's.
+#
+# The control: make test there with the firmware's core at CORE_PIN, -j4: all green, 21 tests, 123,524 checks, the doc
+# examples 2,391 commands (2026-12-22 22:21:14Z to 22:26:08Z).
+#
+# The run: one call of scripts/mutants.py for each mutant, python3 -u, nice 19, -j4, from one queue with 1 to 6 workers
+# at a time, each mutant in a copy of its own. A worker started only while the box's load was under 26 and 16 GB or more was
+# available. First result 2026-12-22 22:30:00Z, last by 2026-12-23 19:46Z. It ran beside other work, often on fewer
+# workers, so the time says little about the size of the set. It was stopped and resumed on the same queue; a mutant
+# cut short would have no result and be run again.
+#   A guard beside the run stops any program built in a copy that runs past 10 minutes. It stopped none.
+#   968 of 968 reached: 958 caught, 10 survived; none not built, none not tested.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.7.0's six, as at 1.5.0 (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   The ten were searched again at the version commit, 3f97242, whose code is the tag's (host only, 2,094 jobs,
+#     2026-12-22 19:11:08Z to 19:13:07Z, none failing), with 1.17.0's inputs (work/v1.17.0-mutants.txt): 2,250,409 lines
+#     through golden_check --record on the build and each of the ten, and 1,011,613 through the series-only build for
+#     the two ser-*. Each moves byte for byte the lines it moved at 1.28.0's tree: div-letter-off the same 16 sum lines,
+#     ser-ln-no-value the same one limit line in the series-only build, the other eight none.
+#   The unmutated build moves none of those lines against 1.28.0's.
+#   CAS 065's 19 new mutants are all caught, each first by work/065-examples.txt.
+#
+# Peak: the run's resident memory summed over every process whose working directory is one of its copies, sampled every
+# 10 s: 2,128,508 KiB at most (2026-12-22 22:32:09Z). The survivor search: 8,380 KiB at most.

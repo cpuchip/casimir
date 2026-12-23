@@ -114,7 +114,7 @@ These lines still list real answers and don't say that complex ones exist. They 
 - Mutants (scripts/mutants.py): 1,098 deliberate faults, 92 of them new since 1.30.0. **This release is tagged before the full run.** What has been run:
   - on this release's code, dc43ec7: 78, namely 55 of the new ones and 23 older ones. `make test` caught all 78;
   - on the first of the four commits that make this release's code, f905b9a: the other 37 new ones, all caught (work/066-status.md). They weren't run again on dc43ec7;
-  - the older ones not among the 23 not on dc43ec7 at all. The full run on 1.29.0's tag is going on, and its result will be added to work/release-1.29.0.md. Ten survivors are known from 1.28.0's (work/v1.28.0-mutants.txt).
+  - the older ones not among the 23 not on dc43ec7 at all. The full run on 1.29.0's code ended after this release: 958 of 968 caught, and the ten survivors are the ten known from 1.28.0's (work/v1.29.0-mutants.txt).
 - Hidden sets kept by the project's reviewer, independent of this repository: 10,672 lines in nine sets, with the bit and without, and a sweep of 14 arenas from 6,144 to 16,384 B. No false X, and nothing moves with the bit off (abacus #28813, #28814).
 
 ## Not yet, after 1.31.0
@@ -123,4 +123,4 @@ These lines still list real answers and don't say that complex ones exist. They 
 - **Steps:** `steps solve` has no pages for an EXP or ABS line of this kind: it is BAD_ARG, as in 1.30.0. Where solve now refuses the line, steps with the bit gives the same `NOT_POLYNOMIAL`.
 - **SINH and COSH:** `SINH(X)=1` is `NOT_POLYNOMIAL`, as in 1.30.0.
 - **Code space:** 3,513 B are left under the line on the S3, so the next unit starts with an estimate of its size.
-- The older items stand as listed in [1.30.0's notes](release-1.30.0.md), but for two that this release fixes: an EXP in a condition at a complex X, and `EXP(2×X)+EXP(X)+1=0`, which was `NO SOLUTION` and is `SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; K INTEGER`.
+- The older items stand as listed in [1.30.0's notes](https://github.com/cpuchip/casimir/blob/main/work/release-1.30.0.md), but for two that this release fixes: an EXP in a condition at a complex X, and `EXP(2×X)+EXP(X)+1=0`, which was `NO SOLUTION` and is `SOLVED: X=(-2×π÷3+2×K×π)×0i1; X=(2×π÷3+2×K×π)×0i1; K INTEGER`.

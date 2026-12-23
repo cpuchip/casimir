@@ -142,7 +142,7 @@ What was searched for others: the 17,530 lines above, 952 with an unseen 0, and 
 - Mutants (scripts/mutants.py): 1,006 deliberate faults, 38 of them new with CAS 067. **This release is tagged before the full run.** What has been run:
   - on the unit's first code, a7fb93e: 46, namely 37 of the new ones, the 8 older ones whose text the unit changed, and one more older one. `make test` caught all 46;
   - on this release's code, 5fe7ccb: the 11 on the `EVERY X` rule, the one part of the code that changed after a7fb93e. One is new and 10 are among the 46. All 11 are caught. The other 36 weren't run again on it;
-  - the other 959 not on this code at all. The full run on 1.29.0's tag is going on, and its result will be added to work/release-1.29.0.md. Ten survivors are known from 1.28.0's (work/v1.28.0-mutants.txt).
+  - the other 959 not on this code at all. The full run on 1.29.0's code ended after this release: 958 of 968 caught, and the ten survivors are the ten known from 1.28.0's (work/v1.29.0-mutants.txt).
 - Hidden sets kept by the project's reviewer, independent of this repository. For CAS 067: 1,477 lines, with the bit and without, at 3 arenas, with no failure, and 1,079 more written against the proof, which found the one fault fixed in 5fe7ccb (abacus #28049).
 
 ## Not yet, after 1.30.0
