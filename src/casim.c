@@ -18278,8 +18278,8 @@ static EQF void eq_line(ctx *c, eqw *W, ref e)
     for (int i = 0; i < W->n; i++) puts_(w, i ? "; " : ": "), puts_(w, name), puts_(w, "="), in_put(c, w, V, i);
 }
 
-/* CAS 067: whether EVERY X, found by the rules of real numbers, holds at complex X too. Either a row in var alone and of
-   degree 1 makes X real, or the typed text has no ABS and its functions of var are (work/067-status.md has the proof):
+/* CAS 067: whether EVERY X, found by the rules of real numbers, holds at complex X too. Either a row a var + b, a shown
+   not 0, makes X real, or the typed text has no ABS and its functions of var are (work/067-status.md has the proof):
    - EXP, ALOG and b^v (b > 0), of v with no LN, LOG or root in it;
    - LN, LOG and square roots of one rational u only, u without a repeated factor where a root is (√(w²) is w or -w) */
 typedef struct { ref key; int in; } eqid;               /* the u; inside an exponent */
@@ -18287,7 +18287,7 @@ static EQF bool eq_real(ctx *c, const eqdom *Q, int var)
 {
     ref a[SOLVE_DEG + 1];
     for (int j = 0; j < Q->n; j++)
-        if ((Q->k[j] == '>' || Q->k[j] == 'g') && eq_coefs(c, Q->u[j], var, a) == 1) return true;
+        if ((Q->k[j] == '>' || Q->k[j] == 'g') && eq_coefs(c, Q->u[j], var, a) == 1 && lm_sgn(c, a[1]) % 2) return true;
     return false;
 }
 static EQF bool eq_sqfree(ctx *c, eqw *W, ref u)        /* u = p÷q, p q without a repeated factor */

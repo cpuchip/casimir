@@ -121,3 +121,14 @@
 | `casim --complex solve "LN(3×X^4+2)=LN(2+3×X^4)" X RAD` | `EVERY X; 3×X^4+2≠0` |
 | `casim --complex solve "LN(X^2+1)÷LN(X^2+1)=1" X RAD` | `EVERY X; X≠0; X^2+1≠0` |
 | `casim --complex solve "1÷SQRT(X^4-1)=SQRT(X^4-1)÷(X^4-1)" X RAD` | `EVERY X; ABS(X)≥1; X^4-1≠0` |
+
+# - A row a×X+b>0 makes X real only where a isn't 0. LOG(2)×LN(10)-LN(2) is 0, which isn't seen (abacus #28049). u^0 is 1
+#   for every u
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 --complex solve "ABS(X)^2+LN((LOG(2)×LN(10)-LN(2))×X+1)=X^2+LN((LOG(2)×LN(10)-LN(2))×X+1)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 --complex solve "ABS(X)^2+SQRT((LOG(2)×LN(10)-LN(2))×X+1)=X^2+SQRT((LOG(2)×LN(10)-LN(2))×X+1)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --complex solve "ABS(X)^2+LN(π×X+1)=X^2+LN(π×X+1)" X RAD` | `EVERY X; X×π+1>0` |
+| `casim --complex solve "ABS(X)^2+LN((LN(3)-1)×X+1)=X^2+LN((LN(3)-1)×X+1)" X RAD` | `EVERY X; X×(LN(3)-1)+1>0` |
+| `casim --complex solve "(X^2+1)^0=1" X RAD` | `EVERY X` |

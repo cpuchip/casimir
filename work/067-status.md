@@ -42,7 +42,9 @@ EXP at a complex X (EXP(a+bi)), and EXP's own complex answers, are CAS 066's.
 The line has been shown to hold at every real X where it has a value. Then one of two things carries it to complex X.
 
 1. **A row makes X real**: u>0 or u≥0 with u = a×X+b, a and b real and a not 0. u is real only for a real X. No other
-   row does it: ABS(X)≥2 and X^2-2≥0 are both met by complex X.
+   row does it: ABS(X)≥2 and X^2-2≥0 are both met by complex X. a has to be shown not 0: LOG(2)×LN(10)-LN(2) is 0, which
+   casim can't see, and with it for a the row is 1>0. The first build took such an a for a number that isn't 0 and printed
+   EVERY X for ABS(X)^2+LN(a×X+1)=X^2+LN(a×X+1), as 1.29.0 does, which is false at X=0i1 (found by abacus, #28049).
 2. **The typed text is of a kind where the identity is one of formulas.** No ABS; EXP, ALOG and b^v only of a rational v
    and with b > 0; and LN, LOG and square roots of one rational u, not constant, which has no repeated factor if there is
    a root. Take the functions of X in the line:
@@ -89,6 +91,8 @@ Counted on the sweep below, with the bit only; nothing without it changed.
   X^2×(X^2+1)>0, and now X^2+1≠0 too. Rows don't take each other into account in 1.29.0 either:
   1÷X+SQRT(X-1)=SQRT(X-1)+1÷X is `EVERY X; X≠0; X≥1`.
   The row is true, and abacus accepts it: a right row may gain a true row, and none is lost or changed (#28027).
+- **A coefficient that is 0 without casim seeing it**: SQRT(a×X+2)^2=a×X+2 with a = LOG(2)×LN(10)-LN(2) was EVERY X, which is
+  right, and is refused: its row doesn't make X real, and u has to be rational for the other rule. The sweep has no such line.
 - **Room**: at the command line's default of 8,800 B, 104 of 5,000 sweep lines that were right are NO_ROOM now, 13 at
   10,240 and 1 at 12,288. At the calculator's 16,384 none of the 17,530 is.
 - No line of the golden corpus is among these, and no documented example, of 827 lines compared at 8,800 and 16,384 B. Two
@@ -110,15 +114,19 @@ Counted on the sweep below, with the bit only; nothing without it changed.
   The two are ABS(X^2+X+1)^2-ABS(X^2+X+1)=0 and ABS(X^2+X+1)+(X^2+X+1)^2=0, which leave out X=±0i1, where |u| is 1 and
   not 0: ABS's own other complex answers aren't searched, as before (abacus #27952). Of 5,000 of the lines at 8,800,
   10,240 and 12,288 B, none is wrong but those. No line moved without the bit, at any size.
+- **Unseen zeros** (after abacus's #28049): 952 lines, 7 pairs of equal sides with 17 conditions, 15 of them holding such an a,
+  in 8 functions. The first build printed EVERY X wrongly for 117; now none is wrong. 231 lines moved, every one with an
+  a for X's coefficient: the 117, and 114 right ones that are refused. None of the sweep's 17,530 lines moved, at 8,800 or
+  16,384 B.
 - scripts/eq-check.py (make check) now holds EVERY X with the bit to a complex X that breaks it, and a refusal to one
   that does. It fails on 1.29.0.
 - work/067-examples.txt has each family's lines, run by scripts/doc-examples.py, and tests/solve_test.c one of each.
-- Mutants: 46 written or rewritten for this unit, 46 caught. Two of them first left a function unused and didn't build; they
+- Mutants: 47 written or rewritten for this unit, 47 caught. Two of them first left a function unused and didn't build; they
   were rewritten and run again.
 
 ## 6. The cost
 
-- **Code on the S3**: 382,873 B, 3,588 more than 1.29.0's 379,285 (approved, abacus #28011); 10,343 B are left under
+- **Code on the S3**: 382,892 B, 3,607 more than 1.29.0's 379,285 (approved, abacus #28011); 10,324 B are left under
   the line.
 - **Frames on the S3**: none grows. eq_tower goes from 384 to 288 B, eq_cxab, eq_cxri and one compiler copy of eq_coefs
   are gone, and the new ones' largest are eq_rows 192, eq_miss 160 and eq_every 80.

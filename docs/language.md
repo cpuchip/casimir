@@ -245,9 +245,9 @@ A chain (1<X<2) is SYNTAX, as two = are, and so is a relation in any other opera
 one (BAD_ARG).
 
 **The equations solve used to refuse** (CAS 057, work/057-equations.md). Where the text isn't a polynomial in var, L−R
-is read canonically, so SQRT(X)^2 is X, and the typed text gives the conditions, each side of the = (CAS 035: each
-divisor ≠ 0, LN's and LOG's argument > 0, SQRT's ≥ 0, a fractional power's base ≥ 0). An answer prints only where the
-typed text has a value. The shapes it reads:
+is read canonically, so SQRT(X)^2 is X and u^0 is 1 for every u, 0 too ((X^2+1)^0=1 is `EVERY X`). The typed text
+gives the conditions, each side of the = (CAS 035: each divisor ≠ 0, LN's and LOG's argument > 0, SQRT's ≥ 0, a
+fractional power's base ≥ 0). An answer prints only where the typed text has a value. The shapes it reads:
 - var only through + − × ÷ and whole powers: cleared to one polynomial, each factor it shares with a typed divisor taken
   out exactly, then solved as above, MULT, the CPLX note and the complex bit included. 1÷X+1÷(X-1)=2 is
   `SOLVED: X=(2-SQRT(2))÷2; X=(2+SQRT(2))÷2`, and X÷(X-2)=2÷(X-2) is NO SOLUTION (2 has no value there).
@@ -302,10 +302,10 @@ through an ABS (SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0 is `PARTIAL, DEGREE 2 LEFT: X=
 - ABS(u)=0 is u=0 with u's complex roots, inside a power, a root or an EXP and in a sum of them too: ABS(X^2+1)=0 is
   `SOLVED: X=-0i1; X=0i1`. ABS's other complex answers aren't searched (the line above leaves out X=±3×0i1), nor EXP's
   (EXP(X^2+1)=1 is NO SOLUTION, though X=0i1 solves it);
-- EVERY X is printed where it holds at every complex X its rows allow. A row in X alone and of degree 1 makes X real
-  (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). Without one, the line may hold no ABS, an EXP, ALOG or b^v only of a rational
-  v and with b > 0, and LN, LOG and square roots of one rational u only, u with no repeated factor under a root. Any
-  other line is refused, a true one too (ABS(X-1)=ABS(1-X));
+- EVERY X is printed where it holds at every complex X its rows allow. A row a×X+b>0 or a×X+b≥0, with a shown not to
+  be 0, makes X real (LN(X)+LN(X)=2×LN(X) is `EVERY X; X>0`). Without one, the line may hold no ABS, an EXP, ALOG or
+  b^v only of a rational v and with b > 0, and LN, LOG and square roots of one rational u only, u with no repeated factor
+  under a root. Any other line is refused, a true one too (ABS(X-1)=ABS(1-X));
 - such a line names the complex X where a divisor, or the argument of a LN or LOG, is 0: (X^2+1)÷(X^2+1)=1 is
   `EVERY X; X^2+1≠0`, and X÷(X^4-1)=X÷(X^4-1) is `EVERY X; X^4-1≠0`, as X≠-1; X≠1 would leave out X=±0i1.
 

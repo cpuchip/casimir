@@ -1650,6 +1650,7 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X^2+1)=0", "SOLVED: X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X)×ABS(X)-3×SQRT(X)=0", "SOLVED: X=-3; X=0; X=3"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+1)÷(X^2+1)=1", "EVERY X; X^2+1≠0"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^2+LN(π×X+1)=X^2+LN(π×X+1)", "EVERY X; X×π+1>0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2×ABS(X)+ABS(X)=0", "SOLVED: X=0; X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "ABS(X)^3+ABS(X)=0", "SOLVED: X=0"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "SQRT(X^2+X+5)×ABS(X)-2×ABS(X)=0", "PARTIAL, DEGREE 2 LEFT: X=0"},
@@ -1667,6 +1668,9 @@ static void left_out(void)
         char out[OUT];
         casim_status st = solve_bits("LN(X^2)=LN(-4)", 'X' - 'A', CASIM_MODEL_35, bits, out);
         CHECK(st == CASIM_UNDEFINED, "solve LN(X^2)=LN(-4) (bits %d): %d, want UNDEFINED", bits, (int)st);
+        st = solve_bits("ABS(X)^2+LN((LOG(2)×LN(10)-LN(2))×X+1)=X^2+LN((LOG(2)×LN(10)-LN(2))×X+1)",
+                        'X' - 'A', CASIM_MODEL_35, bits, out);                  /* a×X+1>0, a = 0 unseen: X isn't real */
+        CHECK(st == (bits ? CASIM_NOT_POLYNOMIAL : CASIM_OK), "solve EVERY X on a row with an unseen 0 (bits %d): %d", bits, (int)st);
         st = solve_bits("LN(X^2+1)>LN(X)", 'X' - 'A', CASIM_MODEL_35, bits, out);
         CHECK(st == CASIM_NOT_POLYNOMIAL, "solve LN(X^2+1)>LN(X) (bits %d): %d, want NOT_POLYNOMIAL", bits, (int)st);
     }
