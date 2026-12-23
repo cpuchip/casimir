@@ -342,8 +342,10 @@ number K, real or negative t alike: EXP(X)=2 is `SOLVED: X=LN(2)+2×K×π×0i1; 
 - The exponent must be of degree 1 in X, and the line free of letters and of the kinds of text that EVERY X refuses (above).
   A typed condition must hold for every K, or the line is refused, NOT_POLYNOMIAL: (EXP(X)-1)÷X=0, whose divisor is 0 at K = 0,
   and (2^X-π)÷(EXP(X)-1)=0, where it can't be decided.
-- **A LN of an EXP lists its real X and those complex X that the merged line gives; it can have more**: LN(EXP(X^2))=-30 is
-  `SOLVED: X=-SQRT(30)×0i1; X=SQRT(30)×0i1`, and other complex X solve it.
+- **A LN or LOG of an EXP, ALOG or b^u lists its real X and those complex X that the merged line gives; it can have more**:
+  LN(EXP(X^2))=-30 is `SOLVED: X=-SQRT(30)×0i1; X=SQRT(30)×0i1`, and other complex X solve it. (X^2+20)×LN((1÷2)^X)=0 is
+  `SOLVED: X=0; X=-2×SQRT(5)×0i1; X=2×SQRT(5)×0i1`, and X=2×π÷LN(2)×0i1 solves it too, as (1÷2)^X is 1 there (both at
+  16,384 B).
 - **These lines list real answers only, with no K row**: one with an ABS beside the EXP ((EXP(X)-2)×(ABS(X)-1)=0 is
   `SOLVED: X=-1; X=LN(2); X=1`), an exponent not of degree 1 (EXP(X^2)=2 is `SOLVED: X=-SQRT(LN(2)); X=SQRT(LN(2))`),
   an EXP inside another function (SQRT(EXP(X))-1=0 is `SOLVED: X=0`), an exponent whose root, LN or LOG of X cancels

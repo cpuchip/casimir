@@ -63,5 +63,5 @@ complex X that d7550e3 printed is missing where the imaginary part, as above, is
   function's frame is larger.
 - **Tests**: 36 rows with the bit and one without in tests/solve_test.c, and work/066d-examples.txt.
 - **Mutants**: 17 are new and 9 changed. The solve tests alone catch all 26. One of the 9, `cx067-at-left`, wasn't caught by them
-  before: a row for it is there now (`(X^2+3×X+1)÷(X^(1÷3)-2)=0`). The runs of the whole test set on them, and of the full 1,098, aren't
-  in this file yet.
+  before: a row for it is there now (`(X^2+3×X+1)÷(X^(1÷3)-2)=0`). `make test` was run on 78 with this code, the 26 among
+  them: 55 are new since 1.30.0 and 23 are older. It caught all 78. The full 1,098 haven't been run on it.
