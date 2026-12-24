@@ -376,8 +376,10 @@ stays checked: an overflow means "not a factor", which a true factor never cause
   real form's omissions. `0i1` is i as the core reads it: a bare `i` is a variable, `SQRT(-3)` is a domain error,
   and a leading minus negates a whole literal (`-1i2` is −1−2i), so the core's own `AiB` would print −1+2i as
   `-1i-2` (abacus #9364). The pairs follow the real roots, each pair's negative imaginary part first, by real part
-  and then |imaginary part|, so NO REAL ROOTS doesn't occur. Model 33 ignores the bit (its equations read no complex
-  number). The bit reaches do_solve only from solve's public paths (SF_CX): start() takes it out of every angle, so
+  and then |imaginary part|. NO REAL ROOTS still occurs with the bit on, where the coefficients hold a letter or π and
+  the discriminant is a number below 0: X^2-2×π×X+π^2+1=0, X^2+2×Y×X+Y^2+1=0. Model 33 ignores the bit (its equations
+  read no complex number). The bit reaches do_solve only from solve's public paths (SF_CX): start() takes it out of
+  every angle, so
   rule 8's own solve (ir_hole) stays real.
 - **Roots left out (CAS 028):** without the bit (always in model 33), put_left_out counts each quadratic factor with
   no real root (quad_roots' negative discriminant), twice its multiplicity, and writes `, n CPLX` after SOLVED's or

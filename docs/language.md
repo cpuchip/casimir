@@ -225,7 +225,13 @@ is r^(1÷n) with r = −k÷a, ± for an even n, with r≥0; for an odd n an exac
 needs no row, and otherwise r < 0 has a real root this answer doesn't give (V<0 in V=4÷3×π×R^3). Where the letters
 cancel, so r is a number, the roots and the complex count are a numeric pure power's (below) with a's rows:
 (-B)×X^9+(-B)=0 is `SOLVED, 8 CPLX: X=-1; B≠0`. Each root is put back
-before it prints, the two in canon's order. A D that is a number below 0 is NO REAL ROOTS with a's rows. An answer is
+before it prints, the two in canon's order. A D that is a number below 0 is NO REAL ROOTS with a's rows.
+A D or r that is no number but holds no letter (-π, or -LN(2)) has no row, so its sign is read (CAS 070,
+work/070-status.md). Below 0 the line is NO REAL ROOTS too: X^2=-π, X^2+X+π=0, X^4=-π. For an odd n the real root is
+printed with the minus outside: X^3=-π is `SOLVED: X=-π^(1÷3)`. Where the sign isn't shown, the line is NOT_NUMERIC.
+With the complex bit on, such a line prints its roots with the minus inside (X^2=-π is
+`SOLVED: X=SQRT(-π); X=-SQRT(-π)`), only two of them where an even n is above 2; an odd n prints the real root alone.
+An answer is
 printed only where its rows all hold at once at one witness point (CAS 040's six and sixteen more of every sign
 pattern), each surely by the bound; otherwise it is NOT_NUMERIC, as X^2+1+A^2=0 is. A row drops a constant factor
 above 0 and π's powers (V≥0, not 3×V÷4÷π≥0). Show steps has no page for these (BAD_ARG).

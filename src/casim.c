@@ -11389,14 +11389,17 @@ static int64_t lq_iroot(int64_t n, int k)
 
 static ref lq_froot(ctx *c, ref r, long n);         /* CAS 057 */
 
-/* ruling 5: r a monomial (a number × letters) that is an exact n-th power, n odd: its real n-th root, else 0 */
+/* ruling 5: r a monomial (a number × letters) that is an exact n-th power, n odd: its real n-th root, else 0. CAS 070:
+   so is -(-r)^(1÷n) where r holds no letter and is shown below 0: X^3=-π is -π^(1÷3) */
 static ref lq_nroot(ctx *c, ref r, long n)
 {
     long ex[26];
     ref co, m;
     const rat *v;
     int64_t p, q;
-    if (!(n & 1) || !lq_mono(c, r, ex, &co)) return 0;
+    if (!(n & 1)) return 0;
+    if (!lq_mono(c, r, ex, &co))
+        return lm_sgn(c, r) >= 0 ? 0 : ib_canon(c, ib_neg(c, power(c, ib_neg(c, r), ir_rat(c, 1, n))));
     v = val(c, co);
     p = lq_iroot(v->p < 0 ? -v->p : v->p, (int)n), q = lq_iroot(v->q, (int)n);
     if (p < 0 || q < 0) return 0;
@@ -11478,9 +11481,25 @@ static __attribute__((noinline)) bool lq_typed(ctx *c, cdset *S, int var, const 
     return true;
 }
 
+/* CAS 070: a×(..)^n = r where r holds no letter, so no row would say its sign: 1 NO REAL ROOTS printed with a's rows
+   (r < 0, n even), 2 refused (its sign isn't shown), else 0. Under the bit a number's sign alone counts */
+static __attribute__((noinline)) int lq_none(ctx *c, out_t *w, int var, ref a, ref r, long n, cdset *S)
+{
+    tdc Dc;
+    char ne = '!';
+    int s = any_letter(c, r) || (c->nm & NM_CX && !is_num(c, r)) ? 1 : lm_sgn(c, r);
+    if (s == 2) return 2;
+    if (s >= 0 || n & 1) return 0;
+    Dc.u = &a, Dc.k = &ne, Dc.n = 1;
+    if (!ls_note(c, S, &Dc, var, 0) || !lq_witness(c, S)) return 2;
+    if (c->st == CASIM_OK) ((rat *)(void *)nd(c, 2))->q = 0, puts_(w, "NO REAL ROOTS"), ls_print(c, w, S);
+    return 1;
+}
+
 /* ---- CAS 041 (work/041-quadratics-with-letters.md): a×var^n + k = 0, n ≥ 3, letters as coefficients ----
    r = -k÷a: an odd n's exact root of a monomial r with no row (X^5=32×A^5 is X=2×A); else r^(1÷n), ± for an even n,
-   with r≥0 (an odd n with r < 0 has a real root this doesn't give). Each root put back; false: decline */
+   with r≥0 (an odd n with r < 0 has a real root this gives only where r holds no letter, CAS 070). Each root put back;
+   false: decline */
 static __attribute__((noinline)) bool lq_pow(ctx *c, out_t *w, int var, ref a, long n, ref k, const cdset *S0)
 {
     cdset S = *S0;
@@ -11491,14 +11510,16 @@ static __attribute__((noinline)) bool lq_pow(ctx *c, out_t *w, int var, ref a, l
     if (ls_zero(c, a)) return false;
     r = ib_canon(c, mul2(c, ib_neg(c, k), power(c, a, small(c, C_M1))));
     if (c->st != CASIM_OK) return false;
+    {
+        int no = lq_none(c, w, var, a, r, n, &S);
+        if (no) return no == 1;
+    }
     if (is_num(c, r)) {                     /* the letters cancel (B×X^3=8×B): ruling 7's roots, with a's rows */
         int want = pp_roots(c, n, val(c, r)->p, val(c, r)->q, x);
         Dc.u = &a, Dc.k = &ne, Dc.n = 1;
-        if (want < 0 || !ls_note(c, &S, &Dc, var, 0) || !lq_typed(c, &S, var, x + 2 - want, want) || !lq_witness(c, &S))
+        if (want < 1 || !ls_note(c, &S, &Dc, var, 0) || !lq_typed(c, &S, var, x + 2 - want, want) || !lq_witness(c, &S))
             return false;
-        if (c->st != CASIM_OK) return true;
-        if (!want) ((rat *)(void *)nd(c, 2))->q = 0, puts_(w, "NO REAL ROOTS"), ls_print(c, w, &S);
-        else lq_put(c, w, var, x + 2 - want, want, val(c, r)->p == 0 ? (int)n : 1, val(c, r)->p == 0 ? 0 : (int)n - want, &S);
+        if (c->st == CASIM_OK) lq_put(c, w, var, x + 2 - want, want, val(c, r)->p == 0 ? (int)n : 1, val(c, r)->p == 0 ? 0 : (int)n - want, &S);
         return true;
     }
     if (!(q = lq_froot(c, r, n))) q = lq_nroot(c, r, n);   /* CAS 057: EXP(B)^2's root first */
@@ -11519,7 +11540,7 @@ static __attribute__((noinline)) bool lq_pow(ctx *c, out_t *w, int var, ref a, l
 
 /* ---- CAS 041: a×var^2 + b×var + k = 0, letters as coefficients ----
    D = b^2 - 4×a×k. Its exact root s where D is a perfect square (no row; s = 0 is one root, MULT 2); else h×SQRT(D1)
-   with D = h^2×D1 (ruling 1) and the row D1≥0 on the radicand printed. D a number below 0: NO REAL ROOTS. -D a perfect
+   with D = h^2×D1 (ruling 1) and the row D1≥0 on the radicand printed. D below 0 (lq_none): NO REAL ROOTS. -D a perfect
    square, or no point where every row holds (ruling 3): refused. The roots in canon's order (ruling 2), each put
    back; false: decline */
 static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a, ref b, ref k, const cdset *S0)
@@ -11533,11 +11554,7 @@ static __attribute__((noinline)) bool lq_quad(ctx *c, out_t *w, int var, ref a, 
     D = expand_fully(c, ib_canon(c, add2(c, power(c, b, small(c, C_2)), mul2(c, ir_rat(c, -4, 1), mul2(c, a, k)))));
     if (c->st != CASIM_OK) return false;
     Dc.u = &a, Dc.k = &ne, Dc.n = 1;
-    if (is_num(c, D) && val(c, D)->p < 0) {                         /* ruling 4: A×X^2+1÷A=0 */
-        if (!ls_note(c, &S, &Dc, var, 0) || !lq_witness(c, &S)) return false;
-        if (c->st == CASIM_OK) ((rat *)(void *)nd(c, 2))->q = 0, puts_(w, "NO REAL ROOTS"), ls_print(c, w, &S);
-        return true;
-    }
+    if ((nx = lq_none(c, w, var, a, D, 2, &S)) != 0) return nx == 1;   /* ruling 4: A×X^2+1÷A=0; CAS 070: X^2+π=0 */
     s = lq_sqrt(c, D);
     if (!s && c->st == CASIM_OK) s = lq_froot(c, D, 2);               /* CAS 057: 4×EXP(B)^2 */
     if (c->st != CASIM_OK) return false;

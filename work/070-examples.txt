@@ -1,0 +1,55 @@
+# A radicand that holds no letter and is below 0, or whose sign isn't shown: rows that work/070-status.md and
+# docs/language.md rest on, run by scripts/doc-examples.py
+#
+# - Each line with the bit off; where the bit changes the answer, with it on too
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 solve "X^2=-π" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=-π" X RAD` | `SOLVED: X=SQRT(-π); X=-SQRT(-π)` |
+| `casim --arena 16384 solve "X^2+X+π=0" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2+X+π=0" X RAD` | `SOLVED: X=-SQRT(-4×π+1)÷2-1÷2; X=SQRT(-4×π+1)÷2-1÷2` |
+| `casim --arena 16384 solve "π×X^2+X+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "π×X^2+X+1=0" X RAD` | `SOLVED: X=-(SQRT(-4×π+1)+1)÷2÷π; X=(SQRT(-4×π+1)-1)÷2÷π` |
+| `casim --arena 16384 solve "X^2=3-π" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=3-π" X RAD` | `SOLVED: X=SQRT(-π+3); X=-SQRT(-π+3)` |
+| `casim --arena 16384 solve "X^2=π-4" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=π-4" X RAD` | `SOLVED: X=SQRT(π-4); X=-SQRT(π-4)` |
+| `casim --arena 16384 solve "-π×X^2=1" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "-π×X^2=1" X RAD` | `SOLVED: X=SQRT(-π)÷π; X=-SQRT(-π)÷π` |
+| `casim --arena 16384 solve "X^4=-π" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^4=-π" X RAD` | `SOLVED: X=(-π)^(1÷4); X=-(-π)^(1÷4)` |
+| `casim --arena 16384 solve "X^3=-π" X RAD` | `SOLVED: X=-π^(1÷3)` |
+| `casim --complex --arena 16384 solve "X^3=-π" X RAD` | `SOLVED: X=-π^(1÷3)` |
+| `casim --arena 16384 solve "X^5+π=0" X RAD` | `SOLVED: X=-π^(1÷5)` |
+| `casim --complex --arena 16384 solve "X^5+π=0" X RAD` | `SOLVED: X=-π^(1÷5)` |
+| `casim --arena 16384 solve "X^3=2-π" X RAD` | `SOLVED: X=-(π-2)^(1÷3)` |
+| `casim --complex --arena 16384 solve "X^3=2-π" X RAD` | `SOLVED: X=-(π-2)^(1÷3)` |
+| `casim --arena 16384 solve "X^2=-π^2" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=-π^2" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2+2×Y×X+Y^2+π=0" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2+2×Y×X+Y^2+π=0" X RAD` | `SOLVED: X=-Y+SQRT(-π); X=-Y-SQRT(-π)` |
+| `casim --arena 16384 solve "Y×X^4+π×Y=0" X RAD` | `NO REAL ROOTS; Y≠0` |
+| `casim --complex --arena 16384 solve "Y×X^4+π×Y=0" X RAD` | `SOLVED: X=(-π)^(1÷4); X=-(-π)^(1÷4); Y≠0` |
+| `casim --arena 16384 solve "Y×X^3+π×Y=0" X RAD` | `SOLVED: X=-π^(1÷3); Y≠0` |
+| `casim --complex --arena 16384 solve "Y×X^3+π×Y=0" X RAD` | `SOLVED: X=-π^(1÷3); Y≠0` |
+| `casim --arena 16384 solve "X^2=-SQRT(π)" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "(X+1)^2=-π" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "X^2=(1-π)×LN(2)" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "X^2=-EXP(π)" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "X^2=(1-π)×(1-LN(3))" X RAD` | `SOLVED: X=SQRT(-π-LN(3)+π×LN(3)+1); X=-SQRT(-π-LN(3)+π×LN(3)+1)` |
+| `casim --arena 16384 solve "X^2=-π×Y" X RAD` | `SOLVED: X=SQRT(-Y×π); X=-SQRT(-Y×π); Y≤0` |
+| `casim --arena 16384 solve "Y×X^2=-π" X RAD` | `SOLVED: X=SQRT(-Y×π)÷Y; X=-SQRT(-Y×π)÷Y; Y<0` |
+| `casim --arena 16384 solve "X^2=π" X RAD` | `SOLVED: X=SQRT(π); X=-SQRT(π)` |
+| `casim --arena 16384 solve "X^4=π" X RAD` | `SOLVED: X=π^(1÷4); X=-π^(1÷4)` |
+| `casim --arena 16384 solve "X^3=π-2" X RAD` | `SOLVED: X=(π-2)^(1÷3)` |
+| `casim --arena 16384 solve "X^3=-π^3" X RAD` | `SOLVED: X=-π` |
+| `casim --arena 16384 solve "X^3=-Y" X RAD` | `SOLVED: X=(-Y)^(1÷3); Y≤0` |
+| `casim --arena 16384 solve "X^2-5×X+π=0" X RAD` | `SOLVED: X=-SQRT(-4×π+25)÷2+5÷2; X=SQRT(-4×π+25)÷2+5÷2` |
+| `casim --arena 16384 solve "EXP(X^2+Y)=EXP(Y-π)" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "LN(X^2+Y+4)=LN(Y+π)" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2-2×π×X+π^2+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2+2×Y×X+Y^2+1=0" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "X^2+π×(LOG(2)×LN(10)-LN(2))=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^4=π×(LOG(2)×LN(10)-LN(2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^3=π×(LOG(2)×LN(10)-LN(2))" X RAD` | `NOT_NUMERIC` |

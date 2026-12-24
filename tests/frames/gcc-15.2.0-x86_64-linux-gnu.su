@@ -372,6 +372,7 @@ log_term.isra	8
 lq_froot	128
 lq_iroot	8
 lq_mono	80
+lq_none	160
 lq_nroot	304
 lq_out.constprop	592
 lq_pow	256
