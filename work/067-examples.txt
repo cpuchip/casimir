@@ -26,6 +26,9 @@
 | `casim --complex solve "(X+1)÷(LOG(X)^2×LN(10)^2+π^2)=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "(X+1)÷(X^(3÷2)+SQRT(X))=0" X RAD` | `NO SOLUTION` |
 | `casim --complex solve "(X+1)÷(X^(3÷2)-SQRT(X))=0" X RAD` | `SOLVED: X=-1` |
+| `casim --complex solve "(X+1)÷(ABS(X^(3÷2)-2×SQRT(X))-1)=0" X RAD` | `SOLVED: X=-1` |
+| `casim --complex solve "(X-2)÷(ABS(3×SQRT(X-3)+(X-3)^(3÷2))-2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 8000 --complex solve "3×SQRT(X)-X×SQRT(X-2)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT: X=0; X=1+SQRT(10)` |
 
 # - Part 2: ABS(u)=0 has u's complex roots, inside a power, a root or an EXP too, and a sum of ABSs has the common ones.
 #   ABS(X^2+1)+(X^2+1)^2=0's row isn't the whole answer: with v = X^2+1, |v| = -v^2 where v is i or -i too, so

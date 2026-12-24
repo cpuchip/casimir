@@ -88,3 +88,4 @@
 | `casim --arena 16384 --complex solve "(X^4+5×X^2+4)×(X-EXP(1))÷(ABS(X)^2-3×ABS(X)+2)=0" X RAD` | `SOLVED: X=EXP(1)` |
 | `casim --arena 8704 --complex solve "X^2×(ABS(X-1)-SQRT(2))+2×(ABS(X-1)-SQRT(2))=0" X RAD` | `PARTIAL, DEGREE 2 LEFT: X=1-SQRT(2); X=1+SQRT(2)` |
 | `casim --arena 16384 --complex solve "X^2×(ABS(X-1)-SQRT(2))+2×(ABS(X-1)-SQRT(2))=0" X RAD` | `SOLVED: X=1-SQRT(2); X=1+SQRT(2); X=-SQRT(2)×0i1; X=SQRT(2)×0i1` |
+| `casim --complex solve "X×EXP(2×X^2)+X×EXP(X^2)+X=0" X RAD` | `SOLVED: X=0` |
