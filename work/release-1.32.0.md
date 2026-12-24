@@ -4,7 +4,7 @@ Casimir 1.32.0: solve no longer loses roots, or prints false ones, where a divis
 
 ## What's fixed
 
-All at 16,384 B, the calculator's arena. At the command line's default of 8,800 B these lines are `NO_ROOM`, as before.
+All at 16,384 B, the calculator's arena. At the command line's default of 8,800 B these lines are `NO_ROOM`, as before, all but the last line of the third table, which prints there what it prints at 16,384 B.
 
 **Roots lost, with the complex bit off or on.**
 
@@ -44,6 +44,7 @@ All at 16,384 B, the calculator's arena. At the command line's default of 8,800 
 
 - **With the bit on, some lines that were solved and right are PARTIAL.** They list every X they did, and count complex candidates that casim can't rule out: `1÷(SQRT(X-1)+X)=1÷(SQRT(2)+3)` was `SOLVED: X=3` and is `PARTIAL, DEGREE 4 LEFT: X=3`. Most of those found have SQRT(X-1)+X in a divisor.
 - **With the bit on, a root inside a root in a divisor** can do the same: `1÷(SQRT(X-SQRT(X)+3)+1)=1÷4` was answered in full, `SOLVED: X=9`, and is `PARTIAL, DEGREE 6 LEFT: X=9`, with more room too.
+- **With the bit on, a hidden 0 in a radicand** makes a line `UNDECIDED` that was PARTIAL and right: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` was `PARTIAL, DEGREE 1 LEFT: X=1`, and X=1 isn't listed now.
 - **With the bit on, a few need more room:** `SQRT(X÷(5×ABS(X)-6))=SQRT((1-SQRT(5))÷2÷(5×ABS((1-SQRT(5))÷2)-6))` was solved at 16,384 B and is `NO_ROOM`.
 - **With little room, a few lines are UNDECIDED** that were solved: `ABS(X÷SQRT((2×X^2-X-5)÷3))=ABS(-4÷SQRT(31÷3))` at 16,384 B (solved at 20,000 B), and `SQRT(X^2-X-11)÷(X^2-X-11)=1÷3` at 8,800 B (solved at 10,000 B).
 - **With the bit off,** some lines with a hidden 0 in a divisor's LN are UNDECIDED and were right: `(EXP(X-(LOG(2)×LN(10)-LN(2)))-1)÷(LN(X)-2)=0` was `NO SOLUTION`.
@@ -58,7 +59,7 @@ All at 16,384 B, the calculator's arena. At the command line's default of 8,800 
 - The golden corpus, 10,822 calls compared byte for byte, and the complex golden's 10,299 lines and 523 solve lines; none moved.
 - The docs: every `casim` row of docs/language.md and the units' example files is run, each again through the value check's build: 2,809 commands, 140 more than 1.31.0's 2,669.
 - Mutants (scripts/mutants.py): 1,144 deliberate faults, 46 of them new since 1.31.0. **This release is tagged before the full run.** The 46 and five older ones whose code changed were run against the solve tests and the example rows of CAS 065 to 069, not all of `make test`: 44 of the 51 are caught. The other seven are named in work/069-status.md.
-- Hidden sets kept by the project's reviewer, independent of this repository: about 1.3 million planted lines with the bit off and on, and no root lost and no false X (abacus #29225, #29417). About 250,000 comparisons of older lines with 1.31.0: 47 different lines move, each to more of an answer, and no SOLVED line loses an X (abacus #29503).
+- Hidden sets kept by the project's reviewer, independent of this repository: about 1.3 million planted lines with the bit off and on, and no root lost and no false X (abacus #29226, #29417). About 250,000 comparisons of older lines with 1.31.0: 47 different lines move, each to more of an answer, and no SOLVED line loses an X (abacus #29503).
 - CI on every push: `make check` under gcc and clang, `make test`, CMake under gcc and clang, WebAssembly, the ESP-IDF component for the ESP32-S3, and the ESP32-P4 compile with riscv gcc at -Werror.
 
 ## Not yet, after 1.32.0
