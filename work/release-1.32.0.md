@@ -2,6 +2,8 @@ Casimir 1.32.0: solve no longer loses roots, or prints false ones, where a divis
 
 **Known wrong in 1.23.0 to 1.31.0, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well (in 1.30.0 and 1.31.0 only with the bit off) where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). **With the bit on, a false X is often printed** where a line has an ABS in a divisor, in 1.30.0 and 1.31.0, and in fewer lines in 1.29.0: `4÷(2÷(ABS(X-1)+1)+2)=1` is `SOLVED: X=0; X=1; X=2`, and only X=1 is right. One fraction is enough: `X^2÷(ABS(X^2-1)+1)=10-X^2` is `SOLVED: X=-3; X=0; X=3`, and X=0 is false. A false X can also come where a typed divisor is 0, with a root or an ABS: `(X-1)÷(X÷(ABS(X)+1)-1÷2)=0` is `SOLVED: X=1`, and nothing solves it. With the bit off no false X is known. All of this is fixed here, but for the radicand with a base power, where the line is `UNDECIDED` now. If you kept answers to such lines from those versions, solve them again.
 
+**Known wrong in this release, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X with π in it is `SOLVED` where it has no real root. `casim --arena 16384 solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and `X^2+X+π=0` is `SOLVED: X=-SQRT(-4×π+1)÷2-1÷2; X=SQRT(-4×π+1)÷2-1÷2`. No real X solves either: both should be `NO REAL ROOTS`, as `X^2=-2` is. The sign of a radicand that holds π and no letter isn't read. Until it's fixed, check for a root of a number below 0 in such an answer. Every release since 1.8.0 has the fault.
+
 ## What's fixed
 
 All at 16,384 B, the calculator's arena. At the command line's default of 8,800 B these lines are `NO_ROOM`, as before, all but the last line of the third table, which prints there what it prints at 16,384 B.
@@ -65,6 +67,7 @@ All at 16,384 B, the calculator's arena. At the command line's default of 8,800 
 ## Not yet, after 1.32.0
 
 - What [1.31.0's notes](https://github.com/cpuchip/casimir/blob/main/work/release-1.31.0.md) list under "Real answers only, under the complex bit" stands: `ABS(X)=3` with the bit is `SOLVED: X=-3; X=3`, and leaves out X=3×0i1 and every other X at distance 3 from 0.
+- **A power of X equal to a number with π, or to a letter,** gives only its real roots with the bit on: `X^3=π` is `SOLVED: X=π^(1÷3)` and `X^3=Y` is `SOLVED: X=Y^(1÷3); Y≥0`, both without the two complex roots, while `X^3=2` lists all three. `X^4=π` and `X^5=π` are of the same kind. 1.24.0 and 1.28.0 answer the same, and 1.31.0's table doesn't name this shape.
 - **A hidden 0 in a radicand** stays `UNDECIDED`, as at X=LN(3)÷LN(2) in SQRT(3-2^X).
 - **Code space:** 1,512 B are left under the line on the S3.
 - The older items stand as 1.31.0's notes list them.
