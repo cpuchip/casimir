@@ -1,5 +1,7 @@
 Casimir 1.16.0: solve answers inequalities. `solve "X^2-3×X+2≥0" X` is `SOLVED: X≤1; X≥2`, the set as relations in ascending order (the calculator will show one piece per row), where 1.15.0 said SYNTAX. Nothing else moves: every answer 1.15.0 gave, it gives byte for byte.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.15.0
 
 - **Inequalities in solve** (CAS 050, the form Michael chose). One relation, `<`, `>`, `≤` or `≥` (`<=` and `>=` read the same), in place of = gives the set of the variable where it holds, for a polynomial with numbers for coefficients, within solve's bounds (degree 12, coefficients to 10^7 once cleared):

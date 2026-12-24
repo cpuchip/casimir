@@ -1,5 +1,7 @@
 Casimir 1.22.0: eigenvectors of a matrix of numbers. `casim matrix "EIGENVECTORS([[2,1],[1,2]])" RAD` is `SOLVED: X=1; X=3 | X=1, 1 VECTOR: [[1],[-1]] | X=3, 1 VECTOR: [[1],[1]]`: EIGENVALUES' line, then a page for each eigenvalue with its vectors. On the calculator each page is a page of show steps. The new name is read only in the matrix call and show steps; no other operation's answer moves.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.21.0
 
 - **EIGENVECTORS(** (CAS 056), in `casim_matrix`, `CASIM_MATRIX`, `casim_step` with `CASIM_MATRIX`, `casim matrix` and `casim steps matrix`, on a square matrix of numbers, 1×1 to 4×4, written out or any matrix text. The pages, the form of a vector, the reduced basis, the roots of degree 3 or 4 and the plain line are Michael's choices, as recommended (A285):

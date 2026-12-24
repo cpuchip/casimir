@@ -1,5 +1,7 @@
 Casimir 1.9.0: integrate answers powers and products of SIN and COS of multiples of one angle, checked exactly through one form in SIN and COS. `SIN(X)^2` is `X÷2-SIN(2×X)÷4`, `SIN(X)^3` is `-COS(X)+COS(X)^3÷3` and `SIN(X)×SIN(3×X)` is `SIN(2×X)÷4-SIN(4×X)÷8`, where 1.8.0 printed NOT_INTEGRABLE.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.8.0
 
 - **Powers and products of SIN and COS** (CAS 042). After the table, the rational path and substitution and parts refuse (NOT_INTEGRABLE, or NO_ROOM where their search ran out), a polynomial in SIN and COS whose arguments are numeric multiples of one angle θ = g×X+b0 is integrated. Each SIN(m×θ) and COS(m×θ) is written by Chebyshev's polynomials in C = COS(θ) and S = SIN(θ), products multiplied out with S^2 = 1-C^2, so the integrand is p(C)+S×q(C), one way; the whole integrand's degree in C is at most 24.

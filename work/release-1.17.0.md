@@ -1,5 +1,7 @@
 Casimir 1.17.0: solve answers biquadratics. `solve "X^4-10×X^2+1" X` is `SOLVED: X=-SQRT(2)-SQRT(3); X=SQRT(2)-SQRT(3); X=-SQRT(2)+SQRT(3); X=SQRT(2)+SQRT(3)`, where 1.16.0 said `PARTIAL, DEGREE 4 LEFT`. Only answers that were PARTIAL with such a factor left over move.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.16.0
 
 - **Biquadratics in solve** (CAS 051). Where factoring leaves a×X^4+b×X^2+c whole (a, b, c and b²−4ac not 0), its roots come from X^2 = Y, with Y from the quadratic formula. Each root prints as ±SQRT(Y), Y written exactly as solve writes a quadratic's root, and the square root comes out where a×c is a perfect square:

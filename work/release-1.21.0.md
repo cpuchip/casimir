@@ -1,5 +1,7 @@
 Casimir 1.21.0: eigenvalues of a matrix of numbers. `casim matrix "EIGENVALUES([[2,1],[1,2]])" RAD` is `SOLVED: X=1; X=3`, `EIGENVALUES([[1,2],[3,4]])` is `SOLVED: X=(5-SQRT(33))÷2; X=(5+SQRT(33))÷2`, and where the polynomial doesn't factor the line carries it, `EIGENVALUES([[1,2,3],[4,5,6],[7,8,10]])` is `PARTIAL, DEGREE 3 LEFT; X^3-16×X^2-12×X+3=0`. The new name is read only in the matrix call; no other operation's answer moves.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.20.0
 
 - **EIGENVALUES(** (CAS 055), in `casim_matrix`, `CASIM_MATRIX` and `casim matrix`, on a square matrix of numbers, 1×1 to 4×4, written out or any matrix text. The name, the printed form, the polynomial on a line that doesn't factor and complex eigenvalues under the complex setting only are Michael's choices, as recommended (A236):

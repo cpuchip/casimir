@@ -1,5 +1,7 @@
 Casimir 1.10.0: under the complex bit, solve gives every root of x^n = c where the line holds them, and never less than it gives without the bit. `X^3=2` is `SOLVED: X=2^(1÷3); X=2^(1÷3)×(-1-SQRT(3)×0i1)÷2; X=2^(1÷3)×(-1+SQRT(3)×0i1)÷2` with `--complex`, where 1.9.0 printed `PARTIAL, DEGREE 3 LEFT`.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.9.0
 
 - **x^n = c under the complex bit** (CAS 043, the first piece of the roadmap's phase 3). For c a nonzero number and n up to 12, solve with `--complex` prints the real roots as without the bit, then each conjugate pair, minus first, going round by angle: ρ×(A±B×0i1)÷D with ρ = |c|^(1÷n), and COS(θ) = A÷D, SIN(θ) = B÷D the exact-value table's values over their common denominator. A number ρ folds in, and ρ and D are left out where they are 1: `X^4=-16` is `SOLVED: X=SQRT(2)-SQRT(2)×0i1; X=SQRT(2)+SQRT(2)×0i1; X=-SQRT(2)-SQRT(2)×0i1; X=-SQRT(2)+SQRT(2)×0i1`, and `X^6=-1` is `SOLVED: X=(SQRT(3)-0i1)÷2; X=(SQRT(3)+0i1)÷2; X=-0i1; X=0i1; X=(-SQRT(3)-0i1)÷2; X=(-SQRT(3)+0i1)÷2`.

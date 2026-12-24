@@ -1,5 +1,7 @@
 Casimir 1.13.0: defint answers a sum term by term, where each term is one that the integral table or the SIN and COS polynomial method answers alone. `SIN(X)^3×COS(X)+X` from 0 to 1 is `-COS(1)^2÷2+COS(1)^4÷4+3÷4` and `COS(X)^2+X^2` from 0 to 1 is `SIN(2)÷4+5÷6`, where 1.12.0 printed NOT_INTEGRABLE.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.12.0
 
 - **A definite integral of a sum, term by term** (CAS 046). defint had two ways to an antiderivative, CAS 006's table and CAS 042's SIN and COS polynomials, and each took the whole integrand, so a sum with a term of each kind fell between them. Now, when both refuse the whole, each term of a sum goes to the table, and the terms it refuses go to CAS 042's method together, each first taken by it alone. `SIN(X)^8+COS(X)^8+X` from 0 to 1 is `7×SIN(4)÷64+SIN(8)÷512+67÷64`, `LN(EXP(SIN(X)))+X^2` is `-COS(1)+4÷3`, and in DEG `SIN(X)^3×COS(X)+X` from 0 to 90 is `45÷π+4050`. Terms that cancel add 0: `SIN(X)^3×COS(X)+X-SIN(X)^3×COS(X)` from 0 to 1 is `1÷2`.

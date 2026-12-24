@@ -1,5 +1,7 @@
 Casimir 1.12.0: defint answers integrands that read as SIN and COS polynomials through LN(EXP(u)), where 1.11.0 refused them as improper. `COS(LN(EXP(X+1)))` from 1 to 2 is `-SIN(2)+SIN(3)` and `LN(EXP(SIN(X)))` from 0 to 2 is `-COS(2)+1`, where 1.11.0 printed IMPROPER.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.11.0
 
 - **A typed condition that always holds is no longer a refusal** (CAS 045). Typed `LN(u)` asks u > 0 and `SQRT(u)` asks u ≥ 0 over the interval, and 1.11.0 could bound u there only when u is linear in the variable, so `LN(EXP(X+1))` was refused as if at a pole. Where u is EXP, ALOG or COSH of anything, or a positive number to a power that isn't a number (`2^X`, `2^K`), u > 0 wherever it has a value, and defint now reads it so. `LN(EXP(SIN(X)))^3` from 0 to π is `4÷3`, `LOG(ALOG(SIN(X)))` from 0 to π is `2`, and in DEG `LN(EXP(SIN(X)))` from 0 to 90 is `180÷π`.

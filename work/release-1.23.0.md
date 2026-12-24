@@ -1,5 +1,7 @@
 Casimir 1.23.0: solve answers the equations it refused, with the variable in a denominator, under a square root, in ABS, or in EXP, ALOG, LN, LOG or a base power. `casim solve 'SQRT(X+3)=X-3' X RAD` is `SOLVED: X=6`, `casim solve 'EXP(2×X)-3×EXP(X)+2=0' X RAD` is `SOLVED: X=0; X=LN(2)`, and `casim solve 'V=U×EXP(-T÷(R×C))' T RAD` is `SOLVED: T=-C×R×LN(V÷U); C≠0; R≠0; U≠0; V÷U>0`. Every answer is exact and is put back in the equation as typed before it prints; where that can't be decided the line says UNDECIDED. Of the lines solve answered at 1.22.0, only CAS 041's roots of a function's power move, to the root itself: `X^2=EXP(B)^2` is `SOLVED: X=EXP(B); X=-EXP(B)`.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 **Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). 1.32.0 fixes this; its notes say more.
 
 ## What's new since 1.22.0

@@ -1,5 +1,7 @@
 Casimir 1.11.0: defint gives the definite integrals of powers and products of SIN and COS of multiples of one angle, exactly. `SIN(X)^2` from 0 to π is `π÷2`, `SIN(X)^5` from 0 to π÷3 is `53÷480`, and in DEG `SIN(X)^2` from 0 to 45 is `-45÷π+45÷2`, where 1.10.0 printed NOT_INTEGRABLE.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.10.0
 
 - **Definite integrals of SIN and COS polynomials** (CAS 044). Where CAS 006's table refuses, defint takes the antiderivative integrate gives these integrands (CAS 042's, checked in its form), with defint's own bounds, interval check and exact values: F(HI) − F(LO), CAS 008's table applying at π's multiples. `COS(X)^4` from 0 to π÷2 is `3×π÷16`, `SIN(X)^3` from 0 to π is `4÷3`, and `SIN(X)×COS(X)` from 0 to π÷2 is `1÷2`.

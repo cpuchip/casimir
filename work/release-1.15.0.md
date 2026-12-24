@@ -1,5 +1,7 @@
 Casimir 1.15.0: a number's root prints in one form, the rationalized one. `SQRT(8)` is `2×SQRT(2)`, `1÷SQRT(2)` is `SQRT(2)÷2` and `SQRT(8÷3)` is `2×SQRT(6)÷3`, where 1.14.0 printed each as typed. And defint at a small arena says NO_ROOM where it ran out of room, not BOUND NOT REAL.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.14.0
 
 - **A number's root, rationalized** (CAS 048, the form Michael chose). simplify, and every command that prints through it, writes a power of a positive number to a fraction m÷n (n from 2 to 12) as a number times one root, with the root's denominator cleared:

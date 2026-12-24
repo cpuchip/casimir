@@ -1,5 +1,7 @@
 Casimir 1.8.0: solve answers quadratics and pure powers whose coefficients hold letters, and an equation x^n = c gives its real roots exactly. `A×X^2+B×X+C=0` is `SOLVED: X=-(B+SQRT(B^2-4×A×C))÷2÷A; X=-(B-SQRT(B^2-4×A×C))÷2÷A; A≠0; B^2-4×A×C≥0`, and `X^3=2` is `SOLVED, 2 CPLX: X=2^(1÷3)`, where 1.7.0 printed NOT_NUMERIC and PARTIAL.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.7.0
 
 - **Quadratics with letters** (CAS 041). An equation of degree 2 in the unknown whose coefficients hold other letters is solved by the formula, with its rows: a≠0, and the discriminant D = b^2-4×a×c at or above 0. `X^2=A` is `SOLVED: X=SQRT(A); X=-SQRT(A); A≥0`, `A×X^2-1` is `SOLVED: X=1÷SQRT(A); X=-1÷SQRT(A); A>0`, and `2×X^2+A=0` is `SOLVED: X=-SQRT(-2×A)÷2; X=SQRT(-2×A)÷2; A≤0`. The roots print in canon's order, so the text doesn't depend on how the equation was typed.

@@ -1,5 +1,7 @@
 Casimir 1.14.0: integrate and defint answer LN or LOG of EXP or ALOG under a factor. `2×LN(EXP(SIN(X)^2×COS(X)))` from 0 to 1 is `2×SIN(1)^3÷3`, and in integrate `2×SIN(X)^3÷3`, where 1.13.0 printed NOT_INTEGRABLE.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.13.0
 
 - **LN and LOG of a typed EXP or ALOG under a factor** (CAS 047). Before answering, integrate checks that every function in the typed integrand that limits X's domain (LN, LOG, a root and the like) is still there in the form it integrates, so that an answer never has a value where the typed integrand has none. That check read `LN(EXP(u))` as a domain limit to be kept whole. Under a factor, u's factors or terms merge with the factor beside it and u is no longer whole, so the check refused. But EXP and ALOG are above 0 wherever their argument has a value, so an LN or LOG of one limits nothing. Now the check skips such an LN or LOG and still checks everything inside u. Both commands move together, since defint and integrate share the check.

@@ -1,5 +1,7 @@
 Casimir 1.20.0: vectors of numbers, and square roots in the matrix call. `casim matrix "NORM([[1,2,3]])" RAD` is `SQRT(14)`, `CROSS([[1,2,3]],[[4,5,6]])` is `[[-3,6,-3]]`, and the unit vector `[[1,2]]÷NORM([[1,2]])` is `[[SQRT(5)÷5,2×SQRT(5)÷5]]`. The new names are read only in the matrix call; no other operation's answer moves.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.19.0
 
 - **DOT(, CROSS(, NORM( and PROJ(** (CAS 054), in `casim_matrix`, `CASIM_MATRIX` and `casim matrix`, on vectors of numbers: a row or a column of 1 to 4 entries. The names, a new status, how a root prints and the refusal of a bare `[1,2,3]` are Michael's choices, as recommended (A233):

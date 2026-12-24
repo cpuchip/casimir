@@ -1,5 +1,7 @@
 Casimir 1.27.0: a root or ABS line whose polynomial has no root at or above 0 says so (CAS 063), and under the complex bit an odd root's complex values are counted. `casim solve 'X×SQRT(X)+SQRT(X)+1=0' X RAD` was `PARTIAL, DEGREE 3 LEFT` and is `NO SOLUTION`, and `casim --complex solve 'X^(2÷3)-X^(1÷3)+1=0' X RAD`, one of 1.26.0's two known wrong answers, was `NO SOLUTION` and is `PARTIAL, DEGREE 2 LEFT`.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 **Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). 1.32.0 fixes this; its notes say more.
 
 ## What's new since 1.26.0

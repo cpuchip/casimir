@@ -1,5 +1,7 @@
 Casimir 1.19.0: the inverse, the rank, row reduction and A×X=B, for matrices of numbers. `casim matrix "INVERSE([[1,2],[3,4]])" RAD` is `[[-4,2],[3,-1]]÷2`, and `LINSOLVE([[2,1,-1],[-3,-1,2],[-2,1,2]],[[8],[-11],[-3]])` is `[[2],[3],[-1]]`. They're read only in the matrix call; no other operation's answer moves.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.18.0
 
 - **INVERSE(, RANK(, RREF( and LINSOLVE(A,B)** (CAS 053), in `casim_matrix`, `CASIM_MATRIX` and `casim matrix`, on matrices of numbers up to 4×4:

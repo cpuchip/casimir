@@ -1,5 +1,7 @@
 Casimir 1.18.0: matrices of numbers, exactly. `casim matrix "[[1,2],[3,4]]×[[5,6],[7,8]]" RAD` is `[[19,22],[43,50]]`, and `DET([[1÷2,1÷3],[1÷4,1÷5]])` is `1÷60`. It's a new call; no other operation's answer moves.
 
+**Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
+
 ## What's new since 1.17.0
 
 - **Matrices** (CAS 052): `casim_matrix(text, angle, out, cap, arena, arena_cap)`, `CASIM_MATRIX` in a request, and `casim matrix "<text>" RAD|DEG|GRAD` on the command line. A matrix is written as rows, `[[1,2],[3,4]]`, up to 4 rows of up to 4 entries, and each entry is any text simplify folds to a number (`[[SIN(π÷6),2^10],[SQRT(4),0.25]]` is `[[1÷2,1024],[2,0.25]]`).
