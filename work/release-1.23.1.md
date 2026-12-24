@@ -1,6 +1,6 @@
 Casimir 1.23.1: a refusal kind corrected (CAS 058). Where a check stops at the depth guard (an expression nested past what the stack allows), the line now says NO_ROOM, as the guard decided, where 1.23.0 wrote UNDECIDED over it: `casim limit "TAN(TAN(…43 deep…(X)…))" X 1 "" RAD` was UNDECIDED and is NO_ROOM. No answer changes; both are refusals.
 
-**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). The fix is planned for 1.32.0; 1.31.0's notes say more.
+**Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. A root is lost as well where it makes a radicand with a base power 0: `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0` is `SOLVED: X=1`, without X=LN(3)÷LN(2). 1.32.0 fixes this; its notes say more.
 
 ## What's new since 1.23.0
 

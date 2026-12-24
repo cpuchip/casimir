@@ -11,7 +11,7 @@ Roots are lost in four ways, all shown at 16,384 B:
 | `(X-1)÷(X÷(ABS(X)+1)-1÷4)=0`, with the bit off | `NO SOLUTION` | X=1 |
 | `(X-1)×SQRT(3-2^X)÷(3-SQRT(3-2^X))=0`, with the bit off | `SOLVED: X=1` | X=LN(3)÷LN(2) |
 
-Solve clears such a divisor by multiplying above and below by SQRT(u)-a. That is 0 at the lost root, and solve then takes the line to have no value there. In the last line, 3-2^X is 0 at the lost root, but its rounded value can come out below 0, and solve then takes the square root to have no real value. The fix is planned for 1.32.0. Until then, check an answer to a line of these shapes by putting each X in, and don't take the list to be whole.
+Solve clears such a divisor by multiplying above and below by SQRT(u)-a. That is 0 at the lost root, and solve then takes the line to have no value there. In the last line, 3-2^X is 0 at the lost root, but its rounded value can come out below 0, and solve then takes the square root to have no real value. [1.32.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.32.0.md) fixes this. In this version, check an answer to a line of these shapes by putting each X in, and don't take the list to be whole.
 
 **For a program that reads the answers:** `K INTEGER` is a row of its own, always the last one, and isn't an X= row. Skip it when reading roots. A row that holds K stands for infinitely many X.
 
