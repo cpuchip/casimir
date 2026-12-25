@@ -65,14 +65,14 @@ Lines that were right and are refused now, because the same shape is wrong elsew
 - **Powers.** 21,120 lines, made of 20 bases, 24 exponents and six shapes, judged with mpmath at sample values. 3,376
   answers were wrong before; 116 are flagged now, none of them moved. Eight have X in the power and are right (e^64 and
   more is past the judge's precision); the rest are the first line of §4. 3,056 right answers are refused now, §3.
-- **Integrals with LN(ABS).** 41,530 lines differentiated numerically: 8,432 wrong before, none now. They had no quadratic
+- **Integrals with LN(ABS).** 50,679 lines differentiated numerically: 10,270 wrong before, none now. They had no quadratic
   that is always below 0, and the first build was wrong there. 115,995 more, most with a quadratic without a real root,
   two in three of those below 0: 17,218 wrong before, none now. The judge finds no value to compare in 3,949; the sixteen
   looked at have a typed LN of a number below 0.
-- **The CHECK lines of steps.** 27,596 read back from 8,524 walks: 2,082 wrong before, none now.
+- **The CHECK lines of steps.** 28,790 read back from 8,899 walks: 2,167 wrong before, none now.
 - **The bit and letters.** 944 lines u^(p÷q)=t, SQRT, EXP and 2^u, their complex roots found by their branches: 188 were a
   false NO SOLUTION; all are refused now, and none is left.
-- **Long sums.** Sums of 64 to 150 terms against the same sum of 20: the rows agree in all of 34,697 random draws.
+- **Long sums.** Sums of 64 to 150 terms against the same sum of 20: the rows agree in all of 44,443 random draws.
 - **Other lines.** Random lines in all operations against 1.34.0: what moves is of §1's kinds.
 - **Example rows.** 187 in work/072-examples.txt, 93 of them moved; no older row moves.
 - **The golden corpus.** One line moves, to UNDEFINED: the integral of (-2)^TANH(π-4), as 10.
@@ -83,6 +83,6 @@ Lines that were right and are refused now, because the same shape is wrong elsew
 
 ## 6. Size
 
-ESP32-S3 code 392,610 B, 714 more than CAS 071, with 606 B left under the limit of 393,216 B. No stack frame of an
-existing function grows, on the S3 or on the host; `td_open` is new, with 32 B on the S3. The ESP-IDF component's code
-is 517,493 B (CAS 071: 516,725).
+ESP32-S3 code 392,830 B, 934 more than CAS 071, with 386 B left under the limit of 393,216 B. No stack frame of an
+existing function grows, on the S3 or on the host; `td_open`, `kn_neg` and `kn_real` are new, with 32 B
+each on the S3. The ESP-IDF component's code is 517,617 B (CAS 071: 516,725).
