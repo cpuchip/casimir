@@ -52,11 +52,14 @@ casim_subst	64
 casim_sum	80
 casim_taylor	80
 casim_version	8
-cd_at	64
+cd_arg	48
+cd_at	48
 cd_mono	16
 cd_ne	192
 cd_note	80
+cd_pow	48
 cd_print	336
+cd_put	48
 cd_root	80
 cd_roots	80
 cd_walk	48
@@ -253,6 +256,7 @@ ib_same	48
 ib_semi	32
 ib_sgnabs	96
 ib_steps	96
+ib_sub_at	64
 ib_typed_ok	80
 ib_unnote.isra	8
 ib_walk	432
@@ -359,6 +363,7 @@ lm_inf_minus_inf	128
 lm_lead	16
 lm_lead_in	192
 lm_note	8
+lm_powx	64
 lm_prod	160
 lm_quot	160
 lm_root	8
@@ -366,7 +371,7 @@ lm_sgn	112
 lm_sign_near	112
 lm_split	128
 lm_sum	144
-lm_walk.part.0	128
+lm_walk.part.0	80
 lm_zpow	32
 log_of	96
 log_term.isra	8
@@ -637,6 +642,7 @@ taylor_corner.constprop	96
 taylor_has_hole	16
 taylor_hole	144
 taylor_part	80
+taylor_pow0	48
 taylor_rest_hole	80
 taylor_ser.constprop	176
 taylor_term	96
@@ -656,6 +662,7 @@ td_droppos	48
 td_eneg	128
 td_form	96
 td_g	64
+td_g023	64
 td_gated	128
 td_gw	48
 td_holds	64
@@ -666,12 +673,14 @@ td_limit.isra	384
 td_limit_one.isra	208
 td_linear	48
 td_mixed	160
+td_move	32
 td_never0	16
-td_note	64
+td_note	48
 td_nz	160
 td_ok	8
 td_open	48
 td_pos	8
+td_pow	48
 td_prim	96
 td_prop	80
 td_put	80

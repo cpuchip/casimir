@@ -8027,6 +8027,7 @@ typedef struct {
 static ref ib_canon(ctx *c, ref r);
 static ref ib_neg(ctx *c, ref r);
 static int lm_sgn(ctx *c, ref v);
+static int eq_lsgn(ctx *c, ref m);
 static int eq_whole(ctx *c, ref q);
 static ref ib_at(ctx *c, ref r, int var, ref v);
 static ref ib_replace(ctx *c, ref r, ref u, int U);
@@ -8150,6 +8151,29 @@ static ref td_base(ctx *c, ref u)
     return u;
 }
 
+/* CAS 073: limit's row for u ≥ 0 ('g'), u > 0 ('>') or the base of X^X ('w'): 0 none where u is shown to keep it, else
+   its kind: ≠ 0 where u is shown ≥ 0 (LN(ABS(u))) */
+static __attribute__((noinline)) char td_move(ctx *c, ref u, char k)
+{
+    int s;
+    if (k != 'g' && k != 'w' && k != '>') return k;
+    s = eq_lsgn(c, u);
+    if (k == 'g' ? s : is_k(c, u, 0, 1)) return 0;                 /* 0^X: taylor_pow0's */
+    return k == 'g' ? 'g' : s ? '!' : '>';
+}
+
+/* what u^e needs: 0 nothing, or not read here (a letter's e); X^(1÷2) and X^π u ≥ 0, X^2 nothing (nor X^(LN(8)÷LN(2)),
+   not shown other than whole), with limit's var pv in e 'w' (td_move) */
+static __attribute__((noinline)) char td_pow(ctx *c, ref e, int pv)
+{
+    int s;
+    if (pv >= 0 && contains(c, e, pv)) return 'w';
+    s = lm_sgn(c, e);
+    if (s == 2 || !s) return 0;
+    if (eq_whole(c, e)) return s > 0 ? 0 : '!';
+    return s > 0 ? 'g' : '>';
+}
+
 /* pv >= 0 (limit's var): a ≠ condition on var alone is a point hole no limit needs, left out before canon (its canon
    of each nested divisor cost the arena: 1÷(1÷(...X)) went NO_ROOM at 8,800 B) */
 static __attribute__((noinline)) void td_canon(ctx *c, const tdset *T, tdc *D, int pv)
@@ -8162,17 +8186,13 @@ static __attribute__((noinline)) void td_canon(ctx *c, const tdset *T, tdc *D, i
         if (k == 'p') {
             ref e = ib_canon(c, T->e[i]);
             if (c->st != CASIM_OK) return;
-            int s = lm_sgn(c, e);
-            if (s == 2 || !s) continue;                         /* a letter's exponent: not read here */
-            /* X^(1÷2) and X^π need X>=0, X^2 nothing (nor X^(LN(8)÷LN(2)), not shown other than whole) */
-            k = eq_whole(c, e) ? '!' : '>';
-            if (s > 0 && k == '!') continue;
-            if (s > 0) k = 'g';
+            if (!(k = td_pow(c, e, pv))) continue;
             cx = c->nm & NM_CX && !is_num(c, e);
         }
         if (pv >= 0 && (k == '!' || k == 't') && raw_has_var(c, T->u[i], pv) && !raw_letter(c, T->u[i], pv)) continue;
         u = ib_canon(c, T->u[i]);
         if (c->st != CASIM_OK) return;
+        if (pv >= 0 && !(k = td_move(c, u, k))) continue;
         if (cx && !any_letter(c, u)) {                          /* with the bit (-2)^π has a value, and 0^(-π) none */
             if (k == 'g') continue;
             if (k == '>') k = '!';
@@ -11825,6 +11845,7 @@ static __attribute__((noinline)) void taylor_term(ctx *c, out_t *w, ref ck, ref 
    domains, a fractional power of a negative number, TAN where COS is 0, and SGN of 0, where ABS has its corner
    (derive's ABS' = SGN(u)×u' is right except at u = 0). r is the typed tree as parsed or a canonical f^(k); each node's
    work is dropped after its check, so the arena stays flat */
+static int lm_sgn(ctx *c, ref v);
 /* u is exactly 0 at a (CAS 016 rule 2's zero factor); a hole in u is left for taylor_hole to find */
 static __attribute__((noinline)) bool taylor_zero(ctx *c, ref u, int var, ref a)
 {
@@ -11852,6 +11873,19 @@ static __attribute__((noinline)) ref taylor_part(ctx *c, ref r, int i, int var, 
     return g;
 }
 
+/* CAS 073: u^e, u 0 at a: canon's 0^0 = 1 and 0×0^K = 0 are no values of f near a, unless e > 0 there, or e = 0 with
+   var in both (X^X). Undecided for a letter's e; a hole for 0^X at 0 (limit's lm_powx then goes by the side) */
+static __attribute__((noinline)) void taylor_pow0(ctx *c, ref r, int var, ref a)
+{
+    ref u = nd(c, r)->a, e = nd(c, r)->b;
+    int s;
+    if (is_num(c, e) || !is_k(c, ib_at(c, u, var, a), 0, 1)) return;
+    s = lm_sgn(c, ib_at(c, e, var, a));
+    if (c->st != CASIM_OK) return;
+    if (s == 2) c->st = CASIM_UNDECIDED;
+    if (s == 0 && !contains(c, u, var)) c->st = CASIM_UNDEFINED;
+}
+
 static bool taylor_hole(ctx *c, ref r, int var, ref a)
 {
     bool h = false, raw;
@@ -11868,6 +11902,7 @@ static bool taylor_hole(ctx *c, ref r, int var, ref a)
         int cv;
         c->sub_var = var, c->sub_val = a;           /* a put in: the canonical walk substitutes, canon reads the raw */
         u = canon(c, raw ? u : check_rewrite(c, u));
+        if (kind == K_POW && c->st == CASIM_OK) taylor_pow0(c, r, var, a);
         if (tan) u = canon(c, fn(c, F_COS, u));                     /* a pole: COS is 0 there */
         c->sub_val = 0, c->sub_var = -1;
         if (c->st == CASIM_UNDEFINED) c->st = CASIM_OK, h = true;
@@ -12619,8 +12654,48 @@ typedef struct {
     cdset *S;
     int var;
     ref a;                              /* the point the parts are valued at, or 0: taken as they are */
-    bool corner;                        /* ABS's and SGN's argument too (taylor's corner) */
+    signed char corner;                 /* 1 taylor: ABS's and SGN's corner and the inverse functions; -1 its order 0:
+                                           no corner; 2 limit: SGN's alone; 0 an answer's own parts: neither */
 } cdwalk;
+
+static ref td_g023(ctx *c, ref u, char k);
+
+/* CAS 073: the value a function's condition is about: TAN's COS(u) (≠ 0), ACOSH's u-1 (> 0), and 1-u^2 (> 0) for ASIN,
+   ACOS and ATANH, which cd_gt writes ABS(u)<1 */
+static __attribute__((noinline)) ref cd_arg(ctx *c, ref u, int id)
+{
+    if (id == F_TAN) return fn(c, F_COS, u);
+    if (id == F_ACOSH) return ib_canon(c, add2(c, u, small(c, C_M1)));
+    return id == F_ASIN || id == F_ACOS || id == F_ATANH ? td_g023(c, u, 'a') : u;
+}
+
+/* what u^e needs of u: > 0 ('>': e not whole, or holding var), ≠ 0 ('!') or nothing (0) */
+static __attribute__((noinline)) char cd_pow(ctx *c, ref r, int var)
+{
+    ref e = nd(c, r)->b;
+    int s;
+    if (!is_num(c, e)) e = ib_canon(c, e);
+    if (c->st != CASIM_OK) return 0;
+    if (contains(c, e, var)) return '>';
+    s = lm_sgn(c, e);
+    return !eq_whole(c, e) ? '>' : s < 0 ? '!' : 0;
+}
+
+/* the condition itself: u at the point, as its function needs it */
+static __attribute__((noinline)) void cd_put(ctx *c, ref r, const cdwalk *W, ref u, char op)
+{
+    if (W->a) {
+        c->sub_var = W->var, c->sub_val = W->a;
+        u = canon(c, nd(c, r)->kind >= K_NEG ? u : check_rewrite(c, u));
+        c->sub_val = 0, c->sub_var = -1;
+        if (c->st == CASIM_UNDEFINED) {
+            c->st = CASIM_OK;
+            return;
+        }
+    }
+    if (nd(c, r)->kind == K_FN || nd(c, r)->kind == K_RFN) u = cd_arg(c, u, nd(c, r)->id);
+    cd_note(c, W->S, u, op, W->var);
+}
 
 /* CAS 023 rules 2 and 4: what node r needs, noted when it holds a letter: a divisor's value (÷, INV, a negative power)
    ≠ 0, TAN's COS ≠ 0, LN's, LOG's and SQRT's argument and a fractional power's base > 0, and for taylor ABS's and
@@ -12635,26 +12710,15 @@ static __attribute__((noinline)) void cd_at(ctx *c, ref r, const cdwalk *W)
     ref u = 0;
     if (kind == K_BDIV) u = nd(c, r)->b;
     else if (f_ && (id == F_INV || id == F_TAN ||
-                    (W->corner && (id == F_ABS || id == F_SGN) && contains(c, canon(c, nd(c, r)->a), W->var))))
+                    (W->corner > 0 && (id == F_SGN || (id == F_ABS && W->corner == 1)) && contains(c, canon(c, nd(c, r)->a), W->var))))
         u = nd(c, r)->a;
-    else if (f_ && (id == F_LN || id == F_LOG || id == F_SQRT)) u = nd(c, r)->a, op = '>';
+    else if (f_ && (id == F_LN || id == F_LOG || id == F_SQRT ||
+                    (W->corner && (id == F_ASIN || id == F_ACOS || id == F_ATANH || id == F_ACOSH))))
+        u = nd(c, r)->a, op = '>';
     else if (kind == K_BPOW || kind == K_POW) {
-        ref e = is_num(c, nd(c, r)->b) ? nd(c, r)->b : canon(c, nd(c, r)->b);
-        if (c->st == CASIM_OK && is_num(c, e) && (val(c, e)->p < 0 || val(c, e)->q != 1))
-            u = nd(c, r)->a, op = val(c, e)->q != 1 ? '>' : '!';
+        if ((op = cd_pow(c, r, W->var)) != 0) u = nd(c, r)->a;
     }
-    if (!u || c->st != CASIM_OK) return;
-    if (W->a) {
-        c->sub_var = W->var, c->sub_val = W->a;
-        u = canon(c, kind >= K_NEG ? u : check_rewrite(c, u));
-        c->sub_val = 0, c->sub_var = -1;
-        if (c->st == CASIM_UNDEFINED) {
-            c->st = CASIM_OK;
-            return;
-        }
-    }
-    if (f_ && id == F_TAN) u = fn(c, F_COS, u);
-    cd_note(c, W->S, u, op, W->var);
+    if (u && c->st == CASIM_OK) cd_put(c, r, W, u, op);
 }
 
 static void cd_walk(ctx *c, ref r, const cdwalk *W)
@@ -12757,7 +12821,7 @@ static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var
     if (c.st == CASIM_OK && !w.full && w.n == 0) puts_(&w, "0");
     if (c.st == CASIM_OK && !w.full && raw_letter(&c, raw, var)) {
         cdset C = {{0}, {0}, false, 0};
-        cdwalk W = {&C, var, a, n > 0};                     /* CAS 023: the typed f's conditions at a, as rows; order 0
+        cdwalk W = {&C, var, a, n > 0 ? 1 : -1};            /* CAS 023: the typed f's conditions at a, as rows; order 0
                                                                is f's value, where a corner is no hole (#9525) */
         c.opaque = c.own_text = false;
         cd_walk(&c, raw, &W);
@@ -13118,6 +13182,13 @@ static ref ib_at(ctx *c, ref r, int var, ref v)
     r = check_rewrite(c, r);
     c->sub_val = 0, c->sub_var = -1;
     return ib_canon(c, r);
+}
+
+/* G(U×k)×k, for a page of integrate's steps */
+static __attribute__((noinline)) ref ib_sub_at(ctx *c, ref g, int U, ref k)
+{
+    g = ib_at(c, g, U, ib_canon(c, mul2(c, leaf(c, K_VAR, U), k)));
+    return ib_canon(c, mul2(c, g, k));
 }
 
 /* rule 3's back-substitution: u = a×X^k + b, so X is ((U - b)÷a)^(1÷k) in g; the caller refuses when X is left */
@@ -13662,9 +13733,7 @@ static __attribute__((noinline)) void ib_choose(ctx *c, ib_t *B, ref t, int var)
         g = CASIM_IB_REPLAY_PLANT(c, g);
         ib(c, &B2, g, U, 1);
         c->var = var;
-        c->sub_var = U, c->sub_val = u;                 /* G(u)×u' = t, as ib_sub checks it (ib_at, ib_same) */
-        q = ib_canon(c, check_rewrite(c, g));
-        c->sub_val = 0, c->sub_var = -1;
+        q = ib_at(c, g, U, u);                          /* G(u)×u' = t, as ib_sub checks it (ib_at, ib_same) */
         z = expand_fully(c, check_rewrite(c, add2(c, mul2(c, q, ib_deriv(c, u)), ib_neg(c, t))));
         if (c->st == CASIM_OK && is_k(c, z, 0, 1)) {
             B->how = IBH_SUB, B->r[0] = u, B->r[1] = g, B->r[2] = (ref)U;
@@ -13757,9 +13826,7 @@ static __attribute__((noinline)) casim_status ib_plan_make(const casim_req *rq, 
             if (wf != SPARE && !(sc.p == 1 && sc.q == 1)) {
                 rat inv = {sc.p < 0 ? -sc.q : sc.q, sc.p < 0 ? -sc.p : sc.p};        /* 1÷s, by hand: not rat_make */
                 is = num(&c, &inv);
-                c.sub_var = P->U, c.sub_val = ib_canon(&c, mul2(&c, leaf(&c, K_VAR, P->U), is));
-                B.r[1] = ib_canon(&c, mul2(&c, check_rewrite(&c, B.r[1]), is));
-                c.sub_val = 0, c.sub_var = -1;
+                B.r[1] = ib_sub_at(&c, B.r[1], P->U, is);
                 B.r[0] = wf;
                 if (c.st != CASIM_OK) return c.st;
             }
@@ -14113,7 +14180,7 @@ static __attribute__((noinline)) void lm_note(ctx *c, lwalk *L, ref e, char op)
 /* CAS 023 site 5: f was taken as continuous at the point, so its parts' values there are what the value needs */
 static __attribute__((noinline)) void lm_at_cd(ctx *c, ref f, lwalk *L)
 {
-    cdwalk W = {&L->C, L->var, L->a, false};
+    cdwalk W = {&L->C, L->var, L->a, 2};
     cd_walk(c, f, &W);
 }
 
@@ -14523,6 +14590,18 @@ static __attribute__((noinline)) lv lm_func(ctx *c, ref f, lwalk *L)
     }
 }
 
+/* b^e with var in e, as EXP(e LN(b)); CAS 073: 0^e by e's sign near the point: 0 where e > 0, no value where e < 0 */
+static __attribute__((noinline)) lv lm_powx(ctx *c, ref b, ref e, lwalk *L)
+{
+    lv r;
+    int s;
+    if (!is_k(c, b, 0, 1)) return lm_walk(c, canon(c, fn(c, F_EXP, mul2(c, e, fn(c, F_LN, b)))), L);
+    r = lm_walk(c, e, L);
+    s = r.k == L_PINF ? 1 : r.k == L_NINF ? -1 : r.k == L_FIN ? lm_sgn(c, r.v) : 2;
+    if (s == 0) s = lm_sign_near(c, e, L);
+    return s == 1 ? lm(L_FIN, small(c, C_0)) : lm(s == -1 ? L_NONE : L_UND, 0);
+}
+
 static lv lm_walk(ctx *c, ref f, lwalk *L)
 {
     const node *x;
@@ -14537,8 +14616,7 @@ static lv lm_walk(ctx *c, ref f, lwalk *L)
     else if ((x->kind == K_MUL || x->kind == K_POW) && lm_split(c, f, &n, &d)) r = lm_quot(c, n, d, L);
     else if (x->kind == K_ADD) r = lm_sum(c, f, L);
     else if (x->kind == K_MUL) r = lm_prod(c, f, L);
-    else if (x->kind == K_POW && contains(c, x->b, L->var))       /* b^e = EXP(e LN(b)) */
-        r = lm_walk(c, canon(c, fn(c, F_EXP, mul2(c, nd(c, f)->b, fn(c, F_LN, nd(c, f)->a)))), L);
+    else if (x->kind == K_POW && contains(c, x->b, L->var)) r = lm_powx(c, x->a, x->b, L);
     else if (x->kind == K_POW) {
         ref e = x->b;
         lv lb = lm_walk(c, x->a, L);
@@ -14636,7 +14714,10 @@ static __attribute__((noinline)) int td_mixed(ctx *c, ref g, lwalk *L, int side,
             cd_note(c, &L->C, r.v, '>', L->var);
             return 0;
         }
-        return lm_sgn(c, r.v) == 1 ? 0 : 2;
+        int s = lm_sgn(c, r.v);
+        if (s == 0) s = lm_sign_near(c, g, &M);
+        c->st = c->st == CASIM_NO_ROOM ? c->st : CASIM_OK;
+        return s == 1 ? 0 : 2;
     }
     e = ib_at(c, g, L->var, L->a);
     if (c->st == CASIM_UNDEFINED) {
@@ -14666,6 +14747,7 @@ static __attribute__((noinline)) int td_mixed(ctx *c, ref g, lwalk *L, int side,
     for (int m = 1; m <= LIM_STEPS && c->st == CASIM_OK; m++) {
         g = ib_deriv(c, g);                            /* out of line: deriv is always_inline */
         e = ib_at(c, g, L->var, L->a);
+        if (c->st == CASIM_UNDEFINED) c->st = CASIM_UNDECIDED;
         if (c->st != CASIM_OK) return 2;
         if (is_k(c, e, 0, 1)) continue;
         if (!any_letter(c, e)) {
@@ -14919,7 +15001,7 @@ static __attribute__((noinline)) void td_limit_one(ctx *c, const tdc *Dp, lwalk 
             continue;
         }
         if ((k == '!' || k == 'n' || k == 't') && !o) continue;     /* a point hole: no limit needs the point */
-        g = td_g(c, u, k);
+        g = o ? td_g023(c, u, k) : td_g(c, u, k);           /* its row is ABS(K)<1, not -ABS(K)+1>0 */
         if (inf < 0 && c->st == CASIM_OK) g = ib_at(c, g, L->var, ib_neg(c, leaf(c, K_VAR, L->var)));
         if (c->st != CASIM_OK) { *sidep = side; return; }
         if (k == '!' || k == 'n' || k == 't') {
@@ -14945,8 +15027,8 @@ static __attribute__((noinline)) void td_limit_one(ctx *c, const tdc *Dp, lwalk 
             c->st = CASIM_OK;
             td_drop(c, mark);
             if (s == 2) {
-                c->st = CASIM_UNDECIDED;
-                { *sidep = side; return; }
+                unk = true;
+                break;
             }
             if (!td_ok(k, s)) bad |= 1 << j;
         }

@@ -84,6 +84,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/taylor-values.py --forced
 	scripts/limit-values.py
 	scripts/limit-values.py --forced
+	scripts/near-values.py
 	scripts/abs-sides.py
 	scripts/integrate-values.py
 	scripts/sum-values.py

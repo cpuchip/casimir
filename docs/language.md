@@ -886,7 +886,11 @@ letter expression isn't 0 is given with that condition as a row after "; ", as s
 says K≠0 too). A row is solved for its letter where that is plain (`K≠1`; `K≠-1; K≠1` for K^2-1; `K<1` for LN(1-K+X);
 none for K^2+1, never 0), and otherwise written as canon prints it (`COS(K)≠0` for TAN's pole). taylor's rows come from
 the typed text at A, as its rule 7 reads it: a divisor, ABS's and SGN's corner (from order 1, and only where the
-argument holds the variable: ABS(K)×SQRT(1+X) has no row), TAN's pole, LN's, LOG's and SQRT's argument. A row says
+argument holds the variable: ABS(K)×SQRT(1+X) has no row), TAN's pole, LN's, LOG's and SQRT's argument, ASIN's, ACOS's and
+ATANH's (`ABS(K)<1`) and ACOSH's (`K>1`), and the base of a power whose exponent isn't whole or holds X: A^π×X and A^X
+have `A>0` (CAS 073). X^K at 0 is UNDECIDED, as K's sign decides whether it has a value there; (X+K)^K at 0 has no row, as
+in limit. Where a part that folds away has values on one side only, the answer holds on that side: SQRT(X)^2 at 0 is X. At
+order 0, 0^0 counts as 1, as everywhere in casim, so X^X at 0 is 1. A row says
 where each part of the typed f is well behaved, so an answer can hold at a K its rows leave out: taylor K×ABS(K+X) to
 order 1 is `K×ABS(K)+K×X×SGN(K); K≠0`, and at K = 0, where ABS(K+X) has its corner, f is 0 and so is the answer. limit's come from its walk: each division by a letter's value, the two sides apart (UNDEFINED with its rows),
 and the answer's own denominators. A sign isn't a condition: an answer that flips with a letter's sign (X^K at 0+,
@@ -962,6 +966,13 @@ SIN(K×X)÷SIN(K×X) at 0 is `1; K≠0`. A k that is a letter, its power, or lin
 letters, or a letter's square, gets its row untried, which is never wrong and only stricter than it needs to be:
 (SIN((Y-Z)×X)+1)÷(SIN((Y-Z)×X)+1) at 0 is `1; Y-Z≠0`. Where it can't be decided the answer is UNDECIDED, as for
 (Y×SIN(X)-SIN(Y×X))÷(Y×SIN(X)-SIN(Y×X)) at 0, whose divisor is 0 for every X at Y = 1 and at Y = -1.
+
+**Powers with X in the exponent (CAS 073, work/073-status.md).** X runs through all real numbers, not only the whole ones,
+so u^X has values near A only where u > 0: K^X at 0 is `1; K>0`, X^X at 0 is 1 from above and UNDEFINED from below, and
+(-2)^X and (-1÷2)^X are UNDEFINED everywhere, also at ∞, where the sequence (-1÷2)^1, (-1÷2)^2, … goes to 0 (sum takes
+whole numbers). 0^u is 0 where u > 0 and has no value where u < 0, so 0^X at 0 is 0 from above and has no limit from both
+sides, and 0^X at ∞ is 0. X^K at 0 depends on K's sign and is UNDECIDED, and so are SIN(X)×X^K and X×LN(X^K). A letter alone as
+the exponent of a base that may be negative gets no row, as none can say "K>1, or K whole": (X+K)^K at -1 is (K-1)^K.
 
 Where the walk refuses (NO_ROOM or UNDECIDED), limit takes taylor's series route (CAS 021) on each side asked: the text
 at X = A ± t as t^v × (c_0 + c_1×t + …), whose limit is 0 for v above 0, c_0 for v = 0, and ∞ or -∞ by c_0's decided

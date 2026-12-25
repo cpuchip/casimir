@@ -1,0 +1,123 @@
+# limit and taylor where the text has no value, or only for some values of a letter, and their neighbours: rows that
+# work/073-status.md and docs/language.md rest on, run by scripts/doc-examples.py
+#
+# - limit: powers of 0; X^K, X^X, K^X and the like; ABS, SQRT and LN of a letter's multiple; the inverse functions
+# - taylor: the same, the inverse functions with a letter, and powers such as A^π
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 limit "0^X" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^X" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0^X" X 0 "-" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^X" X 2 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^X" X -1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^X" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^X" X -∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^(-X)" X 0 "+" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^(-X)" X 0 "-" RAD` | `0` |
+| `casim --arena 16384 limit "0^(-X)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^(-X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^(X^2)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X^2)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X^2)" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1÷X)" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1÷X)" X 0 "-" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^(1÷X)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X+K)" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(X+K)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^LN(X)" X 0 "+" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^LN(X)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^LN(X)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "X×0^X" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "X×0^X" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^K" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^K" X 2 "" RAD` | `2^K` |
+| `casim --arena 16384 limit "SIN(X)×X^K" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^2×X^K" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X×LN(X^K)" X 0 "+" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(SIN(X))^2×X" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "X^X" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^X" X 0 "+" RAD` | `1` |
+| `casim --arena 16384 limit "X^X" X 0 "-" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^X" X 2 "" RAD` | `4` |
+| `casim --arena 16384 limit "X^X" X -2 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^X" X -∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^X" X ∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "(X-1)^X" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^X" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^X" X 2 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^X" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^X" X -∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-1÷2)^X" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "2^X" X 0 "" RAD` | `1` |
+| `casim --arena 16384 limit "2^X" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "K^X" X 0 "" RAD` | `1; K>0` |
+| `casim --arena 16384 limit "K^X" X 2 "" RAD` | `K^2; K>0` |
+| `casim --arena 16384 limit "K^X" X -1 "" RAD` | `1÷K; K>0` |
+| `casim --arena 16384 limit "(X+K)^X" X 0 "" RAD` | `1; K>0` |
+| `casim --arena 16384 limit "(X^2+1)^X" X 0 "" RAD` | `1` |
+| `casim --arena 16384 limit "(1÷(X+K))^X" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "(K×X)^X" X 0 "+" RAD` | `1; K>0` |
+| `casim --arena 16384 limit "(K×X)^X" X 0 "-" RAD` | `1; K<0` |
+| `casim --arena 16384 limit "(ABS(X+K)-ABS(K))÷X" X 0 "" RAD` | `SGN(K); K≠0` |
+| `casim --arena 16384 limit "(ABS(X+2)-2)÷X" X 0 "" RAD` | `1` |
+| `casim --arena 16384 limit "ABS(X+K)" X 0 "" RAD` | `ABS(K)` |
+| `casim --arena 16384 limit "SQRT(ABS(X))" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "SQRT(ABS(K×X))" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "SQRT(K×X)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(K×X)" X 0 "+" RAD` | `0; K>0` |
+| `casim --arena 16384 limit "SQRT(X)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "LN(SQRT(K×X))" X 0 "+" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "SQRT(SQRT(K×X))" X 0 "+" RAD` | `0; K>0` |
+| `casim --arena 16384 limit "SQRT(SQRT(K×X))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "LN(ABS(K×X))" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "LN(ABS(X+K))" X 0 "" RAD` | `LN(ABS(K)); ABS(K)>0` |
+| `casim --arena 16384 limit "LN(X^2)" X 0 "" RAD` | `-∞` |
+| `casim --arena 16384 limit "ACOS(K+X)-ACOS(K)" X 0 "" RAD` | `0; ABS(K)<1` |
+| `casim --arena 16384 limit "ACOS(K+X)" X 0 "" RAD` | `ACOS(K); ABS(K)<1` |
+| `casim --arena 16384 limit "ACOS(K+X)" X 1 "" RAD` | `ACOS(K+1); -(K+1)^2+1>0` |
+| `casim --arena 16384 limit "ACOS(K+X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "ATANH(K+1÷X)" X ∞ "" RAD` | `ATANH(K); ABS(K)<1` |
+| `casim --arena 16384 limit "ASIN(X^2-K)" X 0 "" RAD` | `ASIN(-K); ABS(K)<1` |
+| `casim --arena 16384 limit "ACOSH(K+X)" X 0 "" RAD` | `ACOSH(K); K>1` |
+| `casim --arena 16384 limit "ACOS(2+X)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "A^(-LN(8)÷LN(2))×X-A^(-LN(8)÷LN(2))" X 1 "" RAD` | `0; A≠0` |
+| `casim --arena 16384 limit "A^π×X" X 1 "" RAD` | `A^π; A>0` |
+| `casim --arena 16384 limit "((X^2)^(1-X))^(2+X)" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(X^2)^(1-X)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "LN(ACOSH(X))" X 0 "-" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "LN(ACOSH(X))" X 2 "" RAD` | `LN(ACOSH(2))` |
+| `casim --arena 16384 limit "SQRT(ATANH(X+1))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "ACOS((SQRT(K×X))^X)" X 0 "+" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^(2^π)" X 2 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^(1÷2)" X 2 "" RAD` | `SQRT(2)` |
+| `casim --arena 16384 taylor "X^K" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^K" X 1 1 RAD` | `1+K×(X-1)` |
+| `casim --arena 16384 taylor "0^X" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "0^X" X 1 1 RAD` | `0` |
+| `casim --arena 16384 taylor "0^(X^2)" X 0 0 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SIN(X)×X^K" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^X" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "X^X" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^X" X 1 1 RAD` | `1+(X-1)` |
+| `casim --arena 16384 taylor "ACOS(K-X^2)" X 0 2 RAD` | `ACOS(K)+X^2÷SQRT(-K^2+1); ABS(K)<1` |
+| `casim --arena 16384 taylor "ASIN(K+X)" X 0 2 RAD` | `ASIN(K)+X÷SQRT(-K^2+1)+K×X^2÷2÷(-K^2+1)^(3÷2); ABS(K)<1` |
+| `casim --arena 16384 taylor "ATANH(K×X)" X 0 2 RAD` | `K×X` |
+| `casim --arena 16384 taylor "ATANH(K×X)" X 1 1 RAD` | `ATANH(K)-K×(X-1)÷(K^2-1); ABS(K)<1` |
+| `casim --arena 16384 taylor "ACOSH(K+X)" X 0 1 RAD` | `ACOSH(K)+X÷SQRT(K^2-1); K>1` |
+| `casim --arena 16384 taylor "ACOS(K+X)" X 1 0 RAD` | `ACOS(K+1); -(K+1)^2+1>0` |
+| `casim --arena 16384 taylor "ACOS(X)" X 0 1 RAD` | `π÷2-X` |
+| `casim --arena 16384 taylor "A^π×X" X 0 2 RAD` | `A^π×X; A>0` |
+| `casim --arena 16384 taylor "A^(-π)×X" X 0 1 RAD` | `A^(-π)×X; A>0` |
+| `casim --arena 16384 taylor "A^(-LN(8)÷LN(2))×X" X 0 1 RAD` | `A^(-LN(8)÷LN(2))×X; A≠0` |
+| `casim --arena 16384 taylor "A^(LN(8)÷LN(2))×X" X 0 1 RAD` | `A^(LN(8)÷LN(2))×X` |
+| `casim --arena 16384 taylor "A^2×X" X 0 1 RAD` | `A^2×X` |
+| `casim --arena 16384 taylor "A^(-2)×X" X 0 1 RAD` | `X÷A^2; A≠0` |
+| `casim --arena 16384 taylor "A^K×X" X 0 1 RAD` | `A^K×X` |
+| `casim --arena 16384 taylor "K^X" X 0 2 RAD` | `1+X×LN(K)+X^2×LN(K)^2÷2; K>0` |
+| `casim --arena 16384 taylor "(X+K)^X" X 0 1 RAD` | `1+X×LN(K); K>0` |
+| `casim --arena 16384 taylor "2^X" X 0 1 RAD` | `1+X×LN(2)` |
+| `casim --arena 16384 taylor "(X+K)^K" X 0 1 RAD` | `K^K+K^K×X` |
+| `casim --arena 16384 taylor "1÷ACOS(K-X^2)" X 1 2 RAD` | `TOO_LONG` |
+| `casim --arena 16384 taylor "K×ABS(X-1)" X 0 1 RAD` | `K-K×X` |
+| `casim --arena 16384 taylor "ABS(K×X-1)" X 0 1 RAD` | `1-K×X` |
