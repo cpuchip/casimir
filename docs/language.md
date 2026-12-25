@@ -285,6 +285,11 @@ is `X=LN(5)÷LN(4)`, 2^X=8 is `X=3` and 10^X=5 is `X=LOG(5)`. Where nothing solv
 EXP(X)=-1); where every X with a value solves it, EVERY X with the typed conditions as rows (1÷X=1÷X is
 `EVERY X; X≠0`, (X^2-1)÷(X-1)=X+1 is `EVERY X; X≠1` and EXP(X)×EXP(-X)=1 is `EVERY X`). A number in the
 equation that is 0 but not shown 0 makes the line UNDECIDED, as it would hide an identity: EXP(X)×EXP(1)-EXP(X+1)=0.
+A typed power u^v with X in it, where v holds a letter, has its answer only where u is shown above 0 (CAS 072): 2^X=2^X is
+`EVERY X`, but X^X=X^X and X+0^X=0^X-1 are refused, as no row can say where X^X has a value. So is a v that is whole but
+not shown to be: X+X^(LN(8)÷LN(2))=X^(LN(8)÷LN(2))-1. Under the bit a number
+u below 0 is allowed too. Where v is a constant, π or SQRT(2), u^v is read as X^0.5 is: X+X^π=X^π-1 is `NO SOLUTION`, and
+X=X+X^π-X^π is `EVERY X; X≥0`. X+A^B=A^B+1 is `SOLVED: X=1`, without a word on A^B.
 MULT is printed for a rational equation's roots only. The complex bit reaches the rational shape and, since CAS 062
 (work/062-status.md), the LN, LOG and SQRT lines: there the same polynomial's complex roots are candidates too, and
 every candidate, real or complex, is kept only where the typed line holds on the principal branch, each LN or LOG
@@ -374,7 +379,10 @@ With letters as coefficients, the rational
 shape cleared of every denominator and one function with one value of t are solved as above for letters, with rows at
 the answer: each typed divisor, each function's condition and t's own (EXP's t > 0) where it holds a letter
 (T=2×π×SQRT(L÷G) for L is `L=G×T^2÷4÷π^2; G≠0; T≥0`). A row that always holds is left out (EXP(X)=EXP(Y) is
-`SOLVED: X=Y`, LN(X)=A is `SOLVED: X=EXP(A)`); a line solve answered before keeps its rows as they were.
+`SOLVED: X=Y`, LN(X)=A is `SOLVED: X=EXP(A)`); a line solve answered before keeps its rows as they were. NO SOLUTION has
+its rows too: A×SQRT(X)=-A is `NO SOLUTION; A≠0`. A row that can't hold stands as it is: X=LN(-A^2) is
+`SOLVED: X=LN(-A^2); -A^2>0`. With the complex bit, a line with letters whose EXP or b^X would have to be negative is
+refused, as it has complex answers: EXP(X+A)=-1.
 Each answer is ordered as CAS 050 orders roots; where a candidate's sign, a condition or the order can't be decided,
 the line is UNDECIDED (LOG(LOG(X))=4, whose answer 10^10000 is past a decimal128's range, and (2^X-3)×(4^X-9)=0,
 whose two candidates LN(3)÷LN(2) and LN(9)÷LN(4) are one root that the bound can't show equal). Still refused: trig, var
@@ -535,7 +543,9 @@ search that ran out says so, never NOT_INTEGRABLE) and answers at 8,800, the com
 A substitution's LN is written as CAS 013 writes its own: the argument in whole coefficients with none in common and
 its highest power's positive (LN(ABS(5×X^3+2)), not LN(ABS(X^3+0.4))), and with no ABS where it has no real root: a
 quadratic with b^2−4ac < 0, or a sum of terms that are each ≥ 0 (even powers, EXP, COSH) with one > 0, so
-EXP(X)÷(1+EXP(X)) is LN(EXP(X)+1). Any other argument keeps its ABS.
+EXP(X)÷(1+EXP(X)) is LN(EXP(X)+1). Any other argument keeps its ABS. Beside a factor in X, or in a power, the number
+taken out would change the answer, so the argument stays as typed there (CAS 072): ∫LN(ABS(2×X+2)) is
+`-X+LN(ABS(X+1))+X×LN(ABS(2×X+2))`.
 
 The rational path takes rational coefficients only. Inside this path a constant factor that isn't a number (π, LN(2),
 another letter, or the 180÷π that DEG puts in ATAN's derivative) comes out first and goes back on each term of the
@@ -997,7 +1007,8 @@ derive refuses (X!, IP), since L'Hôpital derives. BAD_ARG: an equation, a lette
 `casim sum "<text>" K LO HI RAD` (CAS 018, `casim_sum`) is the sum of the text for K = LO, LO+1, ..., HI. LO is a
 whole number or an expression free of K; HI the same, or `∞`. With both bounds whole and at most 64 terms apart, the
 terms are added exactly, each the typed text at its value, in the angle mode (so Σ SIN(30×K) in DEG uses CAS 008's
-exact values); HI below LO is the empty sum, 0. Otherwise the sum needs a closed form: a polynomial times a geometric
+exact values); HI below LO is the empty sum, 0. A longer sum has the same rows: Σ Y^K×Y^(-K) from 1 to 100 is `100; Y≠0`.
+Otherwise the sum needs a closed form: a polynomial times a geometric
 term, q(K)×B^K (q to degree 12, B a constant), by an antidifference checked exactly; a rational
 function through partfrac, when its fractions telescope (each class of shifts whose coefficients sum to 0). The answer
 is expanded, with the telescoped fractions kept as they are. A closed form to N holds from N = LO-1, the empty sum, up.

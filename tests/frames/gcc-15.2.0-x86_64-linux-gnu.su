@@ -257,7 +257,7 @@ ib_typed_ok	80
 ib_unnote.isra	8
 ib_walk	432
 ib_wfac	32
-ib_whole	176
+ib_whole.constprop	176
 ib_wlet	64
 im_abs	96
 impure	32
@@ -656,7 +656,7 @@ td_form	96
 td_g	64
 td_gated	128
 td_gw	48
-td_holds	80
+td_holds	64
 td_kill	112
 td_kq	320
 td_kzero	80
@@ -668,6 +668,7 @@ td_never0	16
 td_note	64
 td_nz	160
 td_ok	8
+td_open	48
 td_pos	8
 td_prim	96
 td_prop	80
