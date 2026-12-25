@@ -1,8 +1,9 @@
-# Answers of integrate, solve and sum that were false or lacked a condition, and their neighbours: rows that
+# Answers of integrate, solve, sum and limit that were false or lacked a condition, and their neighbours: rows that
 # work/072-status.md and docs/language.md rest on, run by scripts/doc-examples.py
 #
 # - integrate: LN(ABS(a×X+b)) beside a factor in X; solve: a letter's condition, powers with X or π in them, ABS(u)=0;
 #   sum: more than 64 terms
+#   limit: -X in any form at -∞
 # - solve's lines with the complex bit off and on
 
 | Command | Prints |
@@ -168,6 +169,14 @@
 | `casim --complex --arena 16384 solve "(X+A)^(3÷2)=1" X RAD` | `SOLVED: X=-A+1` |
 | `casim --arena 16384 solve "(X+A)^(-3÷2)=0" X RAD` | `NO SOLUTION` |
 | `casim --complex --arena 16384 solve "(X+A)^(-3÷2)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "X^(4÷3)+A^2+1=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "X^(4÷3)+A^2+1=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "(X+A)^2.5=-32" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^2.5=-32" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "EXP(2×X+A)+1=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "EXP(2×X+A)+1=0" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "EXP(X+A)^2+1=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "EXP(X+A)^2+1=0" X RAD` | `NOT_POLYNOMIAL` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 100 RAD` | `100; Y≠0` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 10 RAD` | `10; Y≠0` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 N RAD` | `N; Y≠0` |
@@ -194,3 +203,33 @@
 | `casim --arena 16384 limit "A^π×X" X 1 "" RAD` | `A^π; A>0` |
 | `casim --arena 16384 limit "X^(LN(8)÷LN(2))" X -2 "" RAD` | `(-2)^(LN(8)÷LN(2))` |
 | `casim --arena 16384 limit "X^(LN(3)÷LN(2))" X -2 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "-X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "X÷(-1)" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "X÷(-1)" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "X-X^2÷X-X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "X-X^2÷X-X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "-Y+Y-X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-Y+Y-X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "X-2×X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "X-2×X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "-1×X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-1×X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "1×X" X -∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "1×X" X ∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-2×X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-2×X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "1-X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "1-X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "-X÷2" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-X÷2" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "-X^3" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-X^3" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "-π×X" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "-π×X" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "(X^2-X)÷(1-X)" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "(X^2-X)÷(1-X)" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "X^2÷(-X)" X -∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "X^2÷(-X)" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "1÷X" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "1÷X" X ∞ "" RAD` | `0` |

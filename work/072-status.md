@@ -20,6 +20,7 @@ abacus #30863, #30882, #30884; its review of the first build, #32395, found §2'
 | 9 | limit of X^π at -2 | `(-2)^π` | `UNDEFINED` | 1.0.0 |
 | 10 | ∫(-2)^(π-4) dX from 0 to 1 | `(-2)^(π-4)` | `UNDEFINED` | 0.9.0 |
 | 11 | ABS(X-A)=0 | `SOLVED: X=A (MULT 2)` | `SOLVED: X=A` | 1.23.0 |
+| 12 | limit of -X at -∞ | `-∞` | `∞` | 1.0.0 |
 
 ## 2. The fixes
 
@@ -46,6 +47,10 @@ abacus #30863, #30882, #30884; its review of the first build, #32395, found §2'
 - **ABS(u)=0 (11)** is solved as u=0, and ABS(X^2-A)=0 has an answer. MULT is for rational equations only, as
   docs/language.md says; with letters it was printed behind any function: EXP((X-A)^2)=1 and SQRT((X-A)^2)=0 are
   `SOLVED: X=A` now.
+- **limit of -X at -∞ (12).** limit takes f(-X) at ∞ there. The X that -(-X) laid bare was replaced a second time, so
+  whatever comes down to -X alone gave -∞: X÷(-1), X-2×X, -Y+Y-X. The substitution ends before the result is simplified
+  now, in limit, in its series route (1÷X at ∞, seen only in the test build) and in taylor, by the one helper integrate
+  has. That saves 516 B on the S3.
 
 ## 3. What is lost
 
@@ -74,11 +79,15 @@ Lines that were right and are refused now, because the same shape is wrong elsew
   false NO SOLUTION; all are refused now, and none is left.
 - **Long sums.** Sums of 64 to 150 terms against the same sum of 20: the rows agree in all of 44,443 random draws.
 - **Other lines.** Random lines in all operations against 1.34.0: what moves is of §1's kinds.
-- **Example rows.** 187 in work/072-examples.txt, 93 of them moved; no older row moves.
+- **Example rows.** 225 in work/072-examples.txt, 104 of them moved; no older row moves.
 - **The golden corpus.** One line moves, to UNDEFINED: the integral of (-2)^TANH(π-4), as 10.
-- **Mutants.** 49 new ones, one or more for each condition in the new code; the example rows catch 48. The one left,
+- **Mutants.** 52 new ones, one or more for each condition in the new code; the example rows catch 50, and
+  scripts/limit-values.py's series run one more. The one left,
   cx072-neg-below, takes away the sign of an exponent such as -3÷2, which casim turned positive before that point in all of
   7,481 lines.
+- **Limits.** scripts/limit-values.py judges 21 plain forms of X, -X and 1÷X at both ends now, by casim's normal route
+  and by the series route alone: the 1.34.0 build fails 6 and 10 of them. Of 14,000 random limits and series 20 move,
+  each a -X at -∞.
 - `make test` is green.
 
 ## 6. Size

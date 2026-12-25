@@ -11830,9 +11830,7 @@ static __attribute__((noinline)) bool taylor_zero(ctx *c, ref u, int var, ref a)
 {
     size_t mark = c->used;
     bool z;
-    c->sub_var = var, c->sub_val = a;
-    u = canon(c, check_rewrite(c, u));
-    c->sub_val = 0, c->sub_var = -1;
+    u = ib_at(c, u, var, a);
     z = c->st == CASIM_OK && is_k(c, u, 0, 1);
     if (!z && c->st == CASIM_OK && !any_letter(c, u) && !const_sign(c, u))
         c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;    /* CAS 022: not 0 by form, not decided either */
@@ -11922,9 +11920,7 @@ static __attribute__((noinline)) int taylor_turns(ctx *c, ref u, int var, ref a)
     for (int m = 1; m <= 4 && c->st == CASIM_OK; m++) {
         ref v;
         u = canon(c, deriv(c, u));
-        c->sub_var = var, c->sub_val = a;
-        v = canon(c, check_rewrite(c, u));
-        c->sub_val = 0, c->sub_var = -1;
+        v = ib_at(c, u, var, a);
         if (c->st != CASIM_OK) break;
         if (!is_k(c, v, 0, 1)) return const_sign(c, v) ? m % 2 : -1;
     }
@@ -12014,9 +12010,7 @@ static __attribute__((noinline)) casim_status taylor_corner(ctx *c, ref f, int v
             ref y = list(c, nd(c, t)->a)[i];
             if (sgn_at0(c, y, var, a)) g = y;
             else {
-                c->sub_var = var, c->sub_val = a;
-                y = canon(c, check_rewrite(c, y));
-                c->sub_val = 0, c->sub_var = -1;
+                y = ib_at(c, y, var, a);
                 lone = c->st == CASIM_OK && !is_k(c, y, 0, 1) && const_sign(c, y) != 0;
             }
         }
@@ -13116,7 +13110,8 @@ static bool ib_same(ctx *c, ref a, ref b)
     return c->st == CASIM_OK && is_k(c, t, 0, 1);
 }
 
-/* r with var replaced by v, canonical (check_rewrite's substitution) */
+/* r with var replaced by v, canonical. The substitution ends before canon: v may hold var (limit's -X), and canon would
+   replace a var it lays bare again (-(-X) gave -X, CAS 072) */
 static ref ib_at(ctx *c, ref r, int var, ref v)
 {
     c->sub_var = var, c->sub_val = v;
@@ -14591,9 +14586,7 @@ static __attribute__((noinline)) lv limit_ser(ctx *c, ref f, ref a, int side, bo
 {
     lv up, dn;
     if (inf) {
-        c->sub_var = c->var, c->sub_val = power(c, leaf(c, K_VAR, c->var), small(c, C_M1));
-        f = ib_canon(c, check_rewrite(c, f));
-        c->sub_val = 0, c->sub_var = -1;
+        f = ib_at(c, f, c->var, power(c, leaf(c, K_VAR, c->var), small(c, C_M1)));
         a = small(c, C_0), side = 1;
     }
     up = side >= 0 ? limit_side(c, f, a, 1) : lm(L_UND, 0);
@@ -14993,9 +14986,7 @@ static __attribute__((noinline)) casim_status do_limit(const char *eqn, int var,
     if (c.st == CASIM_OK) L.lt = raw_letter(&c, f, var), f = canon(&c, f);      /* CAS 023: rows only with a letter */
     if (c.st != CASIM_OK) return finish(&c, SPARE, out, ocap);
     if (inf < 0) {                                      /* -∞: +∞ of f(-X) */
-        c.sub_var = var, c.sub_val = neg(&c, leaf(&c, K_VAR, var));
-        f = canon(&c, check_rewrite(&c, f));
-        c.sub_val = 0, c.sub_var = -1;
+        f = ib_at(&c, f, var, neg(&c, leaf(&c, K_VAR, var)));
     }
     if (!inf) {
         for (const char *p = eqn; *p; p++) chars += ((unsigned char)*p & 0xC0) != 0x80;

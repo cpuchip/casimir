@@ -243,6 +243,13 @@ def gen_case(rnd):
                        (f"X^{k}×EXP(-{c}×X)", "∞", 0, F(0)), (f"X^{k}×LN(X)", "0", 1, F(0))])     # 0×∞ both ways
 
 
+# CAS 072: what comes down to X, -X or 1÷X alone, with its limits at ∞ and at -∞ (-X at -∞ was -∞ from 1.0.0 to 1.34.0,
+# as the seeded cases hardly ever make a bare X)
+PLAIN = [(t, INF, NINF) for t in ("X", "1×X", "X^2÷X", "-(-X)", "3×X", "X÷2")] + \
+        [(t, NINF, INF) for t in ("-X", "-1×X", "X÷(-1)", "X-2×X", "X^2÷(-X)", "X-X^2÷X-X", "-2×X", "-X÷2", "1-X", "-X^3")] + \
+        [(t, F(0), F(0)) for t in ("1÷X", "-1÷X", "X÷X^2", "3÷X", "1÷(-X)")]
+
+
 # ---- the judge ----
 
 def wrong(out, truth):
@@ -300,8 +307,8 @@ def main():
     rnd = random.Random(int(args[1]) if len(args) > 1 else 20261013)
     judged = failed = undecided = soft = unknown = 0
     kinds = {}
-    for _ in range(n_cases):
-        text, point, side, truth = gen_case(rnd)
+    plain = [(t, p, 0, v) for t, up, down in PLAIN for p, v in (("∞", up), ("-∞", down))]
+    for text, point, side, truth in plain + [gen_case(rnd) for _ in range(n_cases)]:
         if truth is None:
             unknown += 1
             continue
@@ -323,7 +330,7 @@ def main():
     rows, efailed = check_examples() if not FORCED else (0, 0)
     tally = ", ".join(f"{v} {k}" for k, v in sorted(kinds.items()))
     print(f"limit values{' (the series route alone)' if FORCED else ''}: "
-          f"{judged} of {n_cases} seeded cases judged ({tally}); "
+          f"{judged} of {n_cases} seeded and {len(plain)} plain cases judged ({tally}); "
           f"{undecided} UNDECIDED, {soft} NO_ROOM or TOO_LONG, {unknown} past the series' order; the judge refused its "
           f"{len(planted)} planted answers; work/015-examples.txt: {rows} rows as printed\n"
           f"checks: {judged + rows} failed: {failed + efailed}")
