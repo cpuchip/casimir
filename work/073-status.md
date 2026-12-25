@@ -50,7 +50,22 @@ All since 1.0.0 unless dated.
 
 - A letter alone as the exponent of a base that may be negative has no row: (X+K)^K at -1 is (K-1)^K. No row can say
   "K>1, or K whole".
-- X^(2^π) at -2 is (-2)^(2^π), which isn't real. casim doesn't bound the value of a power such as 2^π, so it can't tell that the
-  exponent isn't whole. For the same reason X^π at 2 is `UNDECIDED`.
-- taylor at order 0 takes 0^0 as 1, as casim does everywhere: X^X at 0 is 1. And SQRT(X)^2 at 0 is X, right on the one side where
-  the text has values.
+- X^(2^π) at -2 is (-2)^(2^π), which isn't real: casim can't show that 2^π isn't whole.
+- taylor at order 0 takes 0^0 as 1, as casim does everywhere: X^X at 0 is 1. So a base that is 0 for every X and doesn't fold to
+  0 gives 1 too: (SIN(X)^2+COS(X)^2-1)^X at 0, order 0, which has no value below 0. Order 1 is `UNDEFINED`, limit `UNDECIDED`.
+- SQRT(X)^2 at 0 is X, right on the one side where the text has values.
+
+Refused, though it has an answer: a base above 0 with an exponent that isn't rational, where the limit is the power's own value.
+X^π at 2 and 2^X at π are `UNDECIDED`, not 2^π, and so is their series, all since 1.0.0. s_eval, which bounds a constant's rounding
+error, takes only a rational exponent, and limit prints a constant only past 8 times its bound. X^π at 1 folds to 1 before that.
+
+## 5. How it was checked
+
+- scripts/near-values.py, in `make check`: 1,469 lines by hand and 800 seeded, 0 false; it refuses its 11 planted answers. 1.35.0
+  has 135 false ones among the 1,469.
+- 131 rows in work/073-examples.txt, 79 of them moved. The 2,784 example lines of earlier units and the 10,822 golden calls: none moved.
+- `make test`: 21 programs, 123,938 checks, 0 failed.
+- ESP32-S3 code 393,100 B, 786 more than CAS 072, 116 under the limit; the component's code 517,740 bytes (517,025). No existing
+  function's frame grows, on the S3 or on the host; lm_walk's is 64 (80).
+- Mutants: 37 new ones, 1,247 in all; 35 are caught by the example rows and the two on integrate's steps by
+  scripts/istep-values.py. The full run on this code is not done.
