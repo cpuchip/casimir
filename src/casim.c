@@ -1519,17 +1519,21 @@ static int cv_status(abn_status st)
            st == ABN_OVERFLOW || st == ABN_UNDERFLOW ? CV_NO : CV_NOTREAL;
 }
 
-/* an int64 as abn, in two parts of 10^9 (|v| < 2^62) */
-static bool i64_abn(int64_t v, abn *r)
+/* v as an abn, exactly, for every int64: in one step where it fits an int32, as most do, else in three parts of 10^9 (19
+   digits, an abn holds 34). Both functions stay out of line: inlined, their numbers grow their callers' frames */
+static __attribute__((noinline)) abn abn_of(int64_t v)
 {
-    abn hi = abn_from_int((int32_t)(v / 1000000000)), lo = abn_from_int((int32_t)(v % 1000000000)), g = abn_from_int(1000000000);
-    return abn_mul(r, &hi, &g) == ABN_OK && abn_add(r, r, &lo) == ABN_OK;
+    if (v == (int32_t)v) return abn_from_int((int32_t)v);
+    abn r = abn_from_int((int32_t)(v / 1000000000 / 1000000000)), g = abn_from_int(1000000000), t;
+    abn_mul(&r, &r, &g), t = abn_from_int((int32_t)(v / 1000000000 % 1000000000)), abn_add(&r, &r, &t);
+    abn_mul(&r, &r, &g), t = abn_from_int((int32_t)(v % 1000000000)), abn_add(&r, &r, &t);
+    return r;
 }
 
-static bool rat_abn(const rat *q, abn *v)
+static __attribute__((noinline)) bool rat_abn(const rat *q, abn *v)
 {
-    abn p, d;
-    return i64_abn(q->p, &p) && i64_abn(q->q, &d) && abn_div(v, &p, &d) == ABN_OK;
+    abn p = abn_of(q->p), d = abn_of(q->q);
+    return abn_div(v, &p, &d) == ABN_OK;
 }
 
 /* the angle mode's factor to radians (to_rad) or from them */
@@ -4521,14 +4525,6 @@ typedef struct {
     int mult;
     abn v;
 } iroot;
-
-/* v as an abn, exactly (|v| < 10^18). */
-static abn abn_of(int64_t v)
-{
-    abn hi = abn_from_int((int32_t)(v / 1000000000)), lo = abn_from_int((int32_t)(v % 1000000000)), g = abn_from_int(1000000000), r;
-    if (abn_mul(&r, &hi, &g) != ABN_OK || abn_add(&r, &r, &lo) != ABN_OK) return abn_zero();
-    return r;
-}
 
 /* d = k^2 r with r square-free: trial division to d's cube root, then what is left is 1, a prime, a prime
    squared or two primes (d <= 2.5E15: a quadratic factor's discriminant). */

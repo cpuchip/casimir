@@ -4,7 +4,7 @@
  * same roots farther apart are; f's sign at a point within its bound of a root is not decided (in_sign 0). The check:
  * a test build that negates the walk's signs before it, where every answer with a root must refuse (UNDECIDED, never
  * the spoiled set), and with no plant the same answers print. Not linked with the other tests (it includes
- * src/casim.c itself). */
+ * src/casim.c itself). CAS 071's conversion of an int64 is checked here too, at the edges no line reaches. */
 static int mode;                    /* 0 as built, 1 every interval's sign negated */
 #define CASIM_IN_PLANT(sg, m) do { if (mode == 1) for (int k_ = 0; k_ <= (m); k_++) (sg)[k_] = (int8_t)-(sg)[k_]; } while (0)
 /* CAS 058: mode 4 puts put_ineq at the depth guard before a pure power's root is valued, so const_val stops there and
@@ -16,6 +16,7 @@ static void bq_plant(void *rs_, int nr);
 #define CASIM_BQ_PLANT(rs, nr) bq_plant((rs), (nr))
 #include "../src/casim.c"
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -120,6 +121,25 @@ int main(void)
     CHECK(!bq_sorted(b2, 2), "complex roots with equal parts sorted");
     b2[1].B = 2;                                                     /* |im| √3: apart */
     CHECK(bq_sorted(b2, 2), "complex roots apart in |im| not sorted");
+
+    /* CAS 071: abn_of is exact for every int64, on both sides of the int32 it takes in one step, and rat_abn with it */
+    static const int64_t edge[] = {0, 1, 999999999, 1000000000, 2147483647, 2147483648, 2147483649, 4294967295, 4294967296, 999999999999999999,
+                                   1000000000000000000, 2147483647999999999, 2147483648000000000, 4294967296000000000,
+                                   4611686018427387903, 4611686018427387904, 5000000000000000000, INT64_MAX, INT64_MIN};
+    for (int i = 0; i < 2 * (int)(sizeof edge / sizeof edge[0]); i++) {
+        int64_t n = i & 1 && edge[i / 2] != INT64_MIN ? -edge[i / 2] : edge[i / 2];
+        char text[24];
+        abn w = abn_zero(), ten = abn_from_int(10), one, got = abn_of(n);
+        snprintf(text, sizeof text, "%" PRId64, n);
+        for (const char *q = text + (n < 0); *q; q++) one = abn_from_int(*q - '0'), abn_mul(&w, &w, &ten), abn_add(&w, &w, &one);
+        if (n < 0) w = abn_neg(&w);
+        CHECK(abn_cmp(&got, &w) == 0, "abn_of(%s)", text);
+        rat r = {n, 1};
+        CHECK(rat_abn(&r, &got) && abn_cmp(&got, &w) == 0, "rat_abn(%s)", text);
+        if (n <= 0) continue;
+        r = (rat){-1, n}, one = abn_from_int(-1), abn_div(&w, &one, &w);
+        CHECK(rat_abn(&r, &got) && abn_cmp(&got, &w) == 0, "rat_abn(-1/%s)", text);
+    }
 
     printf("checks: %d failed: %d\n", checks, failed);
     return failed != 0;

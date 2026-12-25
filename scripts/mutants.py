@@ -2053,6 +2053,13 @@ MUTANTS = {
     "cx070-quad-refuse": [("src/casim.c", '&S)) != 0) return nx == 1;   /* ruling 4', '&S)) == 1) return true;   /* ruling 4')],
     "cx070-odd-inside": [("src/casim.c", 'return lm_sgn(c, r) >= 0 ? 0 :', 'return lm_sgn(c, r) >= -1 ? 0 :')],
     "cx070-odd-letter": [("src/casim.c", 'return lm_sgn(c, r) >= 0 ? 0 :', 'return lm_sgn(c, r) == 1 ? 0 :')],
+    # CAS 071: an int64 as a decimal, in three parts
+    "abn071-two-parts": [("src/casim.c", "abn r = abn_from_int((int32_t)(v / 1000000000 / 1000000000)), g", "abn r = abn_from_int(0), g"),
+                         ("src/casim.c", "(int32_t)(v / 1000000000 % 1000000000)", "(int32_t)(v / 1000000000)")],
+    "abn071-high-off": [("src/casim.c", "abn r = abn_from_int((int32_t)(v / 1000000000 / 1000000000)), g", "abn r = abn_from_int(0), g")],
+    "abn071-mid-off": [("src/casim.c", "(int32_t)(v / 1000000000 % 1000000000)", "0")],
+    "abn071-low-off": [("src/casim.c", "    abn_mul(&r, &r, &g), t = abn_from_int((int32_t)(v % 1000000000)), abn_add(&r, &r, &t);\n", "    abn_mul(&r, &r, &g);\n")],
+    "abn071-short-wide": [("src/casim.c", "    if (v == (int32_t)v) return", "    if (v == (int64_t)(uint32_t)v || v == (int32_t)v) return")],
     "cx062-twneg-den": [("src/casim.c", "    return ip_sgn(&E->p[4], x, m) ? sr : sr == 1 ? 3 : 5; ", "    return sr; ")],
     "cx062-twneg-off": [("src/casim.c", '    if (s == 3 && (W->cxb & 1)) s = eq_twim(c, W, E, was, x, m);', '    if (s == 3 && (W->cxb & 1) && 0) s = eq_twim(c, W, E, was, x, m);')],
     "cx062-tower-abs": [("src/casim.c", '    if (was) W->cx = (W->cxb & 1) && !W->ab;', '    if (was) W->cx = W->cxb & 1;')],

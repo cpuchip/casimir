@@ -218,7 +218,6 @@ grab	48
 has_coef	8
 has_decimal	8
 horner	8
-i64_abn	96
 i64_text	48
 ib	272
 ib_at	32
@@ -525,7 +524,7 @@ qs_rref	240
 qs_sub	80
 rad_small	8
 rad_take	8
-rat_abn	96
+rat_abn	80
 rat_add	16
 rat_cmp.isra	24
 rat_gcd.isra	8

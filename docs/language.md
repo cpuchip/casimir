@@ -1285,4 +1285,5 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 - **Polynomials.** solve, factor, pdiv, pgcd, cancel and partfrac take degree ≤ 12 and coefficients ≤ 10^7 once the polynomial
   is cleared to integers.
 - **Numbers.** Exact rationals with numerator and denominator below 2^62. Past that, a number is kept as typed and
-  not folded.
+  not folded. Its sign isn't read either, so a line that needs it is UNDECIDED: EXP(X)=5E18, where EXP(X)=3E18 is
+  `SOLVED: X=LN(3000000000000000000)` (work/071-status.md).

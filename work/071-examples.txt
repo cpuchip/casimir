@@ -1,0 +1,117 @@
+# Whole numbers of 10 to 19 digits, whose sign and size solve, simplify, limit, defint, taylor and sum read: rows that
+# work/071-status.md and docs/language.md rest on, run by scripts/doc-examples.py
+#
+# - Both sides of 2^31, 2147483648×10^9, 4294967296×10^9 and 2^62, and 5E18, on top and below, with both signs
+# - Then numbers casim makes itself from shorter ones: a square, a product, a common denominator, a discriminant
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 solve "EXP(X)=2147483647" X RAD` | `SOLVED: X=LN(2147483647)` |
+| `casim --arena 16384 solve "EXP(X)=2147483648" X RAD` | `SOLVED: X=LN(2147483648)` |
+| `casim --arena 16384 solve "EXP(X)=2147483647999999999" X RAD` | `SOLVED: X=LN(2147483647999999999)` |
+| `casim --arena 16384 solve "EXP(X)=2147483648000000000" X RAD` | `SOLVED: X=LN(2147483648000000000)` |
+| `casim --arena 16384 solve "EXP(X)=4294967296000000000" X RAD` | `SOLVED: X=LN(4294967296000000000)` |
+| `casim --arena 16384 solve "EXP(X)=4611686018427387903" X RAD` | `SOLVED: X=LN(4611686018427387903)` |
+| `casim --arena 16384 solve "EXP(X)=4611686018427387904" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=5000000000000000000" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=1÷2147483647" X RAD` | `SOLVED: X=-LN(2147483647)` |
+| `casim --arena 16384 solve "EXP(X)=1÷2147483648" X RAD` | `SOLVED: X=-LN(2147483648)` |
+| `casim --arena 16384 solve "EXP(X)=1÷2147483647999999999" X RAD` | `SOLVED: X=-LN(2147483647999999999)` |
+| `casim --arena 16384 solve "EXP(X)=1÷2147483648000000000" X RAD` | `SOLVED: X=-LN(2147483648000000000)` |
+| `casim --arena 16384 solve "EXP(X)=1÷4294967296000000000" X RAD` | `SOLVED: X=-LN(4294967296000000000)` |
+| `casim --arena 16384 solve "EXP(X)=1÷4611686018427387903" X RAD` | `SOLVED: X=-LN(4611686018427387903)` |
+| `casim --arena 16384 solve "EXP(X)=1÷4611686018427387904" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=1÷5000000000000000000" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=-2147483647" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-2147483648" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-2147483647999999999" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-2147483648000000000" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-4294967296000000000" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-4611686018427387903" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-4611686018427387904" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=-5000000000000000000" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=-1÷2147483648000000000" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-1÷4294967296000000000" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-1÷4611686018427387903" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "EXP(X)=-1÷4611686018427387904" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=-1÷5000000000000000000" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "EXP(X)=3E18" X RAD` | `SOLVED: X=LN(3000000000000000000)` |
+| `casim --arena 16384 solve "EXP(X)=5E18" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "SQRT(X)=1E9" X RAD` | `SOLVED: X=1000000000000000000` |
+| `casim --complex --arena 16384 solve "SQRT(X)=1E9" X RAD` | `SOLVED: X=1000000000000000000` |
+| `casim --arena 16384 solve "SQRT(X)=1.5E9" X RAD` | `SOLVED: X=2250000000000000000` |
+| `casim --complex --arena 16384 solve "SQRT(X)=1.5E9" X RAD` | `SOLVED: X=2250000000000000000` |
+| `casim --arena 16384 solve "SQRT(X)=2E9" X RAD` | `SOLVED: X=4000000000000000000` |
+| `casim --complex --arena 16384 solve "SQRT(X)=2E9" X RAD` | `SOLVED: X=4000000000000000000` |
+| `casim --arena 16384 solve "SQRT(X)=3E18" X RAD` | `SOLVED: X=3000000000000000000^2` |
+| `casim --complex --arena 16384 solve "SQRT(X)=3E18" X RAD` | `SOLVED: X=3000000000000000000^2` |
+| `casim --arena 16384 solve "SQRT(X)=-3E18" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "SQRT(X)=-3E18" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "ABS(X)=3E18" X RAD` | `SOLVED: X=-3000000000000000000; X=3000000000000000000` |
+| `casim --complex --arena 16384 solve "ABS(X)=3E18" X RAD` | `SOLVED: X=-3000000000000000000; X=3000000000000000000` |
+| `casim --arena 16384 solve "ABS(X)=-3E18" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "ABS(X)=-3E18" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "2^X=4E18" X RAD` | `SOLVED: X=LN(4000000000000000000)÷LN(2)` |
+| `casim --complex --arena 16384 solve "2^X=4E18" X RAD` | `SOLVED: X=LN(4000000000000000000)÷LN(2)+2×K×π÷LN(2)×0i1; K INTEGER` |
+| `casim --arena 16384 solve "2^X=2^61" X RAD` | `SOLVED: X=61` |
+| `casim --complex --arena 16384 solve "2^X=2^61" X RAD` | `SOLVED: X=61+2×K×π÷LN(2)×0i1; K INTEGER` |
+| `casim --arena 16384 solve "1.04^X=1.04^13" X RAD` | `SOLVED: X=13` |
+| `casim --complex --arena 16384 solve "1.04^X=1.04^13" X RAD` | `SOLVED: X=13+2×K×π÷LN(26÷25)×0i1; K INTEGER` |
+| `casim --arena 16384 solve "EXP(X)+3E18=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "EXP(X)+3E18=0" X RAD` | `SOLVED: X=LN(3000000000000000000)+(π+2×K×π)×0i1; K INTEGER` |
+| `casim --arena 16384 solve "LN(X)=3E18" X RAD` | `SOLVED: X=EXP(3000000000000000000)` |
+| `casim --complex --arena 16384 solve "LN(X)=3E18" X RAD` | `SOLVED: X=EXP(3000000000000000000)` |
+| `casim --arena 16384 solve "X^2=5E17×π" X RAD` | `SOLVED: X=-500000000×SQRT(2×π); X=500000000×SQRT(2×π)` |
+| `casim --complex --arena 16384 solve "X^2=5E17×π" X RAD` | `SOLVED: X=-500000000×SQRT(2×π); X=500000000×SQRT(2×π)` |
+| `casim --arena 16384 solve "X^2=1E18×π" X RAD` | `SOLVED: X=-1000000000×SQRT(π); X=1000000000×SQRT(π)` |
+| `casim --complex --arena 16384 solve "X^2=1E18×π" X RAD` | `SOLVED: X=-1000000000×SQRT(π); X=1000000000×SQRT(π)` |
+| `casim --arena 16384 solve "X^2=-1E18×π" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=-1E18×π" X RAD` | `SOLVED: X=-1000000000×SQRT(-π); X=1000000000×SQRT(-π)` |
+| `casim --arena 16384 solve "X^2=π÷3E18" X RAD` | `SOLVED: X=-SQRT(3×π)÷3000000000; X=SQRT(3×π)÷3000000000` |
+| `casim --complex --arena 16384 solve "X^2=π÷3E18" X RAD` | `SOLVED: X=-SQRT(3×π)÷3000000000; X=SQRT(3×π)÷3000000000` |
+| `casim --arena 16384 solve "X^2=-π÷3E18" X RAD` | `NO REAL ROOTS` |
+| `casim --complex --arena 16384 solve "X^2=-π÷3E18" X RAD` | `SOLVED: X=-SQRT(-3×π)÷3000000000; X=SQRT(-3×π)÷3000000000` |
+| `casim --arena 16384 solve "X^2=3E18×Y" X RAD` | `NOT_NUMERIC` |
+| `casim --complex --arena 16384 solve "X^2=3E18×Y" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2+1.5E9×π×X+1=0" X RAD` | `SOLVED: X=-750000000×π+SQRT(562500000000000000×π^2-1); X=-750000000×π-SQRT(562500000000000000×π^2-1)` |
+| `casim --complex --arena 16384 solve "X^2+1.5E9×π×X+1=0" X RAD` | `SOLVED: X=-750000000×π+SQRT(562500000000000000×π^2-1); X=-750000000×π-SQRT(562500000000000000×π^2-1)` |
+| `casim --arena 16384 solve "X^2=1.04^13×π" X RAD` | `NOT_NUMERIC` |
+| `casim --complex --arena 16384 solve "X^2=1.04^13×π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "EXP(X)=1÷1500000000+1÷1500000001" X RAD` | `SOLVED: X=LN(3000000001÷2250000001500000000)` |
+| `casim --complex --arena 16384 solve "EXP(X)=1÷1500000000+1÷1500000001" X RAD` | `SOLVED: X=LN(3000000001÷2250000001500000000)+2×K×π×0i1; K INTEGER` |
+| `casim --arena 16384 solve "EXP(X)=1500000000×1500000001" X RAD` | `SOLVED: X=LN(2250000001500000000)` |
+| `casim --complex --arena 16384 solve "EXP(X)=1500000000×1500000001" X RAD` | `SOLVED: X=LN(2250000001500000000)+2×K×π×0i1; K INTEGER` |
+| `casim --arena 16384 solve "X>LN(3E18)" X RAD` | `NOT_NUMERIC` |
+| `casim --complex --arena 16384 solve "X>LN(3E18)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(3E18×π)" RAD` | `3000000000000000000×π` |
+| `casim --arena 16384 simplify "ABS(-3E18×π)" RAD` | `3000000000000000000×π` |
+| `casim --arena 16384 simplify "ABS(π÷3E18)" RAD` | `π÷3000000000000000000` |
+| `casim --arena 16384 simplify "ABS(LN(3E18)-42)" RAD` | `LN(3000000000000000000)-42` |
+| `casim --arena 16384 simplify "ABS(LN(3E18)-43)" RAD` | `-LN(3000000000000000000)+43` |
+| `casim --arena 16384 simplify "ABS(LN(4.5E18)-42)" RAD` | `LN(4500000000000000000)-42` |
+| `casim --arena 16384 simplify "ABS(LN(4.5E18)-43)" RAD` | `-LN(4500000000000000000)+43` |
+| `casim --arena 16384 simplify "ABS(3E18-π)" RAD` | `-π+3000000000000000000` |
+| `casim --arena 16384 simplify "ABS(5E18-π)" RAD` | `ABS(-π+5E18)` |
+| `casim --arena 16384 limit "3E18×X" X "∞" "" RAD` | `∞` |
+| `casim --arena 16384 limit "-3E18×X" X "∞" "" RAD` | `-∞` |
+| `casim --arena 16384 limit "X÷3E18" X "∞" "" RAD` | `∞` |
+| `casim --arena 16384 limit "X÷3E18" X "-∞" "" RAD` | `-∞` |
+| `casim --arena 16384 limit "3E18÷X" X 0 + RAD` | `∞` |
+| `casim --arena 16384 limit "3E18÷X" X 0 - RAD` | `-∞` |
+| `casim --arena 16384 limit "EXP(3E18×X)" X "∞" "" RAD` | `∞` |
+| `casim --arena 16384 limit "LN(3E18×X)" X 1 "" RAD` | `LN(3000000000000000000)` |
+| `casim --arena 16384 limit "(3E18)^X" X "∞" "" RAD` | `∞` |
+| `casim --arena 16384 limit "SQRT(X)" X "3E18" "" RAD` | `1000000000×SQRT(3)` |
+| `casim --arena 16384 limit "ABS(3E18×X)" X -1 "" RAD` | `3000000000000000000` |
+| `casim --arena 16384 defint "1÷X" X 1 "3E18" RAD` | `LN(3000000000000000000)` |
+| `casim --arena 16384 defint "SQRT(X)" X 0 "3E18" RAD` | `2×3000000000000000000^(3÷2)÷3` |
+| `casim --arena 16384 defint "1÷X" X "-3E18" -1 RAD` | `-LN(3000000000000000000)` |
+| `casim --arena 16384 defint "1÷X" X -1 "3E18" RAD` | `IMPROPER` |
+| `casim --arena 16384 taylor "LN(X+3E18)" X 0 1 RAD` | `LN(3000000000000000000)+X÷3000000000000000000` |
+| `casim --arena 16384 taylor "SQRT(X+3E18)" X 0 1 RAD` | `1000000000×SQRT(3)+X×SQRT(3)÷6000000000` |
+| `casim --arena 16384 taylor "ABS(X-3E18)" X 0 1 RAD` | `3000000000000000000-X` |
+| `casim --arena 16384 taylor "LN(X-3E18)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 sum "SQRT(3E18)×K" K 1 10 RAD` | `55000000000×SQRT(3)` |
+| `casim --arena 16384 sum "LN(3E18)×K" K 1 10 RAD` | `55×LN(3000000000000000000)` |
+| `casim --arena 16384 sum "LN(-3E18)×K" K 1 10 RAD` | `UNDEFINED` |
+| `casim --arena 16384 sum "LN(1÷3E18)×K" K 1 10 RAD` | `-55×LN(3000000000000000000)` |
