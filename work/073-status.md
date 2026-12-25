@@ -35,6 +35,8 @@ All since 1.0.0 unless dated.
   be anything but whole.
 - **One spelling.** limit wrote ACOS(K+X)'s condition as -ABS(K)+1>0, once beside `ABS(K)<1`. It is `ABS(K)<1` now, and
   -(K+1)^2+1>0 for ACOS(K+1), as in taylor.
+- **ABS, ASINH and ACOSH at ±∞** have a limit now: ABS(X) at ∞ was `UNDECIDED` and is `∞`, LN(ABS(X)) and ABS(X)÷X with
+  it. ACOS(-X) and ATANH(ABS(X)) at ∞ are `UNDEFINED`, as they have no value there.
 - **integrate's steps** put the page's variable in before the text is simplified, as CAS 072 did for limit. No line was found that
   the old order gets wrong.
 

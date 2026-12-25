@@ -14578,12 +14578,12 @@ static __attribute__((noinline)) lv lm_func(ctx *c, ref f, lwalk *L)
     }
     switch (id) {
     case F_EXP: case F_ALOG: return lu.k == L_PINF ? lm(L_PINF, 0) : lm(L_FIN, small(c, C_0));
-    case F_LN: case F_LOG: case F_SQRT: return lu.k == L_PINF ? lm(L_PINF, 0) : lm(L_UND, 0);
+    case F_LN: case F_LOG: case F_SQRT: case F_ACOSH: return lu.k == L_PINF ? lm(L_PINF, 0) : lm(L_UND, 0);
     case F_ATAN:
         return lm(L_FIN, canon(c, mul2(c, mul2(c, small(c, lu.k == L_PINF ? C_HALF : C_MHALF), leaf(c, K_PI, 0)),
                                          angle_factor(c, true))));
-    case F_SINH: return lu;
-    case F_COSH: return lm(L_PINF, 0);
+    case F_SINH: case F_ASINH: return lu;
+    case F_COSH: case F_ABS: return lm(L_PINF, 0);
     case F_TANH: return lm(L_FIN, small(c, lu.k == L_PINF ? C_1 : C_M1));
     case F_SIN: case F_COS: return lm(L_OSC, 0);
     default: return lm(L_UND, 0);
