@@ -92,6 +92,6 @@ Lines that were right and are refused now, because the same shape is wrong elsew
 
 ## 6. Size
 
-ESP32-S3 code 392,830 B, 934 more than CAS 071, with 386 B left under the limit of 393,216 B. No stack frame of an
+ESP32-S3 code 392,314 B, 418 more than CAS 071, with 902 B left under the limit of 393,216 B. No stack frame of an
 existing function grows, on the S3 or on the host; `td_open`, `kn_neg` and `kn_real` are new, with 32 B
-each on the S3. The ESP-IDF component's code is 517,617 B (CAS 071: 516,725).
+each on the S3. The ESP-IDF component's code is 517,025 B (CAS 071: 516,725).
