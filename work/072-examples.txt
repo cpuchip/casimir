@@ -17,6 +17,11 @@
 | `casim --arena 16384 integrate "3÷(2×X+2)" X RAD` | `3×LN(ABS(2×X+2))÷2` |
 | `casim --arena 16384 integrate "LN(ABS(2×X+2))+1÷(2×X+4)" X RAD` | `-X+LN(ABS(X+1))+LN(ABS(X+2))÷2+X×LN(ABS(2×X+2))` |
 | `casim --arena 16384 integrate "X×LN(ABS(2×X^2-8))" X RAD` | `-X^2÷2+LN(ABS(2×X^2-8))×(X^2-4)÷2` |
+| `casim --arena 16384 integrate "LN(ABS(-4×X^2-4))" X RAD` | `-2×X+2×ATAN(X)+X×LN(ABS(-4×X^2-4))` |
+| `casim --arena 16384 integrate "X×LN(ABS(-2×X^2-6))" X RAD` | `-X^2÷2+LN(ABS(-2×X^2-6))×(X^2+3)÷2` |
+| `casim --arena 16384 integrate "LN(ABS(-2×X^2+X-5))" X RAD` | `-2×X-LN(-X+2×X^2+5)÷4+X×LN(-X+2×X^2+5)+ATAN(4×(X-1÷4)×SQRT(39)÷39)×SQRT(39)÷2` |
+| `casim --arena 16384 integrate "LN(ABS(2×X^2+2×X+6))" X RAD` | `-2×X+LN(X+X^2+3)÷2+X×LN(2×X+2×X^2+6)+ATAN(2×(X+1÷2)×SQRT(11)÷11)×SQRT(11)` |
+| `casim --arena 16384 integrate "LN(ABS(-2×X^2+2×X-6))" X RAD` | `-2×X-LN(-X+X^2+3)÷2+X×LN(ABS(2×X-2×X^2-6))+ATAN(2×(X-1÷2)×SQRT(11)÷11)×SQRT(11)` |
 | `casim --arena 16384 solve "A×SQRT(X)=-A" X RAD` | `NO SOLUTION; A≠0` |
 | `casim --complex --arena 16384 solve "A×SQRT(X)=-A" X RAD` | `NO SOLUTION; A≠0` |
 | `casim --arena 16384 solve "A×SQRT(X)=A" X RAD` | `SOLVED: X=1; A≠0` |
@@ -113,6 +118,56 @@
 | `casim --complex --arena 16384 solve "X+(X-3)^0.5=(X-3)^0.5+1" X RAD` | `SOLVED: X=1` |
 | `casim --arena 16384 solve "X+(1-π)^0.5=(1-π)^0.5+1" X RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 solve "X+(1-π)^0.5=(1-π)^0.5+1" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X+(-A-1)^π=(-A-1)^π+1" X RAD` | `SOLVED: X=1; A≤-1` |
+| `casim --complex --arena 16384 solve "X+(-A-1)^π=(-A-1)^π+1" X RAD` | `SOLVED: X=1; A≤-1` |
+| `casim --arena 16384 solve "ABS((X-A)^2)=0" X RAD` | `SOLVED: X=A` |
+| `casim --complex --arena 16384 solve "ABS((X-A)^2)=0" X RAD` | `SOLVED: X=A` |
+| `casim --arena 16384 solve "SQRT((X-A)^2)=0" X RAD` | `SOLVED: X=A` |
+| `casim --complex --arena 16384 solve "SQRT((X-A)^2)=0" X RAD` | `SOLVED: X=A` |
+| `casim --arena 16384 solve "EXP((X-A)^2)=1" X RAD` | `SOLVED: X=A` |
+| `casim --complex --arena 16384 solve "EXP((X-A)^2)=1" X RAD` | `SOLVED: X=A` |
+| `casim --arena 16384 solve "(X-A)^2÷X=0" X RAD` | `SOLVED: X=A (MULT 2); A≠0` |
+| `casim --complex --arena 16384 solve "(X-A)^2÷X=0" X RAD` | `SOLVED: X=A (MULT 2); A≠0` |
+| `casim --arena 16384 solve "EXP(X+A)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "EXP(X+A)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "LN(X)=(-2)^π" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LN(X)=(-2)^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LOG(X)=(-2)^π" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LOG(X)=(-2)^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LN(X)=A+(-2)^π" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LN(X)=A+(-2)^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LN(X)=EXP(A×(-2)^π)" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LN(X)=EXP(A×(-2)^π)" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LN(X)=A^((-2)^π)" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LN(X)=A^((-2)^π)" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LN(X)=3^π+A" X RAD` | `SOLVED: X=EXP(A+3^π)` |
+| `casim --complex --arena 16384 solve "LN(X)=3^π+A" X RAD` | `SOLVED: X=EXP(A+3^π)` |
+| `casim --arena 16384 solve "LN(X)=A^π" X RAD` | `SOLVED: X=EXP(A^π); A≥0` |
+| `casim --complex --arena 16384 solve "LN(X)=A^π" X RAD` | `SOLVED: X=EXP(A^π); A≥0` |
+| `casim --arena 16384 solve "LN(X)=(A+(-2)^π)^3" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "LN(X)=(A+(-2)^π)^3" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "LN(X)=(SIN(1)^2+COS(1)^2-1)^2+A" X RAD` | `SOLVED: X=EXP(A+(SIN(1)^2+COS(1)^2-1)^2)` |
+| `casim --complex --arena 16384 solve "LN(X)=(SIN(1)^2+COS(1)^2-1)^2+A" X RAD` | `SOLVED: X=EXP(A+(SIN(1)^2+COS(1)^2-1)^2)` |
+| `casim --arena 16384 solve "LN(X)=5000000000000000000" X RAD` | `SOLVED: X=EXP(5000000000000000000)` |
+| `casim --complex --arena 16384 solve "LN(X)=5000000000000000000" X RAD` | `SOLVED: X=EXP(5000000000000000000)` |
+| `casim --arena 16384 solve "(X+A)^(3÷2)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^(3÷2)=-1" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "(X+A)^(-3÷2)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^(-3÷2)=-1" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^(3÷2)=-A^2-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "X^(3÷2)=-A^2-1" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "X^(3÷2)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "X^(3÷2)=-1" X RAD` | `SOLVED: X=(-1-SQRT(3)×0i1)÷2; X=(-1+SQRT(3)×0i1)÷2` |
+| `casim --arena 16384 solve "SQRT(X+A)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "SQRT(X+A)=-1" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X+A)^(1÷3)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^(1÷3)=-1" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X+A)^(2÷3)=-1" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^(2÷3)=-1" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "(X+A)^(3÷2)=1" X RAD` | `SOLVED: X=-A+1` |
+| `casim --complex --arena 16384 solve "(X+A)^(3÷2)=1" X RAD` | `SOLVED: X=-A+1` |
+| `casim --arena 16384 solve "(X+A)^(-3÷2)=0" X RAD` | `NO SOLUTION` |
+| `casim --complex --arena 16384 solve "(X+A)^(-3÷2)=0" X RAD` | `NO SOLUTION` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 100 RAD` | `100; Y≠0` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 10 RAD` | `10; Y≠0` |
 | `casim --arena 16384 sum "Y^K×Y^(-K)" K 1 N RAD` | `N; Y≠0` |

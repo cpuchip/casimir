@@ -8157,21 +8157,26 @@ static __attribute__((noinline)) void td_canon(ctx *c, const tdset *T, tdc *D, i
     D->n = 0;
     for (int i = 0; i < T->n && c->st == CASIM_OK; i++) {
         char k = T->k[i] == 'z' ? '!' : T->k[i];
+        bool cx = false;
         ref u;
         if (k == 'p') {
             ref e = ib_canon(c, T->e[i]);
             if (c->st != CASIM_OK) return;
             int s = lm_sgn(c, e);
             if (s == 2 || !s) continue;                         /* a letter's exponent: not read here */
-            /* X^(1÷2) and X^π need X>=0, X^2 nothing (nor X^(LN(8)÷LN(2)), not shown other than whole); with the bit (-2)^π
-               has a value too, and 0^(-π) none */
-            k = eq_whole(c, e) || (c->nm & NM_CX && !is_num(c, e) && !any_letter(c, T->u[i]));
-            k = s > 0 ? k ? 0 : 'g' : k ? '!' : '>';
-            if (!k) continue;
+            /* X^(1÷2) and X^π need X>=0, X^2 nothing (nor X^(LN(8)÷LN(2)), not shown other than whole) */
+            k = eq_whole(c, e) ? '!' : '>';
+            if (s > 0 && k == '!') continue;
+            if (s > 0) k = 'g';
+            cx = c->nm & NM_CX && !is_num(c, e);
         }
         if (pv >= 0 && (k == '!' || k == 't') && raw_has_var(c, T->u[i], pv) && !raw_letter(c, T->u[i], pv)) continue;
         u = ib_canon(c, T->u[i]);
         if (c->st != CASIM_OK) return;
+        if (cx && !any_letter(c, u)) {                          /* with the bit (-2)^π has a value, and 0^(-π) none */
+            if (k == 'g') continue;
+            if (k == '>') k = '!';
+        }
         if (k == '!') {
             u = td_base(c, u);                                  /* a product is 0 where a factor is */
             if (nd(c, u)->kind == K_MUL) {
@@ -10989,7 +10994,7 @@ static ref ib_neg(ctx *c, ref r);
 typedef struct {
     ref e[CD_MAX];
     char op[CD_MAX];                    /* '!': e ≠ 0; '>': e > 0; 'g': e ≥ 0 (CAS 038's solve) */
-    bool eq57;                          /* CAS 057's line: a row that always holds is left out (ls_note, abacus #25194);
+    char eq57;                          /* CAS 057's line: a row that always holds is left out (ls_note, abacus #25194);
                                            in the padding before n, so cdset keeps its size */
     int n;
 } cdset;
@@ -11460,7 +11465,7 @@ static __attribute__((noinline)) void lq_put(ctx *c, out_t *w, int var, ref *x, 
         puts_(w, "=");
         print(c, w, x[i]);
     }
-    if (mk > 1) puts_(w, " (MULT "), put_int(w, mk), puts_(w, ")");
+    if (mk > 1 && S->eq57 != 2) puts_(w, " (MULT "), put_int(w, mk), puts_(w, ")");
     ls_print(c, w, S);
 }
 
@@ -13219,7 +13224,7 @@ static __attribute__((noinline)) ref ib_lnform(ctx *c, ref r, int var, bool in)
         bool none = false;
         rat sc = {1, 1};
         w = ib_whole(c, a, var, &none, &sc);
-        if (w == SPARE || (in && (sc.q != 1 || sc.p * sc.p != 1))) w = a;
+        if (w == SPARE || (in && (sc.q != 1 || sc.p * sc.p != 1))) w = a, none = none && sc.p > 0;    /* -4×X^2-4 < 0 */
         none = none || ib_rootless(c, a);
         v = fn(c, F_LN, none ? w : fn(c, F_ABS, w));
     } else if (x->kind == K_FN) v = fn(c, x->id, ib_lnform(c, x->a, var, true));
@@ -17751,24 +17756,45 @@ static EQF bool kn_fam(ctx *c, eqw *W, ref b, ref u, const rat *g, ref t)
     return c->st == CASIM_OK;
 }
 
+/* CAS 072: with the bit EXP(u) = t and u^(3÷2) = t have complex u where t < 0 (u^(1÷2) has none) */
+static EQF bool kn_neg(ctx *c, int cls, const rat *g)
+{
+    return c->nm & NM_CX && (cls == KN_EXPO || (cls == KN_ROOT && (g->p < 0 ? -g->p : g->p) > g->q));
+}
+
+/* CAS 072: with the bit a constant part of t such as (-2)^π isn't real, and LN(X) = t has a root only where t's imaginary
+   part is within -π and π: false where t may hold one */
+static EQF bool kn_real(ctx *c, ref t)
+{
+    const node *x = nd(c, t);
+    bool ok = true;
+    if (x->kind == K_POW)
+        return (is_num(c, x->b) || any_letter(c, x->a) || lm_sgn(c, x->a) == 1) && kn_real(c, x->a) && kn_real(c, x->b);
+    if (x->kind == K_FN) return kn_real(c, x->a);
+    if (x->kind == K_ADD || x->kind == K_MUL)
+        for (int i = 0; i < x->n && ok; i++) ok = kn_real(c, list(c, x->a)[i]);
+    return ok;
+}
+
 static EQF bool kn_back(ctx *c, eqw *W, int cls, ref b, ref u, const rat *g, ref t)
 {
     bool lt, strict = cls == KN_EXPO || (cls == KN_ROOT && g->p < 0);
     ref v;
     if (cls == KN_EXPO && W->bu & 64) return kn_fam(c, W, b, u, g, t);
     lt = any_letter(c, t);
+    if (c->nm & NM_CX && (cls == KN_LN || cls == KN_LOG) && !kn_real(c, t)) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
     if (cls == KN_LN) v = ib_canon(c, fn(c, F_EXP, t));
     else if (cls == KN_LOG) v = kn_alog(c, t);
     else {
         if (lt) {
             int sg = eq_lsgn(c, ib_canon(c, ib_neg(c, t)));     /* t < 0 always, or t <= 0 where it must be > 0: no value */
-            if (sg == 2 || (strict && sg == 1)) return !(c->nm & NM_CX && cls == KN_EXPO);
+            if (sg == 2 || (strict && sg == 1)) return !kn_neg(c, cls, g);
             if (eq_lsgn(c, t) < (strict ? 2 : 1)) cd_note(c, &W->S, t, strict ? '>' : 'g', W->var);   /* EXP(Y) > 0 always */
         }
         else {
             int s = eq_sgn(c, t);
             if (s == 2) return c->st = c->st == CASIM_OK ? CASIM_UNDECIDED : c->st, false;
-            if (s < 0 || (s == 0 && strict)) return cls == KN_EXPO ? !(W->letters && c->nm & NM_CX) : !(cls == KN_ROOT && W->cx) || kn_cx(c, W, u, g, t);
+            if (s < 0 || (s == 0 && strict)) return W->letters ? !kn_neg(c, cls, g) : !(cls == KN_ROOT && W->cx) || kn_cx(c, W, u, g, t);
         }
         if (cls == KN_EXPO) v = kn_log(c, b, t);
         else if (cls == KN_ABS) {
@@ -18236,6 +18262,7 @@ static EQF bool eq_tree(ctx *c, eqw *W, ref e)
     if (W->letters) {
         if (c->st == CASIM_OK && eq_rational(c, e, W->var) && (e = eq_over(c, e, W->var)) != 0) {
             casim_status st;
+            if (W->depth > 1) W->S.eq57 = 2;                /* inside a function: no MULT (CAS 072) */
             W->done = ls_poly(c, W->w, W->var, e, &W->S), st = c->st;
             return W->done && (st != CASIM_OK || true);
         }

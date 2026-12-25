@@ -334,9 +334,11 @@ kn_fam	336
 kn_gcd	8
 kn_lin	48
 kn_log	144
+kn_neg.isra	8
 kn_of	16
 kn_prim	64
 kn_qadd	112
+kn_real	32
 kn_ustrip	112
 leaf	8
 level	112

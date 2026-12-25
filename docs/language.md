@@ -382,7 +382,8 @@ the answer: each typed divisor, each function's condition and t's own (EXP's t >
 `SOLVED: X=Y`, LN(X)=A is `SOLVED: X=EXP(A)`); a line solve answered before keeps its rows as they were. NO SOLUTION has
 its rows too: A×SQRT(X)=-A is `NO SOLUTION; A≠0`. A row that can't hold stands as it is: X=LN(-A^2) is
 `SOLVED: X=LN(-A^2); -A^2>0`. With the complex bit, a line with letters whose EXP or b^X would have to be negative is
-refused, as it has complex answers: EXP(X+A)=-1.
+refused, as it has complex answers: EXP(X+A)=-1. So is one where a power above 1 would: (X+A)^(3÷2)=-1. SQRT(X+A)=-1
+has none and stays `NO SOLUTION`.
 Each answer is ordered as CAS 050 orders roots; where a candidate's sign, a condition or the order can't be decided,
 the line is UNDECIDED (LOG(LOG(X))=4, whose answer 10^10000 is past a decimal128's range, and (2^X-3)×(4^X-9)=0,
 whose two candidates LN(3)÷LN(2) and LN(9)÷LN(4) are one root that the bound can't show equal). Still refused: trig, var
@@ -545,7 +546,8 @@ its highest power's positive (LN(ABS(5×X^3+2)), not LN(ABS(X^3+0.4))), and with
 quadratic with b^2−4ac < 0, or a sum of terms that are each ≥ 0 (even powers, EXP, COSH) with one > 0, so
 EXP(X)÷(1+EXP(X)) is LN(EXP(X)+1). Any other argument keeps its ABS. Beside a factor in X, or in a power, the number
 taken out would change the answer, so the argument stays as typed there (CAS 072): ∫LN(ABS(2×X+2)) is
-`-X+LN(ABS(X+1))+X×LN(ABS(2×X+2))`.
+`-X+LN(ABS(X+1))+X×LN(ABS(2×X+2))`. One that is always below 0 keeps its ABS there: ∫LN(ABS(-4×X^2-4)) is
+`-2×X+2×ATAN(X)+X×LN(ABS(-4×X^2-4))`.
 
 The rational path takes rational coefficients only. Inside this path a constant factor that isn't a number (π, LN(2),
 another letter, or the 180÷π that DEG puts in ATAN's derivative) comes out first and goes back on each term of the
