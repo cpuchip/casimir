@@ -1,0 +1,13 @@
+# The golden lines CAS 072 (missing conditions: work/072-status.md) moved. Each line's inputs, then its status and answer
+# before (c80d989, CAS 071's tree) and after. Putting every before back gives c80d989's files byte for byte (their
+# sha256 below). The one input integrates the constant (-2)^TANH(π-4), a number below 0 to a power that isn't whole. It
+# has no real value: UNDEFINED, as (-2)^0.5 was already. The corpus: 1 line; →DEC's 1 below: the same.
+# c80d989 corpus.txt sha256 94663d7fa9a409191d40fd4346a50352fe85395878bf0577d541664463d9df08
+# c80d989 decimal.txt sha256 a83ee0e87c76730e10b8253dff26dec14466542273ff2dfcd2d62f70fdf941de
+defint	35	23	1	35	65536	65536	((0.5)×(-4))^(TANH((-4)+(π)))	π÷4	2
+  before	OK	2×(-2)^TANH(π-4)-π×(-2)^TANH(π-4)÷4
+  after	UNDEFINED	
+# Under →DEC (tests/golden/decimal.txt): 1 line
+defint	35	23	1	35	65536	65536	((0.5)×(-4))^(TANH((-4)+(π)))	π÷4	2
+  before	OK	2×(-2)^TANH(π-4)-π×(-2)^TANH(π-4)÷4
+  after	UNDEFINED	
