@@ -43,6 +43,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/run-tests.sh build/gcdprimes_check build/pfcheck_check build/ircheck_check build/ibcheck_check \
 	    build/smcheck_check build/incheck_check build/nrcheck_check build/cxcheck_check
 	scripts/frame-table.py
+	scripts/frame-diff.py
 	build/golden_check tests/golden/corpus.txt
 	scripts/golden-control.sh
 	scripts/series-golden.py

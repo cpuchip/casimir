@@ -11,6 +11,7 @@
  *   functions") on the canonical tree, built through the canonical constructors.
  * - print: back to the core's grammar, readable, and read back to the same canonical tree.
  * All memory is the caller's arena: 8-byte nodes with 16-bit references (offsets in 8-byte units).
+ * A function marked noinline without a word of its own (CAS 074): its copies in its callers cost more flash than the calls.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -556,7 +557,7 @@ static int rank(const ctx *c, ref r)
 
 static int cmp(const ctx *c, ref a, ref b);
 
-static int cmp_lists(const ctx *c, const ref *x, int nx, const ref *y, int ny)
+static __attribute__((noinline)) int cmp_lists(const ctx *c, const ref *x, int nx, const ref *y, int ny)
 {
     for (int i = 0; i < nx && i < ny; i++) {
         int s = cmp(c, x[i], y[i]);
@@ -977,7 +978,7 @@ static bool in_group(const ctx *c, ref t, int f, int64_t den, rat *k, rat *a)
 }
 
 /* whether n > 0 is 10^j, j >= 0 */
-static bool pow10_of(int64_t n, long *j)
+static __attribute__((noinline)) bool pow10_of(int64_t n, long *j)
 {
     *j = 0;
     while (n > 1 && n % 10 == 0) n /= 10, ++*j;
@@ -1890,7 +1891,7 @@ static ref fn(ctx *c, int f, ref a)
 
 /* ---- the parser: core/eqn.c's grammar and its failure positions, without recursion ---- */
 
-static void fail(ctx *c, int at)
+static __attribute__((noinline)) void fail(ctx *c, int at)
 {
     if (c->st == CASIM_OK) {
         int n = 0;
@@ -2293,7 +2294,7 @@ static ref parse(ctx *c)
 
 /* CAS 019 rule 2: a literal typed as a decimal, with one point or an exponent (0.5, .5, 2., 1E-12); a.b.c is a typed
    fraction, and a literal without either is whole. */
-static bool lit_marked(const char *s, int n)
+static __attribute__((noinline)) bool lit_marked(const char *s, int n)
 {
     int points = 0;
     bool e = false;
@@ -3402,7 +3403,7 @@ static __attribute__((noinline)) void put_template(ctx *c, out_t *w, ref r, int 
 }
 
 /* r's recorded derivative (var's is 1, a constant's 0) */
-static ref step_after(ctx *c, ref r, int rule)
+static __attribute__((noinline)) ref step_after(ctx *c, ref r, int rule)
 {
     if (rule == CASIM_RULE_VARIABLE) return small(c, C_1);
     if (rule == CASIM_RULE_CONSTANT) return small(c, C_0);
@@ -4569,7 +4570,7 @@ static void rational_root(iroot *rs, int *n, int64_t p, int64_t q, int mult)
 }
 
 /* Whether p/q is a root of a x^2 + b x + c, exactly (a p^2 + b p q + c q^2 = 0; false on an overflow). */
-static bool quad_root_ok(int64_t a, int64_t b, int64_t c, int64_t p, int64_t q)
+static __attribute__((noinline)) bool quad_root_ok(int64_t a, int64_t b, int64_t c, int64_t p, int64_t q)
 {
     int64_t t1, t2, t3;
     return !__builtin_mul_overflow(p, p, &t1) && !__builtin_mul_overflow(t1, a, &t1) &&
@@ -6024,7 +6025,7 @@ static void ss_product(out_t *w, int var, int zero, const ifac *fs, int nf, cons
 }
 
 /* v, in parentheses when negative (a value in the discriminant's arithmetic) */
-static void ss_val(out_t *w, int64_t v)
+static __attribute__((noinline)) void ss_val(out_t *w, int64_t v)
 {
     if (v < 0) puts_(w, "(");
     put_int(w, v);
@@ -6076,7 +6077,7 @@ static void ss_kroot(out_t *w, int64_t b, long k)
 }
 
 /* x's largest m-th power, m dividing n: the base, with k = n÷m */
-static int64_t ss_kpart(int64_t x, long n, long *k)
+static __attribute__((noinline)) int64_t ss_kpart(int64_t x, long n, long *k)
 {
     for (long m = n; m > 1; m--) {
         int64_t b;
@@ -6928,7 +6929,7 @@ static bool lin_term(ctx *c, ref t, int var, rat *l);
 static bool ib_letters_kept(ctx *c, ref r, int var, ref t);
 static bool ib_typed_ok(ctx *c, ref r, ref t, int var);
 
-static ref tn_int(ctx *c, int64_t k)
+static __attribute__((noinline)) ref tn_int(ctx *c, int64_t k)
 {
     rat v;
     rat_make(&v, k, 1);
@@ -6978,7 +6979,7 @@ static bool tn_collect(ctx *c, ref r, tnbase *B)
     return ok;
 }
 
-static int64_t tn_gcd(int64_t a, int64_t b)
+static __attribute__((noinline)) int64_t tn_gcd(int64_t a, int64_t b)
 {
     if (a < 0) a = -a;
     if (b < 0) b = -b;
@@ -7799,7 +7800,7 @@ static __attribute__((noinline)) void put_istep(ctx *c, out_t *w, const istep_t 
 }
 
 /* the arena back to where parsing left it, the constants cached since dropped */
-static void unparse(ctx *c, size_t parsed)
+static __attribute__((noinline)) void unparse(ctx *c, size_t parsed)
 {
     c->used = parsed;
     for (int j = 0; j < SMALL; j++)
@@ -8236,7 +8237,7 @@ static bool td_raw(ctx *c, ref raw, tdset *T, int skip)
 }
 
 /* raw entry r of T canonical into D (D's own TD_SMALL: a product's factors) */
-static bool td_entry(ctx *c, const tdset *T, int r, tdc *D, int pv)
+static __attribute__((noinline)) bool td_entry(ctx *c, const tdset *T, int r, tdc *D, int pv)
 {
     tdset one = {T->u + r, T->e + r, T->k + r, 1, 1, -1, {0}, {0}, {0}};
     D->n = 0, D->cap = TD_SMALL, D->u = D->su, D->k = D->sk;
@@ -8262,7 +8263,7 @@ static bool td_ok(char k, int s)
 }
 
 /* whether r holds a letter besides var */
-static bool td_other(ctx *c, ref r, int var)
+static __attribute__((noinline)) bool td_other(ctx *c, ref r, int var)
 {
     for (int l = 0; l < 26; l++)
         if (l != var && contains(c, r, l)) return true;
@@ -9084,8 +9085,8 @@ static __attribute__((noinline)) casim_status do_factor(const char *eqn, int var
 
 /* ---- the API: CAS 007 ---- */
 
-static casim_status factor_(const char *eqn, int var, int model, int angle, char *out, size_t cap, void *arena,
-                            size_t arena_cap)
+static __attribute__((noinline)) casim_status factor_(const char *eqn, int var, int model, int angle,
+                            char *out, size_t cap, void *arena, size_t arena_cap)
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
@@ -9122,7 +9123,7 @@ typedef struct {
 #endif
 static const uint32_t GCD_PRIMES[] = {CASIM_GCD_PRIMES};
 
-static uint32_t inv_mod(uint32_t a, uint32_t p)
+static __attribute__((noinline)) uint32_t inv_mod(uint32_t a, uint32_t p)
 {
     int64_t t = 0, nt = 1, r = p, nr = a;
     while (nr) {
@@ -9449,8 +9450,8 @@ casim_status casim_pgcd(const char *eqn, int var, const char *repl, int model, i
     return unpoint(pgcd_(eqn, var, repl, model, repl_model, angle, out, cap, arena, arena_cap), out, cap);
 }
 
-static casim_status cancel_(const char *eqn, int var, int model, int angle, char *out, size_t cap, void *arena,
-                            size_t arena_cap)
+static __attribute__((noinline)) casim_status cancel_(const char *eqn, int var, int model, int angle,
+                            char *out, size_t cap, void *arena, size_t arena_cap)
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
@@ -9513,7 +9514,7 @@ static __attribute__((noinline)) void pf_puts(out_t *w, const char *s) { puts_(w
 static __attribute__((noinline)) void pf_int(out_t *w, int64_t v) { put_int(w, v); }
 
 /* o = a, a polynomial */
-static void pf_copy(rat *o, const rat *a)
+static __attribute__((noinline)) void pf_copy(rat *o, const rat *a)
 {
     memmove(o, a, PF_N * sizeof(rat));
 }
@@ -9944,8 +9945,8 @@ static __attribute__((noinline)) casim_status do_partfrac(const char *eqn, int v
     return pf_work(K, var, angle, out, ocap, base, room);
 }
 
-static casim_status partfrac_(const char *eqn, int var, int model, int angle, char *out, size_t cap, void *arena,
-                              size_t arena_cap)
+static __attribute__((noinline)) casim_status partfrac_(const char *eqn, int var, int model, int angle,
+                              char *out, size_t cap, void *arena, size_t arena_cap)
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
@@ -10025,7 +10026,7 @@ static void ps_fac(out_t *w, const pffac *F, int j, rat *tmp, int var)
 }
 
 /* a polynomial in rule 4's polynomial-part spelling, or 0 */
-static void ps_rpoly(out_t *w, const rat *p, int var)
+static __attribute__((noinline)) void ps_rpoly(out_t *w, const rat *p, int var)
 {
     if (rdeg(p) < 0) pf_puts(w, "0");
     else pf_rpoly(w, p, var);
@@ -10368,7 +10369,7 @@ typedef struct {
 } irkeep;
 
 /* the arena back to mark, the constants cached since dropped (unparse's twin: they would point into reused room) */
-static void ir_reset(ctx *c, size_t mark)
+static __attribute__((noinline)) void ir_reset(ctx *c, size_t mark)
 {
     c->used = mark;
     for (int j = 0; j < SMALL; j++)
@@ -10599,7 +10600,7 @@ static void irs_dx(out_t *w, int var)
 }
 
 /* ∫(text)dX */
-static void irs_int(out_t *w, const char *text, int var)
+static __attribute__((noinline)) void irs_int(out_t *w, const char *text, int var)
 {
     pf_puts(w, "\xe2\x88\xab("), pf_puts(w, text), irs_dx(w, var);
 }
@@ -10621,7 +10622,7 @@ static void irs_fprime(out_t *w, int64_t a, int64_t b, int var)
 }
 
 /* +|x| or -|x| */
-static void irs_signed(out_t *w, const rat *x)
+static __attribute__((noinline)) void irs_signed(out_t *w, const rat *x)
 {
     rat a = *x;
     if (a.p < 0) a.p = -a.p, pf_puts(w, "-");
@@ -12832,8 +12833,8 @@ static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var
     return w.full ? CASIM_TOO_LONG : CASIM_OK;
 }
 
-static casim_status taylor_(const char *eqn, int var, const char *point, int n, int model, int angle, char *out,
-                            size_t cap, void *arena, size_t arena_cap)
+static __attribute__((noinline)) casim_status taylor_(const char *eqn, int var, const char *point, int n, int model, int angle,
+                            char *out, size_t cap, void *arena, size_t arena_cap)
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
@@ -12903,7 +12904,7 @@ static __attribute__((noinline)) ref ib_inv(ctx *c, ref r)
 
 /* the arena back to mark after a try that refused or ran out: room run out deep in the search (the arena, or the
    depth guard) is a refusal there, as rule 6 keeps NO_ROOM for a term of the input's own sum (ib_rational's) */
-static bool ib_fail(ctx *c, size_t mark)
+static __attribute__((noinline)) bool ib_fail(ctx *c, size_t mark)
 {
     c->st = CASIM_OK;
     c->starved = false;
@@ -13890,7 +13891,7 @@ static void ib_wdiv(out_t *w, const char *s)
 }
 
 /* "a×b", each a factor */
-static void ib_wprod(out_t *w, const char *a, const char *b)
+static __attribute__((noinline)) void ib_wprod(out_t *w, const char *a, const char *b)
 {
     ib_wfac(w, a, true), pf_puts(w, TIMES), ib_wfac(w, b, false);
 }
@@ -13970,7 +13971,7 @@ typedef struct {
 } ib_wk;
 
 /* a piece's walk, left out when the walk only measures its own lines */
-static casim_status ib_part(ib_wk *K, const casim_req *sub, int down)
+static __attribute__((noinline)) casim_status ib_part(ib_wk *K, const casim_req *sub, int down)
 {
     return K->measure ? CASIM_OK : ib_piece(&K->S, sub, down, K->arena, K->room, &K->tl);
 }
@@ -16810,8 +16811,8 @@ static __attribute__((noinline)) casim_status do_sum(const char *eqn, int var, c
     return st == CASIM_OK || st == CASIM_NO_ROOM ? st : CASIM_TOO_LONG;
 }
 
-static casim_status sum_(const char *eqn, int var, const char *lo, const char *hi, int model, int angle, char *out,
-                         size_t cap, void *arena, size_t arena_cap)
+static __attribute__((noinline)) casim_status sum_(const char *eqn, int var, const char *lo, const char *hi, int model, int angle,
+                         char *out, size_t cap, void *arena, size_t arena_cap)
 {
     if (cap) out[0] = '\0';
     if (!model_ok(model)) return CASIM_BAD_ARG;
@@ -18893,7 +18894,7 @@ static ref wz_int(ctx *c, int64_t v)
     return r;
 }
 
-static int wz_cmpm(const wz *a, const wz *b)
+static __attribute__((noinline)) int wz_cmpm(const wz *a, const wz *b)
 {
     if (a->n != b->n) return a->n < b->n ? -1 : 1;
     for (int i = a->n - 1; i >= 0; i--)
@@ -18914,7 +18915,7 @@ static void wz_subm(wz *a, const wz *b)
 }
 
 /* a × 2 + bit, in place, within the room the caller checked */
-static void wz_shl1(wz *a, unsigned bit)
+static __attribute__((noinline)) void wz_shl1(wz *a, unsigned bit)
 {
     uint32_t k = bit;
     for (int i = 0; i < a->n; i++) {
@@ -20204,7 +20205,7 @@ static bool mat_zero(const ctx *c, ref v)
     return true;
 }
 
-static void mat_zrad(ctx *c, ref v)
+static __attribute__((noinline)) void mat_zrad(ctx *c, ref v)
 {
     if (mat_zero(c, v)) mtp(c, v)->rad = 0;
 }

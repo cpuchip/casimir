@@ -25,13 +25,13 @@ bq_term	80
 bq_tput	80
 bq_val	96
 by_factor	80
-by_mono	64
+by_mono	48
 cancel_	64
 canon	16
-canon_	96
+canon_	80
 canon_ofn	48
 canon_var	8
-casim_cancel	80
+casim_cancel	48
 casim_collect	48
 casim_defint	80
 casim_derive	48
@@ -49,8 +49,8 @@ casim_simplify	48
 casim_solve	64
 casim_step	384
 casim_subst	64
-casim_sum	80
-casim_taylor	80
+casim_sum	48
+casim_taylor	48
 casim_version	8
 cd_arg	48
 cd_at	48
@@ -70,7 +70,8 @@ clear	40
 closes	64
 clusters	160
 cmp	16
-cmp_	80
+cmp_	48
+cmp_lists	64
 coef_mark	8
 coef_parts	80
 combine_logs	336
@@ -152,7 +153,7 @@ eq_cxlog	272
 eq_cxnz.constprop	80
 eq_cxp4	48
 eq_cxz	80
-eq_dom	352
+eq_dom	240
 eq_every.constprop	112
 eq_fams	96
 eq_fcmp	144
@@ -210,8 +211,10 @@ expand_	80
 expand_fully	64
 expand_mul	176
 fac_roots	416
+factor_	8
 factor_search	272
 factors.constprop	368
+fail	8
 finish	112
 flatten	96
 fn	144
@@ -234,6 +237,7 @@ ib_const	64
 ib_den	80
 ib_deriv	48
 ib_drop	80
+ib_fail.isra	8
 ib_failr.isra	8
 ib_holds	80
 ib_inner	16
@@ -245,6 +249,7 @@ ib_lnfinal	32
 ib_lnform	144
 ib_neg	64
 ib_one	80
+ib_part	8
 ib_parts_steps	96
 ib_piece	128
 ib_plan_make	400
@@ -262,7 +267,7 @@ ib_unnote.isra	8
 ib_walk	432
 ib_wfac	32
 ib_whole.constprop	176
-ib_wlet	64
+ib_wprod	32
 im_abs	96
 impure	32
 impure_	48
@@ -285,6 +290,7 @@ integ_poly_r	144
 integ_term	192
 integrate_	96
 interval_walk	64
+inv_mod	8
 ip_add.constprop	16
 ip_diff	8
 ip_int	8
@@ -312,6 +318,7 @@ irs_dx	32
 irs_f	48
 irs_fprime	64
 irs_hit	8
+irs_int	48
 irs_last	8
 irs_lhs	80
 irs_lin	176
@@ -319,7 +326,6 @@ irs_pterm.constprop	144
 irs_quad	352
 irs_reduce	128
 irs_refused	64
-irs_reset	8
 irs_show	32
 irs_signed.isra	64
 irs_sub	112
@@ -353,6 +359,7 @@ lin_at	112
 lin_range	176
 lin_term.isra	48
 linear	16
+lit_marked	8
 literal	336
 lm_at	80
 lm_at_cd	48
@@ -385,10 +392,10 @@ lq_pow	256
 lq_put	128
 lq_quad	256
 lq_sqrt	736
-lq_typed	400
+lq_typed	272
 lq_witness	176
 ls_end	8
-ls_note	272
+ls_note	256
 ls_poly	208
 ls_print	208
 ls_solve	112
@@ -417,7 +424,7 @@ mat_print	144
 mat_prod	208
 mat_rbin	80
 mat_red	176
-mat_root	96
+mat_root	64
 mat_row	64
 mat_rred	64
 mat_run	64
@@ -425,6 +432,7 @@ mat_term	96
 mat_un	96
 mat_vdot	32
 mat_vec	96
+mat_zrad	8
 mk	8
 mode_scale	112
 mono_pow	128
@@ -439,10 +447,12 @@ num	32
 numm	48
 one_pm_sq	80
 opens	32
-parse	224
+parse	208
 part	32
+partfrac_	8
 pdiv_	64
 pdiv_q	192
+pf_copy	8
 pf_div	144
 pf_factors	64
 pf_fma	80
@@ -466,6 +476,7 @@ pmul	144
 pnum	32
 poly_of	32
 poly_tree	112
+pow10_of	8
 pow_hits	208
 pow_num	16
 pow_radical	336
@@ -493,6 +504,7 @@ ps_letter	32
 ps_numer	96
 ps_plus	48
 ps_rat	32
+ps_rpoly	8
 ps_side	48
 ps_times	16
 ps_walk.constprop	304
@@ -529,6 +541,7 @@ qs_mul	176
 qs_put	128
 qs_rref	240
 qs_sub	80
+quad_root_ok	8
 rad_small	8
 rad_take	8
 rat_abn	80
@@ -620,10 +633,11 @@ sort	112
 sort_roots	176
 split	480
 split_impure	96
-ss_answer	176
+ss_answer	160
 ss_bq	208
 ss_cxpage	32
 ss_ipoly	272
+ss_kpart	48
 ss_kroot	80
 ss_left	208
 ss_power	240
@@ -632,10 +646,13 @@ ss_rpoly	112
 ss_val	80
 ss_walk.constprop	656
 start	32
+step_after	8
 steps_const	96
+sum_	24
 sum_div.isra	224
 table_val	8
 tan_hits	240
+taylor_	24
 taylor_00	96
 taylor_check	32
 taylor_corner.constprop	96
@@ -654,12 +671,13 @@ td_base.isra	8
 td_canon.constprop	80
 td_const	48
 td_core	96
-td_defint	528
+td_defint	448
 td_defint_gate	48
 td_degen	112
 td_drop	8
 td_droppos	48
 td_eneg	128
+td_entry	112
 td_form	96
 td_g	64
 td_g023	64
@@ -667,9 +685,9 @@ td_gated	128
 td_gw	48
 td_holds	64
 td_kill	112
-td_kq	320
+td_kq	240
 td_kzero	80
-td_limit.isra	384
+td_limit.isra	288
 td_limit_one.isra	208
 td_linear	48
 td_mixed	160
@@ -679,6 +697,7 @@ td_note	48
 td_nz	160
 td_ok	8
 td_open	48
+td_other	32
 td_pos	8
 td_pow	48
 td_prim	96
@@ -687,7 +706,7 @@ td_put	80
 td_raw	48
 td_row1	192
 td_rows	96
-td_sum	448
+td_sum	352
 td_walk	64
 td_zsaid	80
 term_coef	16
@@ -700,6 +719,8 @@ tn_collect	144
 tn_copy	8
 tn_deg	112
 tn_form	192
+tn_gcd	8
+tn_int	48
 tn_integ	176
 tn_lin	48
 tn_mul	192
@@ -707,7 +728,7 @@ tn_mulc	128
 tn_mult	112
 tn_multiple	304
 tn_new	32
-tn_parity	208
+tn_parity	192
 tn_scale	112
 tn_zero	96
 to_modp	16
@@ -723,10 +744,12 @@ tw_pair	160
 tw_read	112
 tw_sgn	112
 tw_surd	48
+unparse	8
 unpoint.part.0	8
 walk	80
 wz_add	64
-wz_div	112
+wz_cmpm	8
+wz_div	96
 wz_gcd	112
 wz_int	64
 wz_mul	80
@@ -734,4 +757,5 @@ wz_new	32
 wz_pack	64
 wz_rat	48
 wz_sg.part.0.isra	8
+wz_shl1	8
 wz_subm	8
