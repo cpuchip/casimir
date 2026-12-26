@@ -1,5 +1,7 @@
 Casimir 1.4.0: the wrong answers found after 1.3.0 are fixed. sum, defint and limit read the input's domain as typed, so none of them prints a value where the input has none, and a row whose other letters sit inside a function with a value everywhere now says the letter's row. 1.4.0's code is CAS 034's and CAS 035's, accepted at 4c0523b and a6836d0, with the version text changed. src/casim.h's interface is 1.0's, but answers' bytes change, which is why this is 1.4.0 and not 1.3.1: a moved answer has the same value wherever both lines have one, and the rows and refusals it gains exclude only points where the input has no value, with one named cost (below).
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.3.0
 
 - **The input's domain, as typed** (CAS 035, the fix). canon's domain rule lets it define a result where the input has none (u÷u is 1, EXP(LN(u)) is u, SQRT(u)^2 is u). A walk over the typed input now lists each part's condition: a divisor not 0, LN's and LOG's argument above 0, a root's not below 0, ASIN's and ACOS's argument within ±1, ACOSH's at least 1, ATANH's within ±1, TAN's cosine not 0. Each op reads the list:

@@ -2,7 +2,7 @@
 
 Exact computer algebra in portable C11: derivatives, simplification, expansion, solving, integrals, factoring and
 partial fractions, from text to text. It was written for a calculator, the STU-32 (an ESP32-S3), and runs anywhere C
-does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.33.0.
+does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.34.0.
 
 ```
 $ build/casim derive "X^2×SIN(X)" X RAD
@@ -86,7 +86,7 @@ With CMake: `add_subdirectory(casimir)` and `target_link_libraries(app PRIVATE c
 `cmake -B build-cmake && cmake --build build-cmake && ctest --test-dir build-cmake`.
 
 In an ESP-IDF project, depend on it from `main/idf_component.yml` (idf_component.yml says how). On the ESP32-S3 the
-library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (516,747 bytes of code, 1,765,639 of read-only data,
+library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (516,725 bytes of code, 1,765,639 of read-only data,
 most of it the decimal library's tables) and 32,512 bytes of RAM for initialised data (the S3 bench's build).
 
 src/casim.h is the whole interface. Nothing allocates: the caller gives the output buffer and an arena (16,384 bytes is the
@@ -156,8 +156,8 @@ gzipped), most of it the decimal library's tables.
   (work/057-eqcheck.py's eight classes, 100 a class) was NO_ROOM; at 8,800, 166 were, 70 of them with two square
   roots, and the most any needed was 11,370. A measurement, not a proven bound.
 - Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
-  for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384). Size a task
-  for 12 KB.
+  for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384), measured with a
+  16,384-byte arena. Size a task for 12 KB. With a larger arena it hasn't been measured: give the task 16 KB there.
 - Built and tested with gcc and clang on Linux, emscripten, and ESP-IDF 5.4 on the ESP32-S3. Compiled, not run, with
   ESP-IDF 5.4's riscv gcc for the ESP32-P4 at -Werror (scripts/p4-compile.sh). macOS and MSVC are untested. Intel's library needs a different configuration on Windows.
 
@@ -178,7 +178,7 @@ gzipped), most of it the decimal library's tables.
   - check-abn, and check-intel: a valid copy of Intel's tarball with one source byte changed is refused by the fetch
     script and by CMake on its pinned SHA-256 (scripts/intel-tgz-control.sh);
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    2,197 commands, each again with the series route compiled out).
+    2,970 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -215,10 +215,12 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 1,153 deliberate faults, each of which the tests must
-  catch, but for those named in the notes. 1.31.0, 1.32.0 and 1.33.0 are tagged before a full run, and their notes
-  (work/release-1.31.0.md, work/release-1.32.0.md, work/release-1.33.0.md) say which were run on their code.
-  The last full run is on 1.29.0's code: `make test` caught 958 of 968 (work/v1.29.0-mutants.txt), and the ten left are
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 1,158 deliberate faults, each of which the tests must
+  catch, but for those named in the notes. 1.31.0, 1.32.0 and 1.34.0 are tagged before a full run, and their notes
+  (work/release-1.31.0.md, work/release-1.32.0.md, work/release-1.34.0.md) say which were run on their code.
+  The last full run is on 1.33.0's code: `make test` caught 1,133 of 1,153 (work/v1.33.0-mutants.txt). Of the twenty
+  left ten are 1.29.0's, three were missing tests and have examples since, and seven are guards that no line tried has
+  reached. On 1.29.0's code it caught 958 of 968 (work/v1.29.0-mutants.txt), and the ten left are
   1.28.0's, each moving exactly the lines it moved there. At 1.28.0's version commit
   (74353dc) `make test` caught 938 of 949 (work/v1.28.0-mutants.txt):
   ten of the eleven left are 1.27.0's, and searched again there each moves exactly the lines it moved at 1.27.0's tree;

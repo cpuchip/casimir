@@ -1,5 +1,7 @@
 Casimir 1.1.2: sum's answer to N excludes a function factor's zero by its row, as its answer for a letter does. `(Y÷SIN(Z))^K` from 1 to N had no value at Z = π in 1.1.1, for N = 0, where the sum is 0, and no row said so. It now prints `-Y÷(Y-SIN(Z))+(Y÷SIN(Z))^(N+1)÷(Y÷SIN(Z)-1); Z≠0; SIN(Z)≠0; Y÷SIN(Z)≠1`, as its twin `(Y÷X)^K` prints `X≠0`. 1.1.2's code is CAS 030's, accepted at 8462e77, with the version text changed. src/casim.h's interface is 1.0's, and no answer's value changes: a line gains one row, or stays as 1.1.1 printed it, byte for byte.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.1.1
 
 - **A function factor's row to N** (CAS 030). Each line is 1.1.1's plus one row, the factor's own, K from 1 to N unless said:

@@ -1,5 +1,7 @@
 Casimir 1.6.0: solve answers an equation linear in its variable whose coefficients hold other letters, with the rows where the answer holds, and shows its steps. `V=I×R` for R is `SOLVED: R=V÷I; I≠0`, where 1.5.0 refused it.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.5.0
 
 - **Letters as coefficients in solve** (CAS 038, picked on Michael's "whatever is good/next for casimir"). An equation linear in var whose coefficients hold another letter or π, as typed, is solved for var: `A×X+B=C×X+D` is `SOLVED: X=-(B-D)÷(A-C); A-C≠0`. Before it prints, the answer is checked as two identities: L − R is a×var + b, and a×x + b is 0. Its rows say where it holds:

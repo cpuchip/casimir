@@ -1,5 +1,7 @@
 Casimir 1.33.0: solve no longer prints roots that aren't real, with the complex bit off, where the number under the root is below 0 and holds π (CAS 070). `casim solve 'X^2=-π' X RAD` was `SOLVED: X=SQRT(-π); X=-SQRT(-π)` and is `NO REAL ROOTS`. If you use solve in 1.8.0 to 1.32.0, update.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `solve 'SQRT(X)=2E9'` is `NO SOLUTION`, though X=4000000000000000000 solves it; `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 **Known wrong in 1.8.0 to 1.32.0, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X is `SOLVED` where it has no real root, if the number under the root holds π, or if a letter stands in the line and the number is one like LN(2) or SQRT(2). `X^2+X+π=0` is `SOLVED: X=-SQRT(-4×π+1)÷2-1÷2; X=SQRT(-4×π+1)÷2-1÷2`, and no real X solves it. For an odd power the root was printed with the minus inside, X=(-π)^(1÷3) for `X^3=-π`, which is a complex number if it's read as the main value of the root. If you kept answers from those versions with a root of a number below 0 in them, solve the lines again.
 
 ## What's fixed
@@ -39,7 +41,7 @@ With the complex bit off, at 8,800 B and at 16,384 B:
 - `make check`'s standalone programs: 8 with 173,231 checks, as at 1.32.0.
 - The golden corpus, 10,822 calls compared byte for byte, and the complex golden's 10,299 lines and 523 solve lines; none moved.
 - The docs: every `casim` row of docs/language.md and the units' example files is run, each again through the value check's build: 2,857 commands, 48 more than 1.32.0's 2,809.
-- Mutants (scripts/mutants.py): 1,153 deliberate faults, 9 of them new since 1.32.0. **This release is tagged before the full run.** The 9 and two older ones whose code changed were run, and all 11 are caught.
+- Mutants (scripts/mutants.py): 1,153 deliberate faults, 9 of them new since 1.32.0. **This release is tagged before the full run.** The 9 and two older ones whose code changed were run, and all 11 are caught. The full run ended after this release: 1,133 of 1,153 caught (work/v1.33.0-mutants.txt). Of the twenty survivors ten are 1.29.0's, three were missing tests and have examples since, and seven are guards that no line tried has reached.
 - Hidden sets kept by the project's reviewer, independent of this repository: 2,200 lines at two arena sizes, 701 false in 1.32.0 with the bit off and none in 1.33.0. 40,830 older lines at three arena sizes, bit off and on: 6 move, all from `NO SOLUTION` to `NO REAL ROOTS` (abacus #29788).
 - CI on every push: `make check` under gcc and clang, `make test`, CMake under gcc and clang, WebAssembly, the ESP-IDF component for the ESP32-S3, and the ESP32-P4 compile with riscv gcc at -Werror.
 

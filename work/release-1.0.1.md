@@ -1,5 +1,7 @@
 Casimir 1.0.1: a fast follow to 1.0.0. In most of the cases where 1.0.0's closed form for a sum had no value at a zero of a function factor of its ratio, 1.0.1's has the sum's value there. 1.0.0 printed no wrong value in those cases: its answers had no value at those points, and its notes named them. 1.0.1's code is CAS 027's, accepted at cfdb18f, with the version text changed. src/casim.h's interface is 1.0.0's.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.0.0
 
 - **The shift past a function factor** (CAS 027). A sum q(K)×B^K whose B holds a function of a letter, SIN(Z), COS(Z), TAN(Z), LN(Z), SQRT(Z), ABS(Z) or Z^(1÷3), is shifted past it as past a letter. Where the shift clears the factor, the answer no longer divides by it.

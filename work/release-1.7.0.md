@@ -1,5 +1,7 @@
 Casimir 1.7.0: solve refuses an equation whose coefficient of the variable is 0 where canon can't see it, in place of 1.6.0's SOLVED with a row that never holds. `(SIN(A)^2+COS(A)^2-1)×X=1` is NOT_NUMERIC, as `A×X-A×X=1` already was.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.6.0
 
 - **A coefficient that is 0 where canon can't see it** (CAS 040). Before a letter solve answers, X's coefficient is read at six fixed points, each letter its own value (A takes 1/5, -2/3, -9/4, 19/3, 147/4 and -75/2), by the bound every printed sign rests on (CAS 022 rule 8). Shown not 0 at a point, the equation answers as at 1.6.0. Read 0 at each point where it has a value, and not 0 at none, it is refused NOT_NUMERIC, never taken as 0 from its digits: `(EXP(A+B)-EXP(A)×EXP(B))×X=C`, `(TAN(A)×COS(A)-SIN(A))×X=1` in GRAD and `(LN(A^2)-2×LN(A))×X=1` are each NOT_NUMERIC, and show steps refuses them the same way. A coefficient that isn't 0 keeps its answer: `(SIN(A)^2+COS(A)^2)×X=1` is `SOLVED: X=1÷(SIN(A)^2+COS(A)^2); SIN(A)^2+COS(A)^2≠0`, and `(ATAN(1÷A)+ATAN(A)-π÷2)×X=1`, 0 only for A>0, keeps its line. work/cas040.md has the points, the readings and the shapes refused though not 0.

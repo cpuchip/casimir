@@ -1,0 +1,26 @@
+# The mutant count at 1.33.0's code: 1,133 of 1,153 caught (2026-12-25). Of the twenty survivors ten are 1.29.0's ten;
+# three were missing tests and have examples since; seven are guards that no line tried has reached.
+#
+# The tree: 2c1e8f6, the tag's commit. Six of CAS 069's mutants didn't compile there; their text was repaired
+# in scripts/mutants.py (the faults are the same) and they ran at the end, on the tag's code.
+#
+# The control: make test there with -j4: all green, 21 tests, 123,938 checks (done 2026-12-24 04:41:23Z).
+#
+# The run: one call of scripts/mutants.py for each mutant, python3 -u, nice 19, -j4, from one queue with up to 6 workers
+# at a time, each mutant in a copy of its own. A worker started a mutant only while the box's load was under 26 and 16 GB or
+# more was available. First result 2026-12-24 04:45:41Z, last 2026-12-25 19:29:54Z, with long pauses for other work.
+#   1,153 of 1,153 reached: 1,133 caught, 20 survived; none not built, none not tested.
+#   A guard beside the run stops any program built in a copy that runs past 10 minutes. It stopped programs of
+#     cx066-fam-again and cx066-fam-mask; both are caught, by work/066-examples.txt.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.5.0's six (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-d-off, lq041-check-root-off: CAS 041's two, equivalent (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   SURVIVED cx065-held-back, cx067-im-room, cx067-root-i3: missing tests. Examples added after the tag (76566b9, in
+#     work/065-examples.txt and work/067-examples.txt) fail under each.
+#   SURVIVED cx067-neg-abs, cx069-no-value, cx069-pair-keep, cx069-pair-open, cx069-pair-root-open,
+#     cx069-pair-root-power, cx069-pole-room: 30,642 answered lines of 45,425 random ones differ on none of them. The same
+#     search tells 4 of 6 mutants apart that the tests catch. So they aren't shown to be equivalent.
+#
+# Peak: the run's resident memory summed over every process whose working directory is one of its copies, sampled every
+# 10 s: 1,535,840 KiB at most.

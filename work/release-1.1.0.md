@@ -1,5 +1,7 @@
 Casimir 1.1.0: solve says when it leaves complex roots out. With the complex bit off, and always in model 33, a SOLVED or PARTIAL answer now counts the roots the bit would print, after its status: `(X-2)×(X^2+1)` is `SOLVED, 2 CPLX: X=2`, where 1.0.1 printed `SOLVED: X=2`. 1.1.0's code is CAS 028's, accepted at 8a9b010, with the version text changed. src/casim.h's interface is 1.0's, but those answers' bytes change, which is why this is 1.1.0 and not 1.0.2: a caller that compares solve's status to `SOLVED` exactly should read its first six bytes, or split the line at its first `: `.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.0.1
 
 - **Roots left out** (CAS 028). Without CASIM_COMPLEX (`--complex`), and in model 33, which reads no complex number, SOLVED's and PARTIAL's status gains `, n CPLX`. n is the roots the bit would print, counted with their multiplicities.

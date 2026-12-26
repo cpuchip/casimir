@@ -1,5 +1,7 @@
 Casimir 1.31.0: with the complex bit, an EXP, ALOG or b^X equation now gives all its complex answers, as families with a whole number K (CAS 066). `casim --complex solve 'EXP(X)=2' X RAD` was `SOLVED: X=LN(2)` and is `SOLVED: X=LN(2)+2×K×π×0i1; K INTEGER`. Lines that left out real X because a root, LN or LOG of X stands inside an EXP or ABS are refused, and so are some lines whose answer was right. Some lines that 1.30.0 solved and got right come back PARTIAL now, because a false complex X could stand in the same place (Weaker than 1.30.0, below). Without the bit nothing moves.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `solve 'SQRT(X)=2E9'` is `NO SOLUTION`, though X=4000000000000000000 solves it; `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 **Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
 
 **Known wrong, found on 2026-12-23, with the complex bit off or on:** where a divisor holds a root or ABS plus something, such as SQRT(u)+a or ABS(u)+a, a root of the line at which SQRT(u) or ABS(u) equals a is lost. `casim --arena 16384 solve 'X÷(ABS(X)+1)=1÷2' X RAD` is `NO SOLUTION`, though X=1 solves it. Every release from 1.23.0 on has this fault. **With the bit on, a false X is often printed** where a line has an ABS in a divisor: `4÷(2÷(ABS(X-1)+1)+2)=1` is `SOLVED: X=0; X=1; X=2`, and only X=1 is right, and `1÷((ABS(X)+1)×(X+2))+1÷((ABS(X)+1)×(X+3))=0` is `SOLVED: X=-5÷2; X=-1; X=1`, and only X=-5÷2 is right. One fraction is enough: `X^2÷(ABS(X^2-1)+1)=10-X^2` is `SOLVED: X=-3; X=0; X=3`, and X=0 is false. 1.30.0 prints the same, and 1.29.0 has the fault too, in fewer lines. A false X can also come where a typed divisor is 0, with a root or an ABS: `(X-1)÷(X÷(ABS(X)+1)-1÷2)=0` is `SOLVED: X=1`, and nothing solves it. With the bit off no false X is known.
@@ -91,7 +93,7 @@ Against 1.30.0 itself, the 4,000 of these lines with a division lose 281 right a
 
 ## Real answers only, under the complex bit
 
-These lines still list real answers and don't say that complex ones exist. They have no `K INTEGER` row. Where there is no real answer they are refused, so none is a false `NO SOLUTION`, but for the ABS lines at the end.
+These lines still list real answers and don't say that complex ones exist. They have no `K INTEGER` row. Where there is no real answer they are refused, so none is a false `NO SOLUTION`, but for the ABS lines at the end and lines with a whole number from 2147483648×10^9 up (above).
 
 | Shape | Example |
 |---|---|

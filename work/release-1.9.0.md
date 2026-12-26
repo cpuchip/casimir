@@ -1,5 +1,7 @@
 Casimir 1.9.0: integrate answers powers and products of SIN and COS of multiples of one angle, checked exactly through one form in SIN and COS. `SIN(X)^2` is `X÷2-SIN(2×X)÷4`, `SIN(X)^3` is `-COS(X)+COS(X)^3÷3` and `SIN(X)×SIN(3×X)` is `SIN(2×X)÷4-SIN(4×X)÷8`, where 1.8.0 printed NOT_INTEGRABLE.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `solve 'X^2=-1E18×π'` is `SOLVED`, though no real X solves it; `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 **Known wrong, found on 2026-12-24, with the complex bit off:** a quadratic or a pure power of X can be `SOLVED` where it has no real root, if the number under the root is below 0 and holds π: `casim solve 'X^2=-π' X RAD` is `SOLVED: X=SQRT(-π); X=-SQRT(-π)`, and no real X solves it. Fixed in [1.33.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.33.0.md).
 
 ## What's new since 1.8.0

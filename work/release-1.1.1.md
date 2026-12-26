@@ -1,5 +1,7 @@
 Casimir 1.1.1: sum reads a quotient of powers in K as one ratio. `X^K÷Y^K` from 1 to N was NO_CLOSED_FORM in 1.1.0. It now prints `-X÷(X-Y)+(X÷Y)^(N+1)÷(X÷Y-1); Y≠0; X÷Y≠1`, the answer 1.1.0 already gave for `X^K×Y^(-K)`, which is how canon reads the quotient, and for `(X÷Y)^K`. 1.1.1's code is CAS 029's, accepted at 33b265d, with the version text changed. src/casim.h's interface is 1.0's, and no answer 1.1.0 gave changes. Only sums it refused move: most now answer, and a constant whose sign casim can't decide gives UNDECIDED in place of NO_CLOSED_FORM.
 
+**Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
+
 ## What's new since 1.1.0
 
 - **A quotient of powers in K, read as one ratio** (CAS 029). Each answer is, byte for byte, 1.1.0's answer for the summand as simplify writes it, K from 1 to N unless said:
