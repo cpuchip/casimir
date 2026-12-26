@@ -50,7 +50,7 @@
 | Command | Prints (lines joined by " / ") |
 |---|---|
 | `casim solve '(IP(A)+FP(A)-A)×X=1' X RAD` | `SOLVED: X=-1÷(A-IP(A)-FP(A)); -A+IP(A)+FP(A)≠0` |
-| `casim solve '(10^LOG(A)-A)×X=1' X RAD` | `SOLVED: X=-1÷(A-10^LOG(A)); A>0; -A+10^LOG(A)≠0` |
+| `casim solve '(10^LOG(A)-A)×X=1' X RAD` | `NOT_NUMERIC` |
 | `casim solve '(2×LN(A-60)-LN((A-60)^2))×X=1' X RAD` | `SOLVED: X=-1÷(LN((A-60)^2)-2×LN(A-60)); A>60; -LN((A-60)^2)+2×LN(A-60)≠0; (A-60)^2>0` |
 
 # - Part 5: the arena: each point's work is dropped before the next

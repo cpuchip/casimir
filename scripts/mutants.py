@@ -219,10 +219,7 @@ MUTANTS = {
     "exact-inverse-branch-wrong": [
         ("src/casim.c", "lo = f == F_ACOS ? 0 : -6,", "lo = f == F_ACOS ? -12 : -6,"),
     ],
-    "exact-undefined-not-raised": [
-        ("src/casim.c", "            c->st = CASIM_UNDEFINED;            /* CAS 008 rule 5: an exact 0 in a denominator has no value */\n            return SPARE;",
-         "            (void)0;"),
-    ],
+    "exact-undefined-not-raised": [("src/casim.c", "    if (n < 0) c->st = CASIM_UNDEFINED;\n", "    if (n < 0) return b;\n")],
     # CAS 009: the unit's list
     "defint-endpoint-pole-allowed": [
         ("src/casim.c", "if (ex->p < 0 && abn_cmp(&umin, &tol) <= 0 && abn_cmp(&umax, &ntol) >= 0) return IV_IMPROPER;",
@@ -2353,6 +2350,17 @@ MUTANTS = {
     "nr059-free-reset": [("src/casim.c", 'W->n = n0, W->left = l0, W->free = 0;', 'W->n = n0, W->left = l0;')],
     "nr059-tower-nocount": [("src/casim.c", '    if (!real) W->free = (uint8_t)(W->free + left);', '    if (real <= 0) W->free = (uint8_t)(W->free + left);')],
     "nr059-kern-nocount": [("src/casim.c", '            if (!real) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));', '            if (real <= 0) W->free = (uint8_t)(W->free + (left >= 3 ? left : 0));')],
+    # CAS 075: a constant power with an irrational exponent gets a value and a bound (work/075-status.md)
+    "cx075-off": [("src/casim.c", "if (!is_num(c, x->b)) { st = s_powx(c, x->a, x->b, v, b, d); break; }", "if (!is_num(c, x->b)) { (void)s_powx(c, x->a, x->b, v, b, d); st = CV_NO; break; }")],
+    "cx075-base-error": [("src/casim.c", "    if (abn_add(&q, &ev, &eb) != ABN_OK || !s_m(&q, &q, &tb) ||", "    tb = abn_from_int(0);\n    if (abn_add(&q, &ev, &eb) != ABN_OK || !s_m(&q, &q, &tb) ||")],
+    "cx075-exponent-error": [("src/casim.c", "        abn_add(&q, &q, &eb) != ABN_OK || !s_lt(&q, &w, 2))\n        return CV_NO;\n    w = abn_from_int(130)", "        !s_lt(&q, &w, 2))\n        return CV_NO;\n    w = abn_from_int(130)")],
+    "cx075-base-shown": [("src/casim.c", "    if (!s_lt(&tb, v, 8) || abn_ln(&L, v) != ABN_OK", "    if (abn_ln(&L, v) != ABN_OK")],
+    "cx075-half": [("src/casim.c", "        abn_add(&q, &q, &eb) != ABN_OK || !s_lt(&q, &w, 2))\n        return CV_NO;\n    w = abn_from_int(130)", "        abn_add(&q, &q, &eb) != ABN_OK)\n        return CV_NO;\n    w = abn_from_int(130)")],
+    "cx075-rational-base-shown": [("src/casim.c", "if (!s_lt(&q, &w, 2) || !s_lt(&tb, &tv, 8)) {", "if (!s_lt(&q, &w, 2)) {")],
+    "cx075-too-deep": [("src/casim.c", "    if (c->st == CASIM_NO_ROOM) c->st = was;\n    if (st != CV_OK) return st;", "    if (st != CV_OK) return st;")],
+    "cx075-zero-kept": [("src/casim.c", "    return n < 0 ? SPARE : n ? b : mk(c, K_POW, b, e);", "    return n < 0 ? SPARE : is_num(c, e) ? b : mk(c, K_POW, b, e);")],
+    "cx075-zero-unknown": [("src/casim.c", "    return n < 0 ? SPARE : n ? b : mk(c, K_POW, b, e);", "    return n < 0 ? SPARE : b;")],
+    "cx075-zero-too-deep": [("src/casim.c", "    else if (c->st == CASIM_NO_ROOM) c->st = CASIM_OK;      /* e nested too deep for its sign: not known */\n", "")],
 }
 
 

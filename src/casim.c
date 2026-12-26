@@ -1451,6 +1451,18 @@ static __attribute__((noinline)) ref power_sum(ctx *c, ref b, ref e, long n)
     return 0;
 }
 
+static int const_sign(ctx *c, ref a);
+
+/* 0^e by the sign of e: b, which is 0, for e > 0; no value for e < 0 (CAS 008 rule 5: an exact 0 in a denominator);
+ * as it stands where the sign isn't known */
+static __attribute__((noinline)) ref pow_zero(ctx *c, ref b, ref e)
+{
+    int n = const_sign(c, e);
+    if (n < 0) c->st = CASIM_UNDEFINED;
+    else if (c->st == CASIM_NO_ROOM) c->st = CASIM_OK;      /* e nested too deep for its sign: not known */
+    return n < 0 ? SPARE : n ? b : mk(c, K_POW, b, e);
+}
+
 static ref power(ctx *c, ref b, ref e)
 {
     long k_ = 0;
@@ -1463,11 +1475,7 @@ static ref power(ctx *c, ref b, ref e)
     if (is_num(c, b)) {
         const rat *v = val(c, b);
         rat p;
-        if (rat_is(v, 0, 1) && is_num(c, e) && val(c, e)->p > 0) return b;     /* 0^e, e > 0 */
-        if (rat_is(v, 0, 1) && is_num(c, e) && val(c, e)->p < 0) {
-            c->st = CASIM_UNDEFINED;            /* CAS 008 rule 5: an exact 0 in a denominator has no value */
-            return SPARE;
-        }
+        if (rat_is(v, 0, 1)) return pow_zero(c, b, e);
         if (w && rat_pow(&p, v, k_)) return pow_num(c, &p, b, e);
         if (!w && is_num(c, e) && v->p > 0) {
             /* CAS 008 rule 1: a perfect rational power, (p/q)^(m/n) with p and q exact n-th powers */
@@ -12275,10 +12283,35 @@ static __attribute__((noinline)) bool s_dsize(ctx *c, int f, const abn *t, const
     return true;
 }
 
-#define S_EVAL_DEPTH 8          /* the bound's walk: a constant nested deeper is undecided (176 B a level on the S3) */
+#define S_EVAL_DEPTH 8          /* the bound's walk: a constant nested deeper is undecided (192 B a level on the S3) */
 #ifndef CASIM_VCHECK
 #define CASIM_VCHECK 0          /* the tests' build (CAS 022 rule 5): each value the walk forms is const_val's, bit for bit */
 #endif
+/* a^e for a constant e that isn't a number, a > 0 shown (past 8 times its error): |e ln a| is off by at most
+   q = 2 rel (|e| + δe) + δe |ln a|, and with q < 1/2 the value by |v| × (2 q + U × (130 + |e ln a|)).
+   A level of its own (enter), so that a tower of powers takes no more stack than a nest of functions; too deep is no value */
+static __attribute__((noinline)) int s_powx(ctx *c, ref a, ref e, abn *v, abn *b, int d)
+{
+    abn tb, ev, eb, L, w = abn_from_int(1), q, z;
+    casim_status was = c->st;
+    int st;
+    if (!enter(c)) return c->st = was, CV_NO;
+    if ((st = s_eval(c, a, v, &tb, d + 1)) == CV_OK) st = s_eval(c, e, &ev, &eb, d + 1);
+    c->depth--;
+    if (c->st == CASIM_NO_ROOM) c->st = was;
+    if (st != CV_OK) return st;
+    if (!s_lt(&tb, v, 8) || abn_ln(&L, v) != ABN_OK || abn_div(&tb, &tb, v) != ABN_OK ||     /* no ln below 0 */
+        abn_mul(&z, &L, &ev) != ABN_OK || abn_exp(v, &z) != ABN_OK)                          /* const_pow's own value */
+        return CV_NO;
+    z = abn_abs(&z), ev = abn_abs(&ev);
+    if (abn_add(&q, &ev, &eb) != ABN_OK || !s_m(&q, &q, &tb) || abn_add(&q, &q, &q) != ABN_OK || !s_m(&eb, &eb, &L) ||
+        abn_add(&q, &q, &eb) != ABN_OK || !s_lt(&q, &w, 2))
+        return CV_NO;
+    w = abn_from_int(130), *b = abn_from_int(0);
+    return abn_add(&w, &w, &z) == ABN_OK && s_b(b, &w, S_U) && abn_add(&q, &q, &q) == ABN_OK && abn_add(b, b, &q) == ABN_OK &&
+           s_m(b, b, v) ? CV_OK : CV_NO;
+}
+
 static __attribute__((noinline)) int s_eval(ctx *c, ref r, abn *v, abn *b, int d)
 {
     const node *x = nd(c, r);
@@ -12312,7 +12345,8 @@ static __attribute__((noinline)) int s_eval(ctx *c, ref r, abn *v, abn *b, int d
         const rat *ev = val(c, x->b);
         long k, m;
         int bits = 0;
-        if (!is_num(c, x->b) || (st = s_eval(c, x->a, &tv, &tb, d + 1)) != CV_OK) { st = st == CV_OK ? CV_NO : st; break; }
+        if (!is_num(c, x->b)) { st = s_powx(c, x->a, x->b, v, b, d); break; }
+        if ((st = s_eval(c, x->a, &tv, &tb, d + 1)) != CV_OK) break;
         *v = tv;
         if ((st = const_pow(c, x->b, v)) != CV_OK) break;
         if (abn_is_zero(&tv) || !rat_abn(ev, &e) || abn_div(&rel, &tb, &tv) != ABN_OK) { st = CV_NO; break; }
@@ -12327,7 +12361,7 @@ static __attribute__((noinline)) int s_eval(ctx *c, ref r, abn *v, abn *b, int d
             if (abn_add(&L, &L, &w) != ABN_OK) { st = CV_NO; break; }
         }
         w = abn_from_int(1);
-        if (!s_lt(&q, &w, 2)) { st = CV_NO; break; }    /* |e| rel < 1/2 */
+        if (!s_lt(&q, &w, 2) || !s_lt(&tb, &tv, 8)) { st = CV_NO; break; }    /* |e| rel < 1/2, and a base shown not 0 */
         *b = abn_from_int(0);
         if (!s_b(b, &L, S_U) || abn_add(&q, &q, &q) != ABN_OK || abn_add(b, b, &q) != ABN_OK || !s_m(b, b, v))
             st = CV_NO;

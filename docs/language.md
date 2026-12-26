@@ -880,6 +880,12 @@ past decimal128's range (EXP(-20000)) is no value computed, so it decides nothin
 part sizes a constant 8 levels deep, so a deeper one (LN(2+LN(2+…)) nested 21 times, at 0) is UNDECIDED. A fold that
 only rewrites (ABS and SGN of a constant) keeps the function when the sign isn't decided.
 
+**A power with an irrational exponent (CAS 075, work/075-status.md)** has a value and a bound of its own where the base is shown
+to be above 0: limit X^π at 2 is `2^π`, simplify ABS(2^π-9) is `-2^π+9`, and solve X^2=2^π-9 is `NO REAL ROOTS`. The base's
+error and the exponent's are both in the bound, so a sum that is 0 by a law of powers, such as 4^π-2^(2×π), gets no sign, and
+neither does a power whose base may be 0. 0^e goes by the sign of e in the same way: 0^π is `0`, 0^(-π) is `UNDEFINED`, and 0^K
+stays as it is.
+
 **Conditions (CAS 023, work/023-conditions.md).** Other letters are constants, and an answer that holds only where a
 letter expression isn't 0 is given with that condition as a row after "; ", as sum prints its rows: taylor 1÷(K+X) at
 0 is `1÷K-X÷K^2; K≠0`. LN's, LOG's and SQRT's argument and a fractional power's base must be above 0 (`K>0`, which

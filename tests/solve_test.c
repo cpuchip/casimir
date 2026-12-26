@@ -1768,9 +1768,11 @@ static void left_out(void)
         {CASIM_MODEL_35, 0, "(X-2)×(X-7)÷(SQRT(2÷(SQRT(2×X+1)-X))-(SQRT(2÷(SQRT(2×(2)+1)-(2)))))=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X-2)×(X-7)÷(SQRT(2÷(SQRT(2×X+1)-X))-(SQRT(2÷(SQRT(2×(2)+1)-(2)))))=0", "SOLVED: X=7"},
         {CASIM_MODEL_35, 0, "(X+2)÷(LN(X×2^LN(3))-X)=0", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+2)÷(LN(X×2^LN(3))-X)=0", "PARTIAL, DEGREE 1 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+2)÷(LN(X×2^LN(3))-X)=0", "SOLVED: X=-2"},
         {CASIM_MODEL_35, 0, "(X+2)÷(SQRT(X×2^LN(3))-1)=0", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+2)÷(SQRT(X×2^LN(3))-1)=0", "PARTIAL, DEGREE 1 LEFT"},
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+2)÷(SQRT(X×2^LN(3))-1)=0", "SOLVED: X=-2"},
+        {CASIM_MODEL_35, 0, "(X+3)×(X-1)÷(SQRT(4×2^(LN(X^2)÷2))-1)=0", "SOLVED: X=-3; X=1"},            /* CAS 075 */
+        {CASIM_MODEL_35, CASIM_COMPLEX, "(X+3)×(X-1)÷(SQRT(4×2^(LN(X^2)÷2))-1)=0", "SOLVED: X=-3; X=1"},
         {CASIM_MODEL_35, 0, "X^2÷(ABS(X^2-1)+1)=10-X^2", "SOLVED: X=-3; X=3"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2÷(ABS(X^2-1)+1)=10-X^2", "SOLVED: X=-3; X=3"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^3-2)÷((ABS(X)+1)×(X+2))+(X^3-2)÷((ABS(X)+1)×(X+3))=0", "PARTIAL, DEGREE 3 LEFT: X=-5÷2"},
@@ -2020,8 +2022,6 @@ static void left_out(void)
         {"ABS(X^2÷(SQRT(2×X+1)-X)-1)=17", CASIM_COMPLEX, CASIM_NOT_POLYNOMIAL},
         {"SQRT(((1+(LOG(2)×LN(10)-LN(2)))×X)^2-1)=0", 0, CASIM_UNDECIDED},
         {"SQRT(((1+(LOG(2)×LN(10)-LN(2)))×X)^2-1)=0", CASIM_COMPLEX, CASIM_TOO_LONG},
-        {"(X+3)×(X-1)÷(SQRT(4×2^(LN(X^2)÷2))-1)=0", 0, CASIM_UNDECIDED},
-        {"(X+3)×(X-1)÷(SQRT(4×2^(LN(X^2)÷2))-1)=0", CASIM_COMPLEX, CASIM_UNDECIDED},
         {"ABS((X+2)÷(SQRT(X^2+X+2)+X)-1)=ABS(((-3)+2)÷(SQRT((-3)^2+(-3)+2)+(-3))-1)", CASIM_COMPLEX, CASIM_NOT_POLYNOMIAL},
         {"(X^3-2)÷((ABS(X)+1)×(X+2))+(X^3-2)÷((ABS(X)+1)×(X+3))=0", 0, CASIM_NOT_POLYNOMIAL},
         {"(EXP(X-(LOG(2)×LN(10)-LN(2)))-1)÷(SQRT(X)-3)=0", 0, CASIM_UNDECIDED},
@@ -2423,6 +2423,7 @@ static void zeros(void)
         {"(A^2-(A-B)×(A+B)-B^2)×X=0", NULL},             /* a×x+b expands to 0 for any x: the status refuses */
         {"(1÷(A-1)-1÷(A+1)-2÷(A^2-1))×X=1", "1÷(A-1)-1÷(A+1)-2÷(A^2-1)"},
         {"(LN(A^2)-2×LN(A))×X=1", NULL},                                   /* 0 where it has a value: A>0 */
+        {"(10^LOG(A)-A)×X=1", NULL},                                       /* the same; read since CAS 075 */
         {"(2×LN(A-7)-LN((A-7)^2))×X=1", NULL},                              /* read at A = 147/4 only */
         {"(SQRT(A)^2-A)×X+X=X", NULL},
         {"(SIN(A)^2+COS(A)^2-1)÷(A-1÷5)×X=1", NULL},                         /* no value at A = 1/5, its pole */
@@ -2439,7 +2440,6 @@ static void zeros(void)
         {"(ABS(A-10)+(A-10))×X=1", "SOLVED: X=1÷(A+ABS(A-10)-10); A+ABS(A-10)-10≠0"},
         {"(3×A-19)×SQRT(A-6)×X=1", "SOLVED: X=1÷3÷(A-19÷3)÷SQRT(A-6); A>6; A≠19÷3"},
         {"(IP(A)+FP(A)-A)×X=1", "SOLVED: X=-1÷(A-IP(A)-FP(A)); -A+IP(A)+FP(A)≠0"},              /* not read */
-        {"(10^LOG(A)-A)×X=1", "SOLVED: X=-1÷(A-10^LOG(A)); A>0; -A+10^LOG(A)≠0"},
         {"(2×LN(A-60)-LN((A-60)^2))×X=1",
          "SOLVED: X=-1÷(LN((A-60)^2)-2×LN(A-60)); A>60; -LN((A-60)^2)+2×LN(A-60)≠0; (A-60)^2>0"},  /* no value anywhere */
     };

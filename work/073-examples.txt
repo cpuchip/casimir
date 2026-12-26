@@ -89,7 +89,7 @@
 | `casim --arena 16384 limit "LN(ACOSH(X))" X 2 "" RAD` | `LN(ACOSH(2))` |
 | `casim --arena 16384 limit "SQRT(ATANH(X+1))" X 0 "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "ACOS((SQRT(K×X))^X)" X 0 "+" RAD` | `UNDECIDED` |
-| `casim --arena 16384 limit "X^(2^π)" X 2 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X^(2^π)" X 2 "" RAD` | `2^(2^π)` |
 | `casim --arena 16384 limit "X^(1÷2)" X 2 "" RAD` | `SQRT(2)` |
 | `casim --arena 16384 taylor "X^K" X 0 1 RAD` | `UNDECIDED` |
 | `casim --arena 16384 taylor "X^K" X 1 1 RAD` | `1+K×(X-1)` |

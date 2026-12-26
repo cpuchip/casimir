@@ -1,0 +1,219 @@
+# powers with an irrational exponent: rows that work/075-status.md and docs/language.md rest on, run by
+# scripts/doc-examples.py
+#
+# rows 1 to 27: limit and taylor: the power has a value of its own
+# rows 28 to 67: solve, simplify, sum, defint: the sign of a constant with such a power in it
+# rows 68 to 91: 0 by a law of powers: none gets a sign
+# rows 92 to 119: the ends of the number range: 2^-20431 and 2^-20483 have lost digits, 2^(-10^5×π) is below it
+# rows 120 to 157: π÷2-ATAN(2)-ATAN(1÷2) is 0 and does not fold: as a base, as an exponent, and beside its neighbours
+# rows 158 to 169: angles: the exponent is a value in the angle unit
+# rows 170 to 180: the bound: numbers so near the power that the sign must stay open, then the same a little further off
+# rows 181 to 182: an exponent whose error is large: EXP(1)×EXP(2)-EXP(3) is 0, so the power is 1
+# rows 183 to 200: 0^e by the sign of e
+# rows 201 to 203: nested to the depth limit: a sign that is out of reach leaves the text as it stands
+
+| Command | Prints |
+|---|---|
+| `casim --arena 16384 limit "X^π" X 2 "" RAD` | `2^π` |
+| `casim --arena 16384 limit "2^X" X π "" RAD` | `2^π` |
+| `casim --arena 16384 limit "X^X" X π "" RAD` | `π^π` |
+| `casim --arena 16384 limit "X^SQRT(2)" X 3 "" RAD` | `3^SQRT(2)` |
+| `casim --arena 16384 limit "K×X^π" X 2 "" RAD` | `K×2^π` |
+| `casim --arena 16384 limit "X^π" X -2 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^(2^π)" X -2 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^(2^π-9)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "X^(2^π-8)" X ∞ "" RAD` | `∞` |
+| `casim --arena 16384 limit "(2^π-8)^X" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "(2^π-9)^X" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^2×(2^π-9)" X ∞ "" RAD` | `-∞` |
+| `casim --arena 16384 limit "LN(X+2^π-9)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(X+9-2^π)" X 0 "" RAD` | `SQRT(-2^π+9)` |
+| `casim --arena 16384 limit "SIN(2^π×X)÷X" X 0 "" RAD` | `2^π` |
+| `casim --arena 16384 limit "(X^(-2))^π" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "X^(-π)" X 2 "" RAD` | `2^(-π)` |
+| `casim --arena 16384 limit "X^(2^π-9)" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "ABS(X)×(π^π-36)÷X" X 0 - RAD` | `-π^π+36` |
+| `casim --arena 16384 taylor "X^π" X 2 1 RAD` | `2^π+π×(X-2)×2^(π-1)` |
+| `casim --arena 16384 taylor "X^π" X 2 2 RAD` | `2^π+π×(X-2)×2^(π-1)+π×(X-2)^2×(π-1)×2^(π-2)÷2` |
+| `casim --arena 16384 taylor "X^SQRT(2)" X 3 1 RAD` | `3^SQRT(2)+(X-3)×SQRT(2)×3^(SQRT(2)-1)` |
+| `casim --arena 16384 taylor "2^X" X π 1 RAD` | `2^π+LN(2)×(X-π)×2^π` |
+| `casim --arena 16384 taylor "SQRT(X+2^π)" X 0 1 RAD` | `SQRT(2^π)+X÷2÷SQRT(2^π)` |
+| `casim --arena 16384 taylor "LN(X+LN(3)^π)" X 0 1 RAD` | `LN(LN(3)^π)+X×LN(3)^(-π)` |
+| `casim --arena 16384 taylor "ABS(X+2^π-9)" X 0 1 RAD` | `-2^π+9-X` |
+| `casim --arena 16384 taylor "1÷(X+2^π)" X 0 1 RAD` | `2^(-π)-X×2^(-2×π)` |
+| `casim --arena 16384 solve "X^2=9-2^π" X RAD` | `SOLVED: X=SQRT(-2^π+9); X=-SQRT(-2^π+9)` |
+| `casim --arena 16384 solve "X^2=2^π-9" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "X^2=-2^π" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "SQRT(X)=2^π-9" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "SQRT(X)=2^π-8" X RAD` | `SOLVED: X=-16×2^π+2^(2×π)+64` |
+| `casim --arena 16384 solve "ABS(X)=2^π-9" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "ABS(X)=2^π-8" X RAD` | `SOLVED: X=-2^π+8; X=2^π-8` |
+| `casim --arena 16384 solve "EXP(X)=2^π" X RAD` | `SOLVED: X=LN(2^π)` |
+| `casim --arena 16384 solve "EXP(X)=2^π-9" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "2^X=9-2^π" X RAD` | `SOLVED: X=LN(-2^π+9)÷LN(2)` |
+| `casim --arena 16384 solve "X^2-2^π×X+1=0" X RAD` | `SOLVED: X=-SQRT(2^(2×π)-4)÷2+2^π÷2; X=SQRT(2^(2×π)-4)÷2+2^π÷2` |
+| `casim --arena 16384 solve "X^2+2^π×X=0" X RAD` | `SOLVED: X=-SQRT(2^(2×π))÷2-2^π÷2; X=SQRT(2^(2×π))÷2-2^π÷2` |
+| `casim --arena 16384 solve "2^π×X^2+X-1=0" X RAD` | `SOLVED: X=-(SQRT(4×2^π+1)+1)×2^(-π)÷2; X=(SQRT(4×2^π+1)-1)×2^(-π)÷2` |
+| `casim --arena 16384 solve "ABS(X-2^π)=1" X RAD` | `SOLVED: X=2^π-1; X=2^π+1` |
+| `casim --arena 16384 solve "(X-2^π)×(X-1)=0" X RAD` | `SOLVED: X=-SQRT(-2×2^π+2^(2×π)+1)÷2+2^π÷2+1÷2; X=SQRT(-2×2^π+2^(2×π)+1)÷2+2^π÷2+1÷2` |
+| `casim --arena 16384 solve "X^π=2^π" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "X^2=-1÷2^π" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 --complex solve "X^2=2^π-9" X RAD` | `SOLVED: X=SQRT(2^π-9); X=-SQRT(2^π-9)` |
+| `casim --arena 16384 --complex solve "SQRT(X)=2^π-9" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "SQRT(X)=2^π-8" X RAD` | `SOLVED: X=-16×2^π+2^(2×π)+64` |
+| `casim --arena 16384 --complex solve "2^X=2^π-9" X RAD` | `SOLVED: X=LN(-2^π+9)÷LN(2)+(2×K×π÷LN(2)+π÷LN(2))×0i1; K INTEGER` |
+| `casim --arena 16384 --complex solve "2^π×X^2+X-1=0" X RAD` | `SOLVED: X=-(SQRT(4×2^π+1)+1)×2^(-π)÷2; X=(SQRT(4×2^π+1)-1)×2^(-π)÷2` |
+| `casim --arena 16384 --complex solve "A×X=(-2)^(2^π)" X RAD` | `SOLVED: X=(-2)^(2^π)÷A; A≠0` |
+| `casim --arena 16384 solve "A×X=(-2)^(2^π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 simplify "ABS(2^π-9)" RAD` | `-2^π+9` |
+| `casim --arena 16384 simplify "ABS(9-2^π)" RAD` | `-2^π+9` |
+| `casim --arena 16384 simplify "ABS(π^π-36)" RAD` | `π^π-36` |
+| `casim --arena 16384 simplify "ABS(X×2^π)" RAD` | `ABS(X×2^π)` |
+| `casim --arena 16384 simplify "ABS(2^(2^π))" RAD` | `2^(2^π)` |
+| `casim --arena 16384 simplify "ABS(LN(2^π-8))" RAD` | `-LN(2^π-8)` |
+| `casim --arena 16384 simplify "ABS((-2)^π)" RAD` | `ABS((-2)^π)` |
+| `casim --arena 16384 simplify "ABS((1-SQRT(5))^π)" RAD` | `ABS((-SQRT(5)+1)^π)` |
+| `casim --arena 16384 simplify "ABS((1-SQRT(5))^3)" RAD` | `(SQRT(5)-1)^3` |
+| `casim --arena 16384 simplify "ABS((1-SQRT(2))^2-1)" RAD` | `-(SQRT(2)-1)^2+1` |
+| `casim --arena 16384 sum "((1÷2)^π)^K" K 1 ∞ RAD` | `-(1÷2)^π÷((1÷2)^π-1)` |
+| `casim --arena 16384 sum "(2^π-8)^K" K 1 ∞ RAD` | `8÷(2^π-9)-2^π÷(2^π-9)` |
+| `casim --arena 16384 sum "(2^π)^K" K 1 ∞ RAD` | `∞` |
+| `casim --arena 16384 sum "K×π^SQRT(2)" K 1 ∞ RAD` | `∞` |
+| `casim --arena 16384 sum "(1-2^π)^K" K 1 ∞ RAD` | `UNDEFINED` |
+| `casim --arena 16384 defint "X^2×ABS(2^π-9)" X 0 1 RAD` | `-2^π÷3+3` |
+| `casim --arena 16384 simplify "ABS(2^π×3^π-6^π)" RAD` | `ABS(-6^π+2^π×3^π)` |
+| `casim --arena 16384 solve "X^2=-(2^π×3^π-6^π)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=2^π×3^π-6^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(2^π×3^π-6^π)^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS((2^SQRT(2))^SQRT(2)-4)" RAD` | `ABS((2^SQRT(2))^SQRT(2)-4)` |
+| `casim --arena 16384 solve "X^2=-((2^SQRT(2))^SQRT(2)-4)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=(2^SQRT(2))^SQRT(2)-4" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-((2^SQRT(2))^SQRT(2)-4)^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(EXP(π×LN(2))-2^π)" RAD` | `ABS(EXP(π×LN(2))-2^π)` |
+| `casim --arena 16384 solve "X^2=-(EXP(π×LN(2))-2^π)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=EXP(π×LN(2))-2^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(EXP(π×LN(2))-2^π)^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(10^(π×LOG(2))-2^π)" RAD` | `ABS(-2^π+10^(π×LOG(2)))` |
+| `casim --arena 16384 solve "X^2=-(10^(π×LOG(2))-2^π)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=10^(π×LOG(2))-2^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(10^(π×LOG(2))-2^π)^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(π+1)-2×2^π)" RAD` | `ABS(-2×2^π+2^(π+1))` |
+| `casim --arena 16384 solve "X^2=-(2^(π+1)-2×2^π)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=2^(π+1)-2×2^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(2^(π+1)-2×2^π)^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(4^π-2^(2×π))" RAD` | `ABS(-2^(2×π)+4^π)` |
+| `casim --arena 16384 solve "X^2=-(4^π-2^(2×π))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=4^π-2^(2×π)" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(4^π-2^(2×π))^π" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19400×π÷3))" RAD` | `2^(-19400×π÷3)` |
+| `casim --arena 16384 solve "X^2=-(2^(-19400×π÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19510×π÷3))" RAD` | `ABS(2^(-19510×π÷3))` |
+| `casim --arena 16384 solve "X^2=-(2^(-19510×π÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19560×π÷3))" RAD` | `ABS(2^(-6520×π))` |
+| `casim --arena 16384 solve "X^2=-(2^(-19560×π÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-10^5×π))" RAD` | `ABS(2^(-100000×π))` |
+| `casim --arena 16384 solve "X^2=-(2^(-10^5×π))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-61291÷3))" RAD` | `ABS(1÷2^(61291÷3))` |
+| `casim --arena 16384 solve "X^2=-(2^(-61291÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-61450÷3))" RAD` | `ABS(1÷2^(61450÷3))` |
+| `casim --arena 16384 solve "X^2=-(2^(-61450÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(19400×π÷3))" RAD` | `2^(19400×π÷3)` |
+| `casim --arena 16384 solve "X^2=-(2^(19400×π÷3))" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 simplify "ABS(2^(10^5×π))" RAD` | `ABS(2^(100000×π))` |
+| `casim --arena 16384 solve "X^2=-(2^(10^5×π))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19510×π÷3)-2^(-19511×π÷3))" RAD` | `ABS(-2^(-19511×π÷3)+2^(-19510×π÷3))` |
+| `casim --arena 16384 solve "X^2=-(2^(-19510×π÷3)-2^(-19511×π÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19560×π÷3)-3^(-19560×π÷3×LN(2)÷LN(3)))" RAD` | `ABS(2^(-6520×π)-3^(-6520×π×LN(2)÷LN(3)))` |
+| `casim --arena 16384 solve "X^2=-(2^(-19560×π÷3)-3^(-19560×π÷3×LN(2)÷LN(3)))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-10^5×π)-3^(-10^5×π))" RAD` | `ABS(2^(-100000×π)-3^(-100000×π))` |
+| `casim --arena 16384 solve "X^2=-(2^(-10^5×π)-3^(-10^5×π))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-61291÷3)-2^(-61292÷3))" RAD` | `ABS(-1÷2^(61292÷3)+1÷2^(61291÷3))` |
+| `casim --arena 16384 solve "X^2=-(2^(-61291÷3)-2^(-61292÷3))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 simplify "ABS(2^(-19560×π÷3)×10^6166-1)" RAD` | `ABS(2^(-6520×π)×10^6166-1)` |
+| `casim --arena 16384 solve "X^2=-(2^(-19560×π÷3)×10^6166-1)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "2^(-10^5×π)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "2^(-61450÷3)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^(1÷100)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^(1÷100)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^(1÷100))" RAD` | `ABS((π÷2-ATAN(1÷2)-ATAN(2))^(1÷100))` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000))" RAD` | `ABS((π÷2-ATAN(1÷2)-ATAN(2))^(1÷1000))` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000000)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000000)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^(1÷1000000))" RAD` | `ABS((π÷2-ATAN(1÷2)-ATAN(2))^(1÷1000000))` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^(-1÷1000000)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^(-1÷1000000)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^(-1÷1000000))" RAD` | `ABS(1÷(π÷2-ATAN(1÷2)-ATAN(2))^(1÷1000000))` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^(π÷10^6)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^(π÷10^6)÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^(π÷10^6))" RAD` | `ABS((π÷2-ATAN(1÷2)-ATAN(2))^(π÷1000000))` |
+| `casim --arena 16384 solve "X^2=-(π÷2-ATAN(2)-ATAN(1÷2))^((π÷2-ATAN(2)-ATAN(1÷2)))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "(π÷2-ATAN(2)-ATAN(1÷2))^((π÷2-ATAN(2)-ATAN(1÷2)))÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS((π÷2-ATAN(2)-ATAN(1÷2))^((π÷2-ATAN(2)-ATAN(1÷2))))" RAD` | `ABS((π÷2-ATAN(1÷2)-ATAN(2))^(π÷2-ATAN(1÷2)-ATAN(2)))` |
+| `casim --arena 16384 simplify "ABS(2^(π÷2-ATAN(2)-ATAN(1÷2)))" RAD` | `2^(π÷2-ATAN(1÷2)-ATAN(2))` |
+| `casim --arena 16384 solve "X^2=-(2^(π÷2-ATAN(2)-ATAN(1÷2)))" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 solve "SQRT(X)=2^(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `SOLVED: X=2^(π-2×ATAN(1÷2)-2×ATAN(2))` |
+| `casim --arena 16384 simplify "ABS(2^(π÷2-ATAN(2)-ATAN(1÷2))-1)" RAD` | `ABS(2^(π÷2-ATAN(1÷2)-ATAN(2))-1)` |
+| `casim --arena 16384 solve "X^2=-(2^(π÷2-ATAN(2)-ATAN(1÷2))-1)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=2^(π÷2-ATAN(2)-ATAN(1÷2))-1" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS(2^(π+(π÷2-ATAN(2)-ATAN(1÷2)))-2^π)" RAD` | `ABS(-2^π+2^(3×π÷2-ATAN(1÷2)-ATAN(2)))` |
+| `casim --arena 16384 solve "X^2=-(2^(π+(π÷2-ATAN(2)-ATAN(1÷2)))-2^π)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "SQRT(X)=2^(π+(π÷2-ATAN(2)-ATAN(1÷2)))-2^π" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X^2=LN(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=LN((π÷2-ATAN(2)-ATAN(1÷2))^2)" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=LOG(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=-LN(1+(π÷2-ATAN(2)-ATAN(1÷2)))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=-1÷(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=-ABS(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2=-SQRT(π÷2-ATAN(2)-ATAN(1÷2))" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 limit "LN(π÷2-ATAN(2)-ATAN(1÷2))÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "ATAN(1÷(π÷2-ATAN(2)-ATAN(1÷2)))÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "ASIN(1+(π÷2-ATAN(2)-ATAN(1÷2)))÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "TAN(π÷2-(π÷2-ATAN(2)-ATAN(1÷2)))÷X" X 0 + RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "ABS(2^SIN(1)-3÷2)" RAD` | `2^SIN(1)-3÷2` |
+| `casim --arena 16384 simplify "ABS(2^ATAN(2)-10^19)" RAD` | `-2^ATAN(2)+10^19` |
+| `casim --arena 16384 simplify "ABS(2^SIN(100)-2)" RAD` | `-2^SIN(100)+2` |
+| `casim --arena 16384 simplify "ABS(2^ACOS(0.3)-9)" RAD` | `-2^ACOS(0.3)+9` |
+| `casim --arena 16384 simplify "ABS(2^SIN(1)-3÷2)" DEG` | `-2^SIN(1)+3÷2` |
+| `casim --arena 16384 simplify "ABS(2^ATAN(2)-10^19)" DEG` | `2^ATAN(2)-10^19` |
+| `casim --arena 16384 simplify "ABS(2^SIN(100)-2)" DEG` | `-2^SIN(100)+2` |
+| `casim --arena 16384 simplify "ABS(2^ACOS(0.3)-9)" DEG` | `2^ACOS(0.3)-9` |
+| `casim --arena 16384 simplify "ABS(2^SIN(1)-3÷2)" GRAD` | `-2^SIN(1)+3÷2` |
+| `casim --arena 16384 simplify "ABS(2^ATAN(2)-10^19)" GRAD` | `2^ATAN(2)-10^19` |
+| `casim --arena 16384 simplify "ABS(2^SIN(100)-2)" GRAD` | `0` |
+| `casim --arena 16384 simplify "ABS(2^ACOS(0.3)-9)" GRAD` | `2^ACOS(0.3)-9` |
+| `casim --arena 16384 solve "ABS(X)=2^(10^9×SQRT(2)-1414213562)-(1.295128322735501+14.125153777748×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=π^(1000000×π-3141592)-(2.113158545969664-3.017268561545652×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=10^(10^8×LN(3)-109861228)-(7.358867259849022-4.491728833527568×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=SQRT(2)^(10^8×LN(3)-109861228)-(1.350417480783475+9.716759448424385×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=(SQRT(2)-1.41421356237)^LN(2)-(0.0000000105278243+0.00047378162408178×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=(EXP(1)-2.718281828459045)^(SQRT(2)-1.41421356)-(0.9999999146031954-0.3318847085948463×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=(EXP(1)-2.718281828459045)^(π-3.14159)-(0.9999045140312604-1.47258257271708×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=(EXP(1)-2.718281828459045)^(10^9×SQRT(2)-1414213562)-(0.00000147628779834+0.03311450629668819×EXP(-38))" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "ABS(X)=2^(10^9×SQRT(2)-1414213562)-(1.295128322735501+14.125×EXP(-38))" X RAD` | `SOLVED: X=14.125×EXP(-38)-2^(1000000000×SQRT(2)-1414213562)+1.295128322735501; X=-14.125×EXP(-38)+2^(1000000000×SQRT(2)-1414213562)-1.295128322735501` |
+| `casim --arena 16384 solve "ABS(X)=2^(10^9×SQRT(2)-1414213562)-(1.295128322735501+14.126×EXP(-38))" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 solve "ABS(X)=(EXP(1)-2.718281828459045)^(π-3.14159)-(0.9999045140312604-1.46×EXP(-38))" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 simplify "ABS(2^(EXP(77)×(EXP(1)×EXP(2)-EXP(3)))-1÷2)" RAD` | `ABS(2^(-EXP(77)×(EXP(3)-EXP(1)×EXP(2)))-1÷2)` |
+| `casim --arena 16384 solve "SQRT(X)=2^(EXP(77)×(EXP(1)×EXP(2)-EXP(3)))-1÷2" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 simplify "0^π" RAD` | `0` |
+| `casim --arena 16384 simplify "0^(-π)" RAD` | `UNDEFINED` |
+| `casim --arena 16384 simplify "0^(2^π)" RAD` | `0` |
+| `casim --arena 16384 simplify "0^(1-π)" RAD` | `UNDEFINED` |
+| `casim --arena 16384 simplify "0^LN(2)" RAD` | `0` |
+| `casim --arena 16384 simplify "0^K" RAD` | `0^K` |
+| `casim --arena 16384 simplify "0^0" RAD` | `1` |
+| `casim --arena 16384 simplify "0^(-2)" RAD` | `UNDEFINED` |
+| `casim --arena 16384 simplify "0^(1÷2)" RAD` | `0` |
+| `casim --arena 16384 simplify "X×0^π" RAD` | `0` |
+| `casim --arena 16384 simplify "0^SIN(0.5)" RAD` | `0` |
+| `casim --arena 16384 simplify "0^TAN(-4)" RAD` | `UNDEFINED` |
+| `casim --arena 16384 simplify "0^(LN(8)÷LN(2)-3)" RAD` | `0^(LN(8)÷LN(2)-3)` |
+| `casim --arena 16384 simplify "0^(π÷2-ATAN(2)-ATAN(1÷2))" RAD` | `0^(π÷2-ATAN(1÷2)-ATAN(2))` |
+| `casim --arena 16384 simplify "(X-X)^π" RAD` | `0` |
+| `casim --arena 16384 solve "X=0^π+1" X RAD` | `SOLVED: X=1` |
+| `casim --arena 16384 solve "X=0^(-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 sum "A^(-LN(8)÷LN(2))×K" K 1 100 RAD` | `5050×A^(-LN(8)÷LN(2))` |
+| `casim --arena 16384 simplify "ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(π)))))))))))))))))))))))))))))))))))))))))" RAD` | `ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^π))))))))))))))))))))))))))))))))))))))))` |
+| `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))))))))))))))))))))))))))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^SIN(1)))))))))))))))))))))))))))))))))))))))))` |
+| `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^X)))))))` |

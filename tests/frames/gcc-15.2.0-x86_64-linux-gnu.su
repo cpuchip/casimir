@@ -480,6 +480,7 @@ pow10_of	8
 pow_hits	208
 pow_num	16
 pow_radical	336
+pow_zero	32
 power	144
 power_sum	144
 pp_fix	160
@@ -586,6 +587,7 @@ s_new	96
 s_norm.isra	48
 s_pair	192
 s_pow	272
+s_powx	256
 s_scale	112
 s_sign.isra	80
 s_use	8
