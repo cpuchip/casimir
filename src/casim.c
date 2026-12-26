@@ -12,6 +12,7 @@
  * - print: back to the core's grammar, readable, and read back to the same canonical tree.
  * All memory is the caller's arena: 8-byte nodes with 16-bit references (offsets in 8-byte units).
  * A function marked noinline without a word of its own (CAS 074): its copies in its callers cost more flash than the calls.
+ * cold there: compiled for size, as it runs seldom or its time isn't in arithmetic.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -1006,7 +1007,7 @@ static __attribute__((noinline)) ref log_of(ctx *c, int f, const rat *q, bool lm
 
 /* A sum's logs, t[0..*k): two or more of one function whose coefficients share a denominator become one term.
    Returns whether t changed (one group a call; the caller runs the sum's steps again). Past 2^62 a group stays. */
-static __attribute__((noinline)) bool combine_logs(ctx *c, ref *t, int *k)
+static __attribute__((noinline, cold)) bool combine_logs(ctx *c, ref *t, int *k)
 {
     for (int f = F_LN; f <= F_LOG; f++)
         for (int i = 0; i < *k; i++) {
@@ -3365,7 +3366,7 @@ static void put_product_rule(ctx *c, out_t *w, ref r)
 }
 
 /* r's template line's right side, by its rule */
-static __attribute__((noinline)) void put_template(ctx *c, out_t *w, ref r, int rule)
+static __attribute__((noinline, cold)) void put_template(ctx *c, out_t *w, ref r, int rule)
 {
     const node *x = nd(c, r);
     ref t;
@@ -5194,7 +5195,7 @@ static void cx_put(ctx *c, out_t *w, const char *name, ref rho, ref cth, ref sth
     if (d != 1) puts_(w, "÷"), put_int(w, d);
 }
 
-static __attribute__((noinline)) void cx_fix(ctx *c, out_t *w, int var)
+static __attribute__((noinline, cold)) void cx_fix(ctx *c, out_t *w, int var)
 {
     size_t mark = c->used;
     long n;
@@ -5391,7 +5392,7 @@ static __attribute__((noinline)) bool bq_add(iroot *rs, int *nr, iroot x, const 
 
 /* f = a X^4 + b X^2 + c (a > 0, b and c not 0): its roots into rs, true; the complex ones only under cx, else counted
    in *ncx; false (rs as it was) where a root can't be written or doesn't check */
-static __attribute__((noinline)) bool bq_roots(iroot *rs, int *nr, const ipoly *f, bool cx, int *ncx)
+static __attribute__((noinline, cold)) bool bq_roots(iroot *rs, int *nr, const ipoly *f, bool cx, int *ncx)
 {
     int64_t a = f->a[4], b = f->a[2], cc = f->a[0], d = b * b - 4 * a * cc, k, r, m = -1, k1, r1, d1, k2, r2, d2, D;
     int n0 = *nr;
@@ -5701,7 +5702,7 @@ static __attribute__((noinline)) void in_put(ctx *c, out_t *w, ineq_ws *W, int i
 #endif
 
 /* the set of f op 0 from nr real roots rs (left: f's degree no factor gave, -1 for f = 0); s holds f's copy */
-static __attribute__((noinline)) void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s)
+static __attribute__((noinline, cold)) void put_ineq(ctx *c, out_t *w, iroot *rs, int nr, int left, solve_ws *s)
 {
     static const char *const LE = "\xe2\x89\xa4", *const GE = "\xe2\x89\xa5";
     char name[2] = {(char)('A' + s->var), '\0'};
@@ -6159,7 +6160,7 @@ static __attribute__((noinline)) void ss_answer(out_t *w, sstep_t *S, int var, c
     ss_hit(S, w, 0, CASIM_STEP_RESULT, CASIM_RULE_ANSWER);
 }
 
-static __attribute__((noinline)) void ss_walk(ctx *c, out_t *w, sstep_t *S, int var, bool eq, const char *typed,
+static __attribute__((noinline, cold)) void ss_walk(ctx *c, out_t *w, sstep_t *S, int var, bool eq, const char *typed,
                                               const rat *co, const ipoly *f0, const solve_ws *s)
 {
     char name[2] = {(char)('A' + var), '\0'};
@@ -6528,7 +6529,7 @@ static bool linear(ctx *c, ref u, int var, rat **lin)
 /* ∫ of one factor holding var, to the power s (+1, or -1 for a divisor): the table's forms. */
 static ref integ(ctx *c, ref r, int var);
 
-static ref integ_factor(ctx *c, ref f, int s, int var)
+static __attribute__((cold)) ref integ_factor(ctx *c, ref f, int s, int var)
 {
     const node *x = nd(c, f);
     rat *lin, *p, n;
@@ -6627,7 +6628,7 @@ static ref canon_const(ctx *c, ref r, int var)
 
 /* ∫ of one term (no + or - at its top): its constant factors times the ∫ of the rest. *poly is set to the
    exact polynomial (as typed, without the constant) when the term was integrated through one. */
-static ref integ_term(ctx *c, ref r, int var, const rat **poly)
+static __attribute__((cold)) ref integ_term(ctx *c, ref r, int var, const rat **poly)
 {
     int m = 0, nv = 0, last = -1, sl_s = 0;
     ref y = r, sl, k = small(c, C_1);
@@ -7258,7 +7259,7 @@ static ref tn_scale(ctx *c, const tnbase *B, long k)
 
 /* ruling 1: one angle θ throughout and the form S×q(C) gives -Q(C) in COS(θ); q = 0 with p odd gives R(S) in SIN(θ).
    SPARE where neither holds */
-static __attribute__((noinline)) ref tn_parity(ctx *c, const tnpoly *o, const tnbase *B)
+static __attribute__((noinline, cold)) ref tn_parity(ctx *c, const tnpoly *o, const tnbase *B)
 {
     bool pz = true, qz = true, podd = true;
     long m;
@@ -9185,7 +9186,7 @@ static int gcd_modp(gcdwork *w, int na, int nb, uint32_t p)
 }
 
 /* gcd of f and g, primitive integer polynomials of degree >= 1 with positive leading coefficients (rule 3) */
-static __attribute__((noinline)) bool int_gcd(const ipoly *f, const ipoly *g, gcdwork *w, ipoly *out)
+static __attribute__((noinline, cold)) bool int_gcd(const ipoly *f, const ipoly *g, gcdwork *w, ipoly *out)
 {
     int64_t gam = gcd64(f->a[f->n], g->a[g->n]), M = 1;
     int best = SOLVE_DEG + 1;
@@ -9779,7 +9780,7 @@ static bool pf_rats(rat *o, const ipoly *f, const rat *k)
 }
 
 /* everything after the input's parse: factor d, the numerators, the check (rule 7), the text */
-static __attribute__((noinline)) casim_status pf_work(pfkeep *K, int var, int angle, char *out, size_t ocap, void *arena,
+static __attribute__((noinline, cold)) casim_status pf_work(pfkeep *K, int var, int angle, char *out, size_t ocap, void *arena,
                                                       size_t room)
 {
     ctx c;
@@ -10120,7 +10121,7 @@ static __attribute__((noinline)) bool ps_cofactor_text(out_t *w, const pfwork *W
     return any;
 }
 
-static __attribute__((noinline)) void ps_walk(pstep_t *S, out_t *w, pfwork *W, pswork *P, const char *ans, int var)
+static __attribute__((noinline, cold)) void ps_walk(pstep_t *S, out_t *w, pfwork *W, pswork *P, const char *ans, int var)
 {
     char v[2] = {(char)('A' + var), 0};
     bool cancelled = false, factored;
@@ -10716,7 +10717,7 @@ static __attribute__((noinline)) casim_status irs_lin(irs_t *S, ctx *c, const pf
    k2 1 ÷ f (with one part, CONSTANT MULTIPLE, or nothing when its multiple is 1), LOG DERIVATIVE, COMPLETE THE SQUARE
    (but for X^2 + k, S2.3), ARCTANGENT. Each part's antiderivative is proved by closes() on every call, before any of
    its lines prints: one that doesn't close refuses the walk (NO_ROOM, softly: integrate's answer stands). */
-static __attribute__((noinline)) casim_status irs_quad(irs_t *S, ctx *c, const pffac *F, const rat *nm, rat *T, int D,
+static __attribute__((noinline, cold)) casim_status irs_quad(irs_t *S, ctx *c, const pffac *F, const rat *nm, rat *T, int D,
                                                        const char *root)
 {
     int var = c->var, rs, dn;
@@ -11457,7 +11458,7 @@ static ref lq_nroot(ctx *c, ref r, long n)
 
 /* ruling 1: D, an expanded sum, as h^2 × D1, h holding D's numeric square content (each term's number) and, where every
    term is a monomial in letters, each letter's even power common to all: false where h is 1 */
-static __attribute__((noinline)) bool lq_out(ctx *c, ref D, ref *h, ref *D1)
+static __attribute__((noinline, cold)) bool lq_out(ctx *c, ref D, ref *h, ref *D1)
 {
     ref one = D, *t, co;
     long ex[26], lo[26];
@@ -15579,7 +15580,7 @@ static void sm_split(ctx *c, ref f, int var, smgroup *G, int *ng, ref *R, int *n
 }
 
 /* rule 4: F with B×F(k+1) - F(k) = q(k) (B 1 when none), top down; SPARE when B - 1 is 0 */
-static ref sm_anti(ctx *c, const smgroup *g, ref B, int var)
+static __attribute__((cold)) ref sm_anti(ctx *c, const smgroup *g, ref B, int var)
 {
     ref F[SM_DEG + 2], x = leaf(c, K_VAR, var), acc = small(c, C_0);
     for (int i = 0; i <= SM_DEG + 1; i++) F[i] = small(c, C_0);
@@ -15677,7 +15678,7 @@ static bool sm_in(const smsum *S, int64_t k0)
 }
 
 /* rule 5: partfrac's answers pf[0..nr) telescoped: the sum of the fractions (polynomial parts join G), or SPARE */
-static __attribute__((noinline)) ref sm_rational(ctx *c, const smsum *S, ref *R, int nr, char **pf, smgroup *G, int *ng)
+static __attribute__((noinline, cold)) ref sm_rational(ctx *c, const smsum *S, ref *R, int nr, char **pf, smgroup *G, int *ng)
 {
     struct {
         rat s;
@@ -15859,7 +15860,7 @@ static __attribute__((noinline)) int sm_atom(ctx *c, const smgroup *g, ref f)
    K÷X) is summed shifted, as q(var+s)×B^s×B^var over lo-s .. hi-s, with s the least that clears them; the answer then
    divides by no power of L, and needs no row for L = 0 that the sum doesn't. g->q becomes q(var+s)×B^s; returns s, 0
    when there is none to clear (or past SM_DEG, or a binomial that overflows) */
-static __attribute__((noinline)) int sm_shift(ctx *c, smgroup *g, ref lo, bool inf)
+static __attribute__((noinline, cold)) int sm_shift(ctx *c, smgroup *g, ref lo, bool inf)
 {
     bool whole = is_num(c, lo) && val(c, lo)->q == 1 && val(c, lo)->p >= -SM_DEG && val(c, lo)->p <= SM_DEG;
     int s = 0, cap = 0, n, nl = 0, low = whole ? (int)val(c, lo)->p : 0;
@@ -15948,7 +15949,7 @@ static int sm_cmpabs(ctx *c, ref B, ref B2)
 
 /* rules 4 and 8: each group's part of the sum into *S (lo's part alone at ∞); at ∞ a divergent sum's status, or ∞
    (*dir 1 or -1) */
-static __attribute__((noinline)) ref sm_groups(ctx *c, const smsum *S, smgroup *G, int ng, int *dir)
+static __attribute__((noinline, cold)) ref sm_groups(ctx *c, const smsum *S, smgroup *G, int ng, int *dir)
 {
     int var = S->var, best = -1, W = -1;
     bool tie = false;
@@ -16097,7 +16098,7 @@ static void sm_row(ctx *c, smrow *rows, int *n, ref l, char op, ref r, int lette
    the letters'; to N, CAS 030 keeps it there too for SIN, COS, TAN, LN, LOG, ACOS and ACOSH of a letter, below).
    EXP, ALOG, COSH and a positive number to a power are never 0. Its own frame, called per group in a
    loop of its own, so do_sum_'s doesn't move */
-static __attribute__((noinline)) void sm_rowf(ctx *c, const smsum *S, const smgroup *g, ref sum, smrow *rows, int *n)
+static __attribute__((noinline, cold)) void sm_rowf(ctx *c, const smsum *S, const smgroup *g, ref sum, smrow *rows, int *n)
 {
     ref B = g->B;
     int nf, j = 0;
@@ -16295,7 +16296,7 @@ static ref sm_cancel1(ctx *c, ref t)
 static __attribute__((noinline)) bool sm_fits(ctx *c, const smsum *S, const smgroup *G, int ng, ref r, size_t ocap);
 static __attribute__((noinline)) void td_gw(ctx *c, smrow *rows, int *n, ref u, char k);
 
-static __attribute__((noinline)) ref sm_cancel(ctx *c, const smsum *S, const smgroup *G, int ng, ref sum, size_t ocap)
+static __attribute__((noinline, cold)) ref sm_cancel(ctx *c, const smsum *S, const smgroup *G, int ng, ref sum, size_t ocap)
 {
     size_t mark = c->used;
     int n = nd(c, sum)->kind == K_ADD ? nd(c, sum)->n : 1;
@@ -16551,7 +16552,7 @@ static void td_sum(ctx *c, const smsum *S, ref sum, bool gate, smrow *rows, int 
 /* CAS 031: whether r's line, with its rows, fits ocap, as sm_print would put it (abacus #10595). Put into the arena and
    dropped; no room for it is no fit, so the cancel gives way. sm_rows and sm_print are always inline, so do_sum_ holds
    them as it did before this second caller */
-static __attribute__((noinline)) bool sm_fits(ctx *c, const smsum *S, const smgroup *G, int ng, ref r, size_t ocap)
+static __attribute__((noinline, cold)) bool sm_fits(ctx *c, const smsum *S, const smgroup *G, int ng, ref r, size_t ocap)
 {
     size_t mark = c->used;
     ref room = grab(c, SM_ROWS * sizeof(smrow) + ocap + 1);
@@ -16765,7 +16766,7 @@ static __attribute__((noinline)) bool td_eneg(ctx *c, const smsum *S, ref e)
 
 /* CAS 035: the typed summand's conditions as rows (gate: the answer's first part, none when it diverges);
    direct: summed term by term, a condition in K decided at each K, as each term is */
-static __attribute__((noinline)) void td_sum(ctx *c, const smsum *S, ref sum, bool gate, smrow *rows, int *n,
+static __attribute__((noinline, cold)) void td_sum(ctx *c, const smsum *S, ref sum, bool gate, smrow *rows, int *n,
                                              bool direct)
 {
     tdset T;
