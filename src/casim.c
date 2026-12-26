@@ -18894,7 +18894,7 @@ static ref wz_int(ctx *c, int64_t v)
     return r;
 }
 
-static __attribute__((noinline)) int wz_cmpm(const wz *a, const wz *b)
+static int wz_cmpm(const wz *a, const wz *b)
 {
     if (a->n != b->n) return a->n < b->n ? -1 : 1;
     for (int i = a->n - 1; i >= 0; i--)
@@ -18915,7 +18915,7 @@ static void wz_subm(wz *a, const wz *b)
 }
 
 /* a × 2 + bit, in place, within the room the caller checked */
-static __attribute__((noinline)) void wz_shl1(wz *a, unsigned bit)
+static void wz_shl1(wz *a, unsigned bit)
 {
     uint32_t k = bit;
     for (int i = 0; i < a->n; i++) {

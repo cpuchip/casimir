@@ -748,8 +748,7 @@ unparse	8
 unpoint.part.0	8
 walk	80
 wz_add	64
-wz_cmpm	8
-wz_div	96
+wz_div	112
 wz_gcd	112
 wz_int	64
 wz_mul	80
@@ -757,5 +756,4 @@ wz_new	32
 wz_pack	64
 wz_rat	48
 wz_sg.part.0.isra	8
-wz_shl1	8
 wz_subm	8
