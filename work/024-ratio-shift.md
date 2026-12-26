@@ -41,7 +41,7 @@ where an answer fails that the sum doesn't. To ∞ the row isn't there today (Y^
 4. **The rows are rule 4b's, unchanged.** Only the answer they probe changes. A ratio with a letter at a negative power
    (X÷Y) and every other B isn't shifted (question 2).
 
-## Measured (prototype p1, over 305bd84; ~/scratch/casim/wt-024, sm_shift and its call)
+## Measured (prototype p1, over 305bd84: sm_shift and its call)
 
 - **A probe of 23 two-letter sums** (c24/probe.py), each answer valued exactly against the sum added term by term at X
   and Y in {0, 1÷2, −1÷3, 2, −3÷2} for N from lo−1 to 6, and each L≠0 row against the truth (a term from lo divides by

@@ -30,7 +30,7 @@ Each one's rational twin (SIN(Z) read as X) gets the shift and has a value at X 
 
 ## The class
 
-**The missing-value probe** (casim's, ~/scratch/casim/c27/probe-nv.py, the third test beside CAS 026's factor probe's
+**The missing-value probe** (casim's c27/probe-nv.py, which isn't in this repository, the third test beside CAS 026's factor probe's
 two): at each zero of the summand's factor F (SIN and TAN at 0 and π, COS at π÷2, LN at 1, SQRT, ABS and Z^(1÷3) at 0),
 F put to 0 exactly in the text and Z to its value elsewhere, Y at 1÷3 and −1÷4, N from lo−1 to lo+5 (to N): a missing
 value is a point where
@@ -67,7 +67,7 @@ TAN and LN are only in the second.
    Measured without this rule (p1): a negative shift from lo = −1, `(SIN(Z)×Y)^K×SIN(Z)` to N, gained `SIN(Z)≠0` for
    nothing, and so did four others.
 
-## Measured (p4 over 671b8bf; ~/scratch/casim/wt-101p, patch c28/p4.patch; src/casim.c +33 −5)
+## Measured (p4 over 671b8bf: patch c28/p4.patch, which isn't in this repository; src/casim.c +33 −5)
 
 - **Missing values: 65 → 24.** 41 sums get a value: 38 of the 62, and the 3 at the letter's own 0. They are the 41
   whose twins have a value at X = 0, and the 24 left are the 24 whose twins print `X≠0`, sum for sum: p4 answers each

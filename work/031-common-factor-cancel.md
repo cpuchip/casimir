@@ -83,7 +83,7 @@ It is called in do_sum_ once, after the tail is added and before sm_rows:
     if (c.st == CASIM_OK) sm_rows(&c, &S, G, ng, dir ? small(&c, C_0) : sum, rows, &nrows);
 ```
 
-The patch is ~/scratch/casim/c31/p031e.patch on lepton (sha256 40d62ce3…49c4). sm_pw and sm_cancel1 are p031c's
+The patch is p031e.patch, which isn't in this repository (sha256 40d62ce3…49c4). sm_pw and sm_cancel1 are p031c's
 (#10521) unchanged. sm_cancel differs from p031c's in the three ways abacus's two items asked for:
 - **Its term array is in the arena,** not on the stack: p031c's `ref t[64]` made sm_cancel's frame 352 B on the host
   and 288 on the S3. p031d took the array out alone: 208 B on the host, and 160 and sm_pw 64 on the S3 (size-s3,

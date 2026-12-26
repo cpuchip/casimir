@@ -41,7 +41,7 @@ a constant other than a number (SQRT(2), π, EXP(1), LN(2), 2^(1÷3)), a letter 
    probe, as in CAS 024. A letter B holds otherwise (inside a function, at a fraction or negative power) keeps the
    probe too (question 2).
 
-## Measured (p1 over 5ef631e, in ~/scratch/casim/wt-025; p2 in wt-025b)
+## Measured (p1 and p2, over 5ef631e)
 
 - **A row and value probe** (c25/probe.py) covered 207 sums:
   - 14 shapes, each with 14 constants. Ten are irrational (SQRT(2), π, EXP(1), −SQRT(2), 2^(1÷3), LN(2), 1÷SQRT(3),

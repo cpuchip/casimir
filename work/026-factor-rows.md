@@ -40,7 +40,7 @@ Each answer has a value where its factor is 0, and its ABS row holds there (ABS(
    powers. A factor that is a sum (Z^2+1, Z−1) stays NO_CLOSED_FORM, as today. A symbolic lo keeps today's rows. A
    redundant Z≠0 beside SIN(Z)≠0 stays (decision 90 (4)); with rule 2 it seldom arises.
 
-## Measured (p3c over 0c84d44, ~/scratch/casim/wt-026, patch c25/p3c.patch; src/casim.c +73)
+## Measured (p3c over 0c84d44: patch c25/p3c.patch, which isn't in this repository; src/casim.c +73)
 
 - **The factor probe** (c25/probe-f.py, new): at each zero of a sum's factor (SIN at Z = 0 and π, COS at π÷2, SQRT,
   ABS and Z^(1÷3) at 0), the factor put to 0 exactly in the text (the reader's SIN(π) isn't 0) and the other letters at

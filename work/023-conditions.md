@@ -14,7 +14,7 @@ casim writes the unit; abacus writes h023 and the Accepted section.
 
 022's census found the places where a letter-free sign or zero was decided. The letter cases sit at the same places:
 where 022 asks "a letter here?" and goes on, today's answer assumes something about the letter. A probe of 54 letter
-rows (31 limits, 23 taylors, ~/scratch/casim/c23/probe.py) judges each answer numerically at K = 0, ±1, ±2, 1÷2, ±π÷2,
+rows (31 limits, 23 taylors; c23/probe.py, which isn't in this repository) judges each answer numerically at K = 0, ±1, ±2, 1÷2, ±π÷2,
 π and 3. On fc46c8b, 29 of the 54 are wrong, or have no value, at some K they don't exclude; the other 25 hold for every
 K or refuse.
 
@@ -74,7 +74,7 @@ either path; the walk's notes are cleared when the route runs).
 7. **Not changed:** letter-free answers (022's). A letter in the point (taylor at A, limit at K) stays BAD_ARG.
    canon's reading of the typed input (question 3).
 
-## Measured (prototype p1, over fc46c8b; ~/scratch/casim/c23/p1, patch c23/p1-patch.py plus edits)
+## Measured (prototype p1, over fc46c8b: patch c23/p1-patch.py, which isn't in this repository, plus edits)
 
 - **The probe:** fc46c8b 29 of 54 rows wrong at some K they don't exclude; p1 1, limit LN(K+X) at 0 → LN(K), which
   needs K>0: p1 writes rule 4's domain rows for taylor only, and the build writes them for both. Rows appear on those 29

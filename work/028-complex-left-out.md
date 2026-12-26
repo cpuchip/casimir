@@ -131,7 +131,7 @@ the bit, has n > 0. The other 569 solve lines, and every other op's, stay byte f
 
 ## The cap (brought back, #10137 (5))
 
-Measured with ~/scratch/casim/c29/cap028.py, which isn't part of the repository. For each bit-off answer that fits
+Measured with c29/cap028.py, which isn't in this repository. For each bit-off answer that fits
 today, it adds the note's bytes. n is computed two ways and asserted equal wherever both exist: the bit-on count minus
 the bit-off count, and the degree (from expand) minus the real roots minus PARTIAL's degree left.
 - **The golden: 0.** 77 inputs get the note, and the longest of them is 40 B today.

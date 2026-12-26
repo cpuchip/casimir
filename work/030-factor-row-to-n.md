@@ -89,7 +89,7 @@ static __attribute__((noinline)) void sm_rput(ctx *c, out_t *w, smrow *rows, int
 ```
 
 sm_print's `rows` loses its const. The '?' can't meet a '!' row with the same text: one sum's probe gives every group
-the same answer at a factor's zero. Patch: ~/scratch/casim/c31/p030.patch on lepton (sha256 218de0a6…ce8a). Its
+the same answer at a factor's zero. Patch: p030.patch, which isn't in this repository (sha256 218de0a6…ce8a). Its
 work/027-examples.txt and scripts/mutants.py hunks are below.
 
 | summand, K from lo to hi | 33b265d | p1 |
