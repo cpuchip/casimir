@@ -1,5 +1,7 @@
 Casimir 1.4.0: the wrong answers found after 1.3.0 are fixed. sum, defint and limit read the input's domain as typed, so none of them prints a value where the input has none, and a row whose other letters sit inside a function with a value everywhere now says the letter's row. 1.4.0's code is CAS 034's and CAS 035's, accepted at 4c0523b and a6836d0, with the version text changed. src/casim.h's interface is 1.0's, but answers' bytes change, which is why this is 1.4.0 and not 1.3.1: a moved answer has the same value wherever both lines have one, and the rows and refusals it gains exclude only points where the input has no value, with one named cost (below).
 
+**Known wrong, found on 2026-12-24:** an integral with LN(ABS(a×X+b)) beside a factor in X can be off by a function of X. `integrate 'LN(ABS(2×X+2))' X` ends in `X×LN(ABS(X+1))` and should end in `X×LN(ABS(2×X+2))`; show steps' `CHECK` line passes there and is wrong too. Also `limit '-X' X -∞ ''` is `-∞`, and should be `∞`; and `defint '(-2)^(π-4)' X 0 1` is `(-2)^(π-4)`, which isn't real. Fixed in [1.35.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.35.0.md).
+
 **Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
 
 ## What's new since 1.3.0

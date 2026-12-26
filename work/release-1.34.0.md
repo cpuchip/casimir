@@ -1,5 +1,7 @@
 Casimir 1.34.0: whole numbers from 2147483648×10^9 up were read with the wrong sign or size, and are read exactly now (CAS 071). `casim solve 'EXP(X)=3E18' X RAD` was `NO SOLUTION` and is `SOLVED: X=LN(3000000000000000000)`. Every release before this one is affected: please update.
 
+**Known wrong, found on 2026-12-24:** an integral with LN(ABS(a×X+b)) beside a factor in X can be off by a function of X. `integrate 'LN(ABS(2×X+2))' X` ends in `X×LN(ABS(X+1))` and should end in `X×LN(ABS(2×X+2))`; show steps' `CHECK` line passes there and is wrong too. Also `limit '-X' X -∞ ''` is `-∞`, and should be `∞`; `solve 'X+0^X=0^X-1'` is `SOLVED: X=-1`, though 0^X has no value there; and `solve 'X=(-2)^π'` is `SOLVED: X=(-2)^π`, which isn't real. Fixed in [1.35.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.35.0.md).
+
 **Known wrong in every release to 1.33.0, found on 2026-12-24.** A whole number from 2147483648×10^9 to 4294967296×10^9 was read as a number below 0, and one from there to 2^62 as far too small. So solve could say `NO SOLUTION` or `NO REAL ROOTS` for a line that has a solution, and could print roots that don't solve the line, with the complex bit off too. **The number doesn't have to be typed.** casim makes such numbers itself: `SQRT(X)=2E9` was `NO SOLUTION`, because its root is (2×10^9)^2. If you kept answers from lines with numbers above about 10^9, run them again.
 
 ## What was wrong, and since when

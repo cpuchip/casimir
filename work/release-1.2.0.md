@@ -1,5 +1,7 @@
 Casimir 1.2.0: sum's closed form loses the factor each term shares with its denominator, so an answer that was 0÷0 at a letter's 0 or a factor's zero now has the sum's value there. `(K+1)×SIN(Z)^(K+1)×Y^K` from -1 to ∞ printed `Y×SIN(Z)^2÷(Y×SIN(Z)-2×Y^2×SIN(Z)^2+Y^3×SIN(Z)^3); Y≠0; Z≠0; ABS(Y×SIN(Z))<1` in 1.1.2, which is 0÷0 at Z = π, where every term is 0. It now prints `-SIN(Z)÷2÷(Y×SIN(Z)-Y^2×SIN(Z)^2÷2-1÷2); Y≠0; ABS(Y×SIN(Z))<1`, which is 0 there. 1.2.0's code is CAS 031's, accepted at 3bc0b11, with the version text changed. src/casim.h's interface is 1.0's, but answers' bytes change, which is why this is 1.2.0 and not 1.1.3, as for 1.1.0: a moved answer has the same value wherever both lines have one.
 
+**Known wrong, found on 2026-12-24:** an integral with LN(ABS(a×X+b)) beside a factor in X can be off by a function of X. `integrate 'LN(ABS(2×X+2))' X` ends in `X×LN(ABS(X+1))` and should end in `X×LN(ABS(2×X+2))`; show steps' `CHECK` line passes there and is wrong too. Also `limit '-X' X -∞ ''` is `-∞`, and should be `∞`; and `defint '(-2)^(π-4)' X 0 1` is `(-2)^(π-4)`, which isn't real. Fixed in [1.35.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.35.0.md).
+
 **Known wrong, found on 2026-12-24:** a whole number from 2147483648×10^9 up, typed or made by casim on the way, is read with the wrong sign or size: `limit '3E18×X' X ∞ ''` is `-∞`, and `simplify 'ABS(3E18×π)'` is `-3000000000000000000×π`. Fixed in [1.34.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.34.0.md).
 
 ## What's new since 1.1.2
