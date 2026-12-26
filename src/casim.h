@@ -292,8 +292,8 @@ casim_status casim_factor(const char *eqn, int var, int model, int angle, char *
 
 /* Unit CAS 009: the definite integral of eqn in var from lo to hi, exact: F(hi) - F(lo) with CAS 006's verified F and
    CAS 008's exact values. The integrand is CAS 006's, as typed (its refusals pass through). The bounds are exact
-   constants read as model (a letter is BAD_ARG; no value is UNDEFINED; not real is BAD_ARG); lo > hi gives the
-   sign reversed, lo = hi gives 0. IMPROPER when a pole or domain edge of the integrand is on the closed interval
+   constants read as model (a letter is BAD_ARG; no value is UNDEFINED; one that isn't real, or that casim can't put
+   a value to, such as EXP(EXP(12)), is BAD_ARG); lo > hi gives the sign reversed, lo = hi gives 0. IMPROPER when a pole or domain edge of the integrand is on the closed interval
    [min, max] or within 1E-20 of it: u = 0 under a negative power, u < 0 under a non-integer power, TAN's poles in
    the angle mode, for u linear in var; a pole placed by another letter is BAD_ARG. TOO_LONG past 191 bytes. */
 casim_status casim_defint(const char *eqn, int var, const char *lo, const char *hi, int model, int angle, char *out,

@@ -1509,7 +1509,9 @@ static ref power(ctx *c, ref b, ref e)
 /* ---- CAS 009: a constant's value ----
    The value of a tree that holds no letter, by the core's own arithmetic (abn), in the angle mode: for the bounds of
    a definite integral, the interval check, and ABS and SGN of a constant. CV_UNDEF: no value (a 0 divided, LN(0));
-   CV_NOTREAL: outside the real domain (SQRT(-1), LN(-1)); CV_NO: not a constant, or a function it can't evaluate. */
+   CV_NOTREAL: outside the real domain by the digits (SQRT(-1), LN(-1)), which shows nothing: a 0 that doesn't fold can
+   read below 0, and (-2)^(LN(4)÷LN(2)) is 4; eq_nreal shows it (CAS 075). CV_NO: not a constant, or a function it
+   can't evaluate. */
 
 enum { CV_OK, CV_NO, CV_UNDEF, CV_NOTREAL };
 
@@ -8291,6 +8293,13 @@ static __attribute__((noinline)) int td_const(ctx *c, ref u, char k)
     return s == 2 ? 2 : !td_ok(k, s);
 }
 
+/* the status of a constant condition of kind k that fails: no value; but under the bit a root or LN of a number below 0
+   has one, which solve doesn't work with (CAS 075) */
+static casim_status td_fail(const ctx *c, char k)
+{
+    return !(c->nm & NM_CX) || k == '!' || k == 'n' || k == 't' ? CASIM_UNDEFINED : CASIM_NOT_NUMERIC;
+}
+
 static bool td_holds(ctx *c, ref r, ref u, char k);
 
 /* the answer r has no value where the condition fails: a ≠ by CAS 033's probe (u put to var at 0, or 1 for u≠1), an
@@ -11192,7 +11201,7 @@ static __attribute__((noinline)) bool ls_note(ctx *c, cdset *S, const tdc *D, in
             continue;                                                   /* EXP(A)>0, (B-1)^2≥0 */
         if (!any_letter(c, u)) {
             int s = td_const(c, u, kd);
-            if (s == 1 && x && !contains(c, D->u[j], var)) c->st = CASIM_UNDEFINED;
+            if (s == 1 && x && !contains(c, D->u[j], var)) c->st = td_fail(c, kd);
             else if (s) return false;
             continue;
         }
@@ -11533,6 +11542,23 @@ static __attribute__((noinline)) bool lq_typed(ctx *c, cdset *S, int var, const 
     return true;
 }
 
+/* CAS 075: the typed conditions that hold no letter, where solve finds no root to read them at: one that fails is td_fail's status */
+static __attribute__((noinline)) bool lq_consts(ctx *c, int var)
+{
+    ref side = parse(c), two = 0;
+    if (c->st == CASIM_OK && nd(c, side)->kind == K_REQ) two = nd(c, side)->b, side = nd(c, side)->a;
+    for (; side && c->st == CASIM_OK; side = two, two = 0) {
+        tdset T;
+        tdc D;
+        if (!td_raw(c, side, &T, -1)) continue;
+        for (int q = 0; q < T.n && c->st == CASIM_OK && td_entry(c, &T, q, &D, -1); q++)
+            for (int j = 0; j < D.n && c->st == CASIM_OK; j++)
+                if (!any_letter(c, D.u[j]) && !contains(c, D.u[j], var) && td_const(c, D.u[j], D.k[j]) == 1)
+                    c->st = td_fail(c, D.k[j]);
+    }
+    return c->st == CASIM_OK;
+}
+
 /* CAS 070: a×(..)^n = r where r holds no letter, so no row would say its sign: 1 NO REAL ROOTS printed with a's rows
    (r < 0, n even), 2 refused (its sign isn't shown), else 0. Under the bit a number's sign alone counts */
 static __attribute__((noinline)) int lq_none(ctx *c, out_t *w, int var, ref a, ref r, long n, cdset *S)
@@ -11543,7 +11569,7 @@ static __attribute__((noinline)) int lq_none(ctx *c, out_t *w, int var, ref a, r
     if (s == 2) return 2;
     if (s >= 0 || n & 1) return 0;
     Dc.u = &a, Dc.k = &ne, Dc.n = 1;
-    if (!ls_note(c, S, &Dc, var, 0) || !lq_witness(c, S)) return 2;
+    if (!ls_note(c, S, &Dc, var, 0) || !lq_consts(c, var) || !lq_witness(c, S)) return 2;
     if (c->st == CASIM_OK) ((rat *)(void *)nd(c, 2))->q = 0, puts_(w, "NO REAL ROOTS"), ls_print(c, w, S);
     return 1;
 }
@@ -11882,22 +11908,43 @@ static __attribute__((noinline)) ref taylor_part(ctx *c, ref r, int i, int var, 
     return g;
 }
 
+/* CAS 075: the base of the power r at a: 1 it is 0, 2 a constant that may be 0, or one below 0 under an exponent with var
+   ((-2)^X has a real value only at single X), else 0 */
+static __attribute__((noinline)) int taylor_base0(ctx *c, ref r, int var, ref a)
+{
+    ref w = ib_at(c, nd(c, r)->a, var, a);
+    int s = is_k(c, w, 0, 1) || any_letter(c, w) ? 1 : lm_sgn(c, w);
+    return is_k(c, w, 0, 1) ? 1 : s == 2 || (s == -1 && contains(c, nd(c, r)->b, var)) ? 2 : 0;
+}
+
 /* CAS 073: u^e, u 0 at a: canon's 0^0 = 1 and 0×0^K = 0 are no values of f near a, unless e > 0 there, or e = 0 with
    var in both (X^X). Undecided for a letter's e; a hole for 0^X at 0 (limit's lm_powx then goes by the side) */
 static __attribute__((noinline)) void taylor_pow0(ctx *c, ref r, int var, ref a)
 {
-    ref u = nd(c, r)->a, e = nd(c, r)->b;
-    int s;
-    if (is_num(c, e) || !is_k(c, ib_at(c, u, var, a), 0, 1)) return;
-    s = lm_sgn(c, ib_at(c, e, var, a));
+    int s, z = is_num(c, nd(c, r)->b) ? 0 : taylor_base0(c, r, var, a);
+    if (!z) return;
+    s = lm_sgn(c, ib_at(c, nd(c, r)->b, var, a));
     if (c->st != CASIM_OK) return;
-    if (s == 2) c->st = CASIM_UNDECIDED;
-    if (s == 0 && !contains(c, u, var)) c->st = CASIM_UNDEFINED;
+    if (s == 2 || (z == 2 && (s != 1 || contains(c, nd(c, r)->b, var)))) c->st = CASIM_UNDECIDED;
+    else if (s == 0 && !contains(c, nd(c, r)->a, var)) c->st = CASIM_UNDEFINED;
+}
+
+static bool eq_nreal(ctx *c, ref v);
+/* the constant u at a: 0 a value, 1 shown to have no real one, 2 neither (a part of the text may still show it, CAS 075), or
+   c->st set. CAS 022: a value counts only past its bound (rule 1; 8 levels here, rule 4), and none computed (past the range)
+   decides nothing (rule 2) */
+static __attribute__((noinline)) int taylor_const(ctx *c, ref u)
+{
+    abn x, b;
+    if (const_val(c, u, &x) != CV_OK) return eq_nreal(c, u) ? 1 : 2;
+    if (s_eval(c, u, &x, &b, 0) != CV_OK || (!abn_is_zero(&x) && !s_lt(&b, &x, 8)))
+        c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
+    return 0;
 }
 
 static bool taylor_hole(ctx *c, ref r, int var, ref a)
 {
-    bool h = false, raw;
+    bool h = false, unk = false, raw;
     int kind, id;
     if (c->st != CASIM_OK || !enter(c)) return false;
     kind = nd(c, r)->kind, id = nd(c, r)->id, raw = kind >= K_NEG;
@@ -11907,7 +11954,6 @@ static bool taylor_hole(ctx *c, ref r, int var, ref a)
         size_t mark = c->used;
         bool tan = (kind == K_FN || kind == K_RFN) && id == F_TAN, sgn = (kind == K_FN || kind == K_RFN) && id == F_SGN;
         ref u = tan || sgn ? nd(c, r)->a : r;
-        abn x, b;
         int cv;
         c->sub_var = var, c->sub_val = a;           /* a put in: the canonical walk substitutes, canon reads the raw */
         u = canon(c, raw ? u : check_rewrite(c, u));
@@ -11919,12 +11965,7 @@ static bool taylor_hole(ctx *c, ref r, int var, ref a)
             h = is_k(c, u, 0, 1);                       /* CAS 022: not 0 by form, and not decided: UNDECIDED */
             if (!h && !any_letter(c, u) && !const_sign(c, u)) c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
         } else if (c->st == CASIM_OK && !any_letter(c, u)) {     /* no letters left: its value, by the core's arithmetic */
-            cv = const_val(c, u, &x);
-            h = cv == CV_UNDEF || cv == CV_NOTREAL;
-            /* CAS 022: a value only past its bound (rule 1; 8 levels here, rule 4), and none computed (past the range)
-               decides nothing (rule 2) */
-            if (cv == CV_NO || (cv == CV_OK && (s_eval(c, u, &x, &b, 0) != CV_OK || (!abn_is_zero(&x) && !s_lt(&b, &x, 8)))))
-                c->st = c->st == CASIM_NO_ROOM ? CASIM_NO_ROOM : CASIM_UNDECIDED;
+            cv = taylor_const(c, u), h = cv == 1, unk = cv == 2;
         }
         taylor_drop(c, mark);
     }
@@ -11933,6 +11974,7 @@ static bool taylor_hole(ctx *c, ref r, int var, ref a)
         h = taylor_hole(c, nd(c, r)->a, var, a) || taylor_hole(c, nd(c, r)->b, var, a);
     else if (!h && (kind == K_ADD || kind == K_MUL))
         for (int i = 0; i < nd(c, r)->n && !h; i++) h = taylor_hole(c, taylor_part(c, r, i, var, a), var, a);
+    if (unk && !h && c->st == CASIM_OK) c->st = CASIM_UNDECIDED;
     c->depth--;
     return h;
 }
@@ -12001,9 +12043,21 @@ static __attribute__((noinline)) bool taylor_rest_hole(ctx *c, ref f, ref t, ref
     return false;
 }
 
-/* a 0÷0 in r at a: a product with a factor that is 0 there beside a negative power of something 0 there (a guarded
-   walk). In a derivative's formula it says only that the formula can't tell (X×SQRT(X^2)'s derivative holds
-   X^2×(X^2)^(-1÷2)): abacus #7951 */
+/* CAS 075: y, or a term or factor of it, is a pole at a: u^e with e < 0, also an irrational e, and u is 0 there (a guarded
+   walk). A derivative brings LN(u) in only from a power u^v, with v×u'÷u beside it: that pole is enough */
+static __attribute__((noinline)) bool taylor_pole(ctx *c, ref y, int var, ref a)
+{
+    const node *x = nd(c, y);
+    bool z = false;
+    if (y == 0 || y == SPARE || !enter(c)) return false;
+    if (x->kind == K_ADD || x->kind == K_MUL) for (int i = 0; i < nd(c, y)->n && !z; i++) z = taylor_pole(c, list(c, nd(c, y)->a)[i], var, a);
+    else z = x->kind == K_POW && lm_sgn(c, x->b) == -1 && taylor_zero(c, nd(c, y)->a, var, a);
+    c->depth--;
+    return z;
+}
+
+/* r at a holds a product of 0 and a pole, or a sum of two poles (CAS 075; a guarded walk). In a derivative's formula it says
+   only that the formula can't tell (X×SQRT(X^2)'s derivative holds X^2×(X^2)^(-1÷2)): abacus #7951 */
 static int taylor_00(ctx *c, ref r, int var, ref a)
 {
     const node *x = nd(c, r);
@@ -12012,16 +12066,14 @@ static int taylor_00(ctx *c, ref r, int var, ref a)
     if (x->kind == K_FN) z = taylor_00(c, x->a, var, a);
     else if (x->kind == K_POW) z = taylor_00(c, x->a, var, a) || taylor_00(c, nd(c, r)->b, var, a);
     else if (x->kind == K_ADD || x->kind == K_MUL) {
-        int under = -1, zero = -1;
+        int pole = 0, zero = 0;
         for (int i = 0; i < nd(c, r)->n && !z; i++) {
             ref y = list(c, nd(c, r)->a)[i];
-            const node *p = nd(c, y);
-            if (nd(c, r)->kind == K_MUL && under < 0 && p->kind == K_POW && is_num(c, p->b) && val(c, p->b)->p < 0 &&
-                taylor_zero(c, p->a, var, a)) under = i;
-            else if (nd(c, r)->kind == K_MUL && zero < 0 && taylor_zero(c, y, var, a)) zero = i;
+            if (taylor_pole(c, y, var, a)) pole++;
+            else if (nd(c, r)->kind == K_MUL && !zero) zero = taylor_zero(c, y, var, a);
             z = taylor_00(c, y, var, a);
         }
-        z = z || (under >= 0 && zero >= 0);
+        z = z || (nd(c, r)->kind == K_ADD ? pole > 1 : pole && zero);
     }
     c->depth--;
     return z;
@@ -12770,6 +12822,26 @@ static void cd_walk(ctx *c, ref r, const cdwalk *W)
     c->depth--;
 }
 
+/* CAS 075: no series for a corner at a (an SGN(0) in the derivative f, or f 0: the two sides' series differ), but the typed
+   text raw is real on one side of a only, as a root's or a LN's argument, or its kin's, changes sign there: ABS and SGN have
+   no corner on that side (abacus #33008) */
+static __attribute__((noinline)) bool taylor_edge(ctx *c, ref f, ref raw, int var, ref a)
+{
+    bool one = false;
+    tdset T;
+    tdc D;
+    c->st = CASIM_OK;
+    if (f && !sgn_count(c, f, var, a)) return false;
+    if (!td_raw(c, raw, &T, -1)) return c->st != CASIM_OK;
+    for (int q = 0; q < T.n && !one && c->st == CASIM_OK && td_entry(c, &T, q, &D, -1); q++)
+        for (int j = 0; j < D.n && !one && c->st == CASIM_OK; j++) {
+            char k = D.k[j];
+            ref g = k == '!' || k == 'n' || k == 't' || !contains(c, D.u[j], var) ? 0 : td_g(c, D.u[j], k);
+            one = g && taylor_zero(c, g, var, a) && taylor_turns(c, g, var, a) != 0;
+        }
+    return one || c->st != CASIM_OK;
+}
+
 static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var, const char *point, int n, int angle,
                                                         char *out, size_t cap, void *arena, size_t arena_cap, bool rtl)
 {
@@ -12851,8 +12923,9 @@ static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var
         c.top += 2 * tt, c.opaque = c.own_text = false;     /* CAS 021 rule 1: the series route, only where this */
         taylor_drop(&c, base);                               /* one refused */
         w.n = 0, w.full = false;
-        c.st = taylor_ser(&c, a, xa, n, &w);
+        c.st = taylor_ser(&c, a, xa, n, &w), f = 0;
     }
+    if (c.st == CASIM_UNDEFINED) c.st = taylor_edge(&c, f, raw, var, a) ? CASIM_UNDECIDED : CASIM_UNDEFINED;
     if (c.st == CASIM_OK && !w.full && w.n == 0) puts_(&w, "0");
     if (c.st == CASIM_OK && !w.full && raw_letter(&c, raw, var)) {
         cdset C = {{0}, {0}, false, 0};
@@ -18425,7 +18498,7 @@ static EQF bool eq_dom(ctx *c, ref n, int var, eqdom *Q)
                     }
                     Q->u[Q->n] = D.u[j], Q->k[Q->n++] = D.k[j];
                 } else if ((s = td_const(c, D.u[j], D.k[j])) != 0)
-                    return c->st = c->st != CASIM_OK ? c->st : s == 1 ? CASIM_UNDEFINED : CASIM_UNDECIDED, false;
+                    return c->st = c->st != CASIM_OK ? c->st : s == 1 ? td_fail(c, D.k[j]) : CASIM_UNDECIDED, false;
             }
         }
     }
@@ -18439,7 +18512,7 @@ static bool is_fam(const ctx *c, const iroot *r, ref x)
     return r->irr == 3 && nd(c, x)->kind == K_EQ;
 }
 
-static EQF int eq_at(ctx *c, eqw *W, ref g, char k, int i)
+static EQF int eq_at_(ctx *c, eqw *W, ref g, char k, int i)
 {
     const iroot *x = &eq_rs(c, W)[i];
     tw *t;
@@ -18473,6 +18546,12 @@ static EQF int eq_at(ctx *c, eqw *W, ref g, char k, int i)
     s = eq_cx0(c, W, g, '!', x);
     if (s == 2) W->left += x->mult;
     return s == 1;
+}
+/* CAS 075: with the bit ASIN, ACOS, ACOSH and ATANH have a complex value outside their domain, which isn't read: not known */
+static EQF int eq_at(ctx *c, eqw *W, ref g, char k, int i)
+{
+    int s = eq_at_(c, W, g, k, i);
+    return s == 0 && (W->cxb & 1) && (k == 'a' || k == '1' || k == 'h') ? 2 : s;
 }
 /* eq_at for Q's condition j (g). CAS 067: an answer it counts left isn't left where a later condition fails there */
 static EQF int eq_atl(ctx *c, eqw *W, const eqdom *Q, ref g, int j, int i)
@@ -19484,7 +19563,9 @@ static EQF bool eq_nreal(ctx *c, ref v)
     if (!enter(c)) return false;
     if (x->kind == K_ADD || x->kind == K_MUL) for (int i = 0; i < x->n && !r; i++) r = eq_nreal(c, list(c, nd(c, v)->a)[i]);
     else if (x->kind == K_POW || x->kind == K_FN) {
-        r = (x->kind == K_FN ? x->id == F_LN || x->id == F_LOG : !(is_num(c, x->b) && val(c, x->b)->q == 1)) && eq_neg(c, x->a);
+        char k = x->kind != K_FN ? 0 : x->id == F_ASIN || x->id == F_ACOS ? 'a' : x->id == F_ACOSH ? '1' : x->id == F_ATANH ? 'h' : 0;
+        if (k) r = td_const(c, x->a, k) == 1;                   /* CAS 075: also outside ASIN's domain and its kin's */
+        else r = (x->kind == K_FN ? x->id == F_LN || x->id == F_LOG : !eq_whole(c, x->b)) && eq_neg(c, x->a);   /* (-2)^(LN(4)÷LN(2)) is 4 */
         r = r || eq_nreal(c, nd(c, v)->a) || (nd(c, v)->kind == K_POW && eq_nreal(c, nd(c, v)->b));
     }
     c->depth--;

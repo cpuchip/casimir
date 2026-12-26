@@ -118,7 +118,7 @@
 | `casim --arena 16384 solve "X+(X-3)^0.5=(X-3)^0.5+1" X RAD` | `NO SOLUTION` |
 | `casim --complex --arena 16384 solve "X+(X-3)^0.5=(X-3)^0.5+1" X RAD` | `SOLVED: X=1` |
 | `casim --arena 16384 solve "X+(1-π)^0.5=(1-π)^0.5+1" X RAD` | `UNDEFINED` |
-| `casim --complex --arena 16384 solve "X+(1-π)^0.5=(1-π)^0.5+1" X RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 solve "X+(1-π)^0.5=(1-π)^0.5+1" X RAD` | `NOT_NUMERIC` |
 | `casim --arena 16384 solve "X+(-A-1)^π=(-A-1)^π+1" X RAD` | `SOLVED: X=1; A≤-1` |
 | `casim --complex --arena 16384 solve "X+(-A-1)^π=(-A-1)^π+1" X RAD` | `SOLVED: X=1; A≤-1` |
 | `casim --arena 16384 solve "ABS((X-A)^2)=0" X RAD` | `SOLVED: X=A` |
@@ -201,7 +201,7 @@
 | `casim --arena 16384 limit "X^0.5" X -2 "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "X^π" X 0 "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "A^π×X" X 1 "" RAD` | `A^π; A>0` |
-| `casim --arena 16384 limit "X^(LN(8)÷LN(2))" X -2 "" RAD` | `(-2)^(LN(8)÷LN(2))` |
+| `casim --arena 16384 limit "X^(LN(8)÷LN(2))" X -2 "" RAD` | `UNDECIDED` |
 | `casim --arena 16384 limit "X^(LN(3)÷LN(2))" X -2 "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "-X" X -∞ "" RAD` | `∞` |
 | `casim --arena 16384 limit "-X" X ∞ "" RAD` | `-∞` |

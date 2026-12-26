@@ -10,7 +10,16 @@
 # rows 170 to 180: the bound: numbers so near the power that the sign must stay open, then the same a little further off
 # rows 181 to 182: an exponent whose error is large: EXP(1)×EXP(2)-EXP(3) is 0, so the power is 1
 # rows 183 to 200: 0^e by the sign of e
-# rows 201 to 203: nested to the depth limit: a sign that is out of reach leaves the text as it stands
+# rows 201 to 256: a number below 0 to a power: not real only where the exponent is shown not to be whole (here 2, 3, -2, 0, 1÷2, 1.58)
+# rows 257 to 260: taylor: a power whose base may be 0 has no value to show at an exponent of 0
+# rows 261 to 267: taylor: a hole in a derivative as it is written is no hole of the function: (X^4)^(π÷4) is ABS(X)^π
+# rows 268 to 275: taylor: two poles in a sum, or 0 times a sum with a pole, in a derivative as it is written: the formula cannot tell
+# rows 276 to 288: taylor: ABS has no corner where the text is real on one side of the point only (abacus #33008)
+# rows 289 to 295: taylor: a hidden 0 whose digits come out below 0 is not shown to be no real number
+# rows 296 to 300: taylor: a base below 0 under an exponent with X has a real value only at single X
+# rows 301 to 312: with the bit, ASIN and its kin have a complex value outside their domain: a root there is not lost
+# rows 313 to 336: a typed root or LN of a number below 0: no value, and refused with the bit
+# rows 337 to 339: nested to the depth limit: a sign that is out of reach leaves the text as it stands
 
 | Command | Prints |
 |---|---|
@@ -214,6 +223,142 @@
 | `casim --arena 16384 solve "X=0^π+1" X RAD` | `SOLVED: X=1` |
 | `casim --arena 16384 solve "X=0^(-π)" X RAD` | `UNDEFINED` |
 | `casim --arena 16384 sum "A^(-LN(8)÷LN(2))×K" K 1 100 RAD` | `5050×A^(-LN(8)÷LN(2))` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(-2)^(LN(4)÷LN(2))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(LN(4)÷LN(2))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(LN(4)÷LN(2))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(LN(4)÷LN(2))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(LN(4)÷LN(2))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(LN(8)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(LN(8)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(LN(8)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(-2)^(LN(8)÷LN(2))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(LN(8)÷LN(2))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(LN(8)÷LN(2))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(LN(8)÷LN(2))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(LN(8)÷LN(2))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(-LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(-LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(-LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(-2)^(-LN(4)÷LN(2))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(-LN(4)÷LN(2))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(-LN(4)÷LN(2))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(-LN(4)÷LN(2))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(-LN(4)÷LN(2))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(LN(1+SIN(1)^2+COS(1)^2-1)÷LN(2))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(LN(2)÷LN(4)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(LN(2)÷LN(4)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(LN(2)÷LN(4)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X+(-2)^(LN(2)÷LN(4))" X 1 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(LN(2)÷LN(4))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(LN(2)÷LN(4))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(LN(2)÷LN(4))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(LN(2)÷LN(4))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^(LN(3)÷LN(2)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X×LN(X+(-2)^(LN(3)÷LN(2)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X×SQRT(X+(-2)^(LN(3)÷LN(2)))=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X+(-2)^(LN(3)÷LN(2))" X 1 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^2" X "(-2)^(LN(3)÷LN(2))" 1 RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X^2" X "(-2)^(LN(3)÷LN(2))" "" RAD` | `BAD_ARG` |
+| `casim --arena 16384 defint X X 0 "(-2)^(LN(3)÷LN(2))" RAD` | `BAD_ARG` |
+| `casim --arena 16384 limit "X+(-2)^(LN(3)÷LN(2))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X÷(X-(2^π-9)^(LN(4)÷LN(2)))=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "X÷(X-(-2)^A)=0" X RAD` | `SOLVED: X=0; (-2)^A≠0` |
+| `casim --arena 16384 solve "X÷(X-(-2)^π)=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X+2^π×(-2)^(LN(4)÷LN(2))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X×SQRT(3+(-2)^(LN(4)÷LN(2)))" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(-2)^π" X 1 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷X^2+(-2)^(LN(4)÷LN(2))" X ∞ "" RAD` | `(-2)^(LN(4)÷LN(2))` |
+| `casim --arena 16384 sum "K×(-2)^(LN(4)÷LN(2))" K 1 3 RAD` | `6×(-2)^(LN(4)÷LN(2))` |
+| `casim --arena 16384 taylor "(2^π×3^π-6^π)^X" X 0 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(LOG(2)×LN(10)-LN(2))^X" X 0 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(2^π-9)^X" X 0 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(LOG(2)×LN(10)-LN(2))^(X+1)" X 0 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^4)^(π÷4)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^2)^SQRT(2)" X 0 2 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^2)^π" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "X^(π÷4)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SIN(X)^(π÷4)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^(1÷2)×X^π" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "X^π×LN(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(X^2)^(X+1)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^(3÷4)+1)×(X^(3÷4)-1)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^(π÷4)+1)×(X^(π÷4)-1)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^2×(X^(3÷2)-EXP(X))" X 0 2 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^(X+1)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X)+X^(1÷3)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X)×(X+1)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SQRT(X)+LN(X+1)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^(5÷3)+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^(3÷2)+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X)^3+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X)^2+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "ABS(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "ABS(X)+X^2" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "ABS(X-1)+SQRT(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^π+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "(X^2)^(3÷2)+ABS(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SQRT(X+1)+ABS(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "ASIN(X+1)×0+ABS(X)" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X)^2+SQRT(X)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "ABS(X)+ABS(SIN(X))+SQRT(X)^2" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+ASIN(1+(π÷2-ATAN(2)-ATAN(1÷2)))" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+(π÷2-ATAN(2)-ATAN(1÷2))^(1÷2)" X 1 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "SQRT(X-(2^π×3^π-6^π))" X 0 1 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X+ASIN(X)" X π 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X+ACOSH(X)" X "1÷2" 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X+ATANH(X)" X π 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X×SQRT(3+LN(1-π))" X 1 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-2)^X" X 0 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^X" X -1 0 RAD` | `UNDECIDED` |
+| `casim --arena 16384 taylor "X^X" X 2 1 RAD` | `4+4×(X-2)×(LN(2)+1)` |
+| `casim --arena 16384 taylor "X^X" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "2^X" X 0 1 RAD` | `1+X×LN(2)` |
+| `casim --arena 16384 solve "(X^2-4)÷ACOS(X)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X^2-4)÷ACOS(X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 solve "(X^2-4)÷ACOSH(X)=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 --complex solve "(X^2-4)÷ACOSH(X)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT: X=2` |
+| `casim --arena 16384 solve "(X-2)÷ATANH(X)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "(X-2)÷ATANH(X)=0" X RAD` | `PARTIAL, DEGREE 1 LEFT` |
+| `casim --arena 16384 solve "X-2+0×ASIN(X)=0" X RAD` | `NO SOLUTION` |
+| `casim --arena 16384 --complex solve "X-2+0×ASIN(X)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "(X^2-1÷4)÷ASIN(X)=0" X RAD` | `SOLVED: X=-1÷2; X=1÷2` |
+| `casim --arena 16384 --complex solve "(X^2-1÷4)÷ASIN(X)=0" X RAD` | `SOLVED: X=-1÷2; X=1÷2` |
+| `casim --arena 16384 solve "(X^2-4)÷LN(X)=0" X RAD` | `SOLVED: X=2` |
+| `casim --arena 16384 --complex solve "(X^2-4)÷LN(X)=0" X RAD` | `SOLVED: X=-2; X=2` |
+| `casim --arena 16384 solve "X^2+SQRT(1-π)×X=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X^2+SQRT(1-π)×X=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2+SQRT(1-π)×X+1=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X^2+SQRT(1-π)×X+1=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X+SQRT(1-π)=1" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X+SQRT(1-π)=1" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2+(2^π-9)^(1÷2)×X=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X^2+(2^π-9)^(1÷2)×X=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^2+1+SQRT(1-π)-SQRT(1-π)=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X^2+1+SQRT(1-π)-SQRT(1-π)=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "X^4+π+LN(1-π)×0=0" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X^4+π+LN(1-π)×0=0" X RAD` | `NOT_NUMERIC` |
+| `casim --arena 16384 solve "ABS(X)=ACOS(π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "ABS(X)=ACOS(π)" X RAD` | `NOT_POLYNOMIAL` |
+| `casim --arena 16384 solve "X=LN(π-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X=LN(π-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X=1÷(π-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "X=1÷(π-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 solve "X^2+π+LN(X)-LN(X)=0" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 --complex solve "X^2+π+LN(X)-LN(X)=0" X RAD` | `PARTIAL, DEGREE 2 LEFT` |
+| `casim --arena 16384 solve "X^2+π=0" X RAD` | `NO REAL ROOTS` |
+| `casim --arena 16384 --complex solve "X^2+π=0" X RAD` | `SOLVED: X=SQRT(-π); X=-SQRT(-π)` |
+| `casim --arena 16384 solve "A×X=SQRT(1-π)" X RAD` | `UNDEFINED` |
+| `casim --arena 16384 --complex solve "A×X=SQRT(1-π)" X RAD` | `NOT_NUMERIC` |
 | `casim --arena 16384 simplify "ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(π)))))))))))))))))))))))))))))))))))))))))" RAD` | `ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^π))))))))))))))))))))))))))))))))))))))))` |
 | `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))))))))))))))))))))))))))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^SIN(1)))))))))))))))))))))))))))))))))))))))))` |
 | `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^X)))))))` |

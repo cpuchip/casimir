@@ -135,7 +135,8 @@ eigv_page	480
 eigv_steps	80
 emit	8
 enter	8
-eq_at	208
+eq_at	32
+eq_at_	208
 eq_atl	96
 eq_back	8
 eq_cexp	128
@@ -382,6 +383,7 @@ lm_walk.part.0	80
 lm_zpow	32
 log_of	96
 log_term.isra	8
+lq_consts	224
 lq_froot	128
 lq_iroot	8
 lq_mono	80
@@ -655,12 +657,16 @@ sum_div.isra	224
 table_val	8
 tan_hits	240
 taylor_	24
-taylor_00	96
+taylor_00	80
+taylor_base0	64
 taylor_check	32
+taylor_const	96
 taylor_corner.constprop	96
+taylor_edge	240
 taylor_has_hole	16
-taylor_hole	144
+taylor_hole	96
 taylor_part	80
+taylor_pole	64
 taylor_pow0	48
 taylor_rest_hole	80
 taylor_ser.constprop	176

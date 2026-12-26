@@ -615,7 +615,8 @@ half a walk.
 ### defint: a definite integral, exactly
 
 `defint "<integrand>" X LO HI` gives F(HI) − F(LO), with integrate's checked F and the exact values above. The bounds
-are constants: a letter is BAD_ARG, a bound with no value is UNDEFINED, and a bound that is not real is BAD_ARG. LO >
+are constants: a letter is BAD_ARG, a bound with no value is UNDEFINED, and a bound that is not real, or that Casimir can't put a value to (EXP(EXP(12)), or
+(-2)^(LN(4)÷LN(2)), which is 4), is BAD_ARG. LO >
 HI reverses the sign. Statuses: IMPROPER (a pole or domain edge of the integrand on the closed interval, or within
 1E-20 of it), integrate's statuses, BAD_ARG, UNDEFINED, TOO_LONG.
 
@@ -883,8 +884,13 @@ only rewrites (ABS and SGN of a constant) keeps the function when the sign isn't
 **A power with an irrational exponent (CAS 075, work/075-status.md)** has a value and a bound of its own where the base is shown
 to be above 0: limit X^π at 2 is `2^π`, simplify ABS(2^π-9) is `-2^π+9`, and solve X^2=2^π-9 is `NO REAL ROOTS`. The base's
 error and the exponent's are both in the bound, so a sum that is 0 by a law of powers, such as 4^π-2^(2×π), gets no sign, and
-neither does a power whose base may be 0. 0^e goes by the sign of e in the same way: 0^π is `0`, 0^(-π) is `UNDEFINED`, and 0^K
+neither does a power whose base may be 0. A number below 0 to a power counts as not real only where the exponent is shown not to be whole:
+(-2)^(LN(4)÷LN(2)) is 4, and solve X÷(X-(-2)^(LN(4)÷LN(2)))=0 is `UNDECIDED`. 0^e goes by the sign of e in the same way: 0^π is `0`, 0^(-π) is `UNDEFINED`, and 0^K
 stays as it is.
+
+**A typed root or LN of a number below 0 (CAS 075)** makes solve's line `UNDEFINED`: X^2+SQRT(1-π)×X=0, also where solve finds no real
+root. With the complex bit it has a value, which solve doesn't work with yet: the line is refused, `NOT_NUMERIC` or
+`NOT_POLYNOMIAL`.
 
 **Conditions (CAS 023, work/023-conditions.md).** Other letters are constants, and an answer that holds only where a
 letter expression isn't 0 is given with that condition as a row after "; ", as sum prints its rows: taylor 1÷(K+X) at

@@ -1915,8 +1915,6 @@ static void left_out(void)
         {CASIM_MODEL_35, CASIM_COMPLEX, "X^2+1+SQRT(COSH(X))=SQRT(COSH(X))", "SOLVED: X=-0i1; X=0i1"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+LN(COSH(SQRT(X)))=LN(COSH(SQRT(X)))", "SOLVED: X=2"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+LN(2^SQRT(X))=LN(2^SQRT(X))", "SOLVED: X=2"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X-2+ASIN(EXP(X))=ASIN(EXP(X))", "NO SOLUTION"},
-        {CASIM_MODEL_35, CASIM_COMPLEX, "X+2+ASIN(EXP(SQRT(X)))=ASIN(EXP(SQRT(X)))", "NO SOLUTION"},      /* what isn't u > 0 or u ≥ 0 stays */
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X+1)÷LN(1÷2^(2×LN(-X)))=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X-1)÷LOG(2^SQRT(X-1))=0", "NO SOLUTION"},
         {CASIM_MODEL_35, CASIM_COMPLEX, "(X^2+4)÷LN(EXP(X^2+4))=0", "NO SOLUTION"},
@@ -2014,6 +2012,9 @@ static void left_out(void)
               ex[i].eqn, ex[i].model, ex[i].bits, (int)st, out, ex[i].want);
     }
     static const struct { const char *eqn; int bits; casim_status want; } ref69[] = {          /* CAS 069: refused, not answered */
+        /* CAS 075: with the bit ASIN has a complex value past 1, so X=2 and X=-2 solve these; they were NO SOLUTION */
+        {"X-2+ASIN(EXP(X))=ASIN(EXP(X))", CASIM_COMPLEX, CASIM_UNDECIDED},
+        {"X+2+ASIN(EXP(SQRT(X)))=ASIN(EXP(SQRT(X)))", CASIM_COMPLEX, CASIM_UNDECIDED},
         /* CAS 070: a radicand that is 0 and isn't shown to be, and the bit on beside a D below 0 */
         {"X^2=-π^2", CASIM_COMPLEX, CASIM_NOT_NUMERIC},
         {"X^2+π×(LOG(2)×LN(10)-LN(2))=0", 0, CASIM_NOT_NUMERIC},
@@ -2044,7 +2045,7 @@ static void left_out(void)
     for (int bits = 0; bits <= CASIM_COMPLEX; bits += CASIM_COMPLEX) {        /* h062's two rows that print a status */
         char out[OUT];
         casim_status st = solve_bits("LN(X^2)=LN(-4)", 'X' - 'A', CASIM_MODEL_35, bits, out);
-        CHECK(st == CASIM_UNDEFINED, "solve LN(X^2)=LN(-4) (bits %d): %d, want UNDEFINED", bits, (int)st);
+        CHECK(st == (bits ? CASIM_NOT_POLYNOMIAL : CASIM_UNDEFINED), "solve LN(X^2)=LN(-4) (bits %d): %d", bits, (int)st);    /* CAS 075 */
         st = solve_bits("ABS(X)^2+LN((LOG(2)×LN(10)-LN(2))×X+1)=X^2+LN((LOG(2)×LN(10)-LN(2))×X+1)",
                         'X' - 'A', CASIM_MODEL_35, bits, out);                  /* a×X+1>0, a = 0 unseen: X isn't real */
         CHECK(st == (bits ? CASIM_NOT_POLYNOMIAL : CASIM_OK), "solve EVERY X on a row with an unseen 0 (bits %d): %d", bits, (int)st);
