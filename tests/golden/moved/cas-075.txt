@@ -1,0 +1,26 @@
+# The golden lines CAS 075 (powers with an irrational exponent: work/075-status.md) moved. Each line's inputs, then its
+# status and answer before (451c7ab, CAS 074's step 1) and after. Putting every before back gives 451c7ab's files byte
+# for byte (their sha256 below). Each has 0 to a constant power whose sign casim can show now: SIN(0.5) and
+# COSH(23.0859375) are above 0, so the power is 0; TAN(-4) is below 0, so it has no value. The corpus: 3 lines;
+# →DEC's 3 below: the same.
+# 451c7ab corpus.txt sha256 ea9cf27eb454cb25b62d95eb911316e7b45cee762487780f9afa16d401135fa6
+# 451c7ab decimal.txt sha256 c2371ce2a9da85652f5fdf8aa3826967dd8edba86e2b301fd7464cdac8c64e4d
+integrate	35	24	0	35	8800	65536	((((1.5)÷(X))÷((0.5)×(-4)))×(((Y)-(Y))^(SIN(0.5))))×((((0.5)×(Y))-((π)^(1.5)))÷(INV(7)))	\N	\N
+  before	OK	-1.3125×(Y^2-4×Y×π^1.5)×0^SIN(0.5)÷X
+  after	OK	0
+collect	35	23	0	35	8800	65536	((((Y)-(Y))×((1E3)×(X)))÷(ATAN((π)÷(3))))^(COSH(((1.5)^(7))-((-4)-(2))))	\N	\N
+  before	OK	0^COSH(23.0859375)
+  after	OK	0
+expand	35	23	1	35	8800	65536	((SQ((-4)+(Y)))÷(SQ((Y)÷(X))))-((((X)-(X))^(TAN(-4)))+(((X)+(π))÷(2)))	\N	\N
+  before	OK	-X÷2-π÷2+X^2-0^TAN(-4)+16×X^2÷Y^2-8×X^2÷Y
+  after	UNDEFINED	
+# Under →DEC (tests/golden/decimal.txt): 3 lines
+integrate	35	24	0	35	8800	65536	((((1.5)÷(X))÷((0.5)×(-4)))×(((Y)-(Y))^(SIN(0.5))))×((((0.5)×(Y))-((π)^(1.5)))÷(INV(7)))	\N	\N
+  before	OK	-1.3125×(Y^2-4×Y×π^1.5)×0^SIN(0.5)÷X
+  after	OK	0
+collect	35	23	0	35	8800	65536	((((Y)-(Y))×((1E3)×(X)))÷(ATAN((π)÷(3))))^(COSH(((1.5)^(7))-((-4)-(2))))	\N	\N
+  before	OK	0^COSH(23.0859375)
+  after	OK	0
+expand	35	23	1	35	8800	65536	((SQ((-4)+(Y)))÷(SQ((Y)÷(X))))-((((X)-(X))^(TAN(-4)))+(((X)+(π))÷(2)))	\N	\N
+  before	OK	-0.5×X-π÷2+X^2-0^TAN(-4)+16×X^2÷Y^2-8×X^2÷Y
+  after	UNDEFINED	
