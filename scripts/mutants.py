@@ -814,7 +814,7 @@ MUTANTS = {
     "review-sum-no-plus": [("src/casim.c", "                if (i) pf_puts(w, \"+\");", "                if (i && P->s[i][0] != '-') pf_puts(w, \"+\");")],
     "review-too-long-bad-arg": [("src/casim.c", "        if (st == CASIM_TOO_LONG) *tl = true;", "        if (st == CASIM_TOO_LONG && 0) *tl = true;")],
     "review-lnform-in-search": [("src/casim.c", "                    if (c->st == CASIM_OK && ib_same(c, mul2(c, q, du), t)) {",
-                                 "                    if (c->st == CASIM_OK && ib_same(c, mul2(c, q, du), t)) {\n                        F = ib_canon(c, ib_lnform(c, F, var));")],
+                                 "                    if (c->st == CASIM_OK && ib_same(c, mul2(c, q, du), t)) {\n                        F = ib_canon(c, ib_lnform(c, F, var, false));")],
     "review-labels-exhausted": [("src/casim.c", "    for (int l = 25; l >= 0; l--) {                    /* the list taken: any letter free in text */",
                                  "    for (int l = 25; l >= 0 && 0; l--) {               /* the list taken: any letter free in text */")],
     "steps-walk-not-asked": [("src/casim.c", "    if ((st = ib_one(rq, -1, info, out, cap0, arena, cap)) != CASIM_OK) return st;",

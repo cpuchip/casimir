@@ -971,8 +971,9 @@ letters, or a letter's square, gets its row untried, which is never wrong and on
 so u^X has values near A only where u > 0: K^X at 0 is `1; K>0`, X^X at 0 is 1 from above and UNDEFINED from below, and
 (-2)^X and (-1÷2)^X are UNDEFINED everywhere, also at ∞, where the sequence (-1÷2)^1, (-1÷2)^2, … goes to 0 (sum takes
 whole numbers). 0^u is 0 where u > 0 and has no value where u < 0, so 0^X at 0 is 0 from above and has no limit from both
-sides, and 0^X at ∞ is 0. X^K at 0 depends on K's sign and is UNDECIDED, and so are SIN(X)×X^K and X×LN(X^K). A letter alone as
-the exponent of a base that may be negative gets no row, as none can say "K>1, or K whole": (X+K)^K at -1 is (K-1)^K.
+sides, and 0^X at ∞ is 0. X^K at 0 depends on K's sign and is UNDECIDED, and so are SIN(X)×X^K and X×LN(X^K). An
+exponent with a letter and without X, on a base that may be negative, gets no row, as none can say "K>1, or K whole":
+(X+K)^K at -1 is (K-1)^K, and X^K×X^(-K) at 0 is 1.
 
 Where the walk refuses (NO_ROOM or UNDECIDED), limit takes taylor's series route (CAS 021) on each side asked: the text
 at X = A ± t as t^v × (c_0 + c_1×t + …), whose limit is 0 for v above 0, c_0 for v = 0, and ∞ or -∞ by c_0's decided
@@ -1303,9 +1304,11 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
   Michael's roadmap card cas-arena-8800, and 8,192 before that). The visible examples are measured at the command
   line's default, 8,800 bytes (`--arena` changes it). A larger arena answers more. At most 524,280 bytes of it are used.
 - **The depth guard.** Nesting past 44 levels is NO_ROOM, so the stack Casimir uses is bounded: at most 11,360
-  bytes on the ESP32-S3, read with interrupts masked, plus an allowance of 384 for interrupts (two 192-byte frames;
-  unmasked readings have exceeded masked ones by up to 272 bytes, 270 readings of 10 cases on the bench, for a reason
-  not yet found). A task of 12 KB holds both with 544 bytes to spare.
+  bytes on the ESP32-S3 with an arena of 16,384 bytes, read with interrupts masked, plus an allowance of 384 for
+  interrupts (two 192-byte frames; unmasked readings have exceeded masked ones by up to 272 bytes, 270 readings of 10
+  cases on the bench, for a reason not yet found). A task of 12 KB holds both with 544 bytes to spare.
+  With a larger arena give the task 16 KB. The largest arena read is 65,536 bytes, and only four lines were read there:
+  a limit took 11,952 in 1.34.0, before interrupts.
 - **Polynomials.** solve, factor, pdiv, pgcd, cancel and partfrac take degree ≤ 12 and coefficients ≤ 10^7 once the polynomial
   is cleared to integers.
 - **Numbers.** Exact rationals with numerator and denominator below 2^62. Past that, a number is kept as typed and

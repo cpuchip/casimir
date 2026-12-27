@@ -176,3 +176,4 @@
 | `casim steps solve 'EXP(X)×EXP(1)-EXP(X+1)=0' X RAD` | `UNDECIDED` |
 | `casim steps solve 'SQRT(LN(X))=1' X RAD` | `BAD_ARG` |
 | `casim steps solve '57×A×X=1' X RAD` | `BOTH SIDES: 57×A×X-1=0 /   LINEAR: 57×A×X-1=0: X=1÷57÷A; A≠0 / ANSWER: SOLVED: X=1÷57÷A; A≠0` |
+| `casim solve 'LN(EXP(X))+EXP(A)=5' X RAD` | `SOLVED: X=-EXP(A)+5` |

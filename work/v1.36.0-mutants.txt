@@ -1,0 +1,38 @@
+# The mutant count at 1.36.0's code: 1,227 of 1,247 caught (2026-12-26). Nineteen survived and one didn't compile.
+# Sixteen of the nineteen also survived at 1.33.0's code; the other three are explained below. Two were put right after the
+# run, in the version commit, and are caught there: that leaves eighteen.
+#
+# The tree: 78839c7, CAS 073's last commit before the version commit, which changes nothing in src/ but the version. In this
+# history that commit is 64ec136: put on top of 1.35.0's version commit, it has the same code and tests but for the version number.
+#
+# The control: make test there with -j4: all green, 21 tests, 123,938 checks (done 2026-12-26 00:40:51Z).
+#
+# The run had two stages. Stage 1 built the command line program with each mutant and gave it the example rows of work/,
+# those that the unmutated program answers there exactly as printed (3,169). A mutant with one other answer is caught:
+# make test runs the same rows. 1,048 of 1,247 were caught so. Stage 2 ran all of make test for the 199 left, by
+# scripts/mutants.py, each in a copy of its own, with up to 6 workers, only while the box's load was under 26 and 16 GB or
+# more was available: 179 more caught. As a check on stage 1 it also ran six that stage 1 had caught: all six are caught.
+# First result of stage 2 2026-12-26 00:45:05Z, last 08:28:12Z.
+#   1,247 of 1,247 reached: 1,227 caught, 19 survived, 1 not built.
+#   A guard beside stage 2 stops any program built in a copy that runs past 10 minutes. It stopped programs of
+#     cx066-fam-again, which is caught. It also stopped a healthy test of cx069-pair-keep, on a wrong process age from ps;
+#     that result was thrown away, the guard repaired, and the mutant run again: it survives.
+#   NOT BUILT review-lnform-in-search: its text calls ib_lnform without the argument that CAS 072 added. Repaired in the
+#     version commit; work/017-examples.txt:159 and :160 catch it there, as at 1.33.0.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.5.0's six (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-root-off: called equivalent since 1.8.0 (work/v1.8.0-mutants.txt). The other of that pair,
+#     lq041-check-d-off, survived until 1.33.0's code; an example of CAS 071's catches it now.
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   SURVIVED cx067-neg-abs, cx069-no-value, cx069-pair-keep, cx069-pair-open, cx069-pair-root-open,
+#     cx069-pair-root-power, cx069-pole-room: as at 1.33.0 (work/v1.33.0-mutants.txt).
+#   SURVIVED cx072-neg-below: named in work/072-status.md. 5,676 random solve lines differ on none.
+#   SURVIVED cond-site6-answer: caught until CAS 073, which gives the conditions of a power itself. Of 40,051 limits 42
+#     differ: 40 without the mutant only say one condition twice, one adds a condition that always holds, and one answers
+#     NO_ROOM where the mutant has room. The line is to be taken out.
+#   SURVIVED eq057-rows-kept: the examples that caught it no longer reach its line. 13 of the 5,676 lines differ, each by a
+#     condition that always holds, which only the mutant writes.
+#     The version commit has an example more, work/057-examples.txt's last, and that catches it.
+#
+# Peak of stage 2: the run's resident memory summed over every process whose working directory is one of its copies,
+# sampled every 10 s: 1,474,372 KiB at most.

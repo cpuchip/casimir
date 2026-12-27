@@ -1,5 +1,7 @@
 Casimir 1.35.0: answers that lacked a condition, or stood where there is no real value, and an integral that was off by a function of X (CAS 072). `casim integrate 'LN(ABS(2×X+2))' X RAD` was `-X+LN(ABS(X+1))+X×LN(ABS(X+1))` and is `-X+LN(ABS(X+1))+X×LN(ABS(2×X+2))`. Every release before this one is affected: please update.
 
+**Known wrong, found on 2026-12-25:** a limit or a series can have a value where the text has none, or leave out what it needs of a letter. `limit 'X^X' X 0 ''` is `1`, though X^X has no real value just below 0; `limit '0^X' X 0 +` is `1`, and should be `0`; and `taylor 'K^X' X 0 1` is `1+X×LN(K)`, without K>0. `limit 'SQRT(ABS(K×X))' X 0 ''` is `UNDEFINED`, and should be `0`. Fixed in [1.36.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.36.0.md).
+
 **Known wrong in every release to 1.34.0, found on 2026-12-24.** If you kept an integral with LN(ABS(a×X+b)) beside a factor in X, run it again: show steps' `CHECK` line passed there and was wrong too.
 
 ## What was wrong, and since when
