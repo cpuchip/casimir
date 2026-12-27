@@ -3,11 +3,13 @@
 Built 2026-12-25 and 26, in two steps, each its own commit. No line of logic changes. CAS 075 lies between the two, so that step 2 can drop
 out by itself.
 
-- Step 1 (265d1a1 and 451c7ab, on CAS 073): 28 functions are kept out of line. gcc copied each into its callers, and the copies cost more flash
-  than the calls. 265d1a1 had 30. The other two are the inner loop of the long division under the exact matrix arithmetic: out of line they
-  made a 4x4 INVERSE 6.9% slower on the host, so 451c7ab took them back.
-- Step 2 (on CAS 075): 22 functions are compiled for size (`cold`): they run seldom, or their time isn't in arithmetic. It stays out of a
-  release until a board has timed it.
+- Step 1 (aa00220 and 98d9325, on CAS 073): 28 functions are kept out of line. gcc copied each into its callers, and the copies cost more flash
+  than the calls. aa00220 had 30. The other two are the inner loop of the long division under the exact matrix arithmetic: out of line they
+  made a 4x4 INVERSE 6.9% slower on the host, so 98d9325 took them back.
+- Step 2 (on CAS 075): 22 functions are compiled for size (`cold`): they run seldom, or their time isn't in arithmetic. It was to
+  stay out of a release until a board had timed it. A board did on 2026-12-26, at an arena of 16,384 B: the bench's 1,647 lines and 321
+  step listings give the host's answers with step 1, 075 and step 2, and the lines' times add up to 25.35 s. Without step 2 it is
+  25.69 s, and with CAS 073 alone 25.42 s. No line of more than 100 ms is more than 1.7% slower than with CAS 073.
 
 | | 073 | step 1 | and 075 | and step 2 |
 |---|---|---|---|---|
@@ -22,7 +24,7 @@ CAS 075's: a rational power's base is checked once more.
 
 Checked:
 
-- `make test` on 265d1a1, with 075 and with step 2: 21 tests, 123,938 checks, 0 failed. Neither step moves a byte of the golden corpus
+- `make test` on aa00220, with 075 and with step 2: 21 tests, 123,938 checks, 0 failed. Neither step moves a byte of the golden corpus
   (10,822 calls) or of an example row.
 - No frame grows against 073 at any of the three, on the S3 or on the host. scripts/frame-diff.py compares two S3 builds, also where a function
   changes from f.part.0 into f; `make check` runs its planted control, which must fail.
@@ -30,7 +32,7 @@ Checked:
   functions but ir_reset, which has no frame of its own.
 - All 1,276 mutants still find their place in the source.
 
-Open: the full mutant run of 1.37.0's code, and the board's times.
+The full mutant run of 1.37.0's code is in work/v1.37.0-mutants.txt.
 
 The board's rule, set before anyone saw a number: one run on the bench's lines and the 20 slowest limit, taylor, sum and matrix lines. A step
 stays if its sum of times is at most 2% above 073's, and no line over 100 ms is more than 5% slower. If one line breaks that, the function

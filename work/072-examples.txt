@@ -233,3 +233,4 @@
 | `casim --arena 16384 limit "X^2÷(-X)" X ∞ "" RAD` | `-∞` |
 | `casim --arena 16384 limit "1÷X" X -∞ "" RAD` | `0` |
 | `casim --arena 16384 limit "1÷X" X ∞ "" RAD` | `0` |
+| `casim --complex --arena 16384 solve "X=(π÷2-ATAN(2)-ATAN(1÷2))^(-π)" X RAD` | `NOT_NUMERIC` |

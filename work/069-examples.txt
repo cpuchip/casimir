@@ -150,3 +150,5 @@ A root or ABS alone in a divisor, where the radicand's own roots are candidates 
 | `casim --arena 16384 solve "1÷(X^(3÷2)+8)=1÷16" X RAD` | `SOLVED: X=4` |
 | `casim --arena 16384 solve "1÷(SQRT(X)^3+8)=1÷16" X RAD` | `SOLVED: X=4` |
 | `casim --arena 16384 solve "(X÷SQRT(((2×X^2-X-5)÷(X+1))))=((6)÷SQRT(((2×(6)^2-(6)-5)÷((6)+1))))" X RAD` | `SOLVED: X=(77+SQRT(57169))÷122; X=6` |
+| `casim --arena 16384 solve "(X-2)÷(LN(X×EXP(100000))-X)=0" X RAD` | `UNDECIDED` |
+| `casim --arena 16384 solve "(X+2)÷(LN(X×EXP(100000))-X)=0" X RAD` | `NO SOLUTION` |

@@ -89,6 +89,9 @@ E = (-2)^(LN(4)÷LN(2)), which is 4, and Z = π÷2-ATAN(2)-ATAN(1÷2), which is 
   one level gave 13,136 B, which is why it counts as two.
 - Time, as instructions on the host: of 6,151 lines (the bench, the examples and the moved ones) none gains more than 1.6 million; the slowest has
   79 million, and did before. Twelve constant powers inside one another, each under ABS, take 83 million in solve.
+  A nest of 41 `0^(` around K×X, which isn't among them, gains more: its limit at 0 takes 22 million and took 3.3, its
+  series of order 2 at 1 takes 19 million and took 1.9. Both are `UNDECIDED`, as before. The series takes 105 ms on the
+  board, at an arena of 16,384 B.
 - `make test`: 21 tests, 123,938 checks, 0 failed. Three checks in tests/solve_test.c moved: LN(X^2)=LN(-4) with the bit, as above, and two lines with
   X-2+ASIN(EXP(X))=ASIN(EXP(X)) and its like with SQRT(X), which had pinned f's fault (`NO SOLUTION`) and are `UNDECIDED`.
 - S3 code 386,756 B, 6,344 below 1.36.0's; the unit takes 2,167 of step 1's 8,511. The rule of h alone is 362 B. The component is 511,440 B.

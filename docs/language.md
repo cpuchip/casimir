@@ -1316,11 +1316,12 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
   Michael's roadmap card cas-arena-8800, and 8,192 before that). The visible examples are measured at the command
   line's default, 8,800 bytes (`--arena` changes it). A larger arena answers more. At most 524,280 bytes of it are used.
 - **The depth guard.** Nesting past 44 levels is NO_ROOM, so the stack Casimir uses is bounded: at most 11,360
-  bytes on the ESP32-S3 with an arena of 16,384 bytes, read with interrupts masked, plus an allowance of 384 for
-  interrupts (two 192-byte frames; unmasked readings have exceeded masked ones by up to 272 bytes, 270 readings of 10
-  cases on the bench, for a reason not yet found). A task of 12 KB holds both with 544 bytes to spare.
+  bytes on the ESP32-S3 with an arena of 16,384 bytes, read with interrupts masked, plus 400 for interrupts, the most the
+  bench has read over the masked reading. An interrupt adds a frame of 192 bytes and shows the part of the interrupted
+  function's frame that nothing had written yet, as the masked reading counts written bytes. A task of 12 KB holds both with
+  528 bytes to spare.
   With a larger arena give the task 16 KB. The largest arena read is 65,536 bytes, and only four lines were read there:
-  a limit took 11,952 in 1.34.0, before interrupts.
+  a limit took 11,616 in 1.37.0 and 11,952 in 1.34.0, before interrupts.
 - **Polynomials.** solve, factor, pdiv, pgcd, cancel and partfrac take degree ≤ 12 and coefficients ≤ 10^7 once the polynomial
   is cleared to integers.
 - **Numbers.** Exact rationals with numerator and denominator below 2^62. Past that, a number is kept as typed and

@@ -1,0 +1,34 @@
+# The mutant count at 1.37.0's code: 1,256 of 1,278 caught (2026-12-27). Twenty-two survived and all of them compiled.
+# Eighteen of the 22 also survived at 1.36.0's code; the other four are explained below. Three were
+# put right after the run, in the version commit, by an example row each, and are caught there: that leaves nineteen.
+#
+# The tree: b0b2e33, the last commit before the version commit, which changes nothing in src/ but the version.
+#
+# The control: make test there with -j4: all green (done 2026-12-27 07:05:00Z).
+#
+# The run had two stages. Stage 1 built the command line program with each mutant and gave it the golden corpus and then the
+# example rows of work/ and docs/language.md, those that the unmutated program answers there exactly as printed (3,541). A
+# mutant with one other answer is caught: make test runs the same. 1,079 of 1,278 were caught so. Stage 2 ran all of make
+# test for the 199 left, by scripts/mutants.py, each in a copy of its own, with up to 6 workers, only while the box's load
+# was under 26 and 16 GB or more was available: 177 more caught. As a check on stage 1 it also ran six that stage 1 had
+# caught: all six are caught. Stage 1 2026-12-27 05:59:30Z to 07:00:25Z, stage 2 to 10:30:23Z.
+#   1,278 of 1,278 reached: 1,256 caught, 22 survived, 0 not built.
+#   A guard beside stage 2 stops any program built in a copy that runs past 10 minutes. It stopped four programs of
+#     cx066-fam-again, which is caught.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.5.0's six (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-root-off: called equivalent since 1.8.0 (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   SURVIVED cx067-neg-abs, cx069-no-value, cx069-pair-keep, cx069-pair-open, cx069-pair-root-open,
+#     cx069-pair-root-power, cx069-pole-room: as at 1.33.0 (work/v1.33.0-mutants.txt).
+#   SURVIVED cx072-neg-below (work/072-status.md) and cond-site6-answer: as at 1.36.0 (work/v1.36.0-mutants.txt).
+#   SURVIVED cx069-neg-sign, cx069-neg-times, cx072-irr-bit-zero: caught until CAS 075, whose signs of powers settle the
+#     rows that caught them before the guard is reached. The guards are still needed: where a power is too large to have
+#     its value worked out, or a constant can't be shown to be 0 or not 0, the answers change without them. The version
+#     commit has a row for each (work/069-examples.txt's last two, work/072-examples.txt's last), and those catch them.
+#   SURVIVED sign-range-notreal: caught until CAS 075. Since then no caller takes "not real by the digits" for more than "no
+#     value found", so the two words the mutant swaps mean the same, unless a value too large and a full arena meet in
+#     one step. 4,001 lines with such values differ on none.
+#
+# Peak of stage 2: the run's resident memory summed over every process whose working directory is one of its copies,
+# sampled every 10 s: 2,121,224 KiB at most.

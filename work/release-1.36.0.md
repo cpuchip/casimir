@@ -1,5 +1,7 @@
 Casimir 1.36.0: limits and series that had a value where the text has none, or lacked what they need of a letter (CAS 073). `casim limit 'X^X' X 0 '' RAD` was `1` and is `UNDEFINED`, because X^X has no real value just below 0; from above it is still `1`. Every release since 1.0.0 is affected: please update.
 
+**Known wrong, found on 2026-12-26 and 27:** a power or a root of a number below 0 can be misread. `limit 'X^(2^π)' X -2 ''` is `(-2)^(2^π)`, which isn't real; `taylor '(-2)^X' X 0 0` is `1`, though (-2)^X has no series in real numbers; and `taylor 'X+(-2)^(LN(4)÷LN(2))' X 1 1` is `UNDEFINED`, though the power is 4 and the series is there. `limit '1÷0^X' X -1 ''` is `0`, though 0^(-1) has no value. `solve 'A×X=(-2)^(2^π)' X` is `SOLVED: X=(-2)^(2^π)÷A; A≠0`, which isn't real either. `solve 'X÷(X-(-2)^(LN(4)÷LN(2)))=0' X` is `NO SOLUTION`, and X=0 solves it. `solve 'X^2+SQRT(1-π)×X=0' X` is `NO REAL ROOTS`, and should be `UNDEFINED`. Fixed in [1.37.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.37.0.md), whose notes list all sixteen kinds.
+
 ## What was wrong, and since when
 
 One line a kind, at 16,384 B, with the complex bit off:
@@ -37,7 +39,7 @@ ABS, ASINH and ACOSH have limits at ∞ and -∞ now: `limit 'ABS(X)' X ∞ ''` 
 - `make test`: 21 programs with 123,938 checks, as at 1.35.0.
 - The golden corpus, 10,822 calls compared byte for byte: none moved.
 - Mutants: 37 new ones, all caught: 35 by the rows, two by scripts/istep-values.py. The full run on CAS 073's last commit caught 1,227 of 1,247; nineteen survived and one didn't compile (work/v1.36.0-mutants.txt). After it, in this version's commit, the text of review-lnform-in-search was repaired and an example was added for eq057-rows-kept, and both are caught. That leaves eighteen: sixteen that survived on 1.33.0's code too; cx072-neg-below, which changes none of 5,676 random solve lines; and cond-site6-answer, whose line CAS 073 made superfluous.
-- **Hidden sets,** written by a second reader before the change was seen, and judged by value. 1.34.0's 6,000 lines again: none wrong. 1.35.0's set: the same 10 wrong as there. In the new set, 4,098 limits and series, 1.35.0 has 461 false answers and 1.36.0 has 28: two are the power of 0 below, which 1.35.0 had right, and 26 are of kinds named below.
+- **Hidden sets,** written by a second reader and judged by value: 1.34.0's and 1.35.0's before the change was seen, the new one after reading the plan and a trial version of the change, before the finished code. 1.34.0's 6,000 lines again: none wrong. 1.35.0's set: the same 10 wrong as there. In the new set, 4,098 limits and series, 1.35.0 has 461 false answers and 1.36.0 has 28: two are the power of 0 below, which 1.35.0 had right, and 26 are of kinds named below.
 
 ## Known wrong in 1.36.0
 
