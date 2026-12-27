@@ -8164,13 +8164,14 @@ static ref td_base(ctx *c, ref u)
 }
 
 /* CAS 073: limit's row for u ≥ 0 ('g'), u > 0 ('>') or the base of X^X ('w'): 0 none where u is shown to keep it, else
-   its kind: ≠ 0 where u is shown ≥ 0 (LN(ABS(u))) */
+   its kind: ≠ 0 where u is shown ≥ 0 (LN(ABS(u))). 0 > 0 stays: 0^(-π) has no value */
 static __attribute__((noinline)) char td_move(ctx *c, ref u, char k)
 {
     int s;
     if (k != 'g' && k != 'w' && k != '>') return k;
+    if (k == 'w' && is_k(c, u, 0, 1)) return 0;                    /* 0^X: taylor_pow0's */
     s = eq_lsgn(c, u);
-    if (k == 'g' ? s : is_k(c, u, 0, 1)) return 0;                 /* 0^X: taylor_pow0's */
+    if (k == 'g' && s) return 0;
     return k == 'g' ? 'g' : s ? '!' : '>';
 }
 

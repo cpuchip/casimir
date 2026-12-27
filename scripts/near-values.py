@@ -251,7 +251,7 @@ def judge_limit(f, point, side, out):
 
 
 def judge_taylor(f, point, n, out):
-    """the difference must shrink faster than h^n on both sides; at order 0 f's value at the point is the answer too. "one
+    """the difference must shrink faster than h^n on both sides (X^π is 0 to order 3); at order 0 f's value at the point is the answer too. "one
     side": f has values on one side only, by a typed part that folds away (SQRT(X)^2 at 0), and there the answer holds"""
     st, *rows = out.split("; ")
     if refused(st) or st == "UNDEFINED":
@@ -282,7 +282,7 @@ def judge_taylor(f, point, n, out):
                 except NoValue:
                     continue
                 far, close = (abs(v - value(st, k, a + s * x)) for v, x in zip(fs, h))
-                if close > D(10) ** -50 and close > far * D(10) ** (-6 * n - 1):
+                if close > D(10) ** -50 and close > far * D(10) ** (D(-6 * n) - D('0.5')):
                     return f"FALSE at K={k}: off by {close:.3} at 10^-12"
                 good += 1
             if not good:
@@ -303,7 +303,8 @@ POWERS = ["X", "-X", "K×X", "X÷K", "X+K", "1÷X", "K÷X", "1÷(X+K)", "X^2", "
           "X^π", "X^K", "(K×X)^2", "(K×X)^π", "(K×X)^K", "(X+K)^2", "(X+K)^π", "X^X", "(-X)^X", "(K×X)^X", "(X+K)^X", "K^X",
           "2^X", "(-2)^X", "(1÷2)^X", "(-1÷2)^X", "π^X", "0^X", "0^(-X)", "0^(X^2)", "0^K", "1^X", "K^(X^2)", "X^(X^2)",
           "2^(1÷X)", "0^(1÷X)", "(1+X)^(1÷X)", "ABS(X)÷X", "SQRT(ABS(X))", "SQRT(ABS(K×X))", "LN(SQRT(X))", "LN(SQRT(K×X))",
-          "SQRT(SQRT(K×X))", "X×LN(X)", "LN(ABS(X))", "LN(X^K)", "X×0^X", "X×X^K", "SQRT(X)^2", "K^π×X", "K^(-1)×X", "0×X"]
+          "SQRT(SQRT(K×X))", "X×LN(X)", "LN(ABS(X))", "LN(X^K)", "X×0^X", "X×X^K", "SQRT(X)^2", "K^π×X", "K^(-1)×X", "0×X",
+          "0^(-π)", "X+0^(-π)", "X×0^(1-π)", "X+0^(-SQRT(2))", "SIN(X)+0^(-2^π)", "X+0^π", "0^(-K^2)×X"]
 PLAIN = [f"{fn}({u})" for fn in FUNCS for u in ("X", "K×X", "X+K")] + POWERS
 # what counts as "letter power" and "one side" is named in docs/language.md, not failed: X^K beside a base below 0 has no
 # row (none says "K > 1, or K whole"), and a series doesn't look for the edge of a part that folds away
@@ -356,6 +357,7 @@ def main():
     planted = [("limit", "0^X", "0", "", "1"), ("limit", "K^X", "0", "", "1"), ("limit", "-X", "-∞", "", "-∞"),
                ("limit", "SQRT(ABS(X))", "0", "", "UNDEFINED"), ("limit", "X^X", "0", "", "1"),
                ("limit", "LN(SQRT(K×X))", "0", "+", "UNDEFINED"), ("limit", "X", "∞", "", "7"),
+               ("limit", "X+0^(-π)", "1", "", "0^(-π)+1"), ("limit", "0^(-SQRT(2))", "1", "", "0^(-SQRT(2))"),
                ("taylor", "K^X", "0", 1, "1+X×LN(K)"), ("taylor", "ACOS(K+X)", "0", 1, "ACOS(K)-X÷SQRT(-K^2+1)"),
                ("taylor", "X^2", "1", 1, "2×X"), ("taylor", "ABS(X)", "0", 1, "X")]
     for op, *a in planted:
@@ -375,8 +377,8 @@ def main():
     for op, f, p, s in work:
         out = ask(op, f, "X", p, str(s))
         w = judged(judge_limit if op == "limit" else judge_taylor, f, p, s, out)
-        if w.startswith("FALSE") and not re.search("X(?!P)", text(f)):
-            w = "folds to a constant"                   # u^(X-X), 0×LN(u): the answer is the simplified text's
+        if w.startswith("FALSE") and not re.search("X(?!P)|0\\^|UNDEFINED", text(f)):
+            w = "folds to a constant"                   # u^(X-X), 0×LN(u): the answer is the simplified text's; not 0^(-π)
         w0 = "FALSE" if w.startswith("FALSE") else w
         tally[w0] = tally.get(w0, 0) + 1
         if show:

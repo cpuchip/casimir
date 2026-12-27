@@ -362,3 +362,13 @@
 | `casim --arena 16384 simplify "ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(π)))))))))))))))))))))))))))))))))))))))))" RAD` | `ABS(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^(2^π))))))))))))))))))))))))))))))))))))))))` |
 | `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))))))))))))))))))))))))))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X^(X+0^SIN(1)))))))))))))))))))))))))))))))))))))))))` |
 | `casim --arena 16384 simplify "X^(X^(X^(X^(X^(X^(X^(X^(X+0^(SIN(1))))))))))" RAD` | `X^(X^(X^(X^(X^(X^(X^(X^X)))))))` |
+| `casim --arena 16384 limit "0^(-π)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X+0^(-SQRT(2))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X+0^(-SQRT(2))" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X×0^(1-π)" X 2 "+" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(0^(-SQRT(2))))))))))))))))))))))))))))))))))))))))))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 limit "0^(-π)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 limit "X+0^(-SQRT(2))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 limit "X+0^(-SQRT(2))" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 limit "X×0^(1-π)" X 2 "+" RAD` | `UNDEFINED` |
+| `casim --complex --arena 16384 limit "X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(X+(0^(-SQRT(2))))))))))))))))))))))))))))))))))))))))))" X 1 "" RAD` | `UNDEFINED` |

@@ -102,3 +102,15 @@ E = (-2)^(LN(4)÷LN(2)), which is 4, and Z = π÷2-ATAN(2)-ATAN(1÷2), which is 
 - SQRT((2^π)^2) isn't folded to 2^π, so solve X^2+2^π×X=0 prints its root 0 as `SQRT(2^(2×π))÷2-2^π÷2`.
 - One older row lost its answer, rightly: X's coefficient in (10^LOG(A)-A)×X=1 is 0 for every A above 0. solve reads it at fixed values of A,
   which it couldn't before, and refuses it as the other coefficients that are 0 (CAS 040). It was `SOLVED` under a condition that never holds.
+
+## 6. After the hidden run on 1.36.0 (2026-12-27)
+
+abacus's hidden set found it (#35428): in 1.36.0, limit X+0^(-π) at 1 is `0^(-π)+1`. 0^(-π) has no value, so it is `UNDEFINED`, as in 1.35.0
+and wrong before that since 1.0.0. CAS 073's td_move left out the row 0 > 0, which only the base of 0^X should lose.
+
+- Section 2's rule for 0^e already refuses such a line while it is read. The row still counts where the power sits so deep that its sign isn't
+  known there: X+(X+( … 0^(-SQRT(2)) … )) with 40 brackets was `0^(-SQRT(2))+40` and is `UNDEFINED`.
+- Ten rows in work/075-examples.txt, five of them with the complex bit; the old condition is a mutant (cx073-move-gt).
+- scripts/near-values.py didn't see it. No text in its list had a constant power of 0, and an answer to a text without X was let go. Seven
+  texts and two planted answers are new. On 1.36.0's code it has 26 false lines now, all of this kind, and none here. A series may differ
+  from its function by X^(3.14) at order 3: the judge took that for a term of order 3.
