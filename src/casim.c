@@ -8163,13 +8163,12 @@ static ref td_base(ctx *c, ref u)
     return u;
 }
 
-/* CAS 073: limit's row for u ≥ 0 ('g'), u > 0 ('>') or the base of X^X ('w'): 0 none where u is shown to keep it, else
-   its kind: ≠ 0 where u is shown ≥ 0 (LN(ABS(u))). 0 > 0 stays: 0^(-π) has no value */
+/* CAS 073: limit's row for u ≥ 0 ('g'), u > 0 ('>') or the base of X^X ('w', not 0): 0 none where u is shown to keep it,
+   else its kind: ≠ 0 where u is shown ≥ 0 (LN(ABS(u))). 0 > 0 stays: 0^(-π) has no value */
 static __attribute__((noinline)) char td_move(ctx *c, ref u, char k)
 {
     int s;
     if (k != 'g' && k != 'w' && k != '>') return k;
-    if (k == 'w' && is_k(c, u, 0, 1)) return 0;                    /* 0^X: taylor_pow0's */
     s = eq_lsgn(c, u);
     if (k == 'g' && s) return 0;
     return k == 'g' ? 'g' : s ? '!' : '>';
@@ -8205,6 +8204,10 @@ static __attribute__((noinline)) void td_canon(ctx *c, const tdset *T, tdc *D, i
         if (pv >= 0 && (k == '!' || k == 't') && raw_has_var(c, T->u[i], pv) && !raw_letter(c, T->u[i], pv)) continue;
         u = ib_canon(c, T->u[i]);
         if (c->st != CASIM_OK) return;
+        if (k == 'w' && is_k(c, u, 0, 1)) {                     /* 0^X: X > 0 */
+            u = ib_canon(c, T->e[i]), k = '>';
+            if (c->st != CASIM_OK) return;
+        }
         if (pv >= 0 && !(k = td_move(c, u, k))) continue;
         if (cx && !any_letter(c, u)) {                          /* with the bit (-2)^π has a value, and 0^(-π) none */
             if (k == 'g') continue;

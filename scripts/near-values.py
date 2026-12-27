@@ -304,7 +304,7 @@ POWERS = ["X", "-X", "K×X", "X÷K", "X+K", "1÷X", "K÷X", "1÷(X+K)", "X^2", "
           "2^X", "(-2)^X", "(1÷2)^X", "(-1÷2)^X", "π^X", "0^X", "0^(-X)", "0^(X^2)", "0^K", "1^X", "K^(X^2)", "X^(X^2)",
           "2^(1÷X)", "0^(1÷X)", "(1+X)^(1÷X)", "ABS(X)÷X", "SQRT(ABS(X))", "SQRT(ABS(K×X))", "LN(SQRT(X))", "LN(SQRT(K×X))",
           "SQRT(SQRT(K×X))", "X×LN(X)", "LN(ABS(X))", "LN(X^K)", "X×0^X", "X×X^K", "SQRT(X)^2", "K^π×X", "K^(-1)×X", "0×X",
-          "0^(-π)", "X+0^(-π)", "X×0^(1-π)", "X+0^(-SQRT(2))", "SIN(X)+0^(-2^π)", "X+0^π", "0^(-K^2)×X"]
+          "0^(-π)", "X+0^(-π)", "X×0^(1-π)", "X+0^(-SQRT(2))", "SIN(X)+0^(-2^π)", "X+0^π", "0^(-K^2)×X", "1÷0^X", "0^X-0^X+X"]
 PLAIN = [f"{fn}({u})" for fn in FUNCS for u in ("X", "K×X", "X+K")] + POWERS
 # what counts as "letter power" and "one side" is named in docs/language.md, not failed: X^K beside a base below 0 has no
 # row (none says "K > 1, or K whole"), and a series doesn't look for the edge of a part that folds away

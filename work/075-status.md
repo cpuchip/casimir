@@ -114,3 +114,20 @@ and wrong before that since 1.0.0. CAS 073's td_move left out the row 0 > 0, whi
 - scripts/near-values.py didn't see it. No text in its list had a constant power of 0, and an answer to a text without X was let go. Seven
   texts and two planted answers are new. On 1.36.0's code it has 26 false lines now, all of this kind, and none here. A series may differ
   from its function by X^(3.14) at order 3: the judge took that for a term of order 3.
+
+The wider judge showed a second kind: limit 1÷0^X at -1 is `0`, as 0^(-X) is there, but 0^(-1) has no value (since 1.0.0). At -∞ only 1.36.0
+says `0`; at 0 from below it does too, and the releases before it said `1`. A typed 0^X had no row at all, as its base is 0. Its row is
+X > 0 now, so these are `UNDEFINED`, and so is 0^X-0^X+X at -1, which was -1. X×0^X at -1 was `UNDECIDED` and is `UNDEFINED`, and so at 0
+from both sides: a row of CAS 073 that moves.
+
+- With a letter the row is there too: 0^(K×X)-0^(K×X)+X at 1 was `1` and is `1; K>0`, and 1÷0^(X+K) at -∞ was `0` and is `UNDEFINED`.
+  X+0^(K×X) at 1 stays `UNDECIDED`: whether 0^(K×X) has a value there hangs on K. Where K's sign can't be read off, as at ∞, a line that was
+  answered without the row is `UNDECIDED` now.
+- 22 rows, 7 of them with the complex bit, and one mutant more. The judge read 36,000 random lines without 0^(K×X) or its like, and 18,000 with
+  them. No right answer became a wrong one. Two that were rightly `UNDEFINED` are refused now, both with 0^(K×X) or 0÷X at -∞.
+- Left as it is: (-2)^(0^X) at 1 is `UNDEFINED`, and 1.35.0's `1` was right: 0^X is 0 there and (-2)^0 is 1. limit asks that a base below
+  0 has no X in its exponent, and doesn't see that this exponent is 0 all along.
+- A divisor that is 0^X itself is 0 or has no value, but limit takes it for a hole at single points: 0^X÷0^X at 1 is `1`, and 1÷(1÷0^X) is `0`
+  (since 1.0.0).
+- taylor (-X^2)^(5÷2) at 0, order 2, is `0`, though the power has a value at 0 alone (since 1.0.0). With (-X^2)^π it does the same now; that was
+  `UNDECIDED`.
