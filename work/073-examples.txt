@@ -131,7 +131,7 @@
 | `casim --arena 16384 limit "LN(ABS(X))" X -∞ "" RAD` | `∞` |
 | `casim --arena 16384 limit "ABS(X)÷X" X ∞ "" RAD` | `1` |
 | `casim --arena 16384 limit "ABS(X)÷X" X -∞ "" RAD` | `-1` |
-| `casim --arena 16384 limit "ABS(X)-X" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "ABS(X)-X" X ∞ "" RAD` | `0` |
 | `casim --arena 16384 limit "ABS(X)-X" X -∞ "" RAD` | `∞` |
 | `casim --arena 16384 limit "ACOS(-X)" X ∞ "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "ACOS(-X)" X -∞ "" RAD` | `UNDEFINED` |

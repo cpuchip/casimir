@@ -362,19 +362,22 @@ lin_term.isra	48
 linear	16
 lit_marked	8
 literal	336
-lm_absnear	112
+lm_absnear	48
 lm_abspt	48
 lm_at	80
 lm_at_cd	48
 lm_combine	112
 lm_dead.constprop	48
 lm_dominant	128
-lm_first	48
+lm_first	32
 lm_fside	48
 lm_func	112
 lm_inf_minus_inf	128
+lm_known	48
 lm_lead	16
 lm_lead_in	192
+lm_near	160
+lm_nonzero	64
 lm_note	8
 lm_powx	64
 lm_prod	160
@@ -384,6 +387,7 @@ lm_sgn	112
 lm_sign_near	112
 lm_split	128
 lm_sum	144
+lm_varies	112
 lm_walk.part.0	80
 lm_zpass	80
 lm_zpow	32
@@ -571,6 +575,7 @@ raw_letter.part.0	48
 raw_np	80
 raw_print.isra	64
 raw_side	32
+raw_zpow	64
 rdeg	8
 read_back	416
 read_bound	32
@@ -682,7 +687,7 @@ taylor_pole	64
 taylor_pow0	48
 taylor_rest_hole	80
 taylor_rows	224
-taylor_ser.constprop	176
+taylor_ser.constprop	160
 taylor_term	96
 taylor_turns	64
 taylor_zero	32
@@ -729,6 +734,7 @@ td_row1	192
 td_rows	96
 td_sides	48
 td_sum	320
+td_unsure	128
 td_walk	64
 td_zsaid	64
 term_coef	16

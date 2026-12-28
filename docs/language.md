@@ -986,12 +986,14 @@ letters, or a letter's square, gets its row untried, which is never wrong and on
 so u^X has values near A only where u > 0: K^X at 0 is `1; K>0`, X^X at 0 is 1 from above and UNDEFINED from below, and
 (-2)^X and (-1÷2)^X are UNDEFINED everywhere, also at ∞, where the sequence (-1÷2)^1, (-1÷2)^2, … goes to 0 (sum takes
 whole numbers). 0^u is 0 where u > 0 and has no value where u < 0, so 0^X at 0 is 0 from above and has no limit from both
-sides, and 0^X at ∞ is 0. Inside a longer text it is that 0 too (CAS 076): 0^X÷0^X at 1 is UNDEFINED, as its divisor is 0 there. 0^0 counts as 1 in limit, as
+sides, and 0^X at ∞ is 0. Inside a longer text it is that 0 too (CAS 076), where u is shown not to be 0 beside A: 0^X÷0^X at 1 is UNDEFINED, as its divisor is 0 there. Where
+u may be 0 all along, 0^u may be 0^0, and the limit is UNDECIDED: 0^((SIN(X)^2+COS(X)^2-1)^2). A number below 0 to a power is UNDEFINED only where the exponent is shown to
+change: (-2)^(SIN(X)^2+COS(X)^2) is UNDECIDED. 0^0 counts as 1 in limit, as
 everywhere in casim, so 0^(0^X) at 1 is `1`, and (0^X)^0 as well. X^K at 0 depends on K's sign and is UNDECIDED, and so are SIN(X)×X^K and X×LN(X^K). An
 exponent with a letter and without X, on a base that may be negative, gets no row, as none can say "K>1, or K whole":
 (X+K)^K at -1 is (K-1)^K, and X^K×X^(-K) at 0 is 1.
 
-**ABS near the point (CAS 076, work/076-status.md).** Where the sign of u is told on a side of A, ABS(u) is read as u or as -u there:
+**ABS near the point (CAS 076, work/076-status.md).** Where the sign of u is told on a side of A, or on the way to ∞ or -∞, ABS(u) is read as u or as -u there:
 1÷(X-ABS(X)) at 1 is UNDEFINED, as its divisor is 0 for every X near 1, and at 0 it is `-∞` from below. (K×ABS(X))^(5÷2) at 0 is
 `0; K>0`. A limit from both sides reads it for each side by itself: (1-COS(ABS(X)))÷X^2 at 0 is `1÷2`, and SIN(ABS(X))÷X is UNDEFINED. An ABS that holds another letter, as ABS(K×X), isn't read that way.
 

@@ -15085,22 +15085,104 @@ static __attribute__((noinline)) int td_degen(ctx *c, ref g, lwalk *L)
 static void td_limit_one(ctx *c, const tdc *Dp, lwalk *L, int inf, int *sidep, bool *failp, bool *unkp);
 static bool lm_dead(ctx *c, const lwalk *L, int side);
 
-/* CAS 076: the sign of ABS's typed argument u near L's point: where u isn't 0 there, or on L's side: 1 or -1, 0 not known */
+/* every part of e without a letter has a sign casim knows (K×(SIN(1)^2+COS(1)^2-1) hasn't) */
+static __attribute__((noinline)) bool lm_known(ctx *c, ref e)
+{
+    const node *x = nd(c, e);
+    bool y = true;
+    if (!any_letter(c, e)) return lm_sgn(c, e) != 2;
+    if (!enter(c)) return false;
+    if (x->kind == K_FN) y = lm_known(c, x->a);
+    else if (x->kind == K_POW) y = lm_known(c, x->a) && lm_known(c, nd(c, e)->b);
+    else if (x->kind == K_ADD || x->kind == K_MUL)
+        for (int i = 0; i < nd(c, e)->n && y; i++) y = lm_known(c, list(c, nd(c, e)->a)[i]);
+    c->depth--;
+    return y;
+}
+
+#define NEAR_NZ 3
+
+/* CAS 076: a canonical u beside L's point (at ±∞, L->a 0: on the way there, -∞ for a side of -1): its sign 1 or -1 on L's
+   side, or on both; NEAR_NZ it isn't 0 there, its sign is a letter's or not one on both sides; 2 not known, as for a 0 that
+   canon doesn't see. By u's value, or the first derivative that isn't 0, or its limit */
+static __attribute__((noinline)) int lm_near(ctx *c, ref u, const lwalk *L)
+{
+    lwalk M = *L;
+    ref v;
+    lv r;
+    int s = 0;
+    M.lt = false, M.C.n = 0;
+    if (!L->a) {
+        if (L->side < 0) u = ib_at(c, u, L->var, neg(c, leaf(c, K_VAR, L->var)));
+        M.side = 0;
+    } else
+        for (int m = 0; m <= LIM_STEPS && c->st == CASIM_OK; m++) {
+            if (m) u = ib_deriv(c, u);
+            if (c->st != CASIM_OK) return 2;
+            if (!lm_at(c, u, &M, &v)) {
+                if (m) return 2;
+                break;
+            }
+            v = ib_canon(c, v);
+            if (is_k(c, v, 0, 1)) {
+                if (m == LIM_STEPS) return 2;
+                continue;
+            }
+            if (any_letter(c, v)) return lm_known(c, v) ? NEAR_NZ : 2;
+            s = lm_sgn(c, v);
+            if (s == 0) return 2;
+            return s == 2 || m % 2 == 0 || L->side > 0 ? s : L->side ? -s : NEAR_NZ;
+        }
+    for (int side = L->a && !L->side ? -1 : L->side, k = 0; k < (L->a && !L->side ? 2 : 1); k++, side = 1) {
+        int t;
+        M.steps = 0, M.side = L->a ? side : 0;
+        if (c->st != CASIM_OK) return 2;
+        r = lm_walk(c, u, &M);
+        if (c->st != CASIM_OK || M.C.n) return 2;
+        if (r.k == L_FIN && any_letter(c, r.v)) t = lm_known(c, r.v) ? NEAR_NZ : 2;
+        else t = r.k == L_PINF ? 1 : r.k == L_NINF ? -1 : r.k == L_FIN ? lm_sgn(c, r.v) : 2;
+        if (t == 0) t = L->a ? 2 : lm_sign_near(c, u, &M);
+        if (t == 0 || t == 2) return 2;
+        s = k && s != t ? NEAR_NZ : t;
+    }
+    return s;
+}
+
+/* a canonical u isn't 0 beside L's point: no factor, no power's base and no root's or ABS's argument is, or by lm_near */
+static __attribute__((noinline)) bool lm_nonzero(ctx *c, ref u, const lwalk *L)
+{
+    const node *x = nd(c, u);
+    size_t mark;
+    bool y = false;
+    if (!contains(c, u, L->var)) return any_letter(c, u) ? lm_known(c, u) : lm_sgn(c, u) == 1 || lm_sgn(c, u) == -1;
+    if (!enter(c)) return false;
+    if (x->kind == K_POW) y = lm_nonzero(c, x->a, L);
+    else if (x->kind == K_FN && (x->id == F_ABS || x->id == F_SQRT)) y = lm_nonzero(c, x->a, L);
+    else if (x->kind == K_MUL) {
+        y = true;
+        for (int i = 0; i < nd(c, u)->n && y; i++) y = lm_nonzero(c, list(c, nd(c, u)->a)[i], L);
+    }
+    y = y || td_never0(c, u);
+    c->depth--;
+    if (y || c->st != CASIM_OK) return y && c->st == CASIM_OK;
+    mark = c->used;
+    y = lm_near(c, u, L) != 2 && c->st == CASIM_OK;
+    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false;
+    td_drop(c, mark);
+    return y;
+}
+
+/* CAS 076: the sign of ABS's typed argument u beside L's point: 1 or -1, 0 not known */
 static __attribute__((noinline)) int lm_absnear(ctx *c, ref u, const lwalk *L)
 {
     size_t mark = c->used;
-    lwalk M = *L;
-    int s = 0;
-    if (!L->a || !raw_has_var(c, u, L->var)) return 0;
+    int s = 2;
+    if (!raw_has_var(c, u, L->var)) return 0;
     u = ib_canon(c, u);
-    if (c->st == CASIM_OK && !td_other(c, u, L->var)) {
-        s = lm_sgn(c, ib_at(c, u, L->var, L->a));
-        if (c->st == CASIM_OK && !s && L->side) s = lm_sign_near(c, u, &M);
-        if (s == 2) s = 0;
-    }
-    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, s = 0;
+    if (c->st == CASIM_OK && !td_other(c, u, L->var)) s = lm_near(c, u, L);
+    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, s = 2;
     td_drop(c, mark);
-    return s;
+    return s == 1 || s == -1 ? s : 0;
 }
 
 /* an ABS left in the typed tree r, var in it */
@@ -15118,10 +15200,10 @@ static __attribute__((noinline)) bool raw_abs(ctx *c, ref r, int var)
     return y;
 }
 
-/* CAS 076: 0^u with limit's var in u is 0 wherever it has a value (u > 0, td_canon's row): each one in the typed tree r reads
-   as that 0, so a divisor 0^X is 0 and not a hole at single points, and (-2)^(0^X) is (-2)^0. True where one was found: again
-   then, as (0^X)^X has it in the base. And ABS(u) is u or -u near the point (lm_absnear): X-ABS(X) is 0 near 1. A u with
-   an ABS that isn't told from both sides together may be 0 on one of them, so its power stays */
+/* CAS 076: 0^u with limit's var in u is 0 where u > 0 and has no value where u < 0 (td_canon's row). So each one whose u is
+   shown not to be 0 beside L's point (lm_nonzero; 0^0 is 1, abacus #37502) reads as that 0 in the typed tree r: a divisor
+   0^X is 0 and not a hole at single points, and (-2)^(0^X) is (-2)^0. True where one was found: again then, as (0^X)^X has it
+   in the base. And ABS(u) is u or -u beside the point (lm_absnear): X-ABS(X) is 0 near 1 */
 static __attribute__((noinline)) bool lm_zpass(ctx *c, ref r, const lwalk *L)
 {
     int var = L->var;
@@ -15129,15 +15211,15 @@ static __attribute__((noinline)) bool lm_zpass(ctx *c, ref r, const lwalk *L)
     if (!enter(c)) return f;
     while (c->st == CASIM_OK && r && r != SPARE && nd(c, r)->kind >= K_NEG) {
         ref b = nd(c, r)->kind == K_NEG || nd(c, r)->kind == K_GROUP || nd(c, r)->kind == K_RFN ? 0 : nd(c, r)->b;
-        while (b && lm_zpass(c, b, L)) f = true;
+        if (b && lm_zpass(c, b, L)) f = true;
         if (c->st == CASIM_OK && nd(c, r)->kind == K_RFN && nd(c, r)->id == F_ABS) {
             int s = lm_absnear(c, nd(c, r)->a, L);
             if (s) nd(c, r)->kind = s > 0 ? K_GROUP : K_NEG, f = true;
         }
-        if (c->st == CASIM_OK && nd(c, r)->kind == K_BPOW && raw_has_var(c, b, var)
-            && !(L->a && !L->side && raw_abs(c, b, var))) {
+        if (c->st == CASIM_OK && nd(c, r)->kind == K_BPOW && raw_has_var(c, b, var)) {
             size_t mark = c->used;
-            bool z = is_k(c, ib_canon(c, nd(c, r)->a), 0, 1) && contains(c, ib_canon(c, b), var);     /* 0^(X-X) is 0^0 */
+            bool z = is_k(c, ib_canon(c, nd(c, r)->a), 0, 1);
+            if (z && c->st == CASIM_OK) b = ib_canon(c, b), z = c->st == CASIM_OK && contains(c, b, var) && lm_nonzero(c, b, L);
             if (c->st == CASIM_OK) td_drop(c, mark);
             if (z && c->st == CASIM_OK) {
                 ref k = small(c, C_0);
@@ -15162,28 +15244,87 @@ static __attribute__((noinline)) void lm_zside(ctx *c, ref r, const lwalk *L, in
     lm_zraw(c, r, &M);
 }
 
-/* f, the typed tree raw's canon, again where the point tells an ABS's sign */
+/* f, the typed tree raw's canon, again where the point tells an ABS's sign or a power of 0 */
 static __attribute__((noinline)) ref lm_abspt(ctx *c, ref raw, ref f, const lwalk *L)
 {
-    if (c->st != CASIM_OK || !L->a || !strstr(c->s, "ABS(") || !lm_zpass(c, raw, L)) return f;
+    if (c->st != CASIM_OK || !L->a || !lm_zpass(c, raw, L)) return f;
     lm_zraw(c, raw, L);
     return canon(c, raw);
 }
 
-/* f for a two-sided limit's walk on side: an ABS that is u on one side and -u on the other is read again for each */
+/* an ABS with var is left in the typed tree raw: it may be u on one side of the point and -u on the other */
+static bool lm_sided(ctx *c, ref raw, const lwalk *L)
+{
+    return c->st == CASIM_OK && strstr(c->s, "ABS(") && raw_abs(c, raw, L->var);
+}
+
+/* f for a two-sided limit's walk on side: where lm_sided, the text is read again for each */
 static __attribute__((noinline)) ref lm_fside(ctx *c, ref raw, ref f, const lwalk *L, int side)
 {
-    if (c->st != CASIM_OK || !strstr(c->s, "ABS(") || !raw_abs(c, raw, L->var)) return f;
+    if (!lm_sided(c, raw, L)) return f;
     raw = parse(c);
     lm_zside(c, raw, L, side);
     return c->st == CASIM_OK ? canon(c, raw) : f;
 }
 
-/* f's canon before the point is read: with an ABS and a finite point the powers of 0 wait for lm_abspt */
+/* f's canon before the point is read: for a finite one ABS and the powers of 0 wait for lm_abspt */
 static __attribute__((noinline)) ref lm_first(ctx *c, ref raw, const lwalk *L, int inf)
 {
-    if (inf || !strstr(c->s, "ABS(")) lm_zraw(c, raw, L);
+    if (inf) lm_zside(c, raw, L, inf);
     return canon(c, raw);
+}
+
+/* a power of 0 with var in its exponent left in the typed tree r: 0 or 1, not told (lm_zpass) */
+static __attribute__((noinline)) bool raw_zpow(ctx *c, ref r, int var)
+{
+    bool y = false;
+    if (!enter(c)) return true;
+    while (!y && r && r != SPARE && nd(c, r)->kind >= K_NEG) {
+        const node *x = nd(c, r);
+        if (x->kind != K_NEG && x->kind != K_GROUP && x->kind != K_RFN) y = raw_zpow(c, x->b, var);
+        if (!y && nd(c, r)->kind == K_BPOW && raw_has_var(c, nd(c, r)->b, var)) {
+            size_t mark = c->used;
+            y = is_k(c, ib_canon(c, nd(c, r)->a), 0, 1) && contains(c, ib_canon(c, nd(c, r)->b), var);
+            if (c->st != CASIM_OK) y = true;
+            else td_drop(c, mark);
+        }
+        r = nd(c, r)->a;
+    }
+    c->depth--;
+    return y;
+}
+
+/* CAS 076: the typed exponent e is shown to change beside L's point (at ±∞ anywhere: at 1 or 2), so u^e with u < 0 has no
+   real value on a whole side: (-2)^(SIN(X)^2+COS(X)^2) is -2 */
+static __attribute__((noinline)) bool lm_varies(ctx *c, ref e, const lwalk *L, int inf)
+{
+    size_t mark = c->used;
+    lwalk M = *L;
+    bool y = false;
+    M.side = inf ? inf : L->side;
+    e = ib_canon(c, e);
+    if (c->st == CASIM_OK && !contains(c, e, L->var)) return true;      /* td_pow has read it */
+    if (c->st == CASIM_OK) e = ib_deriv(c, e);
+    if (c->st == CASIM_OK) y = lm_nonzero(c, e, &M);
+    for (int k = C_1; !y && inf && k <= C_2 && c->st == CASIM_OK; k++) M.a = small(c, k), y = lm_nonzero(c, e, &M);
+    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, y = false;
+    td_drop(c, mark);
+    return y;
+}
+
+/* the power of raw entry r has its base (D's condition, > 0) below 0 on a side, and its exponent isn't shown to change: not
+   decided */
+static __attribute__((noinline)) bool td_unsure(ctx *c, ref e, const tdc *D, const lwalk *L, int inf)
+{
+    lwalk M = *L;
+    size_t mark = c->used;
+    int s;
+    if (!D->n || D->k[0] != '>' || td_other(c, D->u[0], L->var) || !raw_has_var(c, e, L->var)) return false;
+    if (inf) M.side = inf;
+    s = lm_near(c, D->u[0], &M);
+    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, s = 2;
+    td_drop(c, mark);
+    return (s == -1 || s == NEAR_NZ) && !lm_varies(c, e, L, inf);
 }
 
 /* CAS 035: limit's typed check, before the walk: c->st UNDEFINED where a side asked has no real value,
@@ -15195,14 +15336,16 @@ static __attribute__((noinline)) int td_limit(ctx *c, lwalk *L, int inf, int sid
     tdc D;
     bool fail = false, unk = false;
     if (!td_raw(c, raw, &T, -1)) return side;
-    lm_zside(c, raw, L, side);
+    lm_zside(c, raw, L, inf ? inf : side);
     for (int r = 0; r < T.n && c->st == CASIM_OK; r++) {
         size_t mark = c->used;
         int notes = L->C.n;
         if (!td_entry(c, &T, r, &D, L->var)) return side;
-        td_limit_one(c, &D, L, inf, &side, &fail, &unk);
+        if (T.k[r] == 'p' && td_unsure(c, T.e[r], &D, L, inf)) unk = true;
+        else td_limit_one(c, &D, L, inf, &side, &fail, &unk);
         if (c->st == CASIM_OK && L->C.n == notes) td_drop(c, mark);   /* nothing points into it */
     }
+    if (c->st == CASIM_OK && !fail && !unk) unk = raw_zpow(c, raw, L->var);
     if (c->st == CASIM_OK && (fail || unk)) c->st = fail ? CASIM_UNDEFINED : CASIM_UNDECIDED;
     return side;
 }
@@ -15387,7 +15530,7 @@ static __attribute__((noinline)) casim_status do_limit(const char *eqn, int var,
     if (L.a && !side) {
         /* both sides: f's value where it has one, else each one-sided limit, which must agree */
         ref v;
-        if (lm_fside(&c, raw, f, &L, 1) == f && lm_at(&c, f, &L, &v)) r = lm(L_FIN, v);
+        if (!lm_sided(&c, raw, &L) && lm_at(&c, f, &L, &v)) r = lm(L_FIN, v);
         else {
             lv up, dn;
             size_t mark = c.used;

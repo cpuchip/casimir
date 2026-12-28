@@ -112,3 +112,57 @@
 | `casim --arena 16384 taylor "0^(X-X)" X 0 0 RAD` | `1` |
 | `casim --arena 16384 taylor "0^X" X 0 1 RAD` | `UNDEFINED` |
 | `casim --arena 16384 taylor "2+0^X" X 0 1 RAD` | `UNDEFINED` |
+# limit: 0^u is 0 only where u is shown not to be 0 beside the point. A 0 that canon does not see gives 0^0 = 1, so these are refused
+| `casim --arena 16384 limit "0^((SIN(X)^2+COS(X)^2-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(((X+1)^2-X^2-2×X-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^ABS(LN(X^2)-2×LN(X))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^((SIN(X)^2+COS(X)^2-1)^2)+X" X 2 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "1÷0^((SIN(X)^2+COS(X)^2-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(SIN(X)^2)" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(K×(SIN(X)^2+COS(X)^2-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(X×(SIN(X)^2+COS(X)^2-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(1+X^2)÷0^((SIN(X)^2+COS(X)^2-1)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(K+X-X)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(K×(SIN(1)^2+COS(1)^2-1)×X)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(K^(SIN(1)^2+COS(1)^2-1)×X)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(K×(SIN(1)^2+COS(1)^2-1)^2+1÷X)" X ∞ "" RAD` | `UNDECIDED` |
+# and these are shown: by the value, a derivative, the limit, or the factors
+| `casim --arena 16384 limit "0^(X^2)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^((X-1)^2)" X 1 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1-COS(X))" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^SQRT(X)" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X^2×EXP(X))" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(K^2×X^2)" X 0 "" RAD` | `0; K≠0` |
+| `casim --arena 16384 limit "0^(K+1÷X)" X ∞ "" RAD` | `0; K>0` |
+| `casim --arena 16384 limit "0^EXP(X)" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1÷X^2)" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1÷X^2)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X+1÷X)" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1+SIN(X)÷X)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1÷X+1÷X^2)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(X×SQRT(X)×EXP(X))" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0^(EXP(-X)×(X^2+1))" X ∞ "" RAD` | `0` |
+# ABS at ∞ and -∞
+| `casim --arena 16384 limit "0^ABS(X-ABS(X))" X ∞ "" RAD` | `1` |
+| `casim --arena 16384 limit "0^(X+ABS(X))" X -∞ "" RAD` | `1` |
+| `casim --arena 16384 limit "0÷(X-ABS(X))" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(X+1)^(X+ABS(X)-1)" X -∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(ABS(X)-X)" X -∞ "" RAD` | `0` |
+# a number below 0 to a power: no value on a whole side only where the exponent is shown to change; (-2)^1 is -2
+| `casim --arena 16384 limit "(-2)^(SIN(X)^2+COS(X)^2)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^(SIN(X)^2+COS(X)^2)" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-1-X^2)^(SIN(X)^2+COS(X)^2)" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^(0^((SIN(X)^2+COS(X)^2-1)^2))" X 1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^(X^2)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^SIN(X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^SIN(X-1)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^LN(X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^SIN(LN(X-1))" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X^(SIN(X)^2+COS(X)^2)" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(1+X)^(SIN(X)^2+COS(X)^2)" X 1 "" RAD` | `2^(SIN(1)^2+COS(1)^2)` |
+| `casim --arena 16384 limit "K^(SIN(X)^2+COS(X)^2)" X 0 "" RAD` | `K; K>0` |
+# a text that folds to a number still has no value on the side where its divisor is 0
+| `casim --arena 16384 limit "0÷(X+ABS(X))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0÷(X+ABS(X))" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "0÷(X+ABS(X))" X 0 "-" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0÷0^((X÷ABS(X)-1)^2)" X 0 "" RAD` | `UNDEFINED` |
