@@ -1,0 +1,57 @@
+# CAS 076: a power of 0 with X in the exponent, and a series at a point where the text has a value alone. Rows that
+# work/076-status.md rests on, run by scripts/doc-examples.py
+# limit: a power 0^u with X in u is 0 wherever it has a value
+| `casim --arena 16384 limit "0^X÷0^X" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(1÷0^X)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(COS(0^X)-1)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X÷(0^X+0^(X^2))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(X+0^X)" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "(X^2-1)÷(X-1+0^X)" X 1 "" RAD` | `2` |
+| `casim --arena 16384 limit "(-2)^(0^X)" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "X+(-2)^(0^X)" X 1 "" RAD` | `2` |
+| `casim --arena 16384 limit "(-2)^(0^X)" X -1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(0^X)" X 1 "" RAD` | `0` |
+| `casim --arena 16384 limit "LN(0^X)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "ABS(0^X)÷(0^X+1)" X 1 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^X÷0^X" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^X÷0^X" X 0 "+" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^(0^X)" X 0 "+" RAD` | `1` |
+| `casim --arena 16384 limit "(-2)^(0^X)" X 0 "-" RAD` | `UNDEFINED` |
+# the base is 0 only once it is worked out, and one such power inside another
+| `casim --arena 16384 limit "(X-X)^X÷(1-1)^X" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^((0^(2-X))^(X^(7÷3)))" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "(0^X)^X÷(0^X)^(X+1)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT((0^X)^X)" X 1 "" RAD` | `0` |
+# an exponent that is 0 or a number: 0^0 is 1, as everywhere
+| `casim --arena 16384 limit "(0^X)^(0^X)" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "(0^X)^((0^X)×(X+1))" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "0^(((0^X)^X)×X)" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "0^(X-X)+X" X 1 "" RAD` | `2` |
+| `casim --arena 16384 limit "0^(X-X+2)+X" X 1 "" RAD` | `1` |
+# with a letter in the exponent
+| `casim --arena 16384 limit "X+0^(K-X)" X 1 "" RAD` | `1; K>1` |
+| `casim --arena 16384 limit "0^(A×X)+0^(B×X)" X 1 "" RAD` | `0; A>0; B>0` |
+| `casim --arena 16384 limit "0^(K×X)÷0^(K×X)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^(0^(K×X))" X 1 "" RAD` | `1; K>0` |
+# taylor: a value at the point, none on either side
+| `casim --arena 16384 taylor "(-X^2)^(5÷2)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-X^2)^(5÷2)" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-X^2)^π" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-X^6)^(5÷2)" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-(X-1)^2)^(5÷2)" X 1 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SQRT(-X^4)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(COS(X)-1)^(7÷2)" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "ASIN(1+X^4)×X^3" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SQRT(X)^5+SQRT(-X)^5" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "X^4+SQRT(-X^2)^5" X 0 2 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "0^(X^2)÷0^(X^2)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "0^(X^2)÷(ABS(1+X^3)×0^(X^2))" X 0 1 RAD` | `UNDEFINED` |
+# order 0 is the value at the point; one side is enough
+| `casim --arena 16384 taylor "(-X^2)^(5÷2)" X 0 0 RAD` | `0` |
+| `casim --arena 16384 taylor "SQRT(-X^4)" X 0 0 RAD` | `0` |
+| `casim --arena 16384 taylor "X^(5÷2)" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "(-X)^(5÷2)" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "(X^2)^(5÷2)" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "(X^3)^(5÷3)" X 0 1 RAD` | `0` |
+| `casim --arena 16384 taylor "(-A×X^2)^(5÷2)" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "(X-X)^(5÷2)+X" X 0 2 RAD` | `X` |

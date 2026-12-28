@@ -2377,6 +2377,18 @@ MUTANTS = {
     "cx075-edge-no-corner": [("src/casim.c", '    if (f && !sgn_count(c, f, var, a)) return false;\n', '    (void)f;\n')],
     "cx075-edge-series": [("src/casim.c", '        c.st = taylor_ser(&c, a, xa, n, &w), f = 0;\n', '        c.st = taylor_ser(&c, a, xa, n, &w);\n')],
     "cx075-zero-too-deep": [("src/casim.c", "    else if (c->st == CASIM_NO_ROOM) c->st = CASIM_OK;      /* e nested too deep for its sign: not known */\n", "")],
+    # CAS 076
+    "cx076-limit": [("src/casim.c", 'L.lt = raw_letter(&c, f, var), lm_zraw(&c, f, var), f = canon(&c, f);', 'L.lt = raw_letter(&c, f, var), f = canon(&c, f);')],
+    "cx076-typed": [("src/casim.c", '    lm_zraw(c, raw, L->var);\n', '')],
+    "cx076-once": [("src/casim.c", '    while (lm_zpass(c, r, var)) {}\n', '    (void)lm_zpass(c, r, var);\n')],
+    "cx076-inner": [("src/casim.c", '        while (b && lm_zpass(c, b, var)) f = true;', '        if (b && lm_zpass(c, b, var)) f = true;')],
+    "cx076-exponent": [("src/casim.c", ' && contains(c, ib_canon(c, b), var);     /* 0^(X-X)', ';     /* 0^(X-X)')],
+    "cx076-alone": [("src/casim.c", '        if (taylor_alone(&c, var, a)) return', '        if (n > 99 && taylor_alone(&c, var, a)) return')],
+    "cx076-order0": [("src/casim.c", '    if (n > 0 && (c.st == CASIM_OK || c.st == CASIM_UNDECIDED)', '    if ((c.st == CASIM_OK || c.st == CASIM_UNDECIDED)')],
+    "cx076-undecided": [("src/casim.c", '    if (n > 0 && (c.st == CASIM_OK || c.st == CASIM_UNDECIDED)', '    if (n > 0 && c.st == CASIM_OK')],
+    "cx076-dead": [("src/casim.c", '    none = true, dead = c->st == CASIM_UNDEFINED;', '    none = true, dead = false;')],
+    "cx076-one-side": [("src/casim.c", '    for (int side = -1; side < 2 && none && !dead; side += 2) {', '    for (int side = 1; side < 2 && none && !dead; side += 2) {')],
+    "cx076-left-side": [("src/casim.c", '    for (int side = -1; side < 2 && none && !dead; side += 2) {', '    for (int side = -1; side < 1 && none && !dead; side += 2) {')],
 }
 
 

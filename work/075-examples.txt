@@ -383,13 +383,13 @@
 | `casim --arena 16384 limit "0^X-0^X+X" X 1 "" RAD` | `1` |
 | `casim --arena 16384 limit "X÷0^X" X -1 "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "X×0^X" X -1 "" RAD` | `UNDEFINED` |
-| `casim --arena 16384 limit "X+0^(K×X)" X 1 "" RAD` | `UNDECIDED` |
-| `casim --arena 16384 limit "1÷0^(K×X)" X -1 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "X+0^(K×X)" X 1 "" RAD` | `1; K>0` |
+| `casim --arena 16384 limit "1÷0^(K×X)" X -1 "" RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 limit "1÷0^X" X -1 "" RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 limit "1÷0^X" X -∞ "" RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 limit "0^X-0^X+X" X -1 "" RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 limit "0^X-0^X+X" X 1 "" RAD` | `1` |
-| `casim --complex --arena 16384 limit "X+0^(K×X)" X 1 "" RAD` | `UNDECIDED` |
+| `casim --complex --arena 16384 limit "X+0^(K×X)" X 1 "" RAD` | `1; K>0` |
 | `casim --arena 16384 limit "0^(K×X)-0^(K×X)+X" X 1 "" RAD` | `1; K>0` |
 | `casim --arena 16384 limit "1÷0^(X+K)" X -∞ "" RAD` | `UNDEFINED` |
 | `casim --complex --arena 16384 limit "0^(K×X)-0^(K×X)+X" X 1 "" RAD` | `1; K>0` |

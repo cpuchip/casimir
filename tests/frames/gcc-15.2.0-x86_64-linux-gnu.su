@@ -380,6 +380,7 @@ lm_sign_near	112
 lm_split	128
 lm_sum	144
 lm_walk.part.0	80
+lm_zpass	80
 lm_zpow	32
 log_of	96
 log_term.isra	8
@@ -661,6 +662,7 @@ table_val	8
 tan_hits	240
 taylor_	24
 taylor_00	80
+taylor_alone	144
 taylor_base0	64
 taylor_check	32
 taylor_const	96

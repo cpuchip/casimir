@@ -23,7 +23,7 @@
 | `casim --arena 16384 limit "0^(1÷X)" X 0 "+" RAD` | `0` |
 | `casim --arena 16384 limit "0^(1÷X)" X 0 "-" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "0^(1÷X)" X ∞ "" RAD` | `0` |
-| `casim --arena 16384 limit "0^(X+K)" X 0 "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "0^(X+K)" X 0 "" RAD` | `0; K>0` |
 | `casim --arena 16384 limit "0^(X+K)" X ∞ "" RAD` | `0` |
 | `casim --arena 16384 limit "0^LN(X)" X 0 "+" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "0^LN(X)" X 1 "" RAD` | `UNDEFINED` |

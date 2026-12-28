@@ -12847,6 +12847,8 @@ static __attribute__((noinline)) bool taylor_edge(ctx *c, ref f, ref raw, int va
     return one || c->st != CASIM_OK;
 }
 
+static bool taylor_alone(ctx *c, int var, ref a);
+
 static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var, const char *point, int n, int angle,
                                                         char *out, size_t cap, void *arena, size_t arena_cap, bool rtl)
 {
@@ -12929,6 +12931,11 @@ static __attribute__((noinline)) casim_status do_taylor(const char *eqn, int var
         taylor_drop(&c, base);                               /* one refused */
         w.n = 0, w.full = false;
         c.st = taylor_ser(&c, a, xa, n, &w), f = 0;
+    }
+    if (n > 0 && (c.st == CASIM_OK || c.st == CASIM_UNDECIDED) && !w.full) {
+        c.opaque = c.own_text = false;
+        taylor_drop(&c, base);
+        if (taylor_alone(&c, var, a)) return c.st = CASIM_UNDEFINED, finish(&c, SPARE, out, ocap);
     }
     if (c.st == CASIM_UNDEFINED) c.st = taylor_edge(&c, f, raw, var, a) ? CASIM_UNDECIDED : CASIM_UNDEFINED;
     if (c.st == CASIM_OK && !w.full && w.n == 0) puts_(&w, "0");
@@ -15071,6 +15078,36 @@ static __attribute__((noinline)) int td_degen(ctx *c, ref g, lwalk *L)
 
 static void td_limit_one(ctx *c, const tdc *Dp, lwalk *L, int inf, int *sidep, bool *failp, bool *unkp);
 
+/* CAS 076: 0^u with limit's var in u is 0 wherever it has a value (u > 0, td_canon's row): each one in the typed tree r reads
+   as that 0, so a divisor 0^X is 0 and not a hole at single points, and (-2)^(0^X) is (-2)^0. True where one was found: again
+   then, as (0^X)^X has it in the base */
+static __attribute__((noinline)) bool lm_zpass(ctx *c, ref r, int var)
+{
+    bool f = false;
+    if (!enter(c)) return f;
+    while (c->st == CASIM_OK && r && r != SPARE && nd(c, r)->kind >= K_NEG) {
+        ref b = nd(c, r)->kind == K_NEG || nd(c, r)->kind == K_GROUP || nd(c, r)->kind == K_RFN ? 0 : nd(c, r)->b;
+        while (b && lm_zpass(c, b, var)) f = true;
+        if (c->st == CASIM_OK && nd(c, r)->kind == K_BPOW && raw_has_var(c, b, var)) {
+            size_t mark = c->used;
+            bool z = is_k(c, ib_canon(c, nd(c, r)->a), 0, 1) && contains(c, ib_canon(c, b), var);     /* 0^(X-X) is 0^0 */
+            if (c->st == CASIM_OK) td_drop(c, mark);
+            if (z && c->st == CASIM_OK) {
+                ref k = small(c, C_0);
+                nd(c, r)->kind = K_GROUP, nd(c, r)->a = k, f = true;
+            }
+        }
+        r = nd(c, r)->a;
+    }
+    c->depth--;
+    return f && c->st == CASIM_OK;
+}
+
+static void lm_zraw(ctx *c, ref r, int var)
+{
+    while (lm_zpass(c, r, var)) {}
+}
+
 /* CAS 035: limit's typed check, before the walk: c->st UNDEFINED where a side asked has no real value,
    UNDECIDED where that isn't decided, a letter's condition noted; the side to take (the domain convention) */
 static __attribute__((noinline)) int td_limit(ctx *c, lwalk *L, int inf, int side)
@@ -15080,6 +15117,7 @@ static __attribute__((noinline)) int td_limit(ctx *c, lwalk *L, int inf, int sid
     tdc D;
     bool fail = false, unk = false;
     if (!td_raw(c, raw, &T, -1)) return side;
+    lm_zraw(c, raw, L->var);
     for (int r = 0; r < T.n && c->st == CASIM_OK; r++) {
         size_t mark = c->used;
         int notes = L->C.n;
@@ -15089,6 +15127,32 @@ static __attribute__((noinline)) int td_limit(ctx *c, lwalk *L, int inf, int sid
     }
     if (c->st == CASIM_OK && (fail || unk)) c->st = fail ? CASIM_UNDEFINED : CASIM_UNDECIDED;
     return side;
+}
+
+/* CAS 076: the typed text has a value at a, but none on either side of it ((-X^2)^(5÷2) at 0; 0^(X^2)÷0^(X^2), 1÷1 at 0 alone):
+   no series. A side that isn't decided, or out of room, shows nothing; c->st stays */
+static __attribute__((noinline)) bool taylor_alone(ctx *c, int var, ref a)
+{
+    casim_status was = c->st;
+    size_t mark = c->used;
+    bool none, dead;
+    ref raw;
+    c->st = CASIM_OK;
+    raw = parse(c);
+    lm_zraw(c, raw, var);
+    (void)canon(c, raw);
+    none = true, dead = c->st == CASIM_UNDEFINED;
+    taylor_drop(c, mark);
+    for (int side = -1; side < 2 && none && !dead; side += 2) {
+        lwalk L = {var, side, a, 0, false, {{0}, {0}, false, 0}};
+        c->st = CASIM_OK;
+        (void)td_limit(c, &L, 0, side);
+        none = c->st == CASIM_UNDEFINED;
+        c->st = CASIM_OK;
+        taylor_drop(c, mark);
+    }
+    c->st = was;
+    return none;
 }
 
 /* one raw entry's conditions (D), for td_limit */
@@ -15178,7 +15242,7 @@ static __attribute__((noinline)) casim_status do_limit(const char *eqn, int var,
     c.sub_var = -1;
     if (c.st == CASIM_OK) f = parse(&c);
     if (c.st == CASIM_OK && nd(&c, f)->kind == K_REQ) return CASIM_BAD_ARG;      /* an equation */
-    if (c.st == CASIM_OK) L.lt = raw_letter(&c, f, var), f = canon(&c, f);      /* CAS 023: rows only with a letter */
+    if (c.st == CASIM_OK) L.lt = raw_letter(&c, f, var), lm_zraw(&c, f, var), f = canon(&c, f);      /* CAS 023: rows only with a letter */
     if (c.st != CASIM_OK) return finish(&c, SPARE, out, ocap);
     if (inf < 0) {                                      /* -∞: +∞ of f(-X) */
         f = ib_at(&c, f, var, neg(&c, leaf(&c, K_VAR, var)));
