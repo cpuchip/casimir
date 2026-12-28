@@ -30,13 +30,18 @@ Built 2026-12-28 on 1.37.0. It mends three of the lines that 1.37.0's notes list
 
 ## 3. What was checked
 
-- 56,000 random lines, half of them limits and half series, against 1.37.0 and judged by the text's own values on both sides of the point, on
-  the code before a last change that only gives back arena (24,000 more on the final code, with the same picture: 304, 571 and 1): 690 wrong answers are right now, 1,369 refusals became right answers, and one right
-  answer, `UNDEFINED`, became `NO_ROOM` at 16,384 B. No right answer became a wrong one.
+- 80,000 random lines, half of them limits and half series, against 1.37.0 and judged by the text's own values on both sides of the point
+  (56,000 of them before a last change that only gives back arena): 994 wrong answers are right now and 1,940 refusals became right answers. Two
+  right answers, both `UNDEFINED`, became `NO_ROOM` at 16,384 B. No right answer became a wrong one.
+  Not judged: 7,404 series that both versions call `UNDEFINED` though the text has a value on a side (a corner, a root's edge), and 71 answers
+  the judge couldn't read.
 - Two faults of the draft were found by these lines: a power in the base of another was left out, and (0^X)^((0^X)×(X+1)) was 0 and not 1.
 - Four older rows move, all from `UNDECIDED` to a right answer: work/073-examples.txt's 0^(X+K), work/075-examples.txt's X+0^(K×X) twice and 1÷0^(K×X).
 - The golden corpus: none moves. scripts/near-values.py has seven new texts with 0^X.
-- 11 new mutants.
+- 11 new mutants, each caught by a row.
+- S3 code 374,419 B, 809 B more than 1.37.0, 18,797 B under the line. No function's frame grew there or on the host.
+- `make test` was green once without a single one of this unit's rows: scripts/doc-examples.py has a list of files, and this one's wasn't in
+  it. A file from work/016 on that the list doesn't name fails the check now.
 
 ## 4. Still open
 

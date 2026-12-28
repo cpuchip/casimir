@@ -41,7 +41,7 @@ DOCS = [os.path.join(ROOT, "docs", "language.md"), os.path.join(ROOT, "work", "0
         os.path.join(ROOT, "work", "066-examples.txt"), os.path.join(ROOT, "work", "066b-examples.txt"), os.path.join(ROOT, "work", "066c-examples.txt"), os.path.join(ROOT, "work", "066d-examples.txt"), os.path.join(ROOT, "work", "067-examples.txt"), os.path.join(ROOT, "work", "069-examples.txt"),
         os.path.join(ROOT, "work", "070-examples.txt"), os.path.join(ROOT, "work", "071-examples.txt"),
         os.path.join(ROOT, "work", "072-examples.txt"), os.path.join(ROOT, "work", "073-examples.txt"),
-        os.path.join(ROOT, "work", "075-examples.txt")]
+        os.path.join(ROOT, "work", "075-examples.txt"), os.path.join(ROOT, "work", "076-examples.txt")]
 CLI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "casim")   # or CAS 022's check build
 OFF = os.path.join(ROOT, "build", "casim-ser0")
 MOVED = os.path.join(ROOT, "tests", "golden", "moved", "cas-021-examples.txt")
@@ -108,6 +108,10 @@ def prose(answers):
 def main():
     n = failed = 0
     mv, hit = moved(), set()
+    for f in sorted(os.listdir(os.path.join(ROOT, "work"))):     # 001 to 015 are run by the tests in C
+        if f.endswith("-examples.txt") and f[:3] > "015" and os.path.join(ROOT, "work", f) not in DOCS:
+            failed += 1
+            print(f"FAIL work/{f}: not in this script's list, so none of its rows would be run")
     rows = [(os.path.relpath(d, ROOT), i, line) for d in DOCS for i, line in enumerate(open(d, encoding="utf-8"), 1)]
     for doc, i, line in rows:
         m = ROW.match(line.rstrip("\n"))
