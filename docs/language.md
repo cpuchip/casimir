@@ -988,7 +988,8 @@ so u^X has values near A only where u > 0: K^X at 0 is `1; K>0`, X^X at 0 is 1 f
 whole numbers). 0^u is 0 where u > 0 and has no value where u < 0, so 0^X at 0 is 0 from above and has no limit from both
 sides, and 0^X at ∞ is 0. Inside a longer text it is that 0 too (CAS 076), where u is shown not to be 0 beside A: 0^X÷0^X at 1 is UNDEFINED, as its divisor is 0 there. Where
 u may be 0 all along, 0^u may be 0^0, and the limit is UNDECIDED: 0^((SIN(X)^2+COS(X)^2-1)^2). A number below 0 to a power is UNDEFINED only where the exponent is shown to
-change: (-2)^(SIN(X)^2+COS(X)^2) is UNDECIDED. 0^0 counts as 1 in limit, as
+change near A, or far out for ∞ and -∞: (-2)^(SIN(X)^2+COS(X)^2) is UNDECIDED, and so is (-2)^(SQRT((X-3)^2)-X) at ∞, whose exponent is -3 from 3
+on. 0^0 counts as 1 in limit, as
 everywhere in casim, so 0^(0^X) at 1 is `1`, and (0^X)^0 as well. X^K at 0 depends on K's sign and is UNDECIDED, and so are SIN(X)×X^K and X×LN(X^K). An
 exponent with a letter and without X, on a base that may be negative, gets no row, as none can say "K>1, or K whole":
 (X+K)^K at -1 is (K-1)^K, and X^K×X^(-K) at 0 is 1.

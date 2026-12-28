@@ -379,6 +379,7 @@ lm_lead_in	192
 lm_near	160
 lm_nonzero	64
 lm_note	8
+lm_onepiece	48
 lm_powx	64
 lm_prod	160
 lm_quot	160
@@ -387,7 +388,7 @@ lm_sgn	112
 lm_sign_near	112
 lm_split	128
 lm_sum	144
-lm_varies	112
+lm_varies	128
 lm_walk.part.0	80
 lm_zpass	80
 lm_zpow	32

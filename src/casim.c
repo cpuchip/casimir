@@ -15294,19 +15294,43 @@ static __attribute__((noinline)) bool raw_zpow(ctx *c, ref r, int var)
     return y;
 }
 
-/* CAS 076: the typed exponent e is shown to change beside L's point (at ±∞ anywhere: at 1 or 2), so u^e with u < 0 has no
-   real value on a whole side: (-2)^(SIN(X)^2+COS(X)^2) is -2 */
+/* a canonical e is one formula in var on the whole line, so a slope at 1 tells of ∞ too: no root, no ABS, no inverse function
+   (SQRT((X-3)^2)-X is 3-2×X and then -3), and LN and LOG only of a+b×var, as EXP(LN((X-3)^2)÷2) is that root again */
+static __attribute__((noinline)) bool lm_onepiece(ctx *c, ref e, int var)
+{
+    const node *x = nd(c, e);
+    bool y = false;
+    if (!contains(c, e, var)) return true;
+    if (!enter(c)) return false;
+    if (x->kind == K_VAR) y = true;
+    else if (x->kind == K_FN && (x->id == F_LN || x->id == F_LOG)) y = !contains(c, ib_deriv(c, x->a), var);
+    else if (x->kind == K_FN)
+        y = (1u << x->id) & (1u << F_EXP | 1u << F_ALOG | 1u << F_SIN | 1u << F_COS | 1u << F_TAN | 1u << F_SINH | 1u << F_COSH |
+                             1u << F_TANH) && lm_onepiece(c, x->a, var);
+    else if (x->kind == K_POW)
+        y = contains(c, x->a, var) ? is_num(c, x->b) && val(c, x->b)->q == 1 && lm_onepiece(c, x->a, var) : lm_onepiece(c, x->b, var);
+    else if (x->kind == K_MUL || x->kind == K_ADD) {
+        y = true;
+        for (int i = 0; i < nd(c, e)->n && y; i++) y = lm_onepiece(c, list(c, nd(c, e)->a)[i], var);
+    }
+    c->depth--;
+    return y && c->st == CASIM_OK;
+}
+
+/* CAS 076: the typed exponent e is shown to change beside L's point, or on the way to ±∞ (at 1 or 2, where lm_onepiece), so
+   u^e with u < 0 has no real value on a whole side: (-2)^(SIN(X)^2+COS(X)^2) is -2 */
 static __attribute__((noinline)) bool lm_varies(ctx *c, ref e, const lwalk *L, int inf)
 {
     size_t mark = c->used;
     lwalk M = *L;
-    bool y = false;
+    bool y = false, one;
     M.side = inf ? inf : L->side;
     e = ib_canon(c, e);
     if (c->st == CASIM_OK && !contains(c, e, L->var)) return true;      /* td_pow has read it */
+    one = c->st == CASIM_OK && inf && lm_onepiece(c, e, L->var);
     if (c->st == CASIM_OK) e = ib_deriv(c, e);
     if (c->st == CASIM_OK) y = lm_nonzero(c, e, &M);
-    for (int k = C_1; !y && inf && k <= C_2 && c->st == CASIM_OK; k++) M.a = small(c, k), y = lm_nonzero(c, e, &M);
+    for (int k = C_1; !y && one && k <= C_2 && c->st == CASIM_OK; k++) M.a = small(c, k), y = lm_nonzero(c, e, &M);
     if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, y = false;
     td_drop(c, mark);
     return y;

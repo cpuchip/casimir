@@ -2,7 +2,7 @@
 
 Built 2026-12-28 on 1.37.0. It mends three of the lines that 1.37.0's notes list as known wrong, and
 three more kinds that abacus found in taylor when reading the first version (da1c036): 8 to 10 in the table. The second version (1edb06b) had
-a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0; this is the third.
+a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞; this is the fourth.
 
 ## 1. What changed
 
@@ -22,7 +22,7 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0;
 | 12 | limit 1÷(X-ABS(X)) at 1; (1-COS(ABS(X)))÷X^2 at 0 | `UNDECIDED` | `UNDEFINED`; `1÷2` |
 | 13 | limit (K×ABS(X))^(5÷2) at 0+, and from both sides | `0; K×SGN(0)>0`; `UNDEFINED` | `0; K>0` |
 | 14 | limit 0÷(X-ABS(X)) at ∞; (X+1)^(X+ABS(X)-1) at -∞ | `0`; `UNDEFINED` | `UNDEFINED`; `0` |
-| 15 | limit (-2)^(SIN(X)^2+COS(X)^2) | `UNDEFINED` | `UNDECIDED` |
+| 15 | limit (-2)^(SIN(X)^2+COS(X)^2); (-2)^(SQRT((X-3)^2)-X) at ∞ | `UNDEFINED` | `UNDECIDED` |
 
 1, 2, 5, 7 to 11 and 13 to 15 were wrong answers. 1, 5 and 7 are as old as 1.0.0, 2 since 1.36.0. For 8 to 15 only 1.37.0 was looked at.
 
@@ -35,6 +35,8 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0;
 - Where that isn't shown the whole limit is `UNDECIDED` (raw_zpow): 0^((SIN(X)^2+COS(X)^2-1)^2) is 0^0, and nobody has told casim so. "Not below 0" is no
   proof of "above 0"; the second version took it for one.
 - **limit: u^e with u below 0** has no value on a whole side only where e is shown to change (lm_varies): (-2)^(SIN(X)^2+COS(X)^2) is -2.
+  On the way to ∞ or -∞ a slope at 1 or 2 counts only where e is one formula on the whole line (lm_onepiece, abacus #37693): no root, no ABS, no power that
+  isn't whole with X in its base, no inverse function, and LN and LOG only of a+b×X. SQRT((X-3)^2)-X falls until 3 and is -3 from there on.
 - One such power inside another: from the inside out, again until none is left.
 - **taylor: a value on one side at least.** From order 1 on, the typed text's conditions are read just left and just right of the point, as
   limit reads them (taylor_alone). If both sides fail there is no series. One side is enough, as before: X^(5÷2) at 0 to order 2 is `0`.
@@ -49,7 +51,7 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0;
 
 ## 3. What was checked
 
-- On this version's code, against 1.37.0, judged by the text's own values beside the point:
+- On the third version's code, against 1.37.0, judged by the text's own values beside the point:
   - 24,000 random lines, half of them limits and half series. 256 wrong answers are right now and 992 refusals became right answers. 565 `UNDEFINED` at order 0
     became the value that 0^0 = 1 gives. No answer became wrong; one right `UNDEFINED` at order 0 became `UNDECIDED`. Not judged: 1,612 series that both versions call
     `UNDEFINED` though the text has a value on a side (a corner, a root's edge), and 20 answers the judge couldn't read.
@@ -65,8 +67,12 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0;
 - Four older rows moved with da1c036, all from `UNDECIDED` to a right answer: work/073-examples.txt's 0^(X+K), work/075-examples.txt's X+0^(K×X) twice and 1÷0^(K×X).
 - A fifth in this version: work/073-examples.txt's taylor 0^(X^2) at 0 to order 0, from `UNDEFINED` to `1` (10). A sixth: limit ABS(X)-X at ∞, from `UNDECIDED` to `0`.
 - The golden corpus: none moves. scripts/near-values.py has seven new texts with 0^X.
-- 45 new mutants, each caught by a row.
-- S3 code 378,200 B, 4,590 B more than 1.37.0, 15,016 B under the line. No function's frame grew there or on the host.
+- The first two judges again on this version, with 8,000 and 5,000 new lines: no answer became wrong.
+- 10,000 limits at ∞ and -∞ of a number below 0 to an exponent in pieces, such as SQRT((X-3)^2)-X. In 1,520 the exponent is a whole number far out, so a value
+  exists, and 1.37.0 calls them all `UNDEFINED`; the third version (4a9a0d0) still did for 596. This version for none: 381 have their value, the others are
+  refused. The price: of 7,368 whose exponent does change, 2,787 still say `UNDEFINED` and 4,580 `UNDECIDED`, as SQRT and ABS no longer pass at 1 and 2.
+- 49 new mutants, each caught by a row.
+- S3 code 378,776 B, 5,166 B more than 1.37.0, 14,440 B under the line. No function's frame grew there or on the host.
 - `make test` was green once without a single one of this unit's rows: scripts/doc-examples.py has a list of files, and this one's wasn't in
   it. A file from work/016 on that the list doesn't name fails the check now.
 

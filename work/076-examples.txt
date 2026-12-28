@@ -158,6 +158,14 @@
 | `casim --arena 16384 limit "(-2)^SIN(X-1)" X ∞ "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "(-2)^LN(X)" X ∞ "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "(-2)^SIN(LN(X-1))" X ∞ "" RAD` | `UNDEFINED` |
+# with a root, an ABS, an inverse function or a wider LN a slope at 1 says nothing of ∞: SQRT((X-3)^2)-X is -3 from 3 on
+| `casim --arena 16384 limit "(-2)^(SQRT((X-3)^2)-X)" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-X)^(SQRT((X-3)^2)-X)" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^(EXP(LN((X-3)^2)÷2)-X)" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^ASIN(SIN(X))" X ∞ "" RAD` | `UNDECIDED` |
+| `casim --arena 16384 limit "(-2)^(ABS(X-3)-X)" X ∞ "" RAD` | `-1÷8` |
+| `casim --arena 16384 limit "(-2)^SQRT(X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^SIN(1÷(X^2+1)+X)" X ∞ "" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "X^(SIN(X)^2+COS(X)^2)" X 0 "" RAD` | `UNDECIDED` |
 | `casim --arena 16384 limit "(1+X)^(SIN(X)^2+COS(X)^2)" X 1 "" RAD` | `2^(SIN(1)^2+COS(1)^2)` |
 | `casim --arena 16384 limit "K^(SIN(X)^2+COS(X)^2)" X 0 "" RAD` | `K; K>0` |
