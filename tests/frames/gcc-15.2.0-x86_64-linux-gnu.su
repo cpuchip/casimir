@@ -362,10 +362,15 @@ lin_term.isra	48
 linear	16
 lit_marked	8
 literal	336
+lm_absnear	112
+lm_abspt	48
 lm_at	80
 lm_at_cd	48
 lm_combine	112
+lm_dead.constprop	48
 lm_dominant	128
+lm_first	48
+lm_fside	48
 lm_func	112
 lm_inf_minus_inf	128
 lm_lead	16
@@ -382,6 +387,7 @@ lm_sum	144
 lm_walk.part.0	80
 lm_zpass	80
 lm_zpow	32
+lm_zside	96
 log_of	96
 log_term.isra	8
 lq_consts	224
@@ -558,6 +564,7 @@ rat_make	8
 rat_mul	16
 rat_pow	96
 rational_root	240
+raw_abs	32
 raw_has_var	48
 raw_letter	8
 raw_letter.part.0	48
@@ -674,6 +681,7 @@ taylor_part	80
 taylor_pole	64
 taylor_pow0	48
 taylor_rest_hole	80
+taylor_rows	224
 taylor_ser.constprop	176
 taylor_term	96
 taylor_turns	64
@@ -719,6 +727,7 @@ td_put	80
 td_raw	48
 td_row1	192
 td_rows	96
+td_sides	48
 td_sum	320
 td_walk	64
 td_zsaid	64

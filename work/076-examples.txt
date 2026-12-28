@@ -53,5 +53,62 @@
 | `casim --arena 16384 taylor "(-X)^(5÷2)" X 0 2 RAD` | `0` |
 | `casim --arena 16384 taylor "(X^2)^(5÷2)" X 0 2 RAD` | `0` |
 | `casim --arena 16384 taylor "(X^3)^(5÷3)" X 0 1 RAD` | `0` |
-| `casim --arena 16384 taylor "(-A×X^2)^(5÷2)" X 0 2 RAD` | `0` |
+| `casim --arena 16384 taylor "(-A×X^2)^(5÷2)" X 0 2 RAD` | `0; A<0` |
 | `casim --arena 16384 taylor "(X-X)^(5÷2)+X" X 0 2 RAD` | `X` |
+# limit: ABS(u) is u or -u near the point, where that is told
+| `casim --arena 16384 limit "1÷(X-ABS(X))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^X÷(X-ABS(X))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0÷(X-ABS(X))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "X+0×LN(X-ABS(X))" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(ABS(X-2)+X-2)" X 1 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(X-ABS(X))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(X-ABS(X))" X 0 "+" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "1÷(X-ABS(X))" X 0 "-" RAD` | `-∞` |
+| `casim --arena 16384 limit "(0^(X^2)÷(X-ABS(X)))÷(-ABS(X^3))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(X×ABS(X))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(X×ABS(X))" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "SQRT(-ABS(X))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(K×ABS(X))" X 0 "" RAD` | `0; K>0` |
+| `casim --arena 16384 limit "(K×ABS(X))^(5÷2)" X 0 "-" RAD` | `0; K>0` |
+| `casim --arena 16384 limit "(0^X×0^(X+1))^(X-ABS(X))" X 1 "" RAD` | `1` |
+| `casim --arena 16384 limit "(0^(X+1))^(ABS(X)-X)" X 0 "+" RAD` | `1` |
+| `casim --arena 16384 limit "(0^(X+1))^(ABS(X)-X)" X 0 "-" RAD` | `0` |
+| `casim --arena 16384 limit "(0^(X+1))^(ABS(X)-X)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "0^ABS(X)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "0^(1+ABS(X))" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "0^ABS(X)÷0^ABS(X)" X ∞ "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "(-2)^(0^ABS(X))" X -∞ "" RAD` | `1` |
+| `casim --arena 16384 limit "SIN(X)×0^ABS(X)" X ∞ "" RAD` | `0` |
+| `casim --arena 16384 limit "X^(0^ABS(X))" X ∞ "" RAD` | `1` |
+| `casim --arena 16384 limit "(A×ABS(K×X))^(5÷2)" X 0 "+" RAD` | `UNDECIDED` |
+# limit: from both sides, each side with its own reading of ABS
+| `casim --arena 16384 limit "((X-ABS(X))^2)^(X^2)" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "((X-ABS(X))^2)^(X^2)" X 0 "+" RAD` | `0` |
+| `casim --arena 16384 limit "((X-ABS(X))^2)^(X^2)" X 0 "-" RAD` | `1` |
+| `casim --arena 16384 limit "0^ABS(X)" X 0 "" RAD` | `0` |
+| `casim --arena 16384 limit "(1-COS(ABS(X)))÷X^2" X 0 "" RAD` | `1÷2` |
+| `casim --arena 16384 limit "SIN(ABS(X))÷X" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "ABS(X)^ABS(X)" X 0 "" RAD` | `1` |
+# taylor: -ABS(X) stands alone at 0 too
+| `casim --arena 16384 taylor "(-ABS(X))^(5÷2)" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "SQRT(-ABS(X^3))^5" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "2+SQRT(-ABS(X))^3" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "(-ABS(X))^(5÷2)" X 0 0 RAD` | `0` |
+| `casim --arena 16384 taylor "ABS(X)^(5÷2)" X 0 1 RAD` | `0` |
+| `casim --arena 16384 taylor "ABS(X)^3" X 0 1 RAD` | `0` |
+# taylor: a letter's condition for a value beside the point, where both sides need it or the one side that has values
+| `casim --arena 16384 taylor "(K×X^2)^(5÷2)" X 0 1 RAD` | `0; K>0` |
+| `casim --arena 16384 taylor "(K×X^2)^(5÷2)" X 0 0 RAD` | `0` |
+| `casim --arena 16384 taylor "(X^4+K×X^4)^(5÷2)" X 0 1 RAD` | `0; K>-1` |
+| `casim --arena 16384 taylor "(K×X)^(5÷2)" X 0 1 RAD` | `0` |
+| `casim --arena 16384 taylor "(K×X^2)^(5÷2)+(A×X)^(5÷2)" X 0 1 RAD` | `0; K>0` |
+| `casim --arena 16384 taylor "(K×X^2)^(5÷2)+X^(5÷2)" X 0 1 RAD` | `0; K>0` |
+| `casim --arena 16384 taylor "(A×ABS(X))^(5÷2)" X 0 1 RAD` | `0; A>0` |
+# taylor, order 0: 0^0 is 1, as everywhere in Casimir
+| `casim --arena 16384 taylor "0^X" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "0^(X^2)" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "2+0^X" X 0 0 RAD` | `3` |
+| `casim --arena 16384 taylor "X^X" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "0^(X-X)" X 0 0 RAD` | `1` |
+| `casim --arena 16384 taylor "0^X" X 0 1 RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "2+0^X" X 0 1 RAD` | `UNDEFINED` |
