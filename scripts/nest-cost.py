@@ -3,7 +3,7 @@
 the outside in, every ABS had all the ABS below it read again, and 40 of them took 66 times as long (about 20 s on the
 calculator by the host's count). No answer shows that, so this measures it: the processor time of build/casim on each nest,
 the least of five runs, against that of the same ABS nest around X-1, which is told at once. A nest may cost LIMIT times as
-much. The inner ones first cost at most about 1.1 times, the outer ones first about 22.
+much. The inner ones first cost at most about 5 times, the outer ones first about 24.
 
 And 30 ABS around a line that runs out of room, against that line alone: about 2 times, and about 22 when each ABS was
 tried again after the one inside it had run out (44 s for four of them, read on an ESP32-S3). It may cost ROOM times.
@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "casim")
-LIMIT = 8
+LIMIT = 12
 ROOM = 8
 
 

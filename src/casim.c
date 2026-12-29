@@ -15101,6 +15101,7 @@ static __attribute__((noinline)) bool lm_known(ctx *c, ref e)
 }
 
 #define NEAR_NZ 3
+#define NEAR_FULL 4                     /* lm_absnear only */
 
 /* CAS 076: a canonical u beside L's point (at ±∞, L->a 0: on the way there, -∞ for a side of -1): its sign 1 or -1 on L's
    side, or on both; NEAR_NZ it isn't 0 there, its sign is a letter's or not one on both sides; 2 not known, as for a 0 that
@@ -15172,7 +15173,7 @@ static __attribute__((noinline)) bool lm_nonzero(ctx *c, ref u, const lwalk *L)
     return y;
 }
 
-/* CAS 076: the sign of ABS's typed argument u beside L's point: 1 or -1, 0 not known, 3 no room to read it */
+/* CAS 076: the sign of ABS's typed argument u beside L's point: 1 or -1, 0 not known, NEAR_FULL no room to read it */
 static __attribute__((noinline)) int lm_absnear(ctx *c, ref u, const lwalk *L)
 {
     size_t mark = c->used;
@@ -15180,9 +15181,9 @@ static __attribute__((noinline)) int lm_absnear(ctx *c, ref u, const lwalk *L)
     if (!raw_has_var(c, u, L->var)) return 0;
     u = ib_canon(c, u);
     if (c->st == CASIM_OK && !td_other(c, u, L->var)) s = lm_near(c, u, L);
-    if (c->st != CASIM_OK) s = c->st == CASIM_NO_ROOM ? 3 : 0, c->st = CASIM_OK, c->starved = false;
+    if (c->st != CASIM_OK) s = c->st == CASIM_NO_ROOM ? NEAR_FULL : 0, c->st = CASIM_OK, c->starved = false;
     td_drop(c, mark);
-    return s == 2 ? 0 : s;
+    return s == 1 || s == -1 || s == NEAR_FULL ? s : 0;
 }
 
 /* an ABS left in the typed tree r, var in it */
@@ -15218,7 +15219,7 @@ static __attribute__((noinline)) int lm_zpass(ctx *c, ref r, const lwalk *L)
         if (b) f |= lm_zpass(c, b, L);
         if (c->st == CASIM_OK && !(f & 2) && nd(c, q)->kind == K_RFN && nd(c, q)->id == F_ABS) {
             int s = lm_absnear(c, nd(c, q)->a, L);
-            if (s == 3) f |= 2;
+            if (s == NEAR_FULL) f |= 2;
             else if (s) nd(c, q)->kind = s > 0 ? K_GROUP : K_NEG, f |= 1;
         }
         if (c->st == CASIM_OK && nd(c, q)->kind == K_BPOW && raw_has_var(c, b, var)) {

@@ -3,7 +3,7 @@
 Built 2026-12-28 on 1.37.0. It mends three of the lines that 1.37.0's notes list as known wrong, and
 three more kinds that abacus found in taylor when reading the first version (da1c036): 8 to 10 in the table. The second version (1edb06b) had
 a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞. The fourth (7ba9211) needed very long for a nest of ABS (section 3), and the fifth (d4d53b4) mended that
-with a recursion that the depth guard didn't count. The sixth, not committed, tried an ABS again and again where there was no room to read it. This is the seventh.
+with a recursion that the depth guard didn't count. The sixth, not committed, tried an ABS again and again where there was no room to read it. The seventh (08d5999) took an ABS with another sign on each side for one without room. This is the eighth.
 
 ## 1. What changed
 
@@ -80,13 +80,13 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
 - **What a nest costs.** The fourth version told the outer ABS first, and each one had all those inside it read again. Millions of host instructions for
   1÷(ABS(…X…)) at 0 (about 5.5 ms each on the calculator, so 40 deep was some 20 s):
 
-  | ABS deep | 1.37.0 | fourth version | sixth | now |
-  |---|---|---|---|---|
-  | 8 | 0.4 | 7.9 | 0.8 | 0.6 |
-  | 40 | 5.6 | 3,765 | 43.1 | 2.3 |
+  | ABS deep | 1.37.0 | fourth version | now |
+  |---|---|---|---|
+  | 8 | 0.4 | 7.9 | 0.8 |
+  | 40 | 5.6 | 3,765 | 43.1 |
 
-  No answer shows that order, so scripts/nest-cost.py measures it in `make test`: four nests 40 deep against one that is told at once, at most 8 times its
-  time. They take about 1.1 times now, and 22 times with the outer one first (mutant cx076-abs-order).
+  No answer shows that order, so scripts/nest-cost.py measures it in `make test`: four nests 40 deep against one that is told at once, at most 12 times its
+  time. They take about 5 times now, and 24 times with the outer one first (mutant cx076-abs-order; a row catches it too).
 - **A line without room.** Read on an ESP32-S3 (the sixth version): four ABS around (1+1÷X^EXP(X))^X at 0+, with powers between them, took 44 s to say
   `NO_ROOM`; that limit alone takes 9 s. Each ABS was tried again after the one inside it had run out. Now an ABS around one that ran out isn't
   tried (mutant cx076-abs-room). 30 ABS around that limit cost about 22 times the limit alone, and about 1.9 now; nest-cost.py measures that too, at most 8 times.
@@ -94,16 +94,16 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
 - **The price of that order.** Two causes, and one of them isn't the arena.
   - In nests of nine ABS or more the 16,384 B run out sooner. Of 85,782 nests of many kinds three lost their answer against the fourth version: 0^(ABS(X-…)) around 1÷X, with
     and without +X behind it, and around SIN(X)^2+COS(X)^2, each at 0. Of 11,340 nests of ABS alone, 4 to 24 deep, 70 did, from 9 deep on, all of the forms 0^(…) and 0^(…)+X.
-    The version now lost 75 and won 13. Against 1.37.0 ten of the 11,340 are lost, from 11 deep on, and 2,070 refusals became answers. No answer changed otherwise. In 65,536 B the lines that were tried come back.
+    The version now lost 69. Against 1.37.0 ten of the 11,340 are lost, from 11 deep on, and 2,063 refusals became answers. No answer changed otherwise. In 65,536 B the lines that were tried come back.
   - Three ABS are enough where telling the inner ones leaves a text that casim refuses: ABS(ABS(ABS(1÷X)^4)^4)+1 at 0+ was `∞` and is `UNDECIDED`, in 65,536 B too, as it
     reads as ABS(1÷X^16) now (section 4). Lines like it are in neither list above.
   - abacus's count, 9,000 limits with two or three ABS against 1.37.0: of about 5,180 answers with a value 55 are refused now (44 in the fourth version), of about 1,810 `UNDEFINED`
     321 are `UNDECIDED`, and 886 refusals became answers.
-- The sixth version gives the fifth's answers on all of the 5,218 rows and bench lines, the 85,782 nests and the 11,340. The seventh, which stops at an ABS
-  without room, gives them on all rows and bench lines; of the 85,782 nests three refusals became right answers and one right answer became `NO_ROOM`.
+- The sixth version gives the fifth's answers on all of the 5,218 rows and bench lines, the 85,782 nests and the 11,340. The eighth, which stops at an ABS
+  without room, gives them on all rows and bench lines; of the 85,782 nests one right answer became `NO_ROOM`, of the 11,340 two were won and one lost.
 - The judges again on the fifth version, with new lines: 6,000 with hidden zeros, 6,000 without and 2,755 series with letters. No answer became wrong. 146 wrong ones of the first
   kind are 82 right and 64 refused, 66 of the second are right, 968 series got the row they lacked and 12 still lack one (section 4). 28 right ones became `UNDECIDED` or `NO_ROOM`.
-  On the seventh, 3,000 of each of the first two kinds: 137 wrong ones are 85 right and 52 refused, none became wrong, 14 right ones are refused.
+  On the eighth, 3,000 of each of the first two kinds: 137 wrong ones are 85 right and 52 refused, none became wrong, 14 right ones are refused.
 - 50 new mutants, 47 caught by a row, two by the golden corpus and cx076-abs-room by scripts/nest-cost.py.
 - The full mutant run left eight older faults alive that 1.37.0's rows had caught. No row was weakened: a power of 0 and an ABS are now
   read before the walk, so the old rows no longer pass through its own 0^e and SGN lines.
@@ -112,11 +112,11 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
   - The fault changes no answer, three: cx073-powx-ninf and -none change "no value" to "not known" in a helper's walk, where both read
     alike, and limit's own walk never meets a 0^u (none in 11,172 limits, by a build that stops there; without the checks before it, it does
     stop). limit-sgn-by-value: in 35,660 calls only `NO_ROOM` became `UNDECIDED`.
-- S3 code 378,917 B, 5,307 B more than 1.37.0, 14,299 B under the line. No function of 1.37.0 has a larger frame there or on the host.
+- S3 code 378,931 B, 5,321 B more than 1.37.0, 14,285 B under the line. No function of 1.37.0 has a larger frame there or on the host.
 - Stack: this unit doesn't make it deeper. But the library's promise of a 12 KB task was wrong before it, and is still. Read on an
   ESP32-S3 with a 16,384 B arena, interrupts masked:
 
-  | Line | 1.33.0 | here (sixth version) |
+  | Line | 1.33.0 | here (sixth version; the frames are the same now) |
   |---|---|---|
   | `derive X^X^…^X`, 44 X (the bench's deepest until now) | 11,360 | 11,344 |
   | `limit (1+1÷X^EXP(X))^X` at 0+ | 15,104 | 14,480 |
