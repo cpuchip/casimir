@@ -72,6 +72,13 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0.
   exists, and 1.37.0 calls them all `UNDEFINED`; the third version (4a9a0d0) still did for 596. This version for none: 381 have their value, the others are
   refused. The price: of 7,368 whose exponent does change, 2,787 still say `UNDEFINED` and 4,580 `UNDECIDED`, as SQRT and ABS no longer pass at 1 and 2.
 - 49 new mutants, each caught by a row.
+- The full mutant run left eight older faults alive that 1.37.0's rows had caught. No row was weakened: a power of 0 and an ABS are now
+  read before the walk, so the old rows no longer pass through its own 0^e and SGN lines.
+  - Test missing, five: cx073-powx-off, -fin, -inf and -near only show where a condition holds a 0^u whose u isn't shown on both sides, and
+    cx073-pow-var only in taylor's order 0. Three rows at the end of 076-examples.txt catch them; 1.37.0 prints the same three answers.
+  - The fault changes no answer, three: cx073-powx-ninf and -none change "no value" to "not known" in a helper's walk, where both read
+    alike, and limit's own walk never meets a 0^u (none in 11,172 limits, by a build that stops there; without the checks before it, it does
+    stop). limit-sgn-by-value: in 35,660 calls only `NO_ROOM` became `UNDECIDED`.
 - S3 code 378,776 B, 5,166 B more than 1.37.0, 14,440 B under the line. No function's frame grew there or on the host.
 - `make test` was green once without a single one of this unit's rows: scripts/doc-examples.py has a list of files, and this one's wasn't in
   it. A file from work/016 on that the list doesn't name fails the check now.

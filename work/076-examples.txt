@@ -174,3 +174,8 @@
 | `casim --arena 16384 limit "0÷(X+ABS(X))" X 0 "+" RAD` | `0` |
 | `casim --arena 16384 limit "0÷(X+ABS(X))" X 0 "-" RAD` | `UNDEFINED` |
 | `casim --arena 16384 limit "0÷0^((X÷ABS(X)-1)^2)" X 0 "" RAD` | `UNDEFINED` |
+# the walk's own 0^e still tells a condition's sign where e isn't shown on both sides (UNDECIDED without it), and a value of order
+# 0 keeps the base's row
+| `casim --arena 16384 limit "SQRT(-3-0^(ATAN(1÷X)+π÷2))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 limit "SQRT(-1-0^(X+0^(EXP(1÷X)-X)))" X 0 "" RAD` | `UNDEFINED` |
+| `casim --arena 16384 taylor "K^(1÷X)" X 2 0 RAD` | `SQRT(K); K>0` |
