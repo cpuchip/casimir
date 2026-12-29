@@ -1,5 +1,9 @@
 Casimir 1.37.0: a power such as 2^π has a sign now (CAS 075), and the library is smaller (CAS 074). `casim limit 'X^π' X 2 '' RAD` was `UNDECIDED` and is `2^π`. It also mends sixteen kinds of wrong answers, the oldest in every release since 1.0.0.
 
+**Known wrong, found on 2026-12-28:** limit and taylor misread a power of 0 with X in the exponent, and ABS near a point. `limit '0^X÷0^X' X 1 ''` is `1` and `limit '0÷(X-ABS(X))' X 1 ''` is `0`, though neither has a value; `taylor '(-X^2)^(5÷2)' X 0 2` is `0`, though the power has a value at 0 alone; and `taylor '(K×X^2)^(5÷2)' X 0 1` is `0` without the K>0 it needs. `limit '(-2)^(0^X)' X 1 ''` is `UNDEFINED` and should be `1`; `taylor '2+0^X' X 0 0` is `UNDEFINED` and should be `3`; and `limit '(-2)^(SQRT((X-3)^2)-X)' X ∞ ''` is `UNDEFINED`, though it is -1÷8. `taylor '(-X^2)^π' X 0 2` is `0` too. Fixed in [1.38.0](https://github.com/cpuchip/casimir/blob/main/work/release-1.38.0.md), whose notes list all eleven kinds.
+
+**Give Casimir's task 20 KB of stack on the ESP32-S3, not the 12 KB this release's documents name:** found on 2026-12-29. A sum with 43 nested brackets under integrate, `X+(X+(…(X^3+X+1)…))`, takes about 15,700 bytes, by estimate, and it can overflow a smaller stack before it is refused. 1.38.0's notes say more.
+
 ## What was wrong, and since when
 
 One line a kind, at 16,384 B, with the complex bit off unless it says so:

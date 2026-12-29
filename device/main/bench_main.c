@@ -25,7 +25,8 @@
 #define OUT_MAX 16384
 #define STACK 65536
 #define WSTACK 65536
-/* The calculator's budget for casim's stack (CAS 002b, 12 KB), and what it must leave (abacus #6224): the worst case,
+/* The budget of the bench's rows (CAS 002b, 12 KB; docs/stack-gate.md: other lines go deeper), and what it must leave
+   (abacus #6224): the worst case,
    masked, plus an allowance for interrupts. One interrupt frame is 192 bytes (IDF v5.4.2's XT_STK_FRMSZ, abacus #6321;
    the first measure, a delay swept across one tick, #6222), but unmasked readings exceeded masked ones by up to 272
    (#6319), so the allowance is two frames or the excess this bench measures, whichever is larger (abacus #6321), until

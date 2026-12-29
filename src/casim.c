@@ -190,9 +190,10 @@ static rat *rt(const ctx *c, ref r)
 /* ---- the depth guard ---- */
 
 /* Every structural walk (canonical form, derivative, comparison, printing) enters through enter(): past
-   CASIM_DEPTH_MAX nested entries the call returns NO_ROOM (TOO_LONG before CAS 004). So the stack is bounded by construction, not
-   by the inputs measured: the limit was set on the S3 so that the deepest case of every kind of nesting
-   stays within 12 KB with interrupts on top (unit CAS 002b; abacus's ruling, #4236). An interrupt's frame is 192 B
+   CASIM_DEPTH_MAX nested entries the call returns NO_ROOM (TOO_LONG before CAS 004). The limit was set on the S3 so
+   that the deepest nesting known then stays within 12 KB with interrupts on top (unit CAS 002b; abacus's ruling, #4236).
+   It is no bound: integ and its three helpers call each other uncounted, and lm_quot makes a level dearer. 16,512 B
+   were read on the S3 (2026-12-29), so the documents advise a task of 20 KB. An interrupt's frame is 192 B
    on the S3, but readings with interrupts masked against unmasked showed up to 272 B more (#6319), so the allowance
    is two frames, 384 B, until that is explained (abacus #6321). The sum, product and power constructors
    are not counted: they recurse only one level on their own, and their depth is the walks' (counting them

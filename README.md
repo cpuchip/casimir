@@ -2,7 +2,7 @@
 
 Exact computer algebra in portable C11: derivatives, simplification, expansion, solving, integrals, factoring and
 partial fractions, from text to text. It was written for a calculator, the STU-32 (an ESP32-S3), and runs anywhere C
-does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.37.0.
+does: as a C library, as an ESP-IDF component, and in the browser through WebAssembly. Version 1.38.0.
 
 ```
 $ build/casim derive "X^2×SIN(X)" X RAD
@@ -86,7 +86,7 @@ With CMake: `add_subdirectory(casimir)` and `target_link_libraries(app PRIVATE c
 `cmake -B build-cmake && cmake --build build-cmake && ctest --test-dir build-cmake`.
 
 In an ESP-IDF project, depend on it from `main/idf_component.yml` (idf_component.yml says how). On the ESP32-S3 the
-library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (498,328 bytes of code, 1,765,639 of read-only data,
+library builds with ESP-IDF 5.4. It takes about 2.2 MB of flash (503,112 bytes of code, 1,765,639 of read-only data,
 most of it the decimal library's tables) and 32,512 bytes of RAM for initialised data (the S3 bench's build).
 
 src/casim.h is the whole interface. Nothing allocates: the caller gives the output buffer and an arena (16,384 bytes is the
@@ -155,10 +155,11 @@ gzipped), most of it the decimal library's tables.
   more of the arena than a polynomial: SQRT(X+3)=X-3 needs 7,296 bytes. At 16,384 bytes none of 800 seeded equations
   (work/057-eqcheck.py's eight classes, 100 a class) was NO_ROOM; at 8,800, 166 were, 70 of them with two square
   roots, and the most any needed was 11,370. A measurement, not a proven bound.
-- Nesting deeper than 44 levels is NO_ROOM, which bounds the stack: at most 11,360 bytes on the ESP32-S3, plus 400
-  for interrupts (the most the bench has measured over the masked reading; two 192-byte frames are 384), measured with a
-  16,384-byte arena. Size a task for 12 KB. With a larger arena it goes deeper: at 65,536 bytes a limit took 11,616
-  bytes in 1.37.0 and 11,952 in 1.34.0, before interrupts, and only four lines were read there. Give the task 16 KB.
+- **Give the task 20 KB of stack on the ESP32-S3.** Up to 1.37.0 this said 12 KB, which was too little. The deepest line read
+  on a board took 16,512 bytes with a 16,384-byte arena, an integral with 22 brackets around a nest of functions, and
+  17,440 in 1.33.0. With 400 for interrupts and 624, the most that our estimate for other lines has been too low, that makes
+  18,464. A search over all commands found nothing deeper, also at an arena of 65,536 bytes, but it is no proof:
+  nesting deeper than 44 levels is NO_ROOM, and not every walk counts its levels yet (docs/language.md, "The depth guard").
 - Built and tested with gcc and clang on Linux, emscripten, and ESP-IDF 5.4 on the ESP32-S3. Compiled, not run, with
   ESP-IDF 5.4's riscv gcc for the ESP32-P4 at -Werror (scripts/p4-compile.sh). macOS and MSVC are untested. Intel's library needs a different configuration on Windows.
 
@@ -179,7 +180,7 @@ gzipped), most of it the decimal library's tables.
   - check-abn, and check-intel: a valid copy of Intel's tarball with one source byte changed is refused by the fetch
     script and by CMake on its pinned SHA-256 (scripts/intel-tgz-control.sh);
   - the examples in docs/language.md and the units' rows and walks in work/0NN-examples.txt (scripts/doc-examples.py,
-    3,701 commands, each again with the series route compiled out).
+    3,861 commands, each again with the series route compiled out).
   - Taylor polynomials judged exactly against power series over fractions, the opposite method, in the calculator's
     arena and in 65,536 bytes; and ABS's corners, X^j×ABS(X)^m, by their truth (scripts/taylor-values.py).
   - limits judged against truths built from those power series (a quotient's limit from its first nonzero terms, at
@@ -216,10 +217,13 @@ gzipped), most of it the decimal library's tables.
 
   The golden test is regression only: it shows nothing moved, not that an answer is right. What makes an answer right
   is the library's own checks above and the developer tests.
-- **Mutants** (scripts/mutants.py, run locally because it is slow): 1,278 deliberate faults, each of which the tests must
+- **Mutants** (scripts/mutants.py, run locally because it is slow): 1,328 deliberate faults, each of which the tests must
   catch, but for those named in the notes. 1.31.0, 1.32.0, 1.34.0 and 1.35.0 are tagged before a full run, and their
   notes (work/release-1.31.0.md and so on) say which were run on their code.
-  The last full run is on 1.37.0's code: 1,256 of 1,278 were caught (work/v1.37.0-mutants.txt) and twenty-two survived.
+  The last full run is on 1.38.0's code but for its last changes, how limit reads a nest of ABS: 1,305 of 1,327 were
+  caught (work/v1.38.0-mutants.txt) and twenty-two survived. Nineteen of them were left on 1.37.0's code too, and the
+  other three change no answer that was tried.
+  On 1.37.0's code 1,256 of 1,278 were caught (work/v1.37.0-mutants.txt) and twenty-two survived.
   Three of them were put right after it and are caught. Of the nineteen left eighteen were left on 1.36.0's code too, and
   one swaps two words that mean the same since CAS 075.
   On 1.36.0's code 1,227 of 1,247 were caught (work/v1.36.0-mutants.txt), nineteen survived and

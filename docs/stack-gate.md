@@ -46,6 +46,9 @@ For casim the budget is 12,288 bytes (CAS 002b) and the floor 256 (abacus #6224)
 stack, 32,768 bytes (device/reva/main/reva_main.c), and the floor is not ruled yet: until abacus rules one, the
 firmware reports budget − worst (M + R + I) per unit (decision 68) and fails on nothing but the sweep check below.
 
+casim's 12,288 hold for the rows its bench had up to 1.37.0. Lines found on 2026-12-29 take up to 16,512 (17,440 in 1.33.0), so the
+advised task is 20 KB. They are not in the bench's rows, which would fail, until the walks behind them are counted.
+
 When the worst row leaves less than the floor, the depth guard drops until it fits. The budget and the floor don't
 move.
 

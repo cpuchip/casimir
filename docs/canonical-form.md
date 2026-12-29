@@ -96,7 +96,11 @@ Two fresh-eyes review passes found each of these cases; each is a test in tests/
 
 Every structural walk (canonical form, derivative, expansion, comparison, printing, compaction) counts its
 nesting; past 44 the call returns NO_ROOM (TOO_LONG before CAS 004, which split the two: TOO_LONG is now only
-a result that does not fit). So the stack is bounded by construction (abacus's ruling: at most 12 KB). The
+a result that does not fit). So the stack was held to be bounded by construction (abacus's ruling: at most 12 KB).
+**It isn't, found on 2026-12-29:** integrate's four functions (integ, integ_checked, integ_term, integ_factor) call each other
+once a bracket, 336 bytes a level, and count nothing, and limit's step for quotients (lm_quot) makes a counted level dearer than the
+44 allow for. Read on the S3: 16,512 bytes, and 17,440 in 1.33.0. Until both are counted a task needs 20 KB. What follows
+is how the 44 came about, by the lines known then. The
 limit was 52 in CAS 002b. CAS 003's walks made deeper frames, and it was calibrated again on the S3 at the
 trip point: 49 measured 12,464 bytes worst and 48 measured 12,064. In CAS 004 the bench's idle baseline was
 found to move with the build (520 or 720 bytes; stable within a run), which put 48's worst at 12,272 against
@@ -112,8 +116,8 @@ exceed the masked ones by up to 272 bytes (#6319), more than one 192-byte frame 
 source, abacus #6321), for a reason not yet found. So rc5's bench measures every case masked, the allowance is two
 frames, 384 bytes, or the excess measured if larger, and the guard is 44: 11,328 + 384 = 11,712 of 12,288, 576 to
 spare (abacus #6321; the rc5 bench: worst masked 11,328, STU's X^X^… of 44 levels, refused at the guard; the excess
-up to 272 bytes over 270 unmasked readings of 10 cases at 27 phases). The calculator runs Casimir on a 32 KB task (soroban #6236), so the 12 KB is the library's
-promise to its other users. CAS 019 moved the worst case to 11,360 (two printer frames grew 16 bytes each): 11,744 of
+up to 272 bytes over 270 unmasked readings of 10 cases at 27 phases). The calculator runs Casimir on a 32 KB task (soroban #6236), so the 12 KB was the library's
+promise to its other users, 20 KB since 1.38.0. CAS 019 moved the worst case to 11,360 (two printer frames grew 16 bytes each): 11,744 of
 12,288, 544 to spare. The parser
 is a loop and a left chain
 of powers prints in one, so neither counts. The constructors (sum, product, power) are not counted: they

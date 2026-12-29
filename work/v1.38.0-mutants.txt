@@ -1,0 +1,36 @@
+# The mutant count for 1.38.0: 1,305 of 1,327 caught (2026-12-29). Twenty-two survived and all of them compiled. Nineteen of the
+# 22 also survived at 1.37.0's code; the other three are explained below.
+#
+# The tree: 7ba9211. Three commits follow it before the version commit, d4d53b4, 08d5999 and 5c856ca. They change how limit reads a nest of ABS,
+# add scripts/nest-cost.py, drop cx076-once with the code it tested, add cx076-abs-order and cx076-abs-room (1,328 now) and give
+# cx076-limit, cx076-abs-off and cx076-abs-order the new code's text. The full run was not made again there. The 50 mutants of CAS 076
+# were, at 5c856ca's code, by the rows, the corpus and nest-cost.py: 47 are caught by the example rows, cx076-near-odd and
+# cx076-near-both by the golden corpus, and cx076-abs-room by scripts/nest-cost.py.
+#
+# The control: make test at 7ba9211 with -j4: all green (done 2026-12-29 06:03:13Z).
+#
+# The run had two stages. Stage 1 built the command line program with each mutant and gave it the golden corpus and then the
+# example rows of work/ and docs/language.md, those that the unmutated program answers there exactly as printed (3,701). A
+# mutant with one other answer is caught: make test runs the same. 1,121 of 1,327 were caught so. Stage 2 ran all of make
+# test for the 206 left, by scripts/mutants.py, each in a copy of its own, with up to 6 workers, only while the box's load
+# was under 26 and 16 GB or more was available: 184 more caught. As a check on stage 1 it also ran six that stage 1 had
+# caught: all six are caught. Stage 1 2026-12-28 23:55:42Z to 2026-12-29 01:27:42Z, stage 2 to 06:59:55Z.
+#   1,327 of 1,327 reached: 1,305 caught, 22 survived, 0 not built.
+#   Stage 1 and the first part of stage 2 ran at bae19f0, the commit before 7ba9211, which adds only three example rows and a note. Five
+#     that had survived there (cx073-powx-off, -fin, -inf, -near and cx073-pow-var) ran again at 7ba9211 and are caught by those rows.
+#   A guard beside stage 2 stops any program built in a copy that runs past 10 minutes. It stopped four programs of
+#     cx066-fam-again, which is caught.
+#   SURVIVED cancel-rewind-keeps-cache, cond-site2-lhopital, div-letter-off, ser-root-of-negative, ser-ln-no-value,
+#     factor026-letter-off: 1.5.0's six (work/v1.5.0-mutants.txt names what masks each).
+#   SURVIVED lq041-check-root-off: called equivalent since 1.8.0 (work/v1.8.0-mutants.txt).
+#   SURVIVED cx062-log-zero, cx062-cxat-any: two of CAS 062's, guards no line reaches (work/062-status.md §8).
+#   SURVIVED cx067-neg-abs, cx069-no-value, cx069-pair-keep, cx069-pair-open, cx069-pair-root-open,
+#     cx069-pair-root-power, cx069-pole-room: as at 1.33.0 (work/v1.33.0-mutants.txt).
+#   SURVIVED cx072-neg-below (work/072-status.md) and cond-site6-answer: as at 1.36.0 (work/v1.36.0-mutants.txt).
+#   SURVIVED sign-range-notreal: as at 1.37.0 (work/v1.37.0-mutants.txt).
+#   SURVIVED cx073-powx-ninf, cx073-powx-none, limit-sgn-by-value: caught until CAS 076, which reads a power of 0 and an ABS before limit's
+#     walk, so the rows no longer pass through these lines. No line tried has a changed answer (work/076-status.md, section 3). Each
+#     makes the walk know less, so at worst a line is refused.
+#
+# Peak of stage 2: the run's resident memory summed over every process whose working directory is one of its copies,
+# sampled every 10 s: 2,073,628 KiB at most.

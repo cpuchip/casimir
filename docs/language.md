@@ -1326,13 +1326,15 @@ Michael's card stu-fractions: "Fractions, but a typed decimal stays a decimal" (
 - **The arena.** The calculator gives Casimir 16,384 bytes, since decision 88 (abacus #24226; 8,800 before it, by
   Michael's roadmap card cas-arena-8800, and 8,192 before that). The visible examples are measured at the command
   line's default, 8,800 bytes (`--arena` changes it). A larger arena answers more. At most 524,280 bytes of it are used.
-- **The depth guard.** Nesting past 44 levels is NO_ROOM, so the stack Casimir uses is bounded: at most 11,360
-  bytes on the ESP32-S3 with an arena of 16,384 bytes, read with interrupts masked, plus 400 for interrupts, the most the
-  bench has read over the masked reading. An interrupt adds a frame of 192 bytes and shows the part of the interrupted
-  function's frame that nothing had written yet, as the masked reading counts written bytes. A task of 12 KB holds both with
-  528 bytes to spare.
-  With a larger arena give the task 16 KB. The largest arena read is 65,536 bytes, and only four lines were read there:
-  a limit took 11,616 in 1.37.0 and 11,952 in 1.34.0, before interrupts.
+- **The depth guard.** Nesting past 44 levels is NO_ROOM, and that keeps the stack small, but doesn't bound all
+  of it. integrate's walk through nested brackets isn't counted, nor is a step of limit's for quotients. So these go deeper
+  than the 11,360 bytes that stood here up to 1.37.0. Read on an ESP32-S3 with an arena of 16,384 bytes and interrupts masked:
+  limit of (1+1÷X^EXP(X))^X at 0 from above takes 14,480 bytes, X+(X+(...)) with 43 brackets under integrate 15,936, and the
+  deepest line a search over all commands found 16,512. In 1.33.0 the deepest was 17,440. They all end in NO_ROOM.
+  Interrupts add up to 400: a frame of 192 bytes, and the part of the interrupted function's frame that nothing had written yet,
+  as the masked reading counts written bytes. **Give the task 20 KB:** 17,440, the 400, and 624, the most
+  that the estimate the search went by has been too low, make 18,464 of 20,480. The search ran at arenas of 16,384 and 65,536
+  bytes, the board at 16,384. That is what was measured and room to spare, not a proven bound.
 - **Polynomials.** solve, factor, pdiv, pgcd, cancel and partfrac take degree ≤ 12 and coefficients ≤ 10^7 once the polynomial
   is cleared to integers.
 - **Numbers.** Exact rationals with numerator and denominator below 2^62. Past that, a number is kept as typed and
