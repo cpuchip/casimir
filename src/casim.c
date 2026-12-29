@@ -15172,17 +15172,17 @@ static __attribute__((noinline)) bool lm_nonzero(ctx *c, ref u, const lwalk *L)
     return y;
 }
 
-/* CAS 076: the sign of ABS's typed argument u beside L's point: 1 or -1, 0 not known */
+/* CAS 076: the sign of ABS's typed argument u beside L's point: 1 or -1, 0 not known, 3 no room to read it */
 static __attribute__((noinline)) int lm_absnear(ctx *c, ref u, const lwalk *L)
 {
     size_t mark = c->used;
-    int s = 2;
+    int s = 0;
     if (!raw_has_var(c, u, L->var)) return 0;
     u = ib_canon(c, u);
     if (c->st == CASIM_OK && !td_other(c, u, L->var)) s = lm_near(c, u, L);
-    if (c->st != CASIM_OK) c->st = CASIM_OK, c->starved = false, s = 2;
+    if (c->st != CASIM_OK) s = c->st == CASIM_NO_ROOM ? 3 : 0, c->st = CASIM_OK, c->starved = false;
     td_drop(c, mark);
-    return s == 1 || s == -1 ? s : 0;
+    return s == 2 ? 0 : s;
 }
 
 /* an ABS left in the typed tree r, var in it */
@@ -15202,59 +15202,51 @@ static __attribute__((noinline)) bool raw_abs(ctx *c, ref r, int var)
 
 /* CAS 076: 0^u with limit's var in u is 0 where u > 0 and has no value where u < 0 (td_canon's row). So each one whose u is
    shown not to be 0 beside L's point (lm_nonzero; 0^0 is 1, abacus #37502) reads as that 0 in the typed tree r: a divisor
-   0^X is 0 and not a hole at single points, and (-2)^(0^X) is (-2)^0. True where one was found: again then, as (0^X)^X has it
-   in the base. And ABS(u) is u or -u beside the point (lm_absnear): X-ABS(X) is 0 near 1 */
-static __attribute__((noinline)) bool lm_zpass(ctx *c, ref r, const lwalk *L)
+   0^X is 0 and not a hole at single points, and (-2)^(0^X) is (-2)^0. And ABS(u) is u or -u beside the point (lm_absnear):
+   X-ABS(X) is 0 near 1. The inner ones are read first, as (0^X)^X has one in its base, so one pass is enough. An
+   ABS around one there was no room to read isn't tried: it would run out again, each time at the full cost. Bit 1: one was
+   found; bit 2: no room for an ABS */
+static __attribute__((noinline)) int lm_zpass(ctx *c, ref r, const lwalk *L)
 {
-    int var = L->var;
-    bool f = false;
+    int var = L->var, n = 0, f = 0;
     if (!enter(c)) return f;
-    while (c->st == CASIM_OK && r && r != SPARE && nd(c, r)->kind >= K_NEG) {
-        ref b = nd(c, r)->kind == K_NEG || nd(c, r)->kind == K_GROUP || nd(c, r)->kind == K_RFN ? 0 : nd(c, r)->b;
-        if (b && lm_zpass(c, b, L)) f = true;
-        if (c->st == CASIM_OK && nd(c, r)->kind == K_RFN && nd(c, r)->id == F_ABS) {     /* the ABS inside u first */
-            int s;
-            c->depth--;                                  /* its nesting is the parser's, counted there */
-            if (lm_zpass(c, nd(c, r)->a, L)) f = true;
-            c->depth++;
-            s = c->st == CASIM_OK ? lm_absnear(c, nd(c, r)->a, L) : 0;
-            if (s) nd(c, r)->kind = s > 0 ? K_GROUP : K_NEG, f = true;
-            break;
+    for (ref q = r; q && q != SPARE && nd(c, q)->kind >= K_NEG; q = nd(c, q)->a) n++;
+    while (n-- > 0 && c->st == CASIM_OK) {                /* from the lowest up, and no recursion the depth guard misses */
+        ref q = r, b;
+        for (int i = 0; i < n; i++) q = nd(c, q)->a;
+        b = nd(c, q)->kind == K_NEG || nd(c, q)->kind == K_GROUP || nd(c, q)->kind == K_RFN ? 0 : nd(c, q)->b;
+        if (b) f |= lm_zpass(c, b, L);
+        if (c->st == CASIM_OK && !(f & 2) && nd(c, q)->kind == K_RFN && nd(c, q)->id == F_ABS) {
+            int s = lm_absnear(c, nd(c, q)->a, L);
+            if (s == 3) f |= 2;
+            else if (s) nd(c, q)->kind = s > 0 ? K_GROUP : K_NEG, f |= 1;
         }
-        if (c->st == CASIM_OK && nd(c, r)->kind == K_BPOW && raw_has_var(c, b, var)) {
+        if (c->st == CASIM_OK && nd(c, q)->kind == K_BPOW && raw_has_var(c, b, var)) {
             size_t mark = c->used;
-            bool z = is_k(c, ib_canon(c, nd(c, r)->a), 0, 1);
+            bool z = is_k(c, ib_canon(c, nd(c, q)->a), 0, 1);
             if (z && c->st == CASIM_OK) b = ib_canon(c, b), z = c->st == CASIM_OK && contains(c, b, var) && lm_nonzero(c, b, L);
             if (c->st == CASIM_OK) td_drop(c, mark);
             if (z && c->st == CASIM_OK) {
                 ref k = small(c, C_0);
-                nd(c, r)->kind = K_GROUP, nd(c, r)->a = k, f = true;
+                nd(c, q)->kind = K_GROUP, nd(c, q)->a = k, f |= 1;
             }
         }
-        r = nd(c, r)->a;
     }
     c->depth--;
-    return f && c->st == CASIM_OK;
-}
-
-static void lm_zraw(ctx *c, ref r, const lwalk *L)
-{
-    while (lm_zpass(c, r, L)) {}
+    return c->st == CASIM_OK ? f : 0;
 }
 
 static __attribute__((noinline)) void lm_zside(ctx *c, ref r, const lwalk *L, int side)
 {
     lwalk M = *L;
     M.side = side;
-    lm_zraw(c, r, &M);
+    (void)lm_zpass(c, r, &M);
 }
 
 /* f, the typed tree raw's canon, again where the point tells an ABS's sign or a power of 0 */
 static __attribute__((noinline)) ref lm_abspt(ctx *c, ref raw, ref f, const lwalk *L)
 {
-    if (c->st != CASIM_OK || !L->a || !lm_zpass(c, raw, L)) return f;
-    lm_zraw(c, raw, L);
-    return canon(c, raw);
+    return c->st == CASIM_OK && L->a && (lm_zpass(c, raw, L) & 1) ? canon(c, raw) : f;
 }
 
 /* an ABS with var is left in the typed tree raw: it may be u on one side of the point and -u on the other */

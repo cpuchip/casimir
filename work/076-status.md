@@ -2,7 +2,8 @@
 
 Built 2026-12-28 on 1.37.0. It mends three of the lines that 1.37.0's notes list as known wrong, and
 three more kinds that abacus found in taylor when reading the first version (da1c036): 8 to 10 in the table. The second version (1edb06b) had
-a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞. The fourth (7ba9211) needed very long for a nest of ABS (section 3); this is the fifth.
+a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞. The fourth (7ba9211) needed very long for a nest of ABS (section 3), and the fifth (d4d53b4) mended that
+with a recursion that the depth guard didn't count. The sixth, not committed, tried an ABS again and again where there was no room to read it. This is the seventh.
 
 ## 1. What changed
 
@@ -32,14 +33,14 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
 
 - **limit: 0^u is 0 where u is shown not to be 0.** Where limit's variable is in u, 0^u is 0 for u > 0, has no value for u < 0, and is 0^0 = 1 where
   u is 0 (abacus's rulings, 2026-12-28). The condition u > 0 is read from the typed text as before. The power itself reads as 0 in the typed
-  tree (lm_zraw) only where u is shown not to be 0 beside the point: by its value there, its first derivative that isn't 0, its limit, or factor by
+  tree (lm_zpass) only where u is shown not to be 0 beside the point: by its value there, its first derivative that isn't 0, its limit, or factor by
   factor (lm_near, lm_nonzero). So a divisor 0^X is 0, and not a hole at single points that a limit may leave out.
 - Where that isn't shown the whole limit is `UNDECIDED` (raw_zpow): 0^((SIN(X)^2+COS(X)^2-1)^2) is 0^0, and nobody has told casim so. "Not below 0" is no
   proof of "above 0"; the second version took it for one.
 - **limit: u^e with u below 0** has no value on a whole side only where e is shown to change (lm_varies): (-2)^(SIN(X)^2+COS(X)^2) is -2.
   On the way to ∞ or -∞ a slope at 1 or 2 counts only where e is one formula on the whole line (lm_onepiece, abacus #37693): no root, no ABS, no power that
   isn't whole with X in its base, no inverse function, and LN and LOG only of a+b×X. SQRT((X-3)^2)-X falls until 3 and is -3 from there on.
-- One such power inside another: from the inside out, again until none is left.
+- One such power inside another: from the inside out, in one pass.
 - **taylor: a value on one side at least.** From order 1 on, the typed text's conditions are read just left and just right of the point, as
   limit reads them (taylor_alone). If both sides fail there is no series. One side is enough, as before: X^(5÷2) at 0 to order 2 is `0`.
   Order 0 is the value at the point, with 0^0 = 1 (10). A side that isn't decided shows nothing.
@@ -49,7 +50,8 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
   conditions are listed and before canon. A limit from both sides whose ABS changes its sign walks each side with its own text (lm_fside), and
   the value at the point doesn't count for it. u with another letter stays as it was. A 0^u whose u holds an ABS that isn't told
   yet waits for it: (0^X×0^(X+1))^(X-ABS(X)) at 1 is 0^0.
-  In a nest the inner ABS is told first (lm_zpass), so each is read once and not again for every ABS around it.
+  In a nest the inner ABS is told first (lm_zpass), so each is read once and not again for every ABS around it. That is a loop from the lowest node of the chain up
+  and no recursion, so the depth guard's 44 levels hold for it. The fifth version reached 77 (abacus #40103).
 - A condition's slope that holds SGN(0) decides nothing (td_mixed): it wrote the row `K×SGN(0)>0`.
 
 ## 3. What was checked
@@ -78,21 +80,31 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
 - **What a nest costs.** The fourth version told the outer ABS first, and each one had all those inside it read again. Millions of host instructions for
   1÷(ABS(…X…)) at 0 (about 5.5 ms each on the calculator, so 40 deep was some 20 s):
 
-  | ABS deep | 1.37.0 | fourth version | now |
-  |---|---|---|---|
-  | 8 | 0.4 | 7.9 | 0.8 |
-  | 40 | 5.6 | 3,765 | 43.1 |
+  | ABS deep | 1.37.0 | fourth version | sixth | now |
+  |---|---|---|---|---|
+  | 8 | 0.4 | 7.9 | 0.8 | 0.6 |
+  | 40 | 5.6 | 3,765 | 43.1 | 2.3 |
 
-  No answer shows that order, so scripts/nest-cost.py measures it in `make test`: four nests 40 deep against one that is told at once, at most 25 times its
-  time. They take about 5 times now; with the old order the check fails at over 100 (mutant cx076-abs-order).
-- **The price of that order: answers lost to the 16,384 B arena**, all in nests of nine ABS or more.
-  - Of 85,782 nests of many kinds three lost their answer: 0^(ABS(X-…)) around 1÷X, with and without +X behind it, and around SIN(X)^2+COS(X)^2, each at 0.
-  - 11,340 nests of ABS alone, 4 to 24 deep, looked for more: 70 lost their answer against the fourth version, all of the forms 0^(…) and 0^(…)+X, from 9 deep on, such as
-    0^(ABS(2-X×ABS(2-X×…))) around X-1 at 1. No answer changed otherwise.
-  - Against 1.37.0 nine of these 11,340 are lost, from 12 deep on, and 2,061 refusals became answers. In 65,536 B the lines that were tried come back.
-- The judges again on this version, with new lines: 6,000 with hidden zeros, 6,000 without and 2,755 series with letters. No answer became wrong. 146 wrong ones of the first
+  No answer shows that order, so scripts/nest-cost.py measures it in `make test`: four nests 40 deep against one that is told at once, at most 8 times its
+  time. They take about 1.1 times now, and 22 times with the outer one first (mutant cx076-abs-order).
+- **A line without room.** Read on an ESP32-S3 (the sixth version): four ABS around (1+1÷X^EXP(X))^X at 0+, with powers between them, took 44 s to say
+  `NO_ROOM`; that limit alone takes 9 s. Each ABS was tried again after the one inside it had run out. Now an ABS around one that ran out isn't
+  tried (mutant cx076-abs-room). 30 ABS around that limit cost about 22 times the limit alone, and about 1.9 now; nest-cost.py measures that too, at most 8 times.
+  In 1.37.0 one ABS around it costs nothing extra; it is 3 times now (1,038 and 3,099 million instructions), as the ABS's inside is read on its own first.
+- **The price of that order.** Two causes, and one of them isn't the arena.
+  - In nests of nine ABS or more the 16,384 B run out sooner. Of 85,782 nests of many kinds three lost their answer against the fourth version: 0^(ABS(X-…)) around 1÷X, with
+    and without +X behind it, and around SIN(X)^2+COS(X)^2, each at 0. Of 11,340 nests of ABS alone, 4 to 24 deep, 70 did, from 9 deep on, all of the forms 0^(…) and 0^(…)+X.
+    The version now lost 75 and won 13. Against 1.37.0 ten of the 11,340 are lost, from 11 deep on, and 2,070 refusals became answers. No answer changed otherwise. In 65,536 B the lines that were tried come back.
+  - Three ABS are enough where telling the inner ones leaves a text that casim refuses: ABS(ABS(ABS(1÷X)^4)^4)+1 at 0+ was `∞` and is `UNDECIDED`, in 65,536 B too, as it
+    reads as ABS(1÷X^16) now (section 4). Lines like it are in neither list above.
+  - abacus's count, 9,000 limits with two or three ABS against 1.37.0: of about 5,180 answers with a value 55 are refused now (44 in the fourth version), of about 1,810 `UNDEFINED`
+    321 are `UNDECIDED`, and 886 refusals became answers.
+- The sixth version gives the fifth's answers on all of the 5,218 rows and bench lines, the 85,782 nests and the 11,340. The seventh, which stops at an ABS
+  without room, gives them on all rows and bench lines; of the 85,782 nests three refusals became right answers and one right answer became `NO_ROOM`.
+- The judges again on the fifth version, with new lines: 6,000 with hidden zeros, 6,000 without and 2,755 series with letters. No answer became wrong. 146 wrong ones of the first
   kind are 82 right and 64 refused, 66 of the second are right, 968 series got the row they lacked and 12 still lack one (section 4). 28 right ones became `UNDECIDED` or `NO_ROOM`.
-- 50 new mutants, 49 caught by a row and cx076-abs-order by scripts/nest-cost.py.
+  On the seventh, 3,000 of each of the first two kinds: 137 wrong ones are 85 right and 52 refused, none became wrong, 14 right ones are refused.
+- 50 new mutants, 47 caught by a row, two by the golden corpus and cx076-abs-room by scripts/nest-cost.py.
 - The full mutant run left eight older faults alive that 1.37.0's rows had caught. No row was weakened: a power of 0 and an ABS are now
   read before the walk, so the old rows no longer pass through its own 0^e and SGN lines.
   - Test missing, five: cx073-powx-off, -fin, -inf and -near only show where a condition holds a 0^u whose u isn't shown on both sides, and
@@ -100,14 +112,27 @@ in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3
   - The fault changes no answer, three: cx073-powx-ninf and -none change "no value" to "not known" in a helper's walk, where both read
     alike, and limit's own walk never meets a 0^u (none in 11,172 limits, by a build that stops there; without the checks before it, it does
     stop). limit-sgn-by-value: in 35,660 calls only `NO_ROOM` became `UNDECIDED`.
-- S3 code 379,048 B, 5,438 B more than 1.37.0, 14,168 B under the line. No function of 1.37.0 has a larger frame there or on the host.
-- Stack, estimated from the S3's frames along the deepest call chain of nested lines: at most 10,352 B at the 16,384 B arena (1.37.0: 10,272) and 11,936 B at
-  65,536 B (1.37.0: 11,776), of 12,288 B. The bench's deepest line comes out higher in the same estimate (12,400 B) than it reads on the board (11,360 B).
+- S3 code 378,917 B, 5,307 B more than 1.37.0, 14,299 B under the line. No function of 1.37.0 has a larger frame there or on the host.
+- Stack: this unit doesn't make it deeper. But the library's promise of a 12 KB task was wrong before it, and is still. Read on an
+  ESP32-S3 with a 16,384 B arena, interrupts masked:
+
+  | Line | 1.33.0 | here (sixth version) |
+  |---|---|---|
+  | `derive X^X^…^X`, 44 X (the bench's deepest until now) | 11,360 | 11,344 |
+  | `limit (1+1÷X^EXP(X))^X` at 0+ | 15,104 | 14,480 |
+  | `integrate X+(X+(…(X^3+X+1)…))`, 43 deep | 17,360 | 15,936 |
+  | `defint` of the same from 0 to 1 | 17,440 | 16,016 |
+  | the deepest one a search found: 22 of X+( around a nest of functions | 11,308 | 16,512 |
+
+  All of them end in `NO_ROOM`. limit's quotient step and integrate's own recursion aren't counted by the depth guard; counting them is a
+  unit of its own. The search ran on every operation, by the S3's frame sizes; that estimate has been up to 624 B too low against the board.
 - `make test` was green once without a single one of this unit's rows: scripts/doc-examples.py has a list of files, and this one's wasn't in
   it. A file from work/016 on that the list doesn't name fails the check now.
 
 ## 4. Still open
 
+- **limit, ABS of a high pole:** ABS(1÷X^13) at 0+ is `UNDECIDED`, as in 1.37.0, and so is every higher power; ABS(1÷X^12) and 1÷X^13 without ABS are `∞`. The sign beside the point is
+  looked for in twelve derivatives. ABS(ABS(ABS(1÷X)^4)^4)+1 comes to it now, and had its answer in 1.37.0.
 - **simplify** gives `0^X÷0^X` as `1`, and 0^K without the limit's variable isn't read as 0 in limit: 0^K+X at 1 is `UNDECIDED`.
 - **taylor, two letters that need the same sign:** (K×X)^(5÷2)+(A×X)^(5÷2) at 0 to order 1 is `0` without a row. It has values on a side only
   where K and A have the same sign, and a row can't say that yet. limit at 0+ gives `0; A>0; K>0`.

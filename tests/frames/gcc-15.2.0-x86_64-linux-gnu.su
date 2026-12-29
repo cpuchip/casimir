@@ -363,7 +363,7 @@ linear	16
 lit_marked	8
 literal	336
 lm_absnear	48
-lm_abspt	48
+lm_abspt	32
 lm_at	80
 lm_at_cd	48
 lm_combine	112
@@ -390,9 +390,9 @@ lm_split	128
 lm_sum	144
 lm_varies	128
 lm_walk.part.0	80
-lm_zpass	80
+lm_zpass	96
 lm_zpow	32
-lm_zside	96
+lm_zside	80
 log_of	96
 log_term.isra	8
 lq_consts	224
