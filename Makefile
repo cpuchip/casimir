@@ -87,6 +87,7 @@ check: all build/frames.ok build/inline.ok build/symbols.ok build/gcdprimes_chec
 	scripts/limit-values.py --forced
 	scripts/near-values.py
 	scripts/abs-sides.py
+	scripts/nest-cost.py
 	scripts/integrate-values.py
 	scripts/sum-values.py
 	scripts/wrong-values.py

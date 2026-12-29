@@ -15212,9 +15212,14 @@ static __attribute__((noinline)) bool lm_zpass(ctx *c, ref r, const lwalk *L)
     while (c->st == CASIM_OK && r && r != SPARE && nd(c, r)->kind >= K_NEG) {
         ref b = nd(c, r)->kind == K_NEG || nd(c, r)->kind == K_GROUP || nd(c, r)->kind == K_RFN ? 0 : nd(c, r)->b;
         if (b && lm_zpass(c, b, L)) f = true;
-        if (c->st == CASIM_OK && nd(c, r)->kind == K_RFN && nd(c, r)->id == F_ABS) {
-            int s = lm_absnear(c, nd(c, r)->a, L);
+        if (c->st == CASIM_OK && nd(c, r)->kind == K_RFN && nd(c, r)->id == F_ABS) {     /* the ABS inside u first */
+            int s;
+            c->depth--;                                  /* its nesting is the parser's, counted there */
+            if (lm_zpass(c, nd(c, r)->a, L)) f = true;
+            c->depth++;
+            s = c->st == CASIM_OK ? lm_absnear(c, nd(c, r)->a, L) : 0;
             if (s) nd(c, r)->kind = s > 0 ? K_GROUP : K_NEG, f = true;
+            break;
         }
         if (c->st == CASIM_OK && nd(c, r)->kind == K_BPOW && raw_has_var(c, b, var)) {
             size_t mark = c->used;

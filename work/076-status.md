@@ -2,7 +2,7 @@
 
 Built 2026-12-28 on 1.37.0. It mends three of the lines that 1.37.0's notes list as known wrong, and
 three more kinds that abacus found in taylor when reading the first version (da1c036): 8 to 10 in the table. The second version (1edb06b) had
-a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞; this is the fourth.
+a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0. The third (4a9a0d0) took a slope at 1 or 2 for one at ∞. The fourth (7ba9211) needed very long for a nest of ABS (section 3); this is the fifth.
 
 ## 1. What changed
 
@@ -24,7 +24,9 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0.
 | 14 | limit 0÷(X-ABS(X)) at ∞; (X+1)^(X+ABS(X)-1) at -∞ | `0`; `UNDEFINED` | `UNDEFINED`; `0` |
 | 15 | limit (-2)^(SIN(X)^2+COS(X)^2); (-2)^(SQRT((X-3)^2)-X) at ∞ | `UNDEFINED` | `UNDECIDED` |
 
-1, 2, 5, 7 to 11 and 13 to 15 were wrong answers. 1, 5 and 7 are as old as 1.0.0, 2 since 1.36.0. For 8 to 15 only 1.37.0 was looked at.
+1, 2, 5, 7 to 11 and 13 to 15 were wrong answers. Each line above was run through all 43 releases. Wrong since 1.0.0: 1, 5, 7, 8, 9, 11 and `0÷(X-ABS(X))` at ∞
+in 14. Since 1.36.0: 2, 10, 15 and the other line of 14. 13 had no row until 1.3 and has been as in the table since 1.4.0. taylor (-X^2)^π, a sibling of 5, was
+`UNDECIDED` until 1.36.0 and `0` only in 1.37.0.
 
 ## 2. The rules
 
@@ -47,6 +49,7 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0.
   conditions are listed and before canon. A limit from both sides whose ABS changes its sign walks each side with its own text (lm_fside), and
   the value at the point doesn't count for it. u with another letter stays as it was. A 0^u whose u holds an ABS that isn't told
   yet waits for it: (0^X×0^(X+1))^(X-ABS(X)) at 1 is 0^0.
+  In a nest the inner ABS is told first (lm_zpass), so each is read once and not again for every ABS around it.
 - A condition's slope that holds SGN(0) decides nothing (td_mixed): it wrote the row `K×SGN(0)>0`.
 
 ## 3. What was checked
@@ -68,10 +71,28 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0.
 - A fifth in this version: work/073-examples.txt's taylor 0^(X^2) at 0 to order 0, from `UNDEFINED` to `1` (10). A sixth: limit ABS(X)-X at ∞, from `UNDECIDED` to `0`.
 - The golden corpus: none moves. scripts/near-values.py has seven new texts with 0^X.
 - The first two judges again on this version, with 8,000 and 5,000 new lines: no answer became wrong.
-- 10,000 limits at ∞ and -∞ of a number below 0 to an exponent in pieces, such as SQRT((X-3)^2)-X. In 1,520 the exponent is a whole number far out, so a value
-  exists, and 1.37.0 calls them all `UNDEFINED`; the third version (4a9a0d0) still did for 596. This version for none: 381 have their value, the others are
-  refused. The price: of 7,368 whose exponent does change, 2,787 still say `UNDEFINED` and 4,580 `UNDECIDED`, as SQRT and ABS no longer pass at 1 and 2.
-- 49 new mutants, each caught by a row.
+- 10,000 limits at ∞ and -∞ of a number below 0 to an exponent in pieces, such as SQRT((X-3)^2)-X. In 1,544 the exponent is a whole number far out, so a value
+  exists. 1.37.0 calls 1,543 of them `UNDEFINED`, the third version (4a9a0d0) still 613. This version none: 379 have their value, 1,162 are `UNDECIDED` and 3
+  `NO_ROOM`. The price: of 7,345 whose exponent does change, 2,770 still say `UNDEFINED`, 4,574 `UNDECIDED` and one `NO_ROOM`, as SQRT and ABS no longer pass at
+  1 and 2. (The counts here before were of a run whose lines were not kept.)
+- **What a nest costs.** The fourth version told the outer ABS first, and each one had all those inside it read again. Millions of host instructions for
+  1÷(ABS(…X…)) at 0 (about 5.5 ms each on the calculator, so 40 deep was some 20 s):
+
+  | ABS deep | 1.37.0 | fourth version | now |
+  |---|---|---|---|
+  | 8 | 0.4 | 7.9 | 0.8 |
+  | 40 | 5.6 | 3,765 | 43.1 |
+
+  No answer shows that order, so scripts/nest-cost.py measures it in `make test`: four nests 40 deep against one that is told at once, at most 25 times its
+  time. They take about 5 times now; with the old order the check fails at over 100 (mutant cx076-abs-order).
+- **The price of that order: answers lost to the 16,384 B arena**, all in nests of nine ABS or more.
+  - Of 85,782 nests of many kinds three lost their answer: 0^(ABS(X-…)) around 1÷X, with and without +X behind it, and around SIN(X)^2+COS(X)^2, each at 0.
+  - 11,340 nests of ABS alone, 4 to 24 deep, looked for more: 70 lost their answer against the fourth version, all of the forms 0^(…) and 0^(…)+X, from 9 deep on, such as
+    0^(ABS(2-X×ABS(2-X×…))) around X-1 at 1. No answer changed otherwise.
+  - Against 1.37.0 nine of these 11,340 are lost, from 12 deep on, and 2,061 refusals became answers. In 65,536 B the lines that were tried come back.
+- The judges again on this version, with new lines: 6,000 with hidden zeros, 6,000 without and 2,755 series with letters. No answer became wrong. 146 wrong ones of the first
+  kind are 82 right and 64 refused, 66 of the second are right, 968 series got the row they lacked and 12 still lack one (section 4). 28 right ones became `UNDECIDED` or `NO_ROOM`.
+- 50 new mutants, 49 caught by a row and cx076-abs-order by scripts/nest-cost.py.
 - The full mutant run left eight older faults alive that 1.37.0's rows had caught. No row was weakened: a power of 0 and an ABS are now
   read before the walk, so the old rows no longer pass through its own 0^e and SGN lines.
   - Test missing, five: cx073-powx-off, -fin, -inf and -near only show where a condition holds a 0^u whose u isn't shown on both sides, and
@@ -79,7 +100,9 @@ a fault of its own that abacus found, a power of 0 whose exponent is a hidden 0.
   - The fault changes no answer, three: cx073-powx-ninf and -none change "no value" to "not known" in a helper's walk, where both read
     alike, and limit's own walk never meets a 0^u (none in 11,172 limits, by a build that stops there; without the checks before it, it does
     stop). limit-sgn-by-value: in 35,660 calls only `NO_ROOM` became `UNDECIDED`.
-- S3 code 378,776 B, 5,166 B more than 1.37.0, 14,440 B under the line. No function's frame grew there or on the host.
+- S3 code 379,048 B, 5,438 B more than 1.37.0, 14,168 B under the line. No function of 1.37.0 has a larger frame there or on the host.
+- Stack, estimated from the S3's frames along the deepest call chain of nested lines: at most 10,352 B at the 16,384 B arena (1.37.0: 10,272) and 11,936 B at
+  65,536 B (1.37.0: 11,776), of 12,288 B. The bench's deepest line comes out higher in the same estimate (12,400 B) than it reads on the board (11,360 B).
 - `make test` was green once without a single one of this unit's rows: scripts/doc-examples.py has a list of files, and this one's wasn't in
   it. A file from work/016 on that the list doesn't name fails the check now.
 
